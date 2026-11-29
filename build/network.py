@@ -582,7 +582,8 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
                     if it.get("concept") in c.terms and not filled(c.terms[it["concept"]]):
                         err.append(f"{eid}: {iid} は開ける問いなので、主概念 {it['concept']} を先に説明のある概念にする")
                     # support：値の表の実験室の「表を変えない問い」（期待値は実際に出る値？。knowledge-net の TableSupportQ。#119）
-                    ok = op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
+                    # 中心極限定理の実験室（model: xbar。#609）の問いの形：shape（形）・center（真ん中）・width（1/√n）・cover（±2×標準誤差）・pop（母集団の比較）
+                    ok = (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
                     if not ok:
                         err.append(f"{eid}: {iid} の open {op} が問い・反例にない")
         vary = x.get("vary") or {}
@@ -628,6 +629,8 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
                     err.append(f"{eid}: 反例 {b.get('id')} の breaks「{part}」が、つなぐ概念・主張の成り立つ条件にない")
         if x.get("model") == "table":
             err += table_errors(eid, x)
+        if x.get("model") == "xbar":
+            err += xbar_errors(eid, x)
         err += effect_errors(eid, x)   # 反例の言い分（effect）を厳密な計算で確かめる（#118 層3）
         err += question_errors(eid, x)   # 入口の問い：確率の値の答えが目盛りの境目から離れているか（#161）
         for rk in ("reason", "spread_reason"):   # spread_reason：散らばりの考察の式（D-01。型の改訂6）
@@ -642,6 +645,38 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
             if bad in x or bad in (x.get("predict") or {}):
                 err.append(f"{eid}: 予想の答え（{bad}）は書かない（公開の JSON に出てしまう。画面がモデルから求める）")
         err += [f"{eid}: {w}" for w in qid_in_text(x)]
+    return err
+
+
+XBAR_FORMS = ("shape", "center", "width", "cover", "pop")
+XBAR_SHAPES = {"expo": ("mean",), "die": (), "bern": ("p",), "bimodal": ("m1", "m2", "sd")}
+
+
+def xbar_errors(eid: str, x: dict) -> list[str]:
+    """中心極限定理の実験室（model: xbar。#609）：テーマの母集団の形と母数、n の範囲、反例の仕組み（common：組の全員に同じずれ）"""
+    err: list[str] = []
+    n = (x.get("vary") or {}).get("n") or {}
+    if not (n.get("min") == 1 and n.get("max", 0) >= 30):
+        err.append(f"{eid}: xbar の vary.n は 1 から（1人分を見せる）30 以上まで")
+    for t in x.get("themes") or []:
+        pop = t.get("population") or {}
+        need = XBAR_SHAPES.get(pop.get("shape"))
+        if need is None:
+            err.append(f"{eid}: テーマ {t.get('id')} の population.shape は {'・'.join(XBAR_SHAPES)}")
+            continue
+        miss = [k for k in need if not isinstance(pop.get(k), (int, float))]
+        if miss:
+            err.append(f"{eid}: テーマ {t.get('id')}（{pop['shape']}）の population に {'・'.join(miss)} を数で書く")
+        if pop["shape"] == "bern" and not (0 < pop.get("p", 0) < 1):
+            err.append(f"{eid}: テーマ {t.get('id')} の p は 0 より大きく 1 より小さい")
+        if pop["shape"] in ("expo",) and not pop.get("mean", 0) > 0:
+            err.append(f"{eid}: テーマ {t.get('id')} の平均は 0 より大きい")
+        if pop["shape"] == "bimodal" and not pop.get("sd", 0) > 0:
+            err.append(f"{eid}: テーマ {t.get('id')} の sd は 0 より大きい")
+    for b in x.get("counterexamples") or []:
+        m = b.get("mechanism") or {}
+        if m.get("kind") != "common" or not (m.get("sd", 0) > 0):
+            err.append(f"{eid}: 反例 {b.get('id')}：xbar の反例の仕組みは common（組の全員に同じずれ。sd＞0）")
     return err
 
 
