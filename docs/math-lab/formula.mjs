@@ -415,15 +415,40 @@ function bigOp(node, env) {
 	}
 	return r;
 }
+/** ∫：下端・上端が有限の値になり、中身が動かす記号の関数として値になれば、シンプソンの公式（1000 区切り）で求める。
+*  端が ±∞・端がない・中身に値のない記号や関数（f(x) のまま）があるときは値にしない（stats2-course の issue 608：
+*  作業台の「面積」のかたまりを密度の式に開くと、Φ の差と同じ値が出て、面積＝確率を数で確かめられる） */
+function integral(node, env) {
+	if (!node.var || !node.lower || !node.upper) return void 0;
+	const lo = evaluate(node.lower, env), hi = evaluate(node.upper, env);
+	if (lo === void 0 || hi === void 0 || !Number.isFinite(lo) || !Number.isFinite(hi)) return void 0;
+	if (lo === hi) return 0;
+	const n = 1e3, h = (hi - lo) / n;
+	const f = (x) => evaluate(node.args[0], {
+		...env,
+		values: {
+			...env.values,
+			[node.var]: x
+		}
+	});
+	let s = 0;
+	for (let i = 0; i <= n; i++) {
+		const y = f(lo + i * h);
+		if (y === void 0 || !Number.isFinite(y)) return void 0;
+		s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * y;
+	}
+	return s * h / 3;
+}
 /** 動かす記号 v（Σ の中だけで使う記号）に値を入れる（内側で同じ記号を縛る Σ の中は入れない。決まりは replaceFree の1か所） */
 function substituteVar(node, v, x) {
 	return replaceFree(node, (k) => k === v ? { num: x } : void 0);
 }
-/** 値を求める（記号の値・関数がそろわない、または eq・∫ を含むときは undefined。Σ・Π は範囲が決まれば求める） */
+/** 値を求める（記号の値・関数がそろわない、または eq を含むときは undefined。Σ・Π は範囲が決まれば、∫ は端が有限なら数値で求める） */
 function evaluate(node, env = {}) {
 	if (isNum(node)) return node.num;
 	if (isSym(node)) return symValue(node.sym, env);
 	if (node.op === "sum" || node.op === "prod") return bigOp(node, env);
+	if (node.op === "int") return integral(node, env);
 	const v = [];
 	for (const a of node.args) {
 		const x = evaluate(a, env);

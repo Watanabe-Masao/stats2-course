@@ -1478,7 +1478,7 @@ experiments:
     start: {n: 1}
     themes:
       - {id: wait, name: 待ち時間, icon: ⏱️, unit: 分, population: {shape: expo, mean: 5}, story: レジの待ち時間。すぐ済む人が多く、ときどき長く待つ人がいる（平均 5分）}
-      - {id: dice, name: さいころの目, icon: 🎲, unit: 目, population: {shape: die}, story: さいころを1回振った目。1〜6 が同じ確率}
+      - {id: dice, name: さいころの目, icon: 🎲, unit: '', population: {shape: die}, story: さいころを1回振った目。1〜6 が同じ確率}
       - {id: buy, name: 来店して買ったか, icon: 🛒, unit: '', population: {shape: bern, p: 0.2}, story: 来店した人が買えば 1、見ただけなら 0。買う人は 5人に1人。n 人の平均は買った人の割合}
       - {id: shop2, name: 2つの売場の客, icon: 🏬, unit: 円, population: {shape: bimodal, m1: 500, m2: 1500, sd: 150}, story: 食品売場（平均 500円）と衣料売場（平均 1500円）の客が半々。1人の買上額の分布は山が2つ}
     counterexamples:
@@ -1497,7 +1497,7 @@ experiments:
             finds: 平均の分布は、左右対称の山（正規分布）に近づく
             concept: TERM-clt
             related: [TERM-sample-mean]
-            predict: 1人分（n＝1）と 30人の平均（n＝30）で、並べた平均のヒストグラムの山がどんな形になるか（右に長い・左右対称に近い・平ら）
+            predict: 1人分（n＝1）と 30人の平均（n＝30）で、並べた平均のヒストグラムの山がどんな形になるか（右か左に長い・左右対称に近い・平ら）
             operate: n（何人分を平均するか）
             judge: 母集団の分布が左右対称でなくても、n 人の平均の分布は n を大きくすると左右対称の山（正規分布）に近づき、1人分の値の分布の形は変わらないことを、別のテーマで説明できる
             open: shape
