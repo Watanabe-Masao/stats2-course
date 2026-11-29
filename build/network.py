@@ -648,7 +648,7 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
     return err
 
 
-XBAR_FORMS = ("shape", "center", "width", "cover", "pop")
+XBAR_FORMS = ("shape", "center", "width", "cover", "apply", "pop")
 XBAR_SHAPES = {"expo": ("mean",), "die": (), "bern": ("p",), "bimodal": ("m1", "m2", "sd")}
 
 

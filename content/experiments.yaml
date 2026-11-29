@@ -1506,6 +1506,10 @@ experiments:
             finds: n を変えても、平均の分布の真ん中は母集団の平均のまま
             concept: REL-xbar-popmean
             related: [TERM-sample-mean]
+            predict: 30 人の平均を並べた山の真ん中が、1人分の平均 μ と比べてどこに来るか（小さい方へ動く・μ のまま・大きい方へ動く）
+            operate: n（何人分を平均するか）
+            judge: 何人分を平均しても、平均の分布の真ん中（期待値）は母集団の平均 μ のままであることを、和の期待値から説明できる
+            open: center
       - id: B
         title: 平均の散らばり
         items:
@@ -1514,11 +1518,19 @@ experiments:
             finds: 平均の標準偏差（標準誤差）は σ÷√n。4倍で半分
             concept: TERM-se
             related: [TERM-sample-mean]
+            predict: 25 人の平均と 100 人の平均で、並べた平均の標準偏差がどうなるか（4分の1・半分・変わらない）
+            operate: 組の数（2つの n は 25 人と 100 人に決めてある）
+            judge: 人数を m 倍にすると平均の散らばりは 1÷√m 倍になることを、和の分散から説明できる
+            open: width
           - id: clt-B-02
             title: 平均が「真ん中±2×標準誤差」に入るのは何組に何組？
             finds: n が大きければ、約95% の組が入る
             concept: REL-clt-normal
             related: [TERM-se]
+            predict: 30 人の平均を 100 組作ったとき、μ±2×標準誤差に入る組の数（約 68 組・約 95 組・約 99 組）
+            operate: 組の数
+            judge: n が大きいと平均の分布が正規分布に近いので、μ±2×標準誤差に約95% が入ることと、母集団によって少しずれる理由を説明できる
+            open: cover
       - id: C
         title: 母集団の形と近づき方
         items:
@@ -1543,3 +1555,7 @@ experiments:
             finds: 標準誤差は 1÷√n に比例するので、n を9倍にする
             concept: TERM-se
             related: [TERM-sample-mean]
+            predict: 10 人の平均の散らばりを3分の1にするのに、人数を何倍にするか（3倍・6倍・9倍）。選んだ倍率で組を作って確かめる
+            operate: 人数の倍率（予測で選ぶ）
+            judge: 散らばりを k 分の1にするには人数を k² 倍にすることを、σ÷√n から説明し、別の目標（半分など）に当てはめられる
+            open: apply
