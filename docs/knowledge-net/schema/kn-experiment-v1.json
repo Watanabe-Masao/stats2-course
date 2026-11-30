@@ -3,7 +3,7 @@
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-experiment-v1.json",
   "title": "knowledge-net：実験室の拡張（教材が書き出す実験室の定義）",
   "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）",
-  "x-revision": 15,
+  "x-revision": 16,
   "if": {
     "type": "object",
     "required": [
@@ -208,7 +208,6 @@
             "required": [
               "id",
               "name",
-              "icon",
               "success",
               "failure"
             ],
@@ -223,7 +222,9 @@
                 "$ref": "kn-schema-v2.json#/$defs/text"
               },
               "icon": {
-                "$ref": "kn-schema-v2.json#/$defs/text"
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
               },
               "success": {
                 "$ref": "kn-schema-v2.json#/$defs/text"
@@ -655,7 +656,6 @@
             "required": [
               "id",
               "name",
-              "icon",
               "values",
               "start",
               "compare",
@@ -671,7 +671,9 @@
                 "$ref": "kn-schema-v2.json#/$defs/text"
               },
               "icon": {
-                "$ref": "kn-schema-v2.json#/$defs/text"
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
               },
               "unit": {
                 "$ref": "kn-schema-v2.json#/$defs/text"
@@ -1693,7 +1695,6 @@
             "required": [
               "id",
               "name",
-              "icon",
               "population"
             ],
             "properties": {
@@ -1705,7 +1706,9 @@
                 "$ref": "kn-schema-v2.json#/$defs/text"
               },
               "icon": {
-                "type": "string"
+                "type": "string",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
               },
               "unit": {
                 "type": "string"

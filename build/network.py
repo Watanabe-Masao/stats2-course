@@ -495,7 +495,7 @@ def resolve_table_workspace(tw: dict) -> tuple[dict, list[str]]:
         tb = {"id": th["id"] if use == "start" else f"{th['id']}-compare",
               "name": th["name"] if use == "start" else f"{th['name']}（{th.get('change', '変えたあと')}）",
               "values": list(th["values"]), "weights": list(th[use])}
-        for k in ("icon", "unit", "labels"):
+        for k in ("unit", "labels"):  # 場面の絵文字（icon）は使わない（画面の原則 18。#625）
             if th.get(k) is not None:
                 tb[k] = th[k]
         out.append(tb)
