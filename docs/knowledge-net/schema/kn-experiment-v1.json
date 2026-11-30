@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-experiment-v1.json",
   "title": "knowledge-net：実験室の拡張（教材が書き出す実験室の定義）",
-  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）",
-  "x-revision": 16,
+  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）",
+  "x-revision": 17,
   "if": {
     "type": "object",
     "required": [
@@ -33,7 +33,22 @@
       "$ref": "#/$defs/experimentXbar"
     },
     "else": {
-      "$ref": "#/$defs/experimentBinom"
+      "if": {
+        "required": [
+          "model"
+        ],
+        "properties": {
+          "model": {
+            "const": "ci"
+          }
+        }
+      },
+      "then": {
+        "$ref": "#/$defs/experimentCi"
+      },
+      "else": {
+        "$ref": "#/$defs/experimentBinom"
+      }
     }
   },
   "$defs": {
@@ -1794,6 +1809,219 @@
                   "sd": {
                     "type": "number",
                     "exclusiveMinimum": 0
+                  }
+                }
+              },
+              "concept": {
+                "$ref": "kn-schema-v2.json#/$defs/gid"
+              },
+              "text": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              }
+            }
+          }
+        },
+        "points": {
+          "$ref": "kn-schema-v2.json#/$defs/texts",
+          "description": "ⓘ のシートのポイント"
+        },
+        "catalog": {
+          "$ref": "#/$defs/catalog"
+        }
+      }
+    },
+    "experimentCi": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "title",
+        "question",
+        "links",
+        "model",
+        "vary",
+        "start",
+        "themes"
+      ],
+      "description": "信頼区間の実験室（stats2-course の issue 609。渡辺さん 2026-12-01）：母集団（テーマ）から n 個を取り、作り方ごとに1本の区間を作る。区間を何本も作り、母数を含む本数を数える。予想の答えは書かない（画面が engine の ciCoverage・ciWidth から求める）",
+      "properties": {
+        "id": {
+          "$ref": "kn-schema-v2.json#/$defs/gid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "kn-schema-v2.json#/$defs/text"
+        },
+        "question": {
+          "$ref": "kn-schema-v2.json#/$defs/text",
+          "description": "今回の問い（毎画面の上に出す）"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "つなぐ概念（点）と関係・導出（線）。どちらか1つ以上",
+          "minProperties": 1,
+          "properties": {
+            "concepts": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            },
+            "relations": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            }
+          }
+        },
+        "model": {
+          "const": "ci",
+          "description": "理論のモデル：信頼区間（ci）"
+        },
+        "vary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "min",
+                "max",
+                "step"
+              ],
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 2
+                },
+                "step": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "population"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "icon": {
+                "type": "string",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
+              },
+              "unit": {
+                "type": "string"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "population": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "shape"
+                ],
+                "description": "母集団（1つの値）の形：normal（正規。mean・sd）・expo（右に長い。mean）・bern（0か1。p）",
+                "properties": {
+                  "shape": {
+                    "enum": [
+                      "normal",
+                      "expo",
+                      "bern"
+                    ]
+                  },
+                  "mean": {
+                    "type": "number"
+                  },
+                  "sd": {
+                    "type": "number",
+                    "exclusiveMinimum": 0
+                  },
+                  "p": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "counterexamples": {
+          "type": "array",
+          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。bias：取った値のそれぞれに shift を足す（偏った取り方）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "breaks",
+              "mechanism",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "breaks": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "mechanism": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "shift"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "bias"
+                  },
+                  "shift": {
+                    "type": "number"
                   }
                 }
               },

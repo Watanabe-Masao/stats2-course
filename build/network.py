@@ -583,7 +583,7 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
                         err.append(f"{eid}: {iid} は開ける問いなので、主概念 {it['concept']} を先に説明のある概念にする")
                     # support：値の表の実験室の「表を変えない問い」（期待値は実際に出る値？。knowledge-net の TableSupportQ。#119）
                     # 中心極限定理の実験室（model: xbar。#609）の問いの形：shape（形）・center（真ん中）・width（1/√n）・cover（±2×標準誤差）・pop（母集団の比較）
-                    ok = (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
+                    ok = (op in CI_FORMS and x.get("model") == "ci") or (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
                     if not ok:
                         err.append(f"{eid}: {iid} の open {op} が問い・反例にない")
         vary = x.get("vary") or {}
@@ -631,6 +631,8 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
             err += table_errors(eid, x)
         if x.get("model") == "xbar":
             err += xbar_errors(eid, x)
+        if x.get("model") == "ci":
+            err += ci_errors(eid, x)
         err += effect_errors(eid, x)   # 反例の言い分（effect）を厳密な計算で確かめる（#118 層3）
         err += question_errors(eid, x)   # 入口の問い：確率の値の答えが目盛りの境目から離れているか（#161）
         for rk in ("reason", "spread_reason"):   # spread_reason：散らばりの考察の式（D-01。型の改訂6）
@@ -677,6 +679,49 @@ def xbar_errors(eid: str, x: dict) -> list[str]:
         m = b.get("mechanism") or {}
         if m.get("kind") != "common" or not (m.get("sd", 0) > 0):
             err.append(f"{eid}: 反例 {b.get('id')}：xbar の反例の仕組みは common（組の全員に同じずれ。sd＞0）")
+    return err
+
+
+CI_FORMS = ("cover", "move", "width", "level", "tpoint", "apply", "rare")
+CI_SHAPES = {"normal": ("mean", "sd"), "expo": ("mean",), "bern": ("p",)}
+
+
+def ci_errors(eid: str, x: dict) -> list[str]:
+    """信頼区間の実験室（model: ci。#609）：テーマの母集団の形と母数、n の範囲、反例の仕組み（bias：取り方の偏り）。
+    画面が問いごとに使うテーマ（σ 既知は正規・指数、tpoint は正規、rare は割合、bias は正規）が少なくとも1つあること"""
+    err: list[str] = []
+    n = (x.get("vary") or {}).get("n") or {}
+    if not (n.get("min", 0) >= 2 and n.get("max", 0) >= 160):
+        err.append(f"{eid}: ci の vary.n は 2 以上から 160 以上まで（反例の偏った取り方で 160 人を見せる）")
+    shapes = set()
+    for t in x.get("themes") or []:
+        pop = t.get("population") or {}
+        need = CI_SHAPES.get(pop.get("shape"))
+        if need is None:
+            err.append(f"{eid}: テーマ {t.get('id')} の population.shape は {'・'.join(CI_SHAPES)}")
+            continue
+        shapes.add(pop["shape"])
+        miss = [k for k in need if not isinstance(pop.get(k), (int, float))]
+        if miss:
+            err.append(f"{eid}: テーマ {t.get('id')}（{pop['shape']}）の population に {'・'.join(miss)} を数で書く")
+        if pop["shape"] == "bern" and not (0 < pop.get("p", 0) < 1):
+            err.append(f"{eid}: テーマ {t.get('id')} の p は 0 より大きく 1 より小さい")
+        if pop["shape"] == "normal" and not pop.get("sd", 0) > 0:
+            err.append(f"{eid}: テーマ {t.get('id')} の sd は 0 より大きい")
+        if pop["shape"] == "expo" and not pop.get("mean", 0) > 0:
+            err.append(f"{eid}: テーマ {t.get('id')} の平均は 0 より大きい")
+    opens = {it.get("open") for g in x.get("catalog") or [] for it in g.get("items") or [] if not it.get("retired")}
+    if opens & set(CI_FORMS) and "normal" not in shapes:
+        err.append(f"{eid}: ci の問いには正規（normal）のテーマが要る（σ 既知・tpoint・偏りの場面）")
+    for b in x.get("counterexamples") or []:
+        m = b.get("mechanism") or {}
+        if m.get("kind") == "bias":
+            if not isinstance(m.get("shift"), (int, float)) or m.get("shift") == 0 or "normal" not in shapes:
+                err.append(f"{eid}: 反例 {b.get('id')}：bias は shift（0 でない数）と正規のテーマが要る")
+        else:
+            err.append(f"{eid}: 反例 {b.get('id')}：ci の反例の仕組みは bias（取り方の偏り）")
+    if "rare" in opens and "bern" not in shapes:
+        err.append(f"{eid}: 問いの形 rare（めったに起きない割合）には割合（bern）のテーマが要る")
     return err
 
 
