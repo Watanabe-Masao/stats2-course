@@ -168,7 +168,7 @@ def _hyper_fig(x: dict, state: dict, tour: dict) -> dict:
     return {"type": "dist", "family": "hyper", "N": x["N"], "K": x["K"], "n": x["n"], "kmax": min(x["n"], x["K"]), "decimals": dec,
             "highlight": [x["k"]],
             "overlay": {"family": "binom", "n": x["n"], "p": x["K"] / x["N"], "label": f"二項 p＝{_n(x['K'] / x['N'])}（戻す）"},
-            "label": f"超幾何 N＝{x['N']}・K＝{x['K']}・n＝{x['n']}",
+            "label": f"超幾何 N＝{x['N']}・M＝{x['K']}・n＝{x['n']}",
             "lines": [f"分散　超幾何 {_n(round(x['var'], dec))}　／　二項 {_n(round(x['bvar'], dec))}（×{_n(round(x['fpc'], dec))}）"]}
 
 
