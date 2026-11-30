@@ -45,9 +45,9 @@
 </div>
 
 <div id="m-hyper" class="mode">
- <p class="mut" style="margin:0">N 個のうち当たり（不良）K 個の箱から、戻さずに n 個取り出す。当たりの数は超幾何分布。同じ割合の二項分布と比べる。</p>
+ <p class="mut" style="margin:0">N 個のうち当たり（不良）M 個の箱から、戻さずに n 個取り出す。当たりの数は超幾何分布。同じ割合の二項分布と比べる。</p>
  <input type="range" id="hN" min="2" max="200" step="1" value="10" data-name="全体 N 個">
- <input type="range" id="hK" min="0" max="200" step="1" value="2" data-name="当たり K 個">
+ <input type="range" id="hK" min="0" max="200" step="1" value="2" data-name="当たり M 個">
  <input type="range" id="hn" min="1" max="200" step="1" value="3" data-name="取り出す n">
  <input type="range" id="hk" min="0" max="200" step="1" value="1" data-name="当たり k 個">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
@@ -132,9 +132,9 @@ function hVals(){const N=+$("hN").value,K=Math.min(+$("hK").value,N),n=Math.min(
  const P=i=>(i<Math.max(0,n-(N-K))||i>Math.min(n,K))?0:Math.exp(lnC(K,i)+lnC(N-K,n-i)-lnC(N,n));
  const fpc=N>1?(N-n)/(N-1):0;return {N,K,n,k,p,P,pk:P(k),mean:n*p,var:n*p*(1-p)*fpc,bvar:n*p*(1-p),fpc,binom:binom(n,p,k),num:C(K,k)*C(N-K,n-k),den:C(N,n)};}
 function hRender(){hFix();const H=hVals(),top=Math.min(H.n,H.K),ps=[],bs=[];for(let i=0;i<=top;i++){ps.push(H.P(i));bs.push(binom(H.n,H.p,i));}
- $("hplot").innerHTML=`<div data-focus="bars">`+bars(ps,{on:i=>i===H.k,ps2:bs,mean:H.mean,kmark:H.k,label:"超幾何分布",H:LK.embed&&LK.cfg.tour?92:170})+`</div><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>超幾何<span class="lk-long">（戻さない）</span></span><span><i class="sw" style="border:2px dashed var(--fg)"></i>二項<span class="lk-long">（戻す、p＝K/N）</span></span></div>`
+ $("hplot").innerHTML=`<div data-focus="bars">`+bars(ps,{on:i=>i===H.k,ps2:bs,mean:H.mean,kmark:H.k,label:"超幾何分布",H:LK.embed&&LK.cfg.tour?92:170})+`</div><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>超幾何<span class="lk-long">（戻さない）</span></span><span><i class="sw" style="border:2px dashed var(--fg)"></i>二項<span class="lk-long">（戻す、p＝M/N）</span></span></div>`
   +(LK.cfg.tour?`<div class="mut lk-tline"><span data-focus="mean">平均 <b>${f(H.mean,3)}</b></span> <span data-focus="var">分散 <b>${f(H.var,3)}</b>／${f(H.bvar,3)}</span> <span data-focus="fpc">×<b>${f(H.fpc,3)}</b></span></div>`:"");
- $("hsum").innerHTML=`<div>P(X＝${H.k})＝${H.K}C${H.k}×${H.N-H.K}C${H.n-H.k}÷${H.N}C${H.n}＝${H.num}÷${H.den}＝<b>${f(H.pk)}</b>　（二項なら ${f(H.binom)}）</div><div>平均 nK/N＝<b>${f(H.mean)}</b>　分散＝np(1−p)×(N−n)/(N−1)＝${f(H.bvar)}×${f(H.fpc)}＝<b>${f(H.var)}</b></div><div class="mut">(N−n)/(N−1) は戻さないことによる補正。N が n に比べて大きいほど1に近く、二項分布とほぼ同じになる。</div>`;}
+ $("hsum").innerHTML=`<div>P(X＝${H.k})＝${H.K}C${H.k}×${H.N-H.K}C${H.n-H.k}÷${H.N}C${H.n}＝${H.num}÷${H.den}＝<b>${f(H.pk)}</b>　（二項なら ${f(H.binom)}）</div><div>平均 nM/N＝<b>${f(H.mean)}</b>　分散＝np(1−p)×(N−n)/(N−1)＝${f(H.bvar)}×${f(H.fpc)}＝<b>${f(H.var)}</b></div><div class="mut">(N−n)/(N−1) は戻さないことによる補正。N が n に比べて大きいほど1に近く、二項分布とほぼ同じになる。</div>`;}
 LK.register("hyper",{name:"戻さず取り出す",
  init(){["hN","hK","hn","hk"].forEach(id=>LK.stepper($(id),hRender));hRender();},
  apply(s){if(s.N!==undefined)LK.setRange("hN",s.N);$("hK").max=+$("hN").value;$("hn").max=+$("hN").value;if(s.K!==undefined)LK.setRange("hK",s.K);if(s.n!==undefined)LK.setRange("hn",s.n);$("hk").max=Math.min(+$("hn").value,+$("hK").value);if(s.k!==undefined)LK.setRange("hk",s.k);hRender();},
