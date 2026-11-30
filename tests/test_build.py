@@ -216,6 +216,16 @@ class TestForPhone(unittest.TestCase):
         md = "$$\nx_i\n$$\nN_h"
         self.assertEqual(for_phone(md), "$$\nx_i\n$$\nNₕ")
 
+    def test_display_math_split_at_outer_qquad(self):
+        """表示の数式を外側の \\qquad で別々の $$ に分ける（iPhone の Notion は1つの数式を幅で折り返し、式の途中で割れる。2026-11-30 の U15 の実画面）。
+        想定する故障：{ } の中（\\text{…}）の \\qquad まで分ける・\\quad（式の中の間）で分ける・区切りの前の「,」が残る・\\qquad が続くと空の $$ を作る・
+        改行で区切った \\qquad を分けない。見つけ方：出力の文字列を見る。
+        検出の確かめ（2026-11-30）：{ } の深さを見ないと \\text の中まで分けて落ちることを見た"""
+        md = "$$\nP(X=k)=\\frac{1}{k!},\\qquad E(X)=\\lambda\n$$\n\n$$\n\\mu=1\\qquad\\qquad x=2\n$$\n\n$$\na\n\\qquad\nb\n$$"
+        self.assertEqual(for_phone(md), "$$\nP(X=k)=\\frac{1}{k!}\n$$\n\n$$\nE(X)=\\lambda\n$$\n\n$$\n\\mu=1\n$$\n\n$$\nx=2\n$$\n\n$$\na\n$$\n\n$$\nb\n$$")
+        keep = "$$\n\\text{a\\qquad b},\\quad E(X)=np\n$$"
+        self.assertEqual(for_phone(keep), keep)
+
     def test_code_block_becomes_callout(self):
         out = for_phone("前\n\n```txt\n層化：x̄_st＝Σ(N_h/N)\nZ ~ N(0, 1)、P(棄却 | H₀)\n```\n\n後")
         spec = COMP["code_block"]
