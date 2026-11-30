@@ -93,12 +93,50 @@ def for_phone(md: str) -> str:
     """ページ全体をスマホで読める形にする（#489・#492）。表示の数式（$$ の行）の中は変えない。"""
     md = FENCE.sub(code_to_callout, md)
     md = TABLE.sub(wide_table, md)
-    out, in_math = [], False
+    out, in_math, block = [], False, []
     for line in md.split("\n"):
         if line.strip() == "$$":
+            if in_math:
+                out.append(split_display("\n".join(block)))
+                block = []
+            else:
+                out.append(line)
             in_math = not in_math
-        out.append(line if in_math or line.strip() == "$$" else subscripts(line))
+        elif in_math:
+            block.append(line)
+        else:
+            out.append(subscripts(line))
+    if in_math:  # 閉じていない $$ はそのまま
+        out.extend(block)
     return "\n".join(out)
+
+
+def split_display(body: str) -> str:
+    """表示の数式（$$ … $$）の中身を、外側の \\qquad の所で別々の $$ に分けて返す（閉じる $$ まで）。
+    iPhone の Notion は1つの数式を幅で折り返し、2つの式を \\qquad で並べると式の途中（＝の後・分数の前）で割れる（2026-11-30 の U15 の実画面）。
+    { } の中の \\qquad は分けない。区切りの前の「,」は取る。1つだけなら中身はそのまま"""
+    parts, depth, cur, i = [], 0, "", 0
+    while i < len(body):
+        c = body[i]
+        if c == "\\" and body.startswith("\\qquad", i) and depth == 0 and not body[i + 6 : i + 7].isalpha():
+            parts.append(cur)
+            cur = ""
+            i += 6  # len("\\qquad")
+            continue
+        if c == "\\" and i + 1 < len(body):  # \{ \} などは数えない
+            cur += body[i : i + 2]
+            i += 2
+            continue
+        depth += c == "{"
+        depth -= c == "}"
+        cur += c
+        i += 1
+    parts.append(cur)
+    parts = [p.strip().rstrip(",").strip() for p in parts]
+    parts = [p for p in parts if p]
+    if len(parts) <= 1:
+        return body + "\n$$"
+    return "\n$$\n\n$$\n".join(parts) + "\n$$"
 
 
 def mention(page_id: str) -> str:
