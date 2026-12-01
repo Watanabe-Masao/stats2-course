@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-experiment-v1.json",
   "title": "knowledge-net：実験室の拡張（教材が書き出す実験室の定義）",
-  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）",
-  "x-revision": 17,
+  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）・count（件数。ポアソン分布。issue 609）",
+  "x-revision": 18,
   "if": {
     "type": "object",
     "required": [
@@ -47,7 +47,22 @@
         "$ref": "#/$defs/experimentCi"
       },
       "else": {
-        "$ref": "#/$defs/experimentBinom"
+        "if": {
+          "required": [
+            "model"
+          ],
+          "properties": {
+            "model": {
+              "const": "count"
+            }
+          }
+        },
+        "then": {
+          "$ref": "#/$defs/experimentCount"
+        },
+        "else": {
+          "$ref": "#/$defs/experimentBinom"
+        }
       }
     }
   },
@@ -2030,6 +2045,244 @@
               },
               "text": {
                 "$ref": "kn-schema-v2.json#/$defs/text"
+              }
+            }
+          }
+        },
+        "points": {
+          "$ref": "kn-schema-v2.json#/$defs/texts",
+          "description": "ⓘ のシートのポイント"
+        },
+        "catalog": {
+          "$ref": "#/$defs/catalog"
+        }
+      }
+    },
+    "experimentCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "title",
+        "question",
+        "links",
+        "model",
+        "vary",
+        "start",
+        "themes"
+      ],
+      "description": "ポアソン分布の実験室（stats2-course の issue 609。渡辺さん 2026-12-02）：1時間を n 個の区切りに分け、区切りごとに「起きる」を起こして1時間の件数を数える。何時間分もくり返し、件数ごとの時間の数を理論の棒と比べる。λ は問いが決める（テーマは数える語だけ）。予想の答えは書かない（画面が engine の countPmf・countMoments から求める）",
+      "properties": {
+        "id": {
+          "$ref": "kn-schema-v2.json#/$defs/gid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "kn-schema-v2.json#/$defs/text"
+        },
+        "question": {
+          "$ref": "kn-schema-v2.json#/$defs/text",
+          "description": "今回の問い（毎画面の上に出す）"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "つなぐ概念（点）と関係・導出（線）。どちらか1つ以上",
+          "minProperties": 1,
+          "properties": {
+            "concepts": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            },
+            "relations": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            }
+          }
+        },
+        "model": {
+          "const": "count",
+          "description": "理論のモデル：件数（count）"
+        },
+        "vary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "min",
+                "max",
+                "step"
+              ],
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "step": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "description": "区切りの数のつまみの範囲（A-02 の観察）"
+            }
+          }
+        },
+        "start": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "n"
+          ],
+          "properties": {
+            "n": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "区切りの数（ふだん。細かいほどポアソン分布に近い）"
+            }
+          }
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "icon": {
+                "type": "string",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
+              },
+              "unit": {
+                "type": "string",
+                "description": "数える語（件・人）"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              }
+            }
+          }
+        },
+        "counterexamples": {
+          "type": "array",
+          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。schedule：割合が時刻で決まる（1日の時間ごとの平均件数 rates をくり返す）。streak：1件起きると次の区切りも起きやすい（carry。区切りの起きる確率は全体で λ/n のまま）。excite：1件起きると、その後 minutes 分は割合が lo から hi に上がる（近い時間の件数がつながる。同じ瞬間に2件は起きない）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "breaks",
+              "mechanism",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "breaks": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "mechanism": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "schedule",
+                      "streak",
+                      "excite"
+                    ]
+                  },
+                  "rates": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    },
+                    "description": "schedule：1日の時間ごとの平均件数（順にくり返す）"
+                  },
+                  "lam": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "streak：1時間あたりの平均件数"
+                  },
+                  "carry": {
+                    "type": "number",
+                    "minimum": 0,
+                    "exclusiveMaximum": 1,
+                    "description": "streak：続きやすさ（隣の区切りの相関）"
+                  },
+                  "split": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "description": "時間帯で分けて数えるときの「昼」の時間（1日の何時間目か）"
+                  },
+                  "lo": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：ふだんの1時間あたりの割合"
+                  },
+                  "hi": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：1件起きたあとの1時間あたりの割合"
+                  },
+                  "minutes": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：1件起きたあと割合が上がっている分数（1件起きるたびに数え直す）"
+                  }
+                }
+              },
+              "concept": {
+                "$ref": "kn-schema-v2.json#/$defs/gid"
+              },
+              "text": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "unit": {
+                "type": "string",
+                "description": "反例の場面の数える語（件・人）。反例の問いはテーマを切り替えず、この語と story を出す"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "反例の場面の文（予測の段に出す。結果は言わない）"
               }
             }
           }

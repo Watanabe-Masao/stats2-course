@@ -583,7 +583,7 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
                         err.append(f"{eid}: {iid} は開ける問いなので、主概念 {it['concept']} を先に説明のある概念にする")
                     # support：値の表の実験室の「表を変えない問い」（期待値は実際に出る値？。knowledge-net の TableSupportQ。#119）
                     # 中心極限定理の実験室（model: xbar。#609）の問いの形：shape（形）・center（真ん中）・width（1/√n）・cover（±2×標準誤差）・pop（母集団の比較）
-                    ok = (op in CI_FORMS and x.get("model") == "ci") or (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
+                    ok = (op in CI_FORMS and x.get("model") == "ci") or (op in COUNT_FORMS and x.get("model") == "count") or (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
                     if not ok:
                         err.append(f"{eid}: {iid} の open {op} が問い・反例にない")
         vary = x.get("vary") or {}
@@ -633,6 +633,8 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
             err += xbar_errors(eid, x)
         if x.get("model") == "ci":
             err += ci_errors(eid, x)
+        if x.get("model") == "count":
+            err += count_errors(eid, x)
         err += effect_errors(eid, x)   # 反例の言い分（effect）を厳密な計算で確かめる（#118 層3）
         err += question_errors(eid, x)   # 入口の問い：確率の値の答えが目盛りの境目から離れているか（#161）
         for rk in ("reason", "spread_reason"):   # spread_reason：散らばりの考察の式（D-01。型の改訂6）
@@ -679,6 +681,40 @@ def xbar_errors(eid: str, x: dict) -> list[str]:
         m = b.get("mechanism") or {}
         if m.get("kind") != "common" or not (m.get("sd", 0) > 0):
             err.append(f"{eid}: 反例 {b.get('id')}：xbar の反例の仕組みは common（組の全員に同じずれ。sd＞0）")
+    return err
+
+
+COUNT_FORMS = ("mode", "limit", "cap", "mv", "apply")
+
+
+def count_errors(eid: str, x: dict) -> list[str]:
+    """ポアソン分布の実験室（model: count。#609）：区切りの数の範囲、テーマは数える語だけ（λ は問いが決める）、
+    反例の仕組み（schedule：割合が時刻で決まる。区切りどうしは独立のまま／streak：区切りが続きやすい／excite：1件起きると minutes 分は割合が上がる。割合は一定・1件ずつのまま）"""
+    err: list[str] = []
+    n = (x.get("vary") or {}).get("n") or {}
+    if not (n.get("min", 0) >= 1 and n.get("max", 0) >= 3600):
+        err.append(f"{eid}: count の vary.n（区切りの数）は 1 以上から 3600 以上まで（ポアソン分布に近い所まで細かくする）")
+    for t in x.get("themes") or []:
+        if "population" in t or "lam" in t:
+            err.append(f"{eid}: テーマ {t.get('id')}：count のテーマに λ・母集団を書かない（問いが決める。⑦ の監査 2026-12-02）")
+    for b in x.get("counterexamples") or []:
+        m = b.get("mechanism") or {}
+        k = m.get("kind")
+        if k == "schedule":
+            rates = m.get("rates") or []
+            if len(rates) < 2 or len(set(rates)) < 2 or not all(isinstance(r, (int, float)) and r > 0 for r in rates):
+                err.append(f"{eid}: 反例 {b.get('id')}：schedule の rates は正の数を2つ以上、違う値を含めて書く（割合が一定でない）")
+            sp = m.get("split") or []
+            if sp and not all(isinstance(h, int) and 0 <= h < len(rates) for h in sp):
+                err.append(f"{eid}: 反例 {b.get('id')}：split は rates の中の時間（0〜{len(rates) - 1}）")
+        elif k == "streak":
+            if not (isinstance(m.get("carry"), (int, float)) and 0 < m["carry"] < 1) or not (m.get("lam", 0) > 0):
+                err.append(f"{eid}: 反例 {b.get('id')}：streak は lam（＞0）と carry（0〜1）を書く")
+        elif k == "excite":
+            if not (m.get("lo", 0) > 0 and m.get("hi", 0) > m.get("lo", 0) and 0 < m.get("minutes", 0) < 60):
+                err.append(f"{eid}: 反例 {b.get('id')}：excite は lo（＞0）・hi（＞lo）・minutes（0〜60 分）を書く")
+        else:
+            err.append(f"{eid}: 反例 {b.get('id')}：count の反例の仕組みは schedule・streak・excite")
     return err
 
 
