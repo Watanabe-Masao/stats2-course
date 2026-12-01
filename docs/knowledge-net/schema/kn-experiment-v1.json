@@ -2188,7 +2188,7 @@
         },
         "counterexamples": {
           "type": "array",
-          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。schedule：割合が時刻で決まる（1日の時間ごとの平均件数 rates をくり返す）。streak：1件起きると次の区切りも起きやすい（carry。区切りの起きる確率は全体で λ/n のまま）",
+          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。schedule：割合が時刻で決まる（1日の時間ごとの平均件数 rates をくり返す）。streak：1件起きると次の区切りも起きやすい（carry。区切りの起きる確率は全体で λ/n のまま）。excite：1件起きると、その後 minutes 分は割合が lo から hi に上がる（近い時間の件数がつながる。同じ瞬間に2件は起きない）",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -2220,7 +2220,8 @@
                   "kind": {
                     "enum": [
                       "schedule",
-                      "streak"
+                      "streak",
+                      "excite"
                     ]
                   },
                   "rates": {
@@ -2251,6 +2252,21 @@
                       "minimum": 0
                     },
                     "description": "時間帯で分けて数えるときの「昼」の時間（1日の何時間目か）"
+                  },
+                  "lo": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：ふだんの1時間あたりの割合"
+                  },
+                  "hi": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：1件起きたあとの1時間あたりの割合"
+                  },
+                  "minutes": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "excite：1件起きたあと割合が上がっている分数（1件起きるたびに数え直す）"
                   }
                 }
               },

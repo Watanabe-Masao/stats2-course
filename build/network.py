@@ -689,7 +689,7 @@ COUNT_FORMS = ("mode", "limit", "cap", "mv", "apply")
 
 def count_errors(eid: str, x: dict) -> list[str]:
     """ポアソン分布の実験室（model: count。#609）：区切りの数の範囲、テーマは数える語だけ（λ は問いが決める）、
-    反例の仕組み（schedule：割合が時刻で決まる。区切りどうしは独立のまま／streak：続けて来やすい。割合は一定のまま）"""
+    反例の仕組み（schedule：割合が時刻で決まる。区切りどうしは独立のまま／streak：区切りが続きやすい／excite：1件起きると minutes 分は割合が上がる。割合は一定・1件ずつのまま）"""
     err: list[str] = []
     n = (x.get("vary") or {}).get("n") or {}
     if not (n.get("min", 0) >= 1 and n.get("max", 0) >= 3600):
@@ -710,8 +710,11 @@ def count_errors(eid: str, x: dict) -> list[str]:
         elif k == "streak":
             if not (isinstance(m.get("carry"), (int, float)) and 0 < m["carry"] < 1) or not (m.get("lam", 0) > 0):
                 err.append(f"{eid}: 反例 {b.get('id')}：streak は lam（＞0）と carry（0〜1）を書く")
+        elif k == "excite":
+            if not (m.get("lo", 0) > 0 and m.get("hi", 0) > m.get("lo", 0) and 0 < m.get("minutes", 0) < 60):
+                err.append(f"{eid}: 反例 {b.get('id')}：excite は lo（＞0）・hi（＞lo）・minutes（0〜60 分）を書く")
         else:
-            err.append(f"{eid}: 反例 {b.get('id')}：count の反例の仕組みは schedule か streak")
+            err.append(f"{eid}: 反例 {b.get('id')}：count の反例の仕組みは schedule・streak・excite")
     return err
 
 
