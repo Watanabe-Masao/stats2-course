@@ -2275,6 +2275,14 @@
               },
               "text": {
                 "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "unit": {
+                "type": "string",
+                "description": "反例の場面の数える語（件・人）。反例の問いはテーマを切り替えず、この語と story を出す"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "反例の場面の文（予測の段に出す。結果は言わない）"
               }
             }
           }
