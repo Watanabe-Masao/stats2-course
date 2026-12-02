@@ -2116,3 +2116,36 @@ claims:
       version: 21355ed
     external: なし
   version: 1   # 2026-11-26 に立てた（#532 C・決定 A1）
+- id: CLM-59
+  label: ④-59
+  kind: 従う
+  statement:
+    text: X と Y が独立で、それぞれ正規分布に従い（分散は正）、(X, Y) を独立に n 組（n≧3）取るとき、標本相関係数 r は 0 を中心にばらつき、n が大きいほど 0 の近くに集まる。正確には T＝r√(n−2)/√(1−r²) が自由度 n−2 の t 分布 t(n−2) に従う（無相関の検定のもとになる分布）
+  premises:
+    subjects:
+    - TERM-indep
+  conclusion:
+    subjects:
+    - TERM-corr
+    predicates:
+    - TERM-t
+  conditions:
+  - text: X と Y が独立
+    kind: 仮定
+    outside: この主張は保証されない（偽とは限らない）。無相関（共分散が0）でも独立でなければ、r の分布は t から求めたものと違いうる（たとえば Y が X の大きさによってばらつきを変えると、|r| が大きく出やすくなる）。「無相関ならいつでも同じ分布」とは言えない
+  - text: X と Y がそれぞれ正規分布に従う
+    kind: 仮定
+    outside: この主張は保証されない（偽とは限らない）。片方が正規分布なら、独立のもとで同じ分布になる。どちらも正規でないと、n が小さいとき裾の出方が違いうる（n が大きいと近づく）
+  - text: n 組が互いに独立（同じ分布から1組ずつ取る）
+    kind: 仮定
+    outside: この主張は保証されない（偽とは限らない）。時系列のように前後の組がつながっていると、関係がなくても |r| が大きく出やすい（見かけの相関）
+  grounds:
+  - source:
+      title: Fisher, R. A. (1915). Frequency distribution of the values of the correlation coefficient in samples from an indefinitely large population. Biometrika 10(4), 507–521。X を決めた値として見ると、Y が独立な正規分布なら、Y を X に単回帰した傾きの t 統計量がちょうど T になり、t(n−2) に従う（X の値によらないので、X が確率変数でも同じ）。T は r について増える関数なので、P(|r|≧c)＝P(|T|≧c√(n−2)/√(1−c²))。n が大きいと T の分布は N(0,1) に近づき、r の標準偏差はおよそ 1/√(n−1) で小さくなる
+  teaching:
+    conclusion: true
+    proof: 範囲外
+  verification:
+    math: []
+    external: 未照合   # 出典は Fisher (1915)。原論文との照合はまだ
+  version: 1   # 2026-12-02 に立てた（#658。相関・回帰の実験室 C-01。渡辺さん「1つ足しましょう」）
