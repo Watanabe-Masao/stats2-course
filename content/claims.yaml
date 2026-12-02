@@ -2120,10 +2120,7 @@ claims:
   label: ④-59
   kind: 従う
   statement:
-    text: X と Y が独立で、それぞれ正規分布に従い（分散は正）、(X, Y) を独立に n 組（n≧3）取るとき、標本相関係数 r は 0 を中心にばらつき、n が大きいほど 0 の近くに集まる。正確には T＝r√(n−2)/√(1−r²) が自由度 n−2 の t 分布 t(n−2) に従う（無相関の検定のもとになる分布）
-  premises:
-    subjects:
-    - TERM-indep
+    text: X と Y が独立で、それぞれ正規分布に従い（分散は正）、(X, Y) を独立に n 組（n≧3）取るとき、標本相関係数 r について T＝r√(n−2)/√(1−r²) は自由度 n−2 の t 分布 t(n−2) に従う。したがって r は 0 について対称に分布し、分散は 1/(n−1) で、n が大きいほど 0 の近くに集まる
   conclusion:
     subjects:
     - TERM-corr
@@ -2132,20 +2129,31 @@ claims:
   conditions:
   - text: X と Y が独立
     kind: 仮定
-    outside: この主張は保証されない（偽とは限らない）。無相関（共分散が0）でも独立でなければ、r の分布は t から求めたものと違いうる（たとえば Y が X の大きさによってばらつきを変えると、|r| が大きく出やすくなる）。「無相関ならいつでも同じ分布」とは言えない
+    terms:
+    - TERM-indep
+    outside: この主張は保証されない（偽とは限らない）。無相関で、X も Y も正規分布に従っていても、独立でなければ分布は違いうる。たとえば X～N(0,1)、W＝±1（確率は半分ずつ）、Y＝WX のとき、|r| は大きく出やすい（n＝10 で |r|≧0.5 が約39%）。「無相関ならいつでも同じ分布」とは言えない
   - text: X と Y がそれぞれ正規分布に従う
     kind: 仮定
-    outside: この主張は保証されない（偽とは限らない）。片方が正規分布なら、独立のもとで同じ分布になる。どちらも正規でないと、n が小さいとき裾の出方が違いうる（n が大きいと近づく）
+    terms:
+    - TERM-normal
+    outside: この主張は保証されない（偽とは限らない）。片方が正規分布で、もう片方の n 個が全部同じ値になる確率が0なら、独立のもとで同じ分布になる。どちらも正規でないと、n が小さいとき分布がずれうる（分散が有限なら、n が大きいと近づく）
   - text: n 組が互いに独立（同じ分布から1組ずつ取る）
     kind: 仮定
-    outside: この主張は保証されない（偽とは限らない）。時系列のように前後の組がつながっていると、関係がなくても |r| が大きく出やすい（見かけの相関）
+    outside: この主張は保証されない（偽とは限らない）。X も Y も時系列で、前後の値が同じ向きにつながっていると、関係がなくても |r| が大きく出やすい（擬相関とは別の起き方）
   grounds:
   - source:
-      title: Fisher, R. A. (1915). Frequency distribution of the values of the correlation coefficient in samples from an indefinitely large population. Biometrika 10(4), 507–521。X を決めた値として見ると、Y が独立な正規分布なら、Y を X に単回帰した傾きの t 統計量がちょうど T になり、t(n−2) に従う（X の値によらないので、X が確率変数でも同じ）。T は r について増える関数なので、P(|r|≧c)＝P(|T|≧c√(n−2)/√(1−c²))。n が大きいと T の分布は N(0,1) に近づき、r の標準偏差はおよそ 1/√(n−1) で小さくなる
+      title: Fisher, R. A. (1915). Frequency distribution of the values of the correlation coefficient in samples from an indefinitely large population. Biometrika 10(4)
+      locator: 507–521
+  - source:
+      title: X を決めた値として見ると、Y が独立な正規分布なら、Y を X に単回帰した傾きの t 統計量がちょうど T になり、t(n−2) に従う（X の値によらないので、X が確率変数でも同じ）。r² は Be(1/2, (n−2)/2) に従い E(r²)＝1/(n−1)。T は r について増える関数なので、P(|r|≧c)＝P(|T|≧c√(n−2)/√(1−c²))（n＝10・c＝0.5 で 14.1%、n＝30 で 0.49%）
   teaching:
     conclusion: true
     proof: 範囲外
   verification:
-    math: []
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-02'
+      version: 777ffd9
     external: 未照合   # 出典は Fisher (1915)。原論文との照合はまだ
-  version: 1   # 2026-12-02 に立てた（#658。相関・回帰の実験室 C-01。渡辺さん「1つ足しましょう」）
+  version: 1   # 2026-12-02 に立てた（#658。相関・回帰の実験室 C-01。渡辺さん「1つ足しましょう」。④ の監査の指摘で文・条件の外・前提の置き方を直した）
