@@ -1738,8 +1738,16 @@ class TestNetwork(unittest.TestCase):
         need = "conditions.math が空なら"
         self.assertFalse(any(need in e for e in self._validate(c=c)))
         c.terms["TERM-std"]["conditions"]["math"] = []
-        self.assertTrue(any(e.startswith(f"TERM-std: {need}") for e in self._validate(c=c)))
         orig = self.n.load_claims
+        # 標準化を結論の述語にする条件つきの主張（④-67。2026-12-04）があると通るので、それを retired にして、主張のない場合を作る
+        st = lambda x: "TERM-std" in ((x.get("conclusion") or {}).get("predicates") or [])  # noqa: E731
+        self.n.load_claims = lambda: [dict(x, retired=True) if st(x) else x for x in orig()]
+        try:
+            self.assertTrue(any(e.startswith(f"TERM-std: {need}") for e in self._validate(c=c)))
+        finally:
+            self.n.load_claims = orig
+        # ④-67 があれば、標準化の math を空にしても通る（結論の述語にする主張の道）
+        self.assertFalse(any(e.startswith(f"TERM-std: {need}") for e in self._validate(c=c)))
         # 標準正規分布を結論の述語にする主張は ④-2 のほかにも（極限の主張など）あるので、全部を retired にする
         sn = lambda x: "TERM-std-normal" in ((x.get("conclusion") or {}).get("predicates") or [])  # noqa: E731
         self.n.load_claims = lambda: [dict(x, retired=True) if sn(x) else x for x in orig()]
