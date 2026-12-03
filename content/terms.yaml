@@ -1228,6 +1228,11 @@
     - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
     - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 2, integer: true}}
     tree: {op: eq, args: [{sym: s2}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: pow, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: i}]}, {sym: xbar}]}, {num: 2}]}]}, {op: sub, args: [{sym: n}, {num: 1}]}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: n は2以上
@@ -1322,6 +1327,11 @@
     - {symbol: s, meaning: 不偏分散の平方根（この教材の変動係数で使う標準偏差）, key: s, kind: value, domain: {min: 0}}
     - {symbol: x̄, meaning: 平均（正のときだけ）, key: xbar, kind: value, concept: TERM-mean, domain: {min: 0, minOpen: true}}
     tree: {op: eq, args: [{sym: CV}, {op: div, args: [{sym: s}, {sym: xbar}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 平均が正
@@ -5506,6 +5516,11 @@
     - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
     - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 1, integer: true}}
     tree: {op: eq, args: [{sym: xbar}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: fn, name: x, args: [{sym: i}]}]}, {sym: n}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
   conditions:
     math:
     - text: 値が量的（足すことに意味がある）
@@ -6394,6 +6409,11 @@
     - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
     - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 1, integer: true}}
     tree: {op: eq, args: [{sym: v}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: pow, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: i}]}, {sym: xbar}]}, {num: 2}]}]}, {sym: n}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある
@@ -6437,6 +6457,11 @@
     - {symbol: S, meaning: データの標準偏差（n で割る分散の平方根）, key: S, kind: value, concept: TERM-data-sd}
     - {symbol: v, meaning: データの分散（n で割る）, key: v, kind: value, concept: TERM-data-var, domain: {min: 0}}
     tree: {op: eq, args: [{sym: S}, {op: sqrt, args: [{sym: v}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある
