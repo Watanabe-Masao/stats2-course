@@ -2391,7 +2391,7 @@ claims:
     outside: 同じ z でも、それ以上になる確率は等しいとは限らない。たとえば X が N(0, 1)、Y が平均1の指数分布（標準偏差も1）なら、z＝2 以上になる確率は X が約 2.3%、Y が e^(−3)＝約 5.0%
   grounds:
   - source:
-      title: Y と a＋bX は同じ分布なので、μ_Y＝a＋bμ_X・σ_Y＝bσ_X で、(Y−μ_Y)/σ_Y は (X−μ_X)/σ_X と同じ分布に従う
+      title: Y と a＋bX は同じ分布なので、μ_Y＝a＋b·μ_X・σ_Y＝b·σ_X で、(Y−μ_Y)/σ_Y は (X−μ_X)/σ_X と同じ分布に従う
   teaching:
     conclusion: true
     proof: 扱う
