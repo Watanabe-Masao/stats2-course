@@ -2383,7 +2383,7 @@ claims:
     subjects:
     - TERM-std
   conclusion:
-    subjects:
+    predicates:
     - TERM-std
   conditions:
   - text: Y が、X の1次式 a＋bX（b＞0）と同じ分布に従う（2つの分布の形が、位置と目盛りの違いを除いて同じ）
