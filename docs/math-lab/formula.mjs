@@ -211,6 +211,13 @@ function toTex(node, opt = {}) {
 				fn: true
 			};
 			default: {
+				if ((opt.symbols?.find((x) => x.key === name))?.kind === "data" && a.length === 1) {
+					const base = symbolTex(name, opt.symbols);
+					return {
+						t: `${opt.wrap ? opt.wrap(name, base) : base}_{${a[0].t}}`,
+						p: ATOM
+					};
+				}
 				const head = NAMES[name] ?? (name.length > 1 ? `\\mathrm{${name}}` : name);
 				return {
 					t: `${opt.wrap ? opt.wrap(name, head) : head}${wrapParen(list)}`,
