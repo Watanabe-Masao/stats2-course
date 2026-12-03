@@ -2447,6 +2447,13 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 6dc9d92
+    external: なし
   version: 1   # 2026-12-04 に立てた（#680 事象と確率の実験室の前に）
 - id: CLM-70
   label: ④-70
@@ -2473,6 +2480,13 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 6dc9d92
+    external: なし
   version: 1   # 2026-12-04 に立てた（#680。少なくとも1回の問いと、独立を崩す反例〔雨が続きやすい〕が指す）
 - id: CLM-71
   label: ④-71
@@ -2490,6 +2504,13 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 6dc9d92
+    external: なし
   version: 1   # 2026-12-04 に立てた（#680。排反と独立を取り違えない問いが指す）
 - id: CLM-72
   label: ④-72
@@ -2512,4 +2533,11 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 6dc9d92
+    external: なし
   version: 1   # 2026-12-04 に立てた（#680。戻さないと2回目の確率が変わる、という取り違えの問いが指す）
