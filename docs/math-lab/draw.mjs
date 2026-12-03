@@ -91,6 +91,57 @@ function normalDensity(x, mean, sd) {
 	const z = (x - mean) / sd;
 	return Math.exp(-z * z / 2) / (sd * Math.sqrt(2 * Math.PI));
 }
+// packages/engine/src/describe.ts
+const need = (xs, n, what) => {
+	if (xs.length < n) throw new RangeError(`${what}は ${n} 個以上のデータで決まる`);
+	if (xs.some((x) => !Number.isFinite(x))) throw new RangeError("データは有限の数");
+};
+const sorted = (xs) => [...xs].sort((a, b) => a - b);
+/** 並べたデータの中央値（並べてあることを前提にする） */
+const midOfSorted = (s) => {
+	const n = s.length;
+	return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+};
+/** 平均 x̄＝Σx÷n */
+function dataMean(xs) {
+	need(xs, 1, "平均");
+	return xs.reduce((a, x) => a + x, 0) / xs.length;
+}
+/** 中央値：n が奇数なら (n＋1)/2 番目、偶数なら n/2 番目と n/2＋1 番目の平均 */
+function dataMedian(xs) {
+	need(xs, 1, "中央値");
+	return midOfSorted(sorted(xs));
+}
+/** 四分位数（教材の決め方：半分ずつの中央値）。n≧2 */
+function dataQuartiles(xs) {
+	need(xs, 2, "四分位数");
+	const s = sorted(xs), n = s.length, h = Math.floor(n / 2);
+	return {
+		q1: midOfSorted(s.slice(0, h)),
+		q2: midOfSorted(s),
+		q3: midOfSorted(s.slice(n - h))
+	};
+}
+function fiveNum(xs) {
+	const { q1, q2, q3 } = dataQuartiles(xs);
+	const s = sorted(xs);
+	const iqr = q3 - q1, lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr;
+	const inside = s.filter((x) => x >= lo && x <= hi);
+	return {
+		min: s[0],
+		max: s[s.length - 1],
+		q1,
+		q2,
+		q3,
+		iqr,
+		lo,
+		hi,
+		wlo: inside[0],
+		whi: inside[inside.length - 1],
+		out: s.filter((x) => x < lo || x > hi),
+		mean: dataMean(xs)
+	};
+}
 // packages/engine/src/dists.ts
 /** ln Γ(x)（x＞0。Lanczos の近似） */
 function lnGamma(x) {
@@ -904,32 +955,8 @@ function drawLine(sp, theme = "file") {
 	return c.done(y + 6, `折れ線（${labels.join("・")}）`);
 }
 // packages/ui/src/draw/data.ts
-const median = (s) => {
-	const n = s.length;
-	return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
-};
-/** 5つの数と柵（Q₁−1.5×IQR・Q₃＋1.5×IQR）。ひげは柵の内の最小・最大まで */
-function five(values) {
-	const s = [...values].sort((a, b) => a - b);
-	const n = s.length, h = Math.floor(n / 2);
-	const q1 = median(s.slice(0, h)), q2 = median(s), q3 = median(s.slice(n - h));
-	const iqr = q3 - q1, lo = q1 - 1.5 * iqr, hi = q3 + 1.5 * iqr;
-	const inside = s.filter((x) => x >= lo && x <= hi);
-	return {
-		min: s[0],
-		max: s[n - 1],
-		q1,
-		q2,
-		q3,
-		iqr,
-		lo,
-		hi,
-		wlo: inside[0],
-		whi: inside[inside.length - 1],
-		out: s.filter((x) => x < lo || x > hi),
-		mean: s.reduce((a, b) => a + b, 0) / n
-	};
-}
+/** 5つの数と柵（engine の fiveNum。教材と同じ求め方：半分ずつの中央値。stats2-course の issue 673 で engine へ寄せた） */
+const five = fiveNum;
 function box(c, F, y, X, color, o) {
 	if (o.label) c.text(8, y - 22, o.label, 12.5, "ink", "start", "bold");
 	if (o.fence) for (const v of [F.lo, F.hi]) c.line(X(v), y - 16, X(v), y + 16, "bad", 1.2, "3 3");
@@ -1054,8 +1081,8 @@ function drawCenters(sp, theme = "file") {
 	const d = [...sp.data].sort((a, b) => a - b), n = d.length;
 	const lo = sp.lo ?? d[0], hi = sp.hi ?? d[n - 1];
 	const X = (v) => 24 + (v - lo) / (hi - lo) * 312;
-	const mean = d.reduce((a, b) => a + b, 0) / n;
-	const med = (d[Math.floor((n - 1) / 2)] + d[Math.floor(n / 2)]) / 2;
+	const mean = dataMean(d);
+	const med = dataMedian(d);
 	const cnt = /* @__PURE__ */ new Map();
 	for (const v of d) cnt.set(v, (cnt.get(v) ?? 0) + 1);
 	const top = Math.max(...cnt.values());
