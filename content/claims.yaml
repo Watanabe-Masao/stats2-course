@@ -2427,3 +2427,89 @@ claims:
       version: 250a569
     external: なし
   version: 1   # 2026-12-04 に立てた（#673。U08 の S5「飛び抜けた値の z は、いくらでも大きくなるか」と D-01「4日が同じ 10 個。残り1日を 100 個にすると、その日の z は？」の数学の側。z の目安「2を超えると珍しい」は n が小さいと届かない）
+- id: CLM-69
+  label: ④-69
+  kind: 等しい
+  statement:
+    text: 標本空間 Ω が有限で、どの根元事象も同じ確率で起きる（同様に確からしい）とき、どの事象 A についても P(A)＝|A|÷|Ω|（A に入る根元事象の数÷根元事象の全部の数）
+  conclusion:
+    subjects:
+    - TERM-sample-space
+    predicates:
+    - TERM-prob
+  conditions:
+  - text: どの根元事象も同じ確率で起きる（同様に確からしい）
+    kind: 仮定
+    outside: 数の比は確率になるとは限らない。たとえば2つのさいころの和を 2〜12 の11通りとみて数えると P(和＝12)＝1/11 としてしまうが、和は同じ確率では出ない（目の組 36 通りが同様に確からしく、P(和＝12)＝1/36）
+  grounds:
+  - source:
+      title: 根元事象の確率を q とすると、全部で |Ω|q＝1（確率の公理）なので q＝1/|Ω|。A は |A| 個の互いに排反な根元事象の和なので、P(A)＝|A|q
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#680 事象と確率の実験室の前に）
+- id: CLM-70
+  label: ④-70
+  kind: 等しい
+  statement:
+    text: ある事象が起きる確率が p（0≦p≦1）の試行を n 回（n≧1）くり返すとき、各回で起きるかどうかが互いに独立で、どの回も起きる確率が同じ p なら、n 回のうち少なくとも1回起きる確率は 1−(1−p)ⁿ
+  conclusion:
+    subjects:
+    - TERM-complement
+    predicates:
+    - TERM-prob
+  conditions:
+  - text: 各回で起きるかどうかが互いに独立（どの組み合わせの回でも、同時に起きる確率が各回の確率の積になる）
+    kind: 仮定
+    terms:
+    - TERM-indep
+    outside: 少なくとも1回の確率は 1−(1−p)ⁿ とは限らない。たとえば雨の日が続きやすい（どの日も雨の確率は 0.3 のまま、前の日が雨なら 0.6）と、4日のうち少なくとも1日雨の確率は約 0.60 で、独立とした 1−0.7⁴≒0.76 より小さい
+  - text: どの回も起きる確率が同じ p
+    kind: 仮定
+    outside: 回ごとの確率が pᵢ で違うときは、独立なら 1−(1−p₁)(1−p₂)…(1−pₙ) になる
+  grounds:
+  - source:
+      title: 「少なくとも1回起きる」の余事象は「n 回とも起きない」。各回が（どの組み合わせでも）独立なら、起きない側の事象どうしも独立になり（P(Aᶜ∩B)＝P(B)−P(A∩B)＝P(B)(1−P(A)) をくり返す）、n 回とも起きない確率は各回の起きない確率 1−p の積 (1−p)ⁿ。余事象の確率は確率の公理から 1 から引く（P(Aᶜ)＝1−P(A)）。p＞0 なら、初めて起きるまでの回数 X（幾何分布）で X≦n となる確率と同じ式
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#680。少なくとも1回の問いと、独立を崩す反例〔雨が続きやすい〕が指す）
+- id: CLM-71
+  label: ④-71
+  kind: ならば
+  statement:
+    text: 同じ確率 P のもとの2つの事象 A・B が P(A)＞0 かつ P(B)＞0 で、互いに排反（A∩B＝∅）なら、A と B は独立ではない（P(A∩B)＝0 だが P(A)P(B)＞0）
+  conclusion:
+    subjects:
+    - TERM-exclusive
+    predicates:
+    - TERM-indep
+  grounds:
+  - source:
+      title: 排反なので P(A∩B)＝0。P(A)＞0 と P(B)＞0 から P(A)P(B)＞0。独立の定義 P(A∩B)＝P(A)P(B) が成り立たない
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#680。排反と独立を取り違えない問いが指す）
+- id: CLM-72
+  label: ④-72
+  kind: 等しい
+  statement:
+    text: 赤玉 r 個・青玉 b 個（r≧0、b≧0、r＋b≧1）の入った袋から、1個ずつ戻さずに取り出し、毎回、残っている玉のどれも同じ確率で取り出すとき、k 回目（1≦k≦r＋b）に取り出す玉が赤である確率は、k によらず r÷(r＋b)
+  conclusion:
+    predicates:
+    - TERM-prob
+  conditions:
+  - text: 毎回、残っている玉のどれも同じ確率で取り出す
+    kind: 仮定
+    outside: k 回目が赤の確率は r÷(r＋b) とは限らない。たとえば赤玉が上に集まっていて先に取りやすいと、1回目は赤が出やすく、そのぶん後のどこかの回で出にくくなる（全部の回の赤の確率を足すと、取り方によらず r）
+  grounds:
+  - claim: CLM-33
+  - claim: CLM-69
+  - source:
+      title: 毎回、残りから同じ確率で取るので、条件付き確率をつなぐと（乗法定理）、取り出す順番（r＋b 個の玉の並べ方）はどれも同じ確率 1÷(r＋b)! になる。k 回目の位置に来る玉は、どの玉も同じ確率 1÷(r＋b) なので、赤である確率は r÷(r＋b)
+      uses: [CLM-33, CLM-69]
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#680。戻さないと2回目の確率が変わる、という取り違えの問いが指す）
