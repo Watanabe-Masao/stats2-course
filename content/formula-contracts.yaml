@@ -265,3 +265,25 @@ contracts:
   conditions:
   - text: a ≦ b
     tree: {"op": "le", "args": [{"sym": "a"}, {"sym": "b"}]}
+- formula: F-mean-def
+  kinds: [定義]
+  properties: [線形, 単位の整合]
+  representative: true
+  review: [Σ の範囲が 1〜n で、n で割ること（度数分布表の平均・重み付きの平均とは別の式）]
+- formula: F-data-var-def
+  kinds: [定義]
+  properties: [非負, 不変, 単位の整合]
+  review: [n で割ること（不偏分散 F-unbvar-def と取り違えない）]
+- formula: F-unbvar-def
+  kinds: [定義]
+  properties: [非負, 不変, 単位の整合, 条件しだい]
+  representative: true
+  review: [n−1 で割ること（n≧2）, 偏差を標本平均 x̄ から測ること（μ からではない）]
+- formula: F-data-sd-def
+  kinds: [定義]
+  properties: [非負, 単位の整合]
+- formula: F-cv-def
+  kinds: [定義]
+  properties: [非負, 不変, 単位の整合, 条件しだい]
+  note: 不変は全部を正の数で掛けるときだけ（同じ数を足すと変わる）。F-data-var-def・F-unbvar-def の不変（同じ数を足しても変わらない）とは向きが違う
+  review: [s が不偏分散の平方根であること（教材の決め方。TERM-cv）, x̄＞0 のときだけ]

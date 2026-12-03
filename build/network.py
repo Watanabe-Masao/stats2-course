@@ -832,7 +832,7 @@ def heading(t: dict) -> bool:
 
 
 HEADING_OWN = ("definition", "short", "basis", "basis_formula", "formulas", "conditions", "principle", "example", "counterexample",
-               "misconceptions", "workspace", "table_workspace", "curve_workspace", "labs", "figures", "claims")
+               "misconceptions", "workspace", "table_workspace", "curve_workspace", "data_workspace", "labs", "figures", "claims")
 
 
 def heading_errors(c: "Course") -> list[str]:
@@ -1478,6 +1478,33 @@ def validate_network(c: Course) -> list[str]:
                 err.append(f"{tid}: workspace の mean {ws.get('mean')} が木のある式を指していない")
             if "linear" in ws and not (isinstance(ws["linear"], int) and ws["linear"] < len(fs) and (fs[ws["linear"]].get("tree") or fs[ws["linear"]].get("ref"))):
                 err.append(f"{tid}: workspace の linear {ws.get('linear')} が木のある式を指していない（変換の欄の E(aX＋b)。#156）")
+        # データの作業台（パターン4。#673）：主役の式にデータの記号（kind: data）か、データから決まる値の記号があること・場面の値と範囲
+        dw = t.get("data_workspace")
+        if dw:
+            fs = t.get("formulas", [])
+            main = fs[dw["formula"]] if isinstance(dw.get("formula"), int) and dw["formula"] < len(fs) else None
+            if not main or not main.get("tree"):
+                err.append(f"{tid}: data_workspace の formula {dw.get('formula')} が木のある式を指していない")
+            else:
+                data_keys = {"n", "xbar", "v", "S", "s2", "s", "CV", "x", "i"}  # 画面がデータから値を入れる記号（Workspace.tsx の dataVals と x(i)）
+                unknown = [x.get("key") for x in main.get("symbols", []) if x.get("key") not in data_keys]
+                if unknown:
+                    err.append(f"{tid}: data_workspace の主役の式に、画面がデータから値を入れられない記号がある：{'・'.join(unknown)}")
+                nmin = next((x.get("domain", {}).get("min") for x in main.get("symbols", []) if x.get("key") == "n"), 1) or 1
+            dw_ids: list = []
+            for ds in dw.get("sets") or []:
+                vs = ds.get("values") or []
+                if ds.get("id") in dw_ids:
+                    err.append(f"{tid}: data_workspace の場面 {ds.get('id')} が2つある")
+                dw_ids.append(ds.get("id"))
+                if not (ds.get("lo", 0) < ds.get("hi", 0)):
+                    err.append(f"{tid}: data_workspace の場面 {ds.get('id')} は lo＜hi")
+                elif any(not (ds["lo"] <= v <= ds["hi"]) for v in vs):
+                    err.append(f"{tid}: data_workspace の場面 {ds.get('id')} の値が lo〜hi の外にある")
+                if main and main.get("tree") and len(vs) < nmin:
+                    err.append(f"{tid}: data_workspace の場面 {ds.get('id')} の値は {nmin} 個以上（主役の式の n の下限）")
+            if not dw.get("sets"):
+                err.append(f"{tid}: data_workspace に場面（sets）がない")
         # 連続の分布の作業台（パターン3。#608）：主役の式・分布・母数の記号・区間の両端の記号・向き・開いたときの値
         cw = t.get("curve_workspace")
         if cw:
@@ -1778,7 +1805,7 @@ def _assemble(c: Course, target: dict) -> dict:
         if base and term_icons.svg(tid):   # 語の印（build/term_icons.py が原本。公開サイトの icons/ に書く。#220）
             e["icon"] = f"{base.rstrip('/')}/icons/{tid}.svg"
         if filled(t):
-            for k in ("definition", "principle", "formulas", "conditions", "example", "counterexample", "misconceptions", "workspace", "table_workspace", "curve_workspace", "gist", "question", "chart"):
+            for k in ("definition", "principle", "formulas", "conditions", "example", "counterexample", "misconceptions", "workspace", "table_workspace", "curve_workspace", "data_workspace", "gist", "question", "chart"):
                 if t.get(k):
                     e[k] = t[k]
             if t.get("table_workspace"):

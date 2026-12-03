@@ -1440,6 +1440,68 @@
             "$ref": "#/$defs/text",
             "description": "分類（分布・統計量・手法・性質など。教材が決める言葉）"
           },
+          "data_workspace": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "formula",
+              "sets"
+            ],
+            "description": "データの作業台（パターン4。stats2-course の issue 673）：データの値（札とつまみ・点を横に引く）を変えると、主役の式（x̄＝(1/n)Σxᵢ など）の値・計算の段・点の図と箱ひげ図が一緒に動く。formula：主役の式の番号、sets：最初に選べるデータ（場面）",
+            "properties": {
+              "formula": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sets": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "name",
+                    "values",
+                    "lo",
+                    "hi"
+                  ],
+                  "description": "データの場面：id・名前・単位・値（1〜20 個）・値のつまみの範囲 lo〜hi と刻み step（既定 1）",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9-]+$"
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "unit": {
+                      "type": "string"
+                    },
+                    "values": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 20,
+                      "items": {
+                        "type": "number"
+                      }
+                    },
+                    "lo": {
+                      "type": "number"
+                    },
+                    "hi": {
+                      "type": "number"
+                    },
+                    "step": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          },
           "curve_workspace": {
         "type": "object",
         "additionalProperties": false,
@@ -3356,5 +3418,5 @@
     }
   },
   "$comment": "v2（2026-11-08、#263）。v1 から作った。設計：stats2-course docs/schema-v2-design.md",
-  "x-revision": 19
+  "x-revision": 20
 }

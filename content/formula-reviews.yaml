@@ -479,3 +479,33 @@ reviews:
   by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
   date: '2026-12-02'
   fingerprint: 93a627a67c6b4859
+- formula: F-mean-def
+  points:
+  - Σ の範囲が 1〜n で、n で割ること（度数分布表の平均・重み付きの平均とは別の式）
+  judgement: Σ は i＝1〜n、割る数は n。度数・重みの記号はなく、度数分布表の平均・重み付きの平均とは別の式。定義（TERM-mean）と一致（#673）
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-04'
+  fingerprint: e26b9cf81e55d2b2
+- formula: F-data-var-def
+  points:
+  - n で割ること（不偏分散 F-unbvar-def と取り違えない）
+  judgement: 割る数は n（n≧1）。n−1 ではなく、不偏分散（F-unbvar-def）と取り違えていない。定義（TERM-data-var）と一致（#673）
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-04'
+  fingerprint: 021fee6b849877b3
+- formula: F-unbvar-def
+  points:
+  - n−1 で割ること（n≧2）
+  - 偏差を標本平均 x̄ から測ること（μ からではない）
+  judgement: 割る数は n−1、n の範囲は2以上の整数で、n＝1 で 0 で割る場合は記号の範囲の外として止まる。偏差は標本の平均 x̄（TERM-mean）から測り、記号の表に μ はない（x̄ の意味を「標本の平均（μ ではない）」にした）（#673）
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-04'
+  fingerprint: 0b38e59d3f2e3214
+- formula: F-cv-def
+  points:
+  - s が不偏分散の平方根であること（教材の決め方。TERM-cv）
+  - x̄＞0 のときだけ
+  judgement: s は意味の文で不偏分散の平方根と決めている（木から TERM-unbvar へはたどれず、文での保証）。x̄ の範囲を 0 を含まない下限0 にして、0 以下を止めている。n≧2 は概念の conditions.math にある。定義（TERM-cv）と一致。契約の「不変」は正の倍率についてと note に書いた（#673）
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-04'
+  fingerprint: c2e2cf5cbfcbb7bc

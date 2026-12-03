@@ -1218,6 +1218,21 @@
   definition: 偏差の2乗の和を n−1 で割った分散 s²（n≧2）。母分散 σ² を推し量るのに使い、独立に同じ分布から取るなら、その期待値はちょうど σ² になる。
   version: 1
   principle: 偏差を、母平均 μ ではなく標本平均 x̄ から測ると、x̄ は標本そのものの真ん中なので、偏差の2乗の和は μ から測るより大きくはならない。独立に同じ分布から取るとき、その不足は平均して σ² 1つ分（偏差の2乗の和の期待値は (n−1)σ²）なので、n−1 で割るとちょうど補える。n で割った分散は、平均して σ² の (n−1)/n 倍に小さく出る。
+  formulas:
+  - id: F-unbvar-def
+    label: 不偏分散の定義（n−1 で割る）
+    symbols:
+    - {symbol: s², meaning: 不偏分散（偏差平方和を n−1 で割る）, key: s2, kind: value, concept: TERM-unbvar}
+    - {symbol: x̄, meaning: 標本の平均（μ ではない）, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: x, meaning: データの値（i 番目を xᵢ と書く）, key: x, kind: data}
+    - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
+    - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 2, integer: true}}
+    tree: {op: eq, args: [{sym: s2}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: pow, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: i}]}, {sym: xbar}]}, {num: 2}]}]}, {op: sub, args: [{sym: n}, {num: 1}]}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: n は2以上
@@ -1304,6 +1319,19 @@
   definition: 標準偏差を平均で割った値。平均の大きさが違うデータどうしのばらつきを、単位のない数で比べる。この教材では、標準偏差に不偏分散の平方根 s を使い、CV＝s÷x̄ とする。
   version: 1
   principle: 平均の大きい量ほど標準偏差も大きくなりやすいので、標準偏差を平均で割って「平均の何割ほどばらつくか」にそろえる。単位が消えるので、個数と金額のように単位の違うものも比べられる。全部を b 倍（b＞0）しても変わらないが、全部に同じ数を足すと平均だけが動くので変わる。
+  formulas:
+  - id: F-cv-def
+    label: 変動係数の定義
+    symbols:
+    - {symbol: CV, meaning: 変動係数, key: CV, kind: value, concept: TERM-cv}
+    - {symbol: s, meaning: 不偏分散の平方根（この教材の変動係数で使う標準偏差）, key: s, kind: value, domain: {min: 0}}
+    - {symbol: x̄, meaning: 平均（正のときだけ）, key: xbar, kind: value, concept: TERM-mean, domain: {min: 0, minOpen: true}}
+    tree: {op: eq, args: [{sym: CV}, {op: div, args: [{sym: s}, {sym: xbar}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 平均が正
@@ -5479,6 +5507,20 @@
   version: 1
   chart: {kind: centers, data: [10, 10, 10, 30], lo: 0, hi: 40, ticks: [0, 10, 20, 30, 40], axis_label: 売上（万円）, note: 4日に同じだけ配り直すと 60÷4＝15。平均15は、3日の10と30の間に来る。中央値と最頻値は10。}   # 概要の図（#577 D3a）
   principle: どの値も同じ重さで効くので、平均に個数を掛けると合計に戻る（売上の見込み・1人あたりの量）。平均からの差（偏差）を全部足すと必ず0になり、平均は値の重心の位置にくる。その代わり、1つの大きな値もそのまま効くので、右に裾の長いデータでは、多くの値より大きい側に寄ることが多い（いつもではない）。
+  formulas:
+  - id: F-mean-def
+    label: 平均の定義
+    symbols:
+    - {symbol: x̄, meaning: 平均, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: x, meaning: データの値（i 番目を xᵢ と書く）, key: x, kind: data}
+    - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
+    - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 1, integer: true}}
+    tree: {op: eq, args: [{sym: xbar}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: fn, name: x, args: [{sym: i}]}]}, {sym: n}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
   conditions:
     math:
     - text: 値が量的（足すことに意味がある）
@@ -6357,6 +6399,21 @@
   definition: 量的なデータの偏差の2乗の平均。偏差平方和を個数 n で割った値で、手元のデータそのもののばらつきを表す。
   version: 1
   principle: 偏差はそのまま足すと必ず0になるので、2乗して符号を消してから平均する。2乗するので平均から遠い値ほど大きく効き、単位は元の単位の2乗（個²）になる。全部の値に同じ数を足しても変わらず、全部を b 倍すると b² 倍になる。n で割るこの分散は手元のデータの記述に使い、母集団の分散を標本から推し量るときは、n−1 で割る不偏分散を使う。
+  formulas:
+  - id: F-data-var-def
+    label: データの分散の定義（n で割る）
+    symbols:
+    - {symbol: v, meaning: データの分散（偏差平方和を n で割る）, key: v, kind: value, concept: TERM-data-var}
+    - {symbol: x̄, meaning: 平均, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: x, meaning: データの値（i 番目を xᵢ と書く）, key: x, kind: data}
+    - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
+    - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 1, integer: true}}
+    tree: {op: eq, args: [{sym: v}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: pow, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: i}]}, {sym: xbar}]}, {num: 2}]}]}, {sym: n}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある
@@ -6393,6 +6450,18 @@
   - {id: LAB-z, preset: s1-sigma, purpose: 標準偏差が広がると、同じ値の z得点がどう変わるかを見る}
   version: 1
   principle: 分散の単位（個²）を平方根で元に戻すので、「平均からおよそこのくらい離れる」を同じ単位で言える。全部の値を b 倍すると |b| 倍になり、同じ数を足しても変わらない。2乗してから平均するので、平均から遠い値ほど大きく効く。
+  formulas:
+  - id: F-data-sd-def
+    label: データの標準偏差の定義
+    symbols:
+    - {symbol: S, meaning: データの標準偏差（n で割る分散の平方根）, key: S, kind: value, concept: TERM-data-sd}
+    - {symbol: v, meaning: データの分散（n で割る）, key: v, kind: value, concept: TERM-data-var, domain: {min: 0}}
+    tree: {op: eq, args: [{sym: S}, {op: sqrt, args: [{sym: v}]}]}
+  data_workspace:   # データの作業台（パターン4。#673）
+    formula: 0
+    sets:
+    - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある
