@@ -1223,7 +1223,7 @@
     label: 不偏分散の定義（n−1 で割る）
     symbols:
     - {symbol: s², meaning: 不偏分散（偏差平方和を n−1 で割る）, key: s2, kind: value, concept: TERM-unbvar}
-    - {symbol: x̄, meaning: 平均, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: x̄, meaning: 標本の平均（μ ではない）, key: xbar, kind: value, concept: TERM-mean}
     - {symbol: x, meaning: データの値（i 番目を xᵢ と書く）, key: x, kind: data}
     - {symbol: i, meaning: 何番目の値か, key: i, kind: index}
     - {symbol: n, meaning: データの個数, key: n, kind: value, domain: {min: 2, integer: true}}

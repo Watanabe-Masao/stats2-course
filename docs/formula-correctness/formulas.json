@@ -830,6 +830,124 @@
   }
  },
  {
+  "concept": "TERM-unbvar",
+  "index": 0,
+  "id": "F-unbvar-def",
+  "label": "不偏分散の定義（n−1 で割る）",
+  "tex": "s²=\\dfrac{\\sum_{i=1}^{n}(x_{i}-x̄)^{2}}{n-1}",
+  "symbols": [
+   {
+    "symbol": "s²",
+    "meaning": "不偏分散（偏差平方和を n−1 で割る）",
+    "key": "s2",
+    "kind": "value",
+    "concept": "TERM-unbvar"
+   },
+   {
+    "symbol": "x̄",
+    "meaning": "標本の平均（μ ではない）",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "x",
+    "meaning": "データの値（i 番目を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "i",
+    "meaning": "何番目の値か",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "n",
+    "meaning": "データの個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 2,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "s2"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "sym": "n"
+       },
+       "args": [
+        {
+         "op": "pow",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "sym": "i"
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          },
+          {
+           "num": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "sub",
+       "args": [
+        {
+         "sym": "n"
+        },
+        {
+         "num": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "不変",
+    "単位の整合",
+    "条件しだい"
+   ],
+   "representative": true
+  }
+ },
+ {
   "concept": "TERM-sd",
   "index": 0,
   "id": "F-sd-def",
@@ -888,6 +1006,72 @@
    "properties": [
     "非負",
     "単位の整合"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-cv",
+  "index": 0,
+  "id": "F-cv-def",
+  "label": "変動係数の定義",
+  "tex": "CV=\\dfrac{s}{x̄}",
+  "symbols": [
+   {
+    "symbol": "CV",
+    "meaning": "変動係数",
+    "key": "CV",
+    "kind": "value",
+    "concept": "TERM-cv"
+   },
+   {
+    "symbol": "s",
+    "meaning": "不偏分散の平方根（この教材の変動係数で使う標準偏差）",
+    "key": "s",
+    "kind": "value",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "x̄",
+    "meaning": "平均（正のときだけ）",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "CV"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "sym": "s"
+      },
+      {
+       "sym": "xbar"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "不変",
+    "単位の整合",
+    "条件しだい"
    ]
   }
  },
@@ -5477,6 +5661,91 @@
   }
  },
  {
+  "concept": "TERM-mean",
+  "index": 0,
+  "id": "F-mean-def",
+  "label": "平均の定義",
+  "tex": "x̄=\\dfrac{\\sum_{i=1}^{n}x_{i}}{n}",
+  "symbols": [
+   {
+    "symbol": "x̄",
+    "meaning": "平均",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "x",
+    "meaning": "データの値（i 番目を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "i",
+    "meaning": "何番目の値か",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "n",
+    "meaning": "データの個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "xbar"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "sym": "n"
+       },
+       "args": [
+        {
+         "op": "fn",
+         "name": "x",
+         "args": [
+          {
+           "sym": "i"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sym": "n"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "線形",
+    "単位の整合"
+   ],
+   "representative": true
+  }
+ },
+ {
   "concept": "TERM-prob",
   "index": 0,
   "id": "F-complement",
@@ -6543,6 +6812,165 @@
       ]
      }
     }
+   ]
+  }
+ },
+ {
+  "concept": "TERM-data-var",
+  "index": 0,
+  "id": "F-data-var-def",
+  "label": "データの分散の定義（n で割る）",
+  "tex": "v=\\dfrac{\\sum_{i=1}^{n}(x_{i}-x̄)^{2}}{n}",
+  "symbols": [
+   {
+    "symbol": "v",
+    "meaning": "データの分散（偏差平方和を n で割る）",
+    "key": "v",
+    "kind": "value",
+    "concept": "TERM-data-var"
+   },
+   {
+    "symbol": "x̄",
+    "meaning": "平均",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "x",
+    "meaning": "データの値（i 番目を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "i",
+    "meaning": "何番目の値か",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "n",
+    "meaning": "データの個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "v"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "sym": "n"
+       },
+       "args": [
+        {
+         "op": "pow",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "sym": "i"
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          },
+          {
+           "num": 2
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sym": "n"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "不変",
+    "単位の整合"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-data-sd",
+  "index": 0,
+  "id": "F-data-sd-def",
+  "label": "データの標準偏差の定義",
+  "tex": "S=\\sqrt{v}",
+  "symbols": [
+   {
+    "symbol": "S",
+    "meaning": "データの標準偏差（n で割る分散の平方根）",
+    "key": "S",
+    "kind": "value",
+    "concept": "TERM-data-sd"
+   },
+   {
+    "symbol": "v",
+    "meaning": "データの分散（n で割る）",
+    "key": "v",
+    "kind": "value",
+    "concept": "TERM-data-var",
+    "domain": {
+     "min": 0
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "S"
+    },
+    {
+     "op": "sqrt",
+     "args": [
+      {
+       "sym": "v"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "単位の整合"
    ]
   }
  }
