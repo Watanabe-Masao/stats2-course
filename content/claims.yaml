@@ -2219,3 +2219,155 @@ claims:
       version: 353b620
     external: なし
   version: 1   # 2026-12-02 に立てた（#609 仮説検定の実験室 A-01・E-01。⑦ の監査：独立を1行に分けて、反例が崩す条件を指せるようにする。④ の監査の指摘で、独立の行の外を共通のずれの場合に限り、z_{α/2}・μ₀ の決め方・σ の行を直した。σ が分かっている平均の信頼区間〔④-57〕と同じ事象の裏返しだが、条件の行を分けるため別に立てる）
+- id: CLM-61
+  label: ④-61
+  kind: 等しい
+  statement:
+    text: n 個（n≧1）の量的なデータ x₁, …, xₙ の平均を x̄ とすると、どの実数 c についても Σ(xᵢ−c)²＝Σ(xᵢ−x̄)²＋n(x̄−c)² が成り立つ。したがって、ずれの2乗の和 Σ(xᵢ−c)² を最小にする c は x̄ ただ1つ（平均は、ずれの2乗の和を最小にする値）
+  conclusion:
+    subjects:
+    - TERM-mean
+    predicates:
+    - TERM-dev
+  grounds:
+  - source:
+      title: xᵢ−c＝(xᵢ−x̄)＋(x̄−c) を2乗して足すと、交差の項 2(x̄−c)Σ(xᵢ−x̄) は Σ(xᵢ−x̄)＝0 で消える。残る n(x̄−c)² は c＝x̄ のときだけ0
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673 データ構造と指標の実験室の前に、データの記述の性質を主張にする。B-01 偏差の2乗）
+- id: CLM-62
+  label: ④-62
+  kind: ならば
+  statement:
+    text: n 個（n≧1）の量的なデータ x₁, …, xₙ について、ずれの絶対値の和 Σ|xᵢ−c| を最小にする c は、n が奇数なら中央値ただ1つ、n が偶数なら小さい順に n/2 番目と n/2＋1 番目の値の間（両端を含む）のすべてで、中央値（その2つの平均）はそのうちの1つ（中央値は、ずれの絶対値の和を最小にする値の1つ）
+  conclusion:
+    subjects:
+    - TERM-median
+    predicates:
+    - TERM-dev
+  grounds:
+  - source:
+      title: Σ|xᵢ−c| は c について折れ線で、データの値のない所での傾きは（c より小さい値の個数）−（c より大きい値の個数）。傾きが負から正に変わる所（小さい値と大きい値の個数が等しくなる所）で最小になり、n が偶数なら真ん中の2つの値の間で傾きが0になる
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。平均〔④-61〕と並べて、何を最小にする値かの違いを指す）
+- id: CLM-63
+  label: ④-63
+  kind: 等しい
+  statement:
+    text: n 個（n≧2）の量的なデータ xᵢ を、定数 a・b で yᵢ＝a·xᵢ＋b に直すと、平均は ȳ＝a·x̄＋b、偏差平方和・データの分散・不偏分散は a² 倍、データの標準偏差・s・範囲・四分位範囲は |a| 倍になる。中央値は a·（x の中央値）＋b になる。a＞0 なら第1・第3四分位数も同じ式で移り、a＜0 なら y の第1四分位数は a·Q₃＋b、第3四分位数は a·Q₁＋b になる（四分位数は、この教材の決め方〔半分ずつの中央値〕で）。x のデータの標準偏差が0でなく a≠0 なら、標準化した値（z）は a＞0 で変わらず、a＜0 で符号だけが変わる
+  premises:
+    subjects:
+    - TERM-mean
+    - TERM-data-var
+  conclusion:
+    subjects:
+    - TERM-data-std
+    predicates:
+    - TERM-data-sd
+    - TERM-quartile
+  conditions:
+  - text: z について言うときは、a≠0 で、x のデータの標準偏差が0 でない
+    kind: 仮定
+    outside: a＝0 か、x の値が全部同じなら、y の標準偏差が0 になり、z は割り算ができず決まらない（平均・分散・中央値の式は、そのまま成り立つ）
+  grounds:
+  - source:
+      title: yᵢ−ȳ＝a(xᵢ−x̄) なので、偏差の2乗は a² 倍、その平方根は |a| 倍。a＞0 なら小さい順の並びが変わらず、a＜0 なら逆になるので、順番で決まる値（中央値・四分位数・最大と最小）は同じ式で移るか、上下が入れ替わる。z は (yᵢ−ȳ)÷(|a|·S_x)＝(a/|a|)·zᵢ
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。B-03 全部を2倍・D-01 標準化で何が変わり何が残るか）
+- id: CLM-64
+  label: ④-64
+  kind: 等しい
+  statement:
+    text: n 個（n≧2）の量的なデータで平均 x̄＞0・s＞0 のとき、全部を a 倍（a＞0）しても変動係数 s÷x̄ は変わらないが、全部に b を足す（b≠0、x̄＋b＞0）と、変動係数は s÷(x̄＋b) に変わり、b＞0 なら小さく、b＜0 なら大きくなる
+  conclusion:
+    subjects:
+    - TERM-cv
+  grounds:
+  - claim: CLM-63
+  - source:
+      title: データを1次式で直す主張から、a 倍で s と x̄ がどちらも a 倍になり比は変わらない。b を足すと s は変わらず平均だけが x̄＋b になる
+      uses: [CLM-63]
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。E-01 変動係数が向かないデータ：原点をずらせる尺度〔℃など〕では値が決まらない、の数学の側）
+- id: CLM-65
+  label: ④-65
+  kind: ならば
+  statement:
+    text: n 個（n≧3）の量的なデータで、1つの値 x₁ だけを t に置き換えると、平均は (t＋x₂＋…＋xₙ)÷n で、t を大きく（小さく）すると限りなく大きく（小さく）なる。一方で中央値は、t がどんな値でも、残りの n−1 個の値の最小値以上・最大値以下にとどまる
+  conclusion:
+    subjects:
+    - TERM-mean
+    - TERM-median
+    predicates:
+    - TERM-outlier
+  grounds:
+  - source:
+      title: 中央値は、小さい順に並べたとき2番目から n−1 番目までの値（n≧3）で決まる。k 番目（2≦k≦n−1）の値は、残りの n−1 個の値の k−1 番目以上・k 番目以下なので、残りの最小値と最大値の間にある
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。A-02 外れ値を1つ動かすと平均と中央値はどう変わるか）
+- id: CLM-66
+  label: ④-66
+  kind: 等しい
+  statement:
+    text: 2つ以上のグループ（グループ j は nⱼ 個〔nⱼ≧1〕で、平均 x̄ⱼ、データの分散 vⱼ〔nⱼ で割る〕）を合わせた N＝Σnⱼ 個のデータの平均は x̄＝Σnⱼx̄ⱼ÷N（個数で重みを付けた平均）で、データの分散は Σnⱼvⱼ÷N＋Σnⱼ(x̄ⱼ−x̄)²÷N（グループの中のばらつきの平均と、グループの平均どうしのばらつきの和）
+  conclusion:
+    subjects:
+    - TERM-mean
+    - TERM-data-var
+  grounds:
+  - claim: CLM-61
+  - source:
+      title: 合計は Σnⱼx̄ⱼ。各グループで、平均がずれの2乗の和を最小にする主張を c＝x̄ として使うと、グループの偏差平方和は nⱼvⱼ＋nⱼ(x̄ⱼ−x̄)²。グループについて足して N で割る
+      uses: [CLM-61]
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。A-03 人数の違う集団の平均をどうまとめるか。分散の分解は分散分析の群間・群内につながる）
+- id: CLM-67
+  label: ④-67
+  kind: ならば
+  statement:
+    text: 確率変数 X・Y（平均 μ_X・μ_Y、標準偏差 σ_X・σ_Y はどちらも正で有限）について、Y が a＋bX（a・b は定数、b＞0）と同じ分布に従うなら、どの実数 z についても P((X−μ_X)/σ_X≧z)＝P((Y−μ_Y)/σ_Y≧z)（標準化した値が z 以上になる確率が等しい）
+  premises:
+    subjects:
+    - TERM-std
+  conclusion:
+    subjects:
+    - TERM-std
+  conditions:
+  - text: Y が、X の1次式 a＋bX（b＞0）と同じ分布に従う（2つの分布の形が、位置と目盛りの違いを除いて同じ）
+    kind: 仮定
+    outside: 同じ z でも、それ以上になる確率は等しいとは限らない。たとえば X が N(0, 1)、Y が平均1の指数分布（標準偏差も1）なら、z＝2 以上になる確率は X が約 2.3%、Y が e^(−3)＝約 5.0%
+  grounds:
+  - source:
+      title: Y と a＋bX は同じ分布なので、μ_Y＝a＋bμ_X・σ_Y＝bσ_X で、(Y−μ_Y)/σ_Y は (X−μ_X)/σ_X と同じ分布に従う
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#672・#673。D-02 同じ z でも同じ珍しさとは限らない。U08 の例題A に条件を書いた〔PR 674〕ことの数学の側）
+- id: CLM-68
+  label: ④-68
+  kind: ならば
+  statement:
+    text: n 個（n≧2）の量的なデータで、データの標準偏差（n で割る）S が正なら、どの値の標準化した値 zᵢ＝(xᵢ−x̄)÷S も |zᵢ|≦√(n−1) を満たす。等号は、1つの値を除く n−1 個の値がすべて等しいときに成り立つ
+  conclusion:
+    subjects:
+    - TERM-data-std
+    predicates:
+    - TERM-outlier
+  grounds:
+  - source:
+      title: Σ(xⱼ−x̄)＝0 なので、xᵢ 以外の偏差の和は −(xᵢ−x̄)。コーシー・シュワルツの不等式から、それらの2乗の和は (xᵢ−x̄)²÷(n−1) 以上（等号は n−1 個が等しいとき）。よって nS²≧(xᵢ−x̄)²·n÷(n−1)
+  teaching:
+    conclusion: true
+    proof: 扱う
+  version: 1   # 2026-12-04 に立てた（#673。U08 の S5「飛び抜けた値の z は、いくらでも大きくなるか」と E-02 外れ値を除くことの数学の側。z の目安「2を超えると珍しい」は n が小さいと届かない）
