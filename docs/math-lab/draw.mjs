@@ -199,8 +199,8 @@ const COLORS = Object.fromEntries(Object.entries({
 		"$description": "文字（従）"
 	},
 	"ink-3": {
-		"$value": "#68706f",
-		"$extensions": { "dark": "#7e8684" },
+		"$value": "#626a69",
+		"$extensions": { "dark": "#949c9a" },
 		"$description": "文字（補足）"
 	},
 	"line": {
