@@ -750,7 +750,7 @@ def data_errors(eid: str, x: dict) -> list[str]:
     return err
 
 
-PROB_FORMS = ("pair", "union", "atleast", "cond", "indep", "urn")
+PROB_FORMS = ("pair", "union", "atleast", "cond", "indep", "urn", "plan", "replan")   # plan・replan は応用の段 F（replan は反例 streak を使う）
 
 
 def prob_errors(eid: str, x: dict) -> list[str]:
