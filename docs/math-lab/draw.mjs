@@ -666,9 +666,9 @@ function distPoints(sp) {
 }
 function drawDist(sp, theme = "file") {
 	if (!canDrawDist(sp)) throw new Error(`この設定はまだ描けない：${JSON.stringify(sp)}`);
-	return CURVE_FAMILIES.includes(sp.family) ? drawCurve(sp, theme) : drawBars(sp, theme);
+	return CURVE_FAMILIES.includes(sp.family) ? drawCurve(sp, theme) : drawBars$1(sp, theme);
 }
-function drawBars(sp, theme) {
+function drawBars$1(sp, theme) {
 	const c = new Canvas(theme);
 	const unit = sp.unit ?? "";
 	let y = 8;
@@ -954,6 +954,156 @@ function drawLine(sp, theme = "file") {
 	if (sp.note) y = c.para(8, y + 4, sp.note, 344, 12.5, "ink-2");
 	return c.done(y + 6, `折れ線（${labels.join("・")}）`);
 }
+// packages/ui/src/draw/qual.ts
+/** 分類の色の順（帯・円で共通。figures.py の bands の BLUE・SOFT・ORANGE・VIOLET に AQUA を足した） */
+const CAT_COLORS = [
+	"data-1",
+	"data-1-soft",
+	"data-hi",
+	"data-2",
+	"data-3"
+];
+const catColor = (j) => CAT_COLORS[j % CAT_COLORS.length];
+/** 数に文字のふちを付けて書く（棒・帯の上でも読めるように） */
+function label(c, x, y, t, size, color, width = 4) {
+	c.add(`<text x="${f1(x)}" y="${f1(y)}" font-size="${c.fs(size)}"${c.paint({
+		fill: color,
+		stroke: c.halo
+	})} stroke-width="${width}" paint-order="stroke" text-anchor="middle" font-weight="bold">${esc(t)}</text>`);
+}
+function drawBars(sp, theme = "file") {
+	const c = new Canvas(theme);
+	const data = sp.bars;
+	const unit = sp.unit ?? "";
+	const vmax = Math.max(...data.map(([, v]) => v)), base = 196, left = 16, right = 344;
+	const fmt = (v) => sp.decimals !== void 0 ? v.toFixed(sp.decimals) : num(v);
+	if (sp.title) c.para(8, 20, sp.title, sp.mean ? 230 : 344, 13.5, "ink", "bold");
+	const scale = 134 / vmax;
+	const n = data.length;
+	const slot = 328 / n;
+	const bw = Math.min(44, slot * .6);
+	c.line(left, base, right, base, "ink-2", 1);
+	const vals = data.map(([, v]) => v);
+	if (sp.ref) {
+		const ry = base - sp.ref.value * scale;
+		c.line(left, ry, right, ry, "ink", 1.4, "5 4");
+	}
+	const hi = Math.max(...vals), lo = Math.min(...vals);
+	data.forEach(([lab, v], i) => {
+		const cx = left + slot * (i + .5);
+		const color = sp.mark_extremes && (v === hi || v === lo) ? "data-1" : "data-1-soft";
+		c.rect(cx - bw / 2, base - v * scale, bw, v * scale, color, 3);
+		label(c, cx, base - v * scale - 6, fmt(v) + unit, 12.5, "ink");
+		wrap(lab, slot - 4, 11.5).forEach((ln, k) => c.text(cx, 212 + k * 14, ln, 11.5, "ink-2", "middle"));
+	});
+	(sp.between ?? []).forEach((lab, i) => {
+		const x = left + slot * (i + 1);
+		const yv = base - Math.max(data[i][1], data[i + 1][1]) * scale - 26;
+		label(c, x, yv, lab, 12.5, "data-hi");
+	});
+	if (sp.mean) {
+		const m = vals.reduce((a, b) => a + b, 0) / n;
+		const my = base - m * scale;
+		c.line(left, my, right, my, "data-hi", 2, "6 4");
+		c.line(232, 15, 256, 15, "data-hi", 2, "6 4");
+		c.text(right, 20, `平均 ${fmt(m)}${unit}`, 12.5, "data-hi", "end", "bold");
+	}
+	let y = 212 + 14 * Math.max(...data.map(([lab]) => wrap(lab, slot - 4, 11.5).length)) + 8;
+	if (sp.mark_extremes) y = c.para(8, y, `最大 ${fmt(hi)}${unit} ÷ 最小 ${fmt(lo)}${unit} ≒ ${(hi / lo).toFixed(1)}倍`, 344, 13, "ink", "bold");
+	if (sp.note) y = c.para(8, y + 2, sp.note, 344, 12.5, "ink-2");
+	return c.done(y + 4, sp.title ?? `棒グラフ：${data.map(([l, v]) => `${l} ${fmt(v)}${unit}`).join("、")}`);
+}
+function drawBands(sp, theme = "file") {
+	const { rows, cats } = sp;
+	const withTotal = sp.total !== false;
+	const tot = cats.map((_, j) => rows.reduce((a, r) => a + r[1][j], 0));
+	const all = withTotal ? [...rows, [sp.total_label ?? "全体", tot]] : rows;
+	const c = new Canvas(theme), left = 64, bh = 30, gap = 14;
+	let lx = 8, ly = 22;
+	cats.forEach((name, j) => {
+		const w = 19 + [...name].reduce((t, ch) => t + (ch.codePointAt(0) < 8192 ? .55 : 1), 0) * c.fs(12) + 14;
+		if (lx + w > 352 && lx > 8) {
+			lx = 8;
+			ly += 20;
+		}
+		c.rect(lx, ly - 12, 14, 14, catColor(j), 2);
+		c.text(lx + 19, ly, name, 12, "ink");
+		lx += w;
+	});
+	const top = ly + 12;
+	const cut = [];
+	const T = tot.reduce((a, b) => a + b, 0);
+	let acc = 0;
+	for (const v of tot.slice(0, -1)) {
+		acc += v;
+		cut.push(acc / T);
+	}
+	all.forEach(([name, vals], i) => {
+		const isTotal = withTotal && i === rows.length;
+		const y = top + i * 44 + (isTotal ? gap : 0);
+		const n = vals.reduce((a, b) => a + b, 0);
+		c.text(56, y + bh / 2 + 5, name, 12.5, "ink", "end", isTotal ? "bold" : void 0);
+		let x = left;
+		vals.forEach((v, j) => {
+			const w = 280 * v / n;
+			c.rect(x, y, w, bh, catColor(j), 0, .85);
+			if (w > 30) label(c, x + w / 2, y + bh / 2 + 5, `${num(Math.round(v / n * 1e3) / 10)}%`, 12.5, "ink", 3);
+			x += w;
+		});
+	});
+	const ybot = top + all.length * 44 + gap;
+	if (withTotal) for (const q of cut) {
+		const x = left + 280 * q;
+		c.line(x, top - 4, x, ybot - gap, "ink", 1.4, "4 3");
+	}
+	let y = ybot + 4;
+	for (const ln of sp.lines ?? []) y = c.para(8, y, ln, 344, 12.5, "ink");
+	return c.done(y + 4, `帯グラフ：${all.map(([n]) => n).join("・")}の内訳（${cats.join("・")}）`);
+}
+/** 円グラフ：12時から時計回りに、分類の順に扇形を並べる。割合（中心角）は合計で割って求める。
+*  25° 以上の扇形には割合を中に書き、凡例には名前・量・割合を1行ずつ書く（色だけで伝えない。画面の原則 7） */
+function drawPie(sp, theme = "file") {
+	const c = new Canvas(theme);
+	const parts = sp.parts;
+	if (parts.some(([, v]) => v < 0)) throw new Error("円グラフの量は 0 以上だけ");
+	const T = parts.reduce((a, [, v]) => a + v, 0);
+	if (!(T > 0)) throw new Error("円グラフの合計が 0");
+	let y = 8;
+	if (sp.title) y = c.para(8, 22, sp.title, 344, 13.5, "ink", "bold");
+	const r = 78, cx = 104, cy = y + r + 12;
+	let a0 = -Math.PI / 2;
+	const pt = (a, rr = r) => `${f1(cx + rr * Math.cos(a))} ${f1(cy + rr * Math.sin(a))}`;
+	parts.forEach(([, v], j) => {
+		const a1 = a0 + 2 * Math.PI * v / T;
+		if (v > 0) {
+			if (v === T) c.circle(cx, cy, r, catColor(j));
+			else {
+				const big = a1 - a0 > Math.PI ? 1 : 0;
+				c.add(`<path d="M${f1(cx)} ${f1(cy)} L${pt(a0)} A${r} ${r} 0 ${big} 1 ${pt(a1)} Z"${c.paint({
+					fill: catColor(j),
+					stroke: c.halo
+				})} stroke-width="1.5"/>`);
+			}
+			if ((a1 - a0) * 180 / Math.PI >= 25) {
+				const am = (a0 + a1) / 2;
+				const [lx, ly] = pt(am, r * .62).split(" ").map(Number);
+				label(c, lx, ly + 5, `${Math.round(v / T * 100)}%`, 12.5, "ink", 3);
+			}
+		}
+		a0 = a1;
+	});
+	const lx = 204;
+	parts.forEach(([name, v], j) => {
+		const ly = cy - parts.length * 20 / 2 + j * 20 + 10;
+		c.rect(lx, ly - 11, 12, 12, catColor(j), 2);
+		const amount = sp.unit ? ` ${num(v)}${sp.unit}` : "";
+		c.text(221, ly, `${name}${amount}（${num(Math.round(v / T * 1e3) / 10)}%）`, 11.5, "ink");
+	});
+	y = cy + r + 16;
+	if (sp.unit) y = c.para(8, y + 4, `全体 ${num(T)}${sp.unit}`, 344, 12.5, "ink-2");
+	if (sp.note) y = c.para(8, y + 2, sp.note, 344, 12.5, "ink-2");
+	return c.done(y + 4, sp.title ?? `円グラフ：${parts.map(([n, v]) => `${n} ${Math.round(v / T * 100)}%`).join("、")}`);
+}
 // packages/ui/src/draw/data.ts
 /** 5つの数と柵（engine の fiveNum。教材と同じ求め方：半分ずつの中央値。stats2-course の issue 673 で engine へ寄せた） */
 const five = fiveNum;
@@ -1133,6 +1283,9 @@ function drawData(sp, theme = "file") {
 	if (sp.type === "boxplot") return drawBoxplot(sp, theme);
 	if (sp.type === "scatter") return drawScatter(sp, theme);
 	if (sp.type === "line") return drawLine(sp, theme);
+	if (sp.type === "bars") return drawBars(sp, theme);
+	if (sp.type === "bands") return drawBands(sp, theme);
+	if (sp.type === "pie") return drawPie(sp, theme);
 	return drawCenters(sp, theme);
 }
 const DATA_TYPES = [
@@ -1140,6 +1293,9 @@ const DATA_TYPES = [
 	"boxplot",
 	"centers",
 	"scatter",
-	"line"
+	"line",
+	"bars",
+	"bands",
+	"pie"
 ];
-export { DATA_TYPES, canDrawDist, densityOf, distPoints, drawBoxplot, drawCenters, drawData, drawDist, drawHist, drawLine, drawScatter, five, wrap };
+export { CAT_COLORS, DATA_TYPES, canDrawDist, densityOf, distPoints, drawBands, drawBars, drawBoxplot, drawCenters, drawData, drawDist, drawHist, drawLine, drawPie, drawScatter, five, wrap };

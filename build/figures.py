@@ -175,6 +175,8 @@ def ladder(sp: dict) -> str:
 
 # ---- 棒グラフ（値・平均の線） ----
 def bars(sp: dict) -> str:
+    if (drawn := _drawn(sp, "bars")):   # 画面と同じ math-lab の関数で描く（#696）
+        return drawn
     c = Canvas()
     data = sp["bars"]
     unit = sp.get("unit", "")
@@ -914,7 +916,7 @@ def _pdf(sp: dict):
 # 画面と同じ関数（docs/math-lab/draw.mjs の写し）で SVG を作る。node の呼び出しは1回にまとめる（prefetch）。
 # math-lab で描けない設定（重ねる分布・帯・境目・二項分布でない分布）は、下の Python の描き方のまま（D1 以降で移す）。
 _DRAWN: dict[str, str] = {}
-_ML_TYPES = ("dist", "hist", "boxplot", "centers", "scatter", "line")   # math-lab で描ける型（dist は設定しだい。D3a でデータの図、D3b で散布図・折れ線を足した。#577）
+_ML_TYPES = ("dist", "hist", "boxplot", "centers", "scatter", "line", "bars", "bands", "pie")   # math-lab で描ける型（dist は設定しだい。D3a でデータの図、D3b で散布図・折れ線を足した。#577。棒・帯・円は #696）
 
 
 def _drawn(sp: dict, typ: str) -> str:
@@ -1430,6 +1432,8 @@ def ci_bar(sp: dict) -> str:
 def bands(sp: dict) -> str:
     """クロス集計表の帯グラフ（行ごとの割合を100%の横帯に。#48 の U27）。最後に全体の帯を足し、全体の区切りを点線で全部の帯に通す。
     rows: [[名前, [度数, …]], …]、cats: [列の名前, …]。割合は図を作るときに度数から計算する。"""
+    if (drawn := _drawn(sp, "bands")):   # 画面と同じ math-lab の関数で描く（#696。total: false で全体の帯を足さない）
+        return drawn
     rows, cats = sp["rows"], sp["cats"]
     tot = [sum(r[1][j] for r in rows) for j in range(len(cats))]
     allrows = [*rows, [sp.get("total_label", "全体"), tot]]
@@ -1464,6 +1468,13 @@ def bands(sp: dict) -> str:
     for ln in sp.get("lines") or []:
         y = c.para(8, y, ln, 344, 12.5, INK)
     return c.done(y + 4)
+
+
+def pie(sp: dict) -> str:
+    """円グラフ（#696）：math-lab の drawPie だけで描く（Python の描き方はない）。parts: [[名前, 量], …]、割合は描くときに合計で割る"""
+    if (drawn := _drawn(sp, "pie")):
+        return drawn
+    raise ValueError("円グラフ（pie）は math-lab の描く関数で描く。docs/math-lab/draw.mjs を取り込む（python3 build/sync_schema.py --update）")
 
 
 def sqsplit(sp: dict) -> str:
@@ -1501,7 +1512,7 @@ def sqsplit(sp: dict) -> str:
         y = c.para(8, y, ln, 344, 12.5, INK2)
     return c.done(y + 6)
 
-TYPES = {"sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pairs": pairs, "product": product,
+TYPES = {"sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
          "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
