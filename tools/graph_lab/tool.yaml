@@ -78,6 +78,27 @@ presets:
     mode: qual
     set: {kind: band, n: [45, 25, 15, 10, 5]}   # 度数も渡す（画面の部品は set だけで描く。issue 696）
     task: 円と帯を切り替え、食品の度数を動かして、同じ割合が角度と長さでどう表されるかを比べる。
+  rel-barhist-tour:   # 解説付き再生（#696）。関係「棒グラフ と ヒストグラム を比べる」から開く。分類の棒 → 量の階級の柱 → 階級の幅
+    mode: qual
+    tour:
+      steps:
+        - title: 分類を並べる棒
+          text: 部門（**分類**）の度数を、**離した**棒で並べる。順を入れ替えてもよい。
+          set: {kind: bar, n: [45, 25, 15, 10, 5]}
+        - title: 量の階級を並べる柱
+          text: 売上（**量**）を 10 万円ごとの柱にし、数直線の順に**すき間なく**並べる。最も高い柱は **20〜30**。
+          mode: link
+          set: {data: sales, w: 10, pick: 19, value: 55}
+          focus: modeClass
+        - title: 階級の幅で形が変わる
+          text: 幅を **20** にすると柱の形が変わる。柱は**面積**で度数を表す。
+          mode: link
+          set: {data: sales, w: 20, pick: 19, value: 55}
+          focus: modeClass
+  rel-barhist:   # 関係「棒グラフ と ヒストグラム を比べる」から開く「確かめる」（予測なし）
+    mode: link
+    set: {data: sales, w: 10, pick: 19, value: 55}
+    task: 20日の売上のいちばん大きい値（55万円）を動かし、階級の幅も変えて、ヒストグラムの柱と箱ひげ図がどう変わるかを見る。
   u06-link:
     mode: link
     set: {data: sales, w: 10, pick: max}
