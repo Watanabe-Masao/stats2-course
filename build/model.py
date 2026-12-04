@@ -23,8 +23,10 @@ FORMATS = {"written", "fill", "choice", "task"}
 TOKEN = re.compile(r"\{\{(\w+)(?::([^}]+))?\}\}")
 
 
-class _StrictLoader(yaml.SafeLoader):
-    """同じキーが2回出たら止める（後の値で黙って上書きされるのを防ぐ）。"""
+class _StrictLoader(getattr(yaml, "CSafeLoader", yaml.SafeLoader)):
+    """同じキーが2回出たら止める（後の値で黙って上書きされるのを防ぐ）。
+    読み取り（字句・構文）は libyaml の C の版を使う（Python の版の約 10 倍速い。2026-12-04 の計り：単体テストの時間の多くが
+    YAML の読み取りだった。#699）。組み立て（construct）は Python のままなので、重複キーの止めと値の形は同じ"""
 
 
 def _mapping(loader, node, deep=False):
