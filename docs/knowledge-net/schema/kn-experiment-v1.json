@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-experiment-v1.json",
   "title": "knowledge-net：実験室の拡張（教材が書き出す実験室の定義）",
-  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）・count（件数。ポアソン分布。issue 609）・scatter（散布図。相関・回帰。issue 609）・test（仮説検定。issue 609）・data（データの記述。issue 673）・prob（事象と確率。issue 680）",
-  "x-revision": 22,
+  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）・count（件数。ポアソン分布。issue 609）・scatter（散布図。相関・回帰。issue 609）・test（仮説検定。issue 609）・data（データの記述。issue 673）・prob（事象と確率。issue 680）・bayes（ベイズの定理。issue 685）",
+  "x-revision": 23,
   "if": {
     "type": "object",
     "required": [
@@ -117,7 +117,22 @@
                   "$ref": "#/$defs/experimentProb"
                 },
                 "else": {
-                  "$ref": "#/$defs/experimentBinom"
+                  "if": {
+                    "required": [
+                      "model"
+                    ],
+                    "properties": {
+                      "model": {
+                        "const": "bayes"
+                      }
+                    }
+                  },
+                  "then": {
+                    "$ref": "#/$defs/experimentBayes"
+                  },
+                  "else": {
+                    "$ref": "#/$defs/experimentBinom"
+                  }
                 }
               }
             }
@@ -2934,6 +2949,176 @@
                     "minimum": 0,
                     "maximum": 1,
                     "description": "前の日に起きたとき、次の日も起きる確率（pi より大きいと続きやすい。pi(1−stay)÷(1−pi) が 1 を超えない範囲）"
+                  }
+                }
+              },
+              "concept": {
+                "$ref": "kn-schema-v2.json#/$defs/gid"
+              },
+              "text": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "反例の場面の文（予測の段に出す。結果は言わない）"
+              }
+            }
+          }
+        },
+        "points": {
+          "$ref": "kn-schema-v2.json#/$defs/texts",
+          "description": "ⓘ のシートのポイント"
+        },
+        "catalog": {
+          "$ref": "#/$defs/catalog"
+        }
+      }
+    },
+    "experimentBayes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "title",
+        "question",
+        "links",
+        "model",
+        "themes"
+      ],
+      "description": "ベイズの定理の実験室（stats2-course の issue 685。渡辺さん 2026-12-04）：起き方は「取る」と「動かす」。取る＝1つ・1人ずつ原因を事前確率で決め、結果を尤度で起こし、結果の出たものの中で原因の割合を数える。動かす＝乱数なしで、更新の道すじや逆算を式とグラフで見る。場面の数は問いが決める（テーマは場面と量の名前だけ）。予想の答えは書かない（画面が engine の bayes.ts から求める）",
+      "properties": {
+        "id": {
+          "$ref": "kn-schema-v2.json#/$defs/gid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "kn-schema-v2.json#/$defs/text"
+        },
+        "question": {
+          "$ref": "kn-schema-v2.json#/$defs/text",
+          "description": "今回の問い（毎画面の上に出す）"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "つなぐ概念（点）と関係・導出（線）。どちらか1つ以上",
+          "minProperties": 1,
+          "properties": {
+            "concepts": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            },
+            "relations": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            }
+          }
+        },
+        "model": {
+          "const": "bayes",
+          "description": "理論のモデル：ベイズの定理（bayes）"
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "unit"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "icon": {
+                "type": "string",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "unit": {
+                "type": "string",
+                "description": "量の単位（g など）"
+              },
+              "item": {
+                "type": "string",
+                "description": "1つの値を数える語（袋など）"
+              }
+            }
+          }
+        },
+        "counterexamples": {
+          "type": "array",
+          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。corr：病気でない人で1回目に誤って陽性なら、2回目も陽性 repeat（1回目が陰性なら (fp−fp·repeat)÷(1−fp)。どの回も誤検出率は fp のまま）。病気の人では2回が互いに影響しない。崩すのは、病気でないもとでの2回の独立だけ（比べる側は、同じ人たちで2回目を互いに影響しない形で起こす）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "breaks",
+              "mechanism",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "breaks": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "mechanism": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "prior",
+                  "sens",
+                  "fp",
+                  "repeat"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "corr"
+                  },
+                  "prior": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1,
+                    "description": "有病率（事前確率）"
+                  },
+                  "sens": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1,
+                    "description": "感度（病気の人が陽性になる確率）"
+                  },
+                  "fp": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "exclusiveMaximum": 1,
+                    "description": "誤検出率（病気でない人が陽性になる確率）"
+                  },
+                  "repeat": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "病気でない人で1回目に誤って陽性になったとき、2回目も陽性になる確率"
                   }
                 }
               },
