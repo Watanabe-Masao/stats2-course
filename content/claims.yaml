@@ -2575,3 +2575,94 @@ claims:
       version: e7a289d
     external: なし
   version: 1   # 2026-12-04 に立てた（#685 ベイズの定理の実験室の前に。2回の検査の更新と、独立を崩す反例が指す）
+- id: CLM-74
+  label: ④-74
+  kind: 等しい
+  statement:
+    text: n 個（n≧1）の観測が独立に k 個（k≧2）の区分に入り、区分 i に入る確率が pᵢ（どれも正、足して 1）のとき、Eᵢ＝npᵢ を期待度数として、Σ(Oᵢ−Eᵢ)²÷Eᵢ の期待値はちょうど k−1（n によらない）
+  premises:
+    subjects:
+    - TERM-expected
+  conclusion:
+    subjects:
+    - TERM-test-stat
+    predicates:
+    - TERM-expect
+  conditions:
+  - text: n 個の観測が独立に、どれも同じ確率 p₁, …, p_k で区分に入る
+    kind: 仮定
+    terms:
+    - TERM-indep
+    outside: 期待値が k−1 になるとは保証されない。たとえば全員が2人1組で同じ区分に入る（n は偶数。家族で同じ答えをする。組どうしは独立）と、区分の度数の分散が2倍になり、期待値は 2(k−1) になる
+  grounds:
+  - claim: CLM-31
+  - derivation: DER-binom-moments
+  - source:
+      title: 区分 i の度数 Oᵢ は二項分布 B(n, pᵢ) に従う（区分 i に入るかどうかを成功・失敗とみる）ので、E((Oᵢ−Eᵢ)²)＝V(Oᵢ)＝npᵢ(1−pᵢ)。Eᵢ＝npᵢ で割ると 1−pᵢ。区分について足すと Σ(1−pᵢ)＝k−1。期待度数に真の割合 pᵢ を使う（H₀ が正しく、母数を推定しない）ときの値で、真と違う割合を使うと期待値は n とともに大きくなり、母数を推定すると有限の n ではちょうど k−1−m とは言えない
+      uses: [CLM-31]
+  teaching:
+    conclusion: true
+    proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 1184f77
+    external: なし
+  version: 1   # 2026-12-04 に立てた（#688 カイ二乗検定の実験室の前に。H₀ が正しく母数を推定しないとき、統計量は 0 にならず、平均が区分の数−1 になることを見る問いが指す）
+- id: CLM-75
+  label: ④-75
+  kind: 等しい
+  statement:
+    text: 2行2列のクロス集計表（行の合計 n₁・n₂ と列の合計がどれも正）で、Σ(O−E)²÷E（Eᵢⱼ＝行の合計×列の合計÷総数）は、2つの行の同じ列（たとえば1列目）の割合の差を、合わせた割合で標準化した z（z＝(p̂₁−p̂₂)÷√(p̂(1−p̂)(1/n₁＋1/n₂))、p̂ は2行を合わせたその列の割合）の2乗にちょうど等しい（連続修正をしない場合。列を替えると z の符号が変わるが z² は同じ）
+  premises:
+    subjects:
+    - TERM-pool
+  conclusion:
+    subjects:
+    - TERM-indep-test
+    predicates:
+    - TERM-test-stat
+  grounds:
+  - source:
+      title: どの欄でも O−E は同じ大きさ d（符号だけが違う）。d＝n₁n₂(p̂₁−p̂₂)÷n。Σ1/Eᵢⱼ をまとめると n³÷(n₁n₂·a·b)（a・b は列の合計）。Σ(O−E)²÷E＝d²×n³÷(n₁n₂ab) を p̂＝a÷n で書き直すと、z² の形になる
+  teaching:
+    conclusion: true
+    proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 1184f77
+    external: なし
+  version: 1   # 2026-12-04 に立てた（#688。2×2 の表のカイ二乗検定と、割合の差の z 検定が同じ判定になることを見る問いが指す）
+- id: CLM-76
+  label: ④-76
+  kind: 等しい
+  statement:
+    text: 期待度数がどれも正の観測度数の表（適合度の区分〔割合 pᵢ はデータによらず決めておく〕でも、行と列の合計がどれも正のクロス集計表でも）で、どの度数も c 倍（c＞0）にすると、期待度数も c 倍になり、Σ(O−E)²÷E はちょうど c 倍になる（数の等式として成り立ち、度数として読むのは cO が整数のとき。統計量が 0 でなければ、割合が同じでも総数が大きいほど統計量は大きい）
+  premises:
+    subjects:
+    - TERM-expected
+  conclusion:
+    subjects:
+    - TERM-test-stat
+    predicates:
+    - TERM-indep-test
+    - TERM-gof
+  grounds:
+  - source:
+      title: 適合度では Eᵢ＝総数×pᵢ、クロス集計表では Eᵢⱼ＝行の合計×列の合計÷総数で、どちらも度数を c 倍すると c 倍になる。(cO−cE)²÷(cE)＝c(O−E)²÷E を足すと c 倍
+  teaching:
+    conclusion: true
+    proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI3
+      date: '2026-12-04'
+      version: 1184f77
+    external: なし
+  version: 1   # 2026-12-04 に立てた（#688。割合が同じでも人数で有意かどうかが変わることを見る問いと、要る人数の逆算が指す）
