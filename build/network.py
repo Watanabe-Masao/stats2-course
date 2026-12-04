@@ -583,7 +583,7 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
                         err.append(f"{eid}: {iid} は開ける問いなので、主概念 {it['concept']} を先に説明のある概念にする")
                     # support：値の表の実験室の「表を変えない問い」（期待値は実際に出る値？。knowledge-net の TableSupportQ。#119）
                     # 中心極限定理の実験室（model: xbar。#609）の問いの形：shape（形）・center（真ん中）・width（1/√n）・cover（±2×標準誤差）・pop（母集団の比較）
-                    ok = (op in CI_FORMS and x.get("model") == "ci") or (op in COUNT_FORMS and x.get("model") == "count") or (op in SCATTER_FORMS and x.get("model") == "scatter") or (op in TEST_FORMS and x.get("model") == "test") or (op in DATA_FORMS and x.get("model") == "data") or (op in PROB_FORMS and x.get("model") == "prob") or (op in BAYES_FORMS and x.get("model") == "bayes") or (op in CHISQ_FORMS and x.get("model") == "chisq") or (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
+                    ok = (op in CI_FORMS and x.get("model") == "ci") or (op in COUNT_FORMS and x.get("model") == "count") or (op in SCATTER_FORMS and x.get("model") == "scatter") or (op in TEST_FORMS and x.get("model") == "test") or (op in DATA_FORMS and x.get("model") == "data") or (op in PROB_FORMS and x.get("model") == "prob") or (op in BAYES_FORMS and x.get("model") == "bayes") or (op in CHISQ_FORMS and x.get("model") == "chisq") or (op in SURVEY_FORMS and x.get("model") == "survey") or (op in XBAR_FORMS and x.get("model") == "xbar") or op == "shift" or (op == "support" and x.get("model") == "table") or (op == "same-mean" and any(t.get("same_mean") for t in x.get("themes") or [])) or (op == "rare" and any(t.get("rare") for t in x.get("themes") or [])) or (op == "linear" and any(t.get("linear") for t in x.get("themes") or [])) or (op == "price" and any(t.get("price") for t in x.get("themes") or [])) or (op == "lln" and any(c.get("cutoffs") for c in x.get("counterexamples") or [])) or op in qids or (op.startswith("break:") and op[6:] in cxids)
                     if not ok:
                         err.append(f"{eid}: {iid} の open {op} が問い・反例にない")
         vary = x.get("vary") or {}
@@ -647,6 +647,8 @@ def experiment_errors(c: Course, rel_ids: set, der_ids: set) -> list[str]:
             err += bayes_errors(eid, x)
         if x.get("model") == "chisq":
             err += chisq_errors(eid, x)
+        if x.get("model") == "survey":
+            err += survey_errors(eid, x)
         err += effect_errors(eid, x)   # 反例の言い分（effect）を厳密な計算で確かめる（#118 層3）
         err += question_errors(eid, x)   # 入口の問い：確率の値の答えが目盛りの境目から離れているか（#161）
         for rk in ("reason", "spread_reason"):   # spread_reason：散らばりの考察の式（D-01。型の改訂6）
@@ -812,6 +814,25 @@ def chisq_errors(eid: str, x: dict) -> list[str]:
         m = b.get("mechanism") or {}
         if not (m.get("kind") == "pair" and isinstance(m.get("size"), int) and 2 <= m["size"] <= 5):
             err.append(f"{eid}: 反例 {b.get('id')}：chisq の反例の仕組みは pair（size は 2〜5 の整数）")
+    return err
+
+
+SURVEY_FORMS = ("frame", "weight", "strat", "cluster", "period", "incl", "plan")
+
+
+def survey_errors(eid: str, x: dict) -> list[str]:
+    """標本調査の実験室（model: survey。#691）：テーマは場面と量の名前だけ、反例の仕組みは nonresp
+    （賛成 agree・反対 disagree の答える確率。どちらも 0 より大きく 1 以下で、違う値。崩すのは「答える確率が値によらない」だけ。YAML で yes・no は真偽になるので名前に使わない）"""
+    err: list[str] = []
+    for t in x.get("themes") or []:
+        if not t.get("unit"):
+            err.append(f"{eid}: テーマ {t.get('id')}：survey のテーマには数える単位 unit を書く")
+    for b in x.get("counterexamples") or []:
+        m = b.get("mechanism") or {}
+        y, n = m.get("agree"), m.get("disagree")
+        ok = m.get("kind") == "nonresp" and all(isinstance(v, (int, float)) and 0 < v <= 1 for v in (y, n)) and y != n
+        if not ok:
+            err.append(f"{eid}: 反例 {b.get('id')}：survey の反例の仕組みは nonresp（0＜agree・disagree≦1、違う値）")
     return err
 
 
