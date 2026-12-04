@@ -14,6 +14,8 @@
 .stem .s{display:inline-block;width:2.2em;text-align:right;padding-right:.4em;border-right:2px solid var(--fg);margin-right:.4em}
 .stem .hl{color:var(--acc2);font-weight:700}
 .mode .lk-step .lk-name{max-width:6.4em}
+/* 解説の段の埋め込み（320px。issue 696）：図をつなげるの数は平均・中央値・階級・外れ値の行だけ */
+.lk-embed.lk-touring #lsum>div:first-child,.lk-embed.lk-touring #lsum .mut{display:none}
 </style></head><body>
 <h1>🧪 統計図ラボ</h1>
 <div id="lk-task"></div>
@@ -26,7 +28,7 @@
  <input type="range" id="lval" min="0" max="150" step="1" value="55" data-name="その点の値">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="lplot"></div>
- <div class="card res key" id="lsum"></div>
+ <div class="card res key" id="lsum" data-tour-anchor></div>   <!-- 解説の段（issue 696）：埋め込みでは数だけを出し、注目する数を囲む -->
  <div class="res det" id="ltab"></div>
 </div>
 
@@ -116,7 +118,7 @@ function lRender(){const R=lVals(),{lo,hi,w,F,cls}=R,x=v=>X(v,lo,hi),step=niceSt
  F.out.forEach(v=>{s+=`<circle cx="${x(v)}" cy="${y}" r="4.5" fill="var(--bg)" stroke="var(--ng)" stroke-width="2"/>`;});
  s+=ticks(lo,hi,60,step)+`</svg><div class="legend mut"><span>太線＝中央値</span><span>点線＝平均</span><span>○＝外れ値候補</span></div>`;
  $("lplot").innerHTML=s;
- $("lsum").innerHTML=`<div>動かした点：<b>${f(L.v[L.sel])}</b>（${L.sel+1}番目に小さい値）</div><div>平均 <b>${f(R.mean)}</b>　中央値 <b>${f(R.median)}</b>　Q₁ ${f(R.q1)}・Q₃ ${f(R.q3)}（IQR ${f(R.iqr)}）</div><div>いちばん度数が多い階級：${R.modeClass}　外れ値候補：${R.outliers} 個</div><div class="mut">端の点を動かすと、平均・ヒストグラムの端・ひげは動くが、中央値と箱はほとんど動かない。真ん中の点を動かすと箱が動く。</div>`;
+ $("lsum").innerHTML=`<div>動かした点：<b>${f(L.v[L.sel])}</b>（${L.sel+1}番目に小さい値）</div><div>平均 <b data-focus="mean">${f(R.mean)}</b>　中央値 <b data-focus="median">${f(R.median)}</b>　Q₁ ${f(R.q1)}・Q₃ ${f(R.q3)}（<span data-focus="iqr">IQR ${f(R.iqr)}</span>）</div><div><span data-focus="modeClass">いちばん度数が多い階級：${R.modeClass}</span>　<span data-focus="outliers">外れ値候補：${R.outliers} 個</span></div><div class="mut">端の点を動かすと、平均・ヒストグラムの端・ひげは動くが、中央値と箱はほとんど動かない。真ん中の点を動かすと箱が動く。</div>`;
  $("ltab").innerHTML=`<table><tr><th>階級</th><th>度数</th></tr>${cls.map(c=>`<tr><td>${c.a}〜${c.b}</td><td>${c.n}</td></tr>`).join("")}</table>`;
 }
 let LD=null;

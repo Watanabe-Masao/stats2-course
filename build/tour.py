@@ -474,7 +474,44 @@ def _qual_fig(x: dict, state: dict, tour: dict) -> dict:
     return {"type": "bars", "bars": pairs, "unit": "件"}
 
 
+LINK_DATA = {"sales": ([12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55], 10, "20日の売上（万円）"),
+             "nine": ([3, 5, 6, 7, 8, 9, 10, 12, 30], 0, "9個のデータ"),
+             "visits": ([47, 49, 51, 52, 55, 58, 60, 120], 40, "8日の来店客数（人）")}   # 統計図ラボの DATA と同じ
+
+
+def _half_median(a: list) -> float:
+    n = len(a)
+    return a[n // 2] if n % 2 else (a[n // 2 - 1] + a[n // 2]) / 2
+
+
+def _link(state: dict, tour: dict) -> dict:
+    """統計図ラボの link（#696）：1つの値を動かしたあとの平均・中央値・四分位数（半分ずつの中央値）・外れ値候補・最頻の階級"""
+    v, lo0, name = LINK_DATA[state.get("data", "sales")]
+    v = sorted(v)
+    pick = state.get("pick", len(v) - 1)
+    i = len(v) - 1 if pick == "max" else int(pick)
+    if state.get("value") is not None:
+        v[i] = state["value"]
+    v.sort()
+    n, h = len(v), len(v) // 2
+    q1, q3 = _half_median(v[:h]), _half_median(v[n - h:])
+    iqr = q3 - q1
+    w = int(state.get("w", 10))
+    lo = min(lo0, (min(v) // w) * w)
+    hi = math.ceil((max(v) + 1e-9) / w) * w
+    cls = [(a, sum(1 for x in v if a <= x < a + w)) for a in range(lo, hi, w)]
+    top = max(c for _, c in cls)
+    return {"v": v, "w": w, "lo": lo, "name": name, "mean": sum(v) / n, "median": _half_median(v), "q1": q1, "q3": q3, "iqr": iqr,
+            "outliers": sum(1 for x in v if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr),
+            "modeClass": "・".join(f"{a}〜{a + w}" for a, c in cls if c == top)}
+
+
+def _link_fig(x: dict, state: dict, tour: dict) -> dict:
+    return {"type": "hist", "data": x["v"], "start": x["lo"], "width": x["w"], "box": x["v"], "axis_label": x["name"]}
+
+
 MODES = {
+    ("LAB-graph", "link"): {"calc": _link, "check": ("mean", "median", "iqr", "outliers"), "figure": _link_fig},
     ("LAB-graph", "qual"): {"calc": _qual, "check": ("topShare", "share:0", "angle:0", "top2"), "figure": _qual_fig},
     ("LAB-pois", "approx"): {"calc": _approx, "check": ("lambda", "bin", "poi", "diff", "maxdiff", "bvar"), "figure": _approx_fig},
     ("LAB-binom", "path"): {"calc": _path, "check": ("path", "ncr", "pk"), "figure": _path_fig},
