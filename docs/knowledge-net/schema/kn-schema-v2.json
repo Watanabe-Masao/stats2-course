@@ -1581,9 +1581,12 @@
                   "boxplot",
                   "centers",
                   "scatter",
-                  "line"
+                  "line",
+                  "bars",
+                  "bands",
+                  "pie"
                 ],
-                "description": "分布：離散は二項・ベルヌーイ・ポアソン・幾何（r を書くと負の二項）・超幾何の棒、連続は一様・指数・正規・t・カイ二乗・F の曲線（#577 D2）。データの図はヒストグラム・箱ひげ図・代表値の位置（点を積んで平均・中央値・最頻値の線。#577 D3a）。散布図・折れ線（D3b）"
+                "description": "分布：離散は二項・ベルヌーイ・ポアソン・幾何（r を書くと負の二項）・超幾何の棒、連続は一様・指数・正規・t・カイ二乗・F の曲線（#577 D2）。データの図はヒストグラム・箱ひげ図・代表値の位置（点を積んで平均・中央値・最頻値の線。#577 D3a）。散布図・折れ線（D3b）。分類ごとの量と割合：棒グラフ（bars）・帯グラフ（bands）・円グラフ（pie）（stats2-course の issue 696）"
               },
               "n": {
                 "type": "integer",
@@ -1793,8 +1796,11 @@
                 "type": "array",
                 "minItems": 1,
                 "maxItems": 4,
-                "description": "箱ひげ図の行",
+                "description": "箱ひげ図の行（{label, data}）か、帯グラフの行（[全体の名前, [分類ごとの度数, …]]。stats2-course の issue 696）",
                 "items": {
+                  "anyOf": [
+                    { "type": "array", "prefixItems": [{ "$ref": "#/$defs/text" }, { "type": "array", "items": { "type": "number", "minimum": 0 }, "minItems": 2, "maxItems": 5 }], "minItems": 2, "maxItems": 2, "items": false },
+                    {
                   "type": "object",
                   "additionalProperties": false,
                   "required": [
@@ -1813,8 +1819,16 @@
                       "maxItems": 200
                     }
                   }
+                    }
+                  ]
                 }
               },
+              "bars": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/text" }, { "type": "number", "minimum": 0 }], "minItems": 2, "maxItems": 2, "items": false }, "description": "棒グラフ：[[分類の名前, 量], …]（stats2-course の issue 696）" },
+              "parts": { "type": "array", "minItems": 2, "maxItems": 8, "items": { "type": "array", "prefixItems": [{ "$ref": "#/$defs/text" }, { "type": "number", "minimum": 0 }], "minItems": 2, "maxItems": 2, "items": false }, "description": "円グラフ：[[分類の名前, 度数か量], …]。割合は描くときに合計で割る" },
+              "cats": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "$ref": "#/$defs/text" }, "description": "帯グラフの分類の名前（凡例）" },
+              "total": { "type": "boolean", "description": "帯グラフ：最後に全体の帯を足す（既定は足す）" },
+              "mark_extremes": { "type": "boolean", "description": "棒グラフ：最大と最小の棒に色を付け、最大÷最小の倍率を書く" },
+              "decimals": { "type": "integer", "minimum": 0, "maximum": 3, "description": "棒グラフ：数の小数の桁" },
               "fence": {
                 "type": "boolean",
                 "description": "箱ひげ図の柵（Q₁−1.5×IQR・Q₃＋1.5×IQR）と外れ値候補"
@@ -2274,7 +2288,10 @@
                     "series"
                   ]
                 }
-              }
+              },
+              { "if": { "properties": { "kind": { "const": "bars" } } }, "then": { "required": ["bars"] } },
+              { "if": { "properties": { "kind": { "const": "bands" } } }, "then": { "required": ["rows", "cats"] } },
+              { "if": { "properties": { "kind": { "const": "pie" } } }, "then": { "required": ["parts"] } }
             ]
           },
           "icon": {
@@ -3418,5 +3435,5 @@
     }
   },
   "$comment": "v2（2026-11-08、#263）。v1 から作った。設計：stats2-course docs/schema-v2-design.md",
-  "x-revision": 20
+  "x-revision": 21
 }

@@ -161,7 +161,7 @@ learning:
     to: TERM-bar
     version: 1
     reason: 棒グラフは、質的変数の分類ごとの量を並べる図。まず分類（質的変数）とは何かを知ってから、分類ごとに比べる図を学ぶ。
-    units: [U05]
+    units: [U04]
   - id: LRN-quant-line   # #696
     op: add
     from: TERM-quant
