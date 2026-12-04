@@ -42,6 +42,16 @@ jobs:
         run: for i in 1 2 3; do npx playwright install-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
       - run: build/check_all.sh
         env: {PART: base}
+      # 公開の前の止め（代表の式のレビューの版）は公開（deploy_site.sh）でだけ止める（CLAUDE.md「止めるか知らせるか」。#315）。
+      # マージの前に見えないと、main に入ってから公開できないと分かる（#357）ので、ここでは止めずに警告と概要に出す（#699）
+      - name: 公開の前の止め（知らせるだけ）
+        if: always()
+        run: |
+          if out=$(python3 build/formulas.py --publish-check 2>&1); then echo "$out"; else
+            echo "$out"
+            echo "::warning title=公開の前の止めに掛かる::このまま main に入ると公開できない。独立なレビューの記録を同じ PR に足す（formulas.py --publish-check）"
+            { echo "### ⚠️ 公開の前の止めに掛かる"; echo '```'; echo "$out" | tail -20; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          fi
   labs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
