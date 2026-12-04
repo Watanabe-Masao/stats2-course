@@ -1046,16 +1046,6 @@ relations:
       - U07
     figures: [FIG-U05-exA]
     version: 2
-  - id: REL-qual-bar   # #696（図表を目的で分ける。2026-12-04）
-    from: TERM-qual
-    to: TERM-bar
-    to_form: function
-    type: 定める
-    description: 棒グラフは、質的変数の分類ごとの量を、離して並べた棒の高さで表した図。質的変数（分類）が定義に直接出る。
-    basis:
-      units:
-      - U05
-    version: 1
   - id: REL-ratio-pie
     from: TERM-ratio
     to: TERM-pie
@@ -1072,16 +1062,6 @@ relations:
     to_form: function
     type: 定める
     description: 帯グラフは、いくつかの全体それぞれの各分類の割合を、同じ長さの帯を区切る長さで表した図。割合が定義に直接出る。
-    basis:
-      units:
-      - U05
-    version: 1
-  - id: REL-quant-line
-    from: TERM-quant
-    to: TERM-line
-    to_form: function
-    type: 定める
-    description: 折れ線グラフは、時点ごとの量的な値を点で打ち、時点の順に線で結んだ図。量的変数の値が定義に直接出る。
     basis:
       units:
       - U05

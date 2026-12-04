@@ -155,6 +155,20 @@ learning:
     version: 1
     reason: 自己相関は、相関係数を学んでから学ぶ（どちらも偏差の積の和を、ばらつきで割って −1〜1 にそろえる形を読む）。
     units: [U05T]
+  - id: LRN-qual-bar   # #696（入力の型は定めるにしない。check-pairs.md その14・15 と同じ）
+    op: add
+    from: TERM-qual
+    to: TERM-bar
+    version: 1
+    reason: 棒グラフは、質的変数の分類ごとの量を並べる図。まず分類（質的変数）とは何かを知ってから、分類ごとに比べる図を学ぶ。
+    units: [U05]
+  - id: LRN-quant-line   # #696
+    op: add
+    from: TERM-quant
+    to: TERM-line
+    version: 1
+    reason: 折れ線グラフは、時点ごとの量的な値の変わり方を見る図。まず量的変数とは何かを知ってから、その値を時点の順に結ぶ図を学ぶ。
+    units: [U05, U05T]
   - id: LRN-scatter-corr   # 元：REL-scatter-corr
     op: add
     from: TERM-scatter
