@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-experiment-v1.json",
   "title": "knowledge-net：実験室の拡張（教材が書き出す実験室の定義）",
-  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）・count（件数。ポアソン分布。issue 609）・scatter（散布図。相関・回帰。issue 609）・test（仮説検定。issue 609）・data（データの記述。issue 673）・prob（事象と確率。issue 680）・bayes（ベイズの定理。issue 685）・chisq（カイ二乗検定。issue 688）・survey（標本調査。issue 691）",
-  "x-revision": 25,
+  "description": "芯（kn-schema-v1.json：概念・関係・導出・単元）とは別に改訂する。共通の部品（gid・text・valueTable など）は芯の $defs を指す。教材は experiment_revision にこの x-revision を書く（stats2-course #211）。変更履歴は CHANGELOG.md の「実験室の拡張」。 実験室（stats2-course #102）。model で形が分かれる：binom（二項分布）・table（値の表。#119）・xbar（標本平均。issue 609）・ci（信頼区間。issue 609）・count（件数。ポアソン分布。issue 609）・scatter（散布図。相関・回帰。issue 609）・test（仮説検定。issue 609）・data（データの記述。issue 673）・prob（事象と確率。issue 680）・bayes（ベイズの定理。issue 685）・chisq（カイ二乗検定。issue 688）・survey（標本調査。issue 691）・doe（実験計画・分散分析。issue 695）",
+  "x-revision": 26,
   "if": {
     "type": "object",
     "required": [
@@ -159,7 +159,22 @@
                         "$ref": "#/$defs/experimentSurvey"
                       },
                       "else": {
-                        "$ref": "#/$defs/experimentBinom"
+                        "if": {
+                          "required": [
+                            "model"
+                          ],
+                          "properties": {
+                            "model": {
+                              "const": "doe"
+                            }
+                          }
+                        },
+                        "then": {
+                          "$ref": "#/$defs/experimentDoe"
+                        },
+                        "else": {
+                          "$ref": "#/$defs/experimentBinom"
+                        }
                       }
                     }
                   }
@@ -3454,6 +3469,148 @@
                     "exclusiveMinimum": 0,
                     "maximum": 1,
                     "description": "性質をもたない要素（反対）が答える確率"
+                  }
+                }
+              },
+              "concept": {
+                "$ref": "kn-schema-v2.json#/$defs/gid"
+              },
+              "text": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text",
+                "description": "反例の場面の文（予測の段に出す。結果は言わない）"
+              }
+            }
+          }
+        },
+        "points": {
+          "$ref": "kn-schema-v2.json#/$defs/texts",
+          "description": "ⓘ のシートのポイント"
+        },
+        "catalog": {
+          "$ref": "#/$defs/catalog"
+        }
+      }
+    },
+    "experimentDoe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "title",
+        "question",
+        "links",
+        "model",
+        "themes"
+      ],
+      "description": "実験計画・分散分析の実験室（stats2-course の issue 695。渡辺さん 2026-12-04）：起き方は「取る」と「動かす」。取る＝問いごとに決めた店に、割り付け・週の揺れを起こし、F や効果の推定を何回も計算して分布を作る。動かす＝乱数なしで、決まったデータや似かたのつまみで見る。場面の数は問いが決める（テーマは場面と量の名前だけ）。予想の答えは書かない（画面が engine の doe.ts から求める）",
+      "properties": {
+        "id": {
+          "$ref": "kn-schema-v2.json#/$defs/gid"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "title": {
+          "$ref": "kn-schema-v2.json#/$defs/text"
+        },
+        "question": {
+          "$ref": "kn-schema-v2.json#/$defs/text",
+          "description": "今回の問い（毎画面の上に出す）"
+        },
+        "links": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "つなぐ概念（点）と関係・導出（線）。どちらか1つ以上",
+          "minProperties": 1,
+          "properties": {
+            "concepts": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            },
+            "relations": {
+              "$ref": "kn-schema-v2.json#/$defs/gids"
+            }
+          }
+        },
+        "model": {
+          "const": "doe",
+          "description": "理論のモデル：実験計画・分散分析（doe）"
+        },
+        "themes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "unit"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "icon": {
+                "type": "string",
+                "description": "（使わない）古いデータの場面の絵文字。画面は出さない（画面の原則 18。stats2-course の issue 625。改訂16で必須から外した）",
+                "deprecated": true
+              },
+              "story": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "unit": {
+                "type": "string",
+                "description": "量の単位（g など）"
+              },
+              "item": {
+                "type": "string",
+                "description": "1つの値を数える語（袋など）"
+              }
+            }
+          }
+        },
+        "counterexamples": {
+          "type": "array",
+          "description": "反例を実験する：成り立つ条件（breaks）を崩した起き方。bigfirst：規模の大きい店から処置の群に入れる（群の大きさは完全無作為化と同じ）。崩すのは割り付けの確率だけ（比べる側は、同じ店・同じ回数で完全無作為化）",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "breaks",
+              "mechanism",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "name": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "breaks": {
+                "$ref": "kn-schema-v2.json#/$defs/text"
+              },
+              "mechanism": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind"
+                ],
+                "properties": {
+                  "kind": {
+                    "const": "bigfirst"
                   }
                 }
               },
