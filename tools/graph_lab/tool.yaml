@@ -91,10 +91,10 @@ presets:
           set: {data: sales, w: 10, pick: 19, value: 55}
           focus: modeClass
         - title: 階級の幅で形が変わる
-          text: 幅を **20** にすると柱の形が変わる。柱は**面積**で度数を表す。
+          text: 幅を **20** にすると柱の形は変わるが、データは同じなので中央値・箱は**変わらない**。柱は**面積**で度数を表す。
           mode: link
           set: {data: sales, w: 20, pick: 19, value: 55}
-          focus: modeClass
+          focus: median
   rel-barhist:   # 関係「棒グラフ と ヒストグラム を比べる」から開く「確かめる」（予測なし）
     mode: link
     set: {data: sales, w: 10, pick: 19, value: 55}
