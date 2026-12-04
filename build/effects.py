@@ -21,6 +21,7 @@ effect は公開の JSON に出さない（予想の答えになるため。画�
 from __future__ import annotations
 
 from fractions import Fraction as F
+from functools import lru_cache
 from math import comb, floor
 
 
@@ -109,6 +110,13 @@ def moments(pmf: list[F]) -> tuple[F, F]:
     return mean, sum((k - mean) ** 2 * x for k, x in enumerate(pmf))
 
 
+@lru_cache(maxsize=None)
+def _moments_all(key: tuple, N: int, p: F) -> tuple[tuple[F, F], ...]:
+    """n＝1〜N の（平均, 分散）。起き方・N・p だけで決まる純粋な計算なので覚えておく（同じ起き方を build と単体テストで
+    何度も確かめ、単体テストの時間の大半がここだった。2026-12-04 の計り：experiment_errors 1回 5 秒の 9 割。#699）"""
+    return tuple(moments(pmf) for pmf in mechanism_all(dict(key), N, p))
+
+
 def effect_errors(eid: str, x: dict) -> list[str]:
     """二項分布の実験の反例の effect を、vary の全部の n と p の格子・テーマの p で確かめる。最初に外れた所を1つ返す"""
     err: list[str] = []
@@ -127,10 +135,9 @@ def effect_errors(eid: str, x: dict) -> list[str]:
             continue
         bad = None
         for p in ps:
-            for n, pmf in enumerate(mechanism_all(m, ns.stop - 1, p), start=1):
+            for n, (mean, var) in enumerate(_moments_all(tuple(sorted(m.items())), ns.stop - 1, p), start=1):
                 if n < ns.start:
                     continue
-                mean, var = moments(pmf)
                 q = base_ratio(m, n, p)   # 比べる二項分布 B(n, q)
                 bv = n * q * (1 - q)
                 if eff.get("mean") == "same" and mean != n * q:
