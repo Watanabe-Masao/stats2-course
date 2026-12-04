@@ -132,6 +132,11 @@ add("TERM-hist", AX() + "".join(R(7+i*6, 40-h, 6, h, 0, op=".3") for i, h in enu
 add("TERM-boxplot", P("M6 24h8 M34 24h8 M6 19v10 M42 19v10") + R(14, 16, 20, 16, 1.5) + P("M22 16v16", stroke_width="3"))
 add("TERM-crosstab", R(7, 8, 34, 32, 2) + P("M7 18h34 M19 8v32 M7 29h34 M30 8v32") + R(20.5, 19.5, 8, 8, 1, op=".45") + R(31.5, 30.5, 8, 8, 1, op=".45"))
 add("TERM-scatter", AXES() + scatter([(14, 33), (18, 28), (22, 30), (26, 22), (30, 20), (34, 14), (37, 17)]))
+# 目的で分けた図（#696）：比較は離した棒、割合は扇形・区切った帯、推移は点を結んだ線
+add("TERM-bar", AX() + "".join(R(9+i*9, 40-h, 6, h, 0.8, op=".35") for i, h in enumerate([16, 26, 10, 21])))
+add("TERM-pie", C(24, 24, 15) + P("M24 24V9 M24 24L37 31.5 M24 24L11 31.5") + P("M24 9A15 15 0 0 1 37 31.5L24 24Z", fill="currentColor", fill_opacity=".3", stroke="none"))
+add("TERM-band", R(6, 12, 36, 9, 1) + P("M20 12v9 M33 12v9") + R(6, 12, 14, 9, 1, op=".3") + R(6, 27, 36, 9, 1) + P("M16 27v9 M27 27v9") + R(6, 27, 10, 9, 1, op=".3"))
+add("TERM-line", AXES() + P("M10 32L17 26L24 29L31 18L38 14") + scatter([(10, 32), (17, 26), (24, 29), (31, 18), (38, 14)], 2))
 
 # ── 推定：的と区間
 add("TERM-unbiased", target() + P("M24 4v6 M24 38v6 M4 24h6 M38 24h6") + D(20, 21) + D(28, 22) + D(22, 28) + D(27, 27))

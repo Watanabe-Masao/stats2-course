@@ -44,8 +44,12 @@ concept_groups:
   - {id: GRP-data-whole, category: データと変数, name: 全体と一部, summary: 調べたい全体と取り出した一部、それぞれの性質を表す値}
   - {id: GRP-data-var, category: データと変数, name: 変数の種類, summary: 値がもつ情報の段階で、変数を分類と数量に分ける}
   - {id: GRP-data-ratio, category: データと変数, name: 割合の言い方, summary: 全体に対する部分の大きさと、2つの割合の差の言い方}
-  - {id: GRP-chart-one, category: 図表, name: 1つの変数の分布を見る, summary: 1つの量的変数の値が、どこにどれだけあるかを表や図にする}
-  - {id: GRP-chart-two, category: 図表, name: 2つの変数の組を見る, summary: 2つの変数の値の組を、表や点で並べて関係を見る}
+  # 図表は「何を伝えたいか（目的）」で分ける：比較・割合・推移・分布・関係（渡辺さん 2026-12-04。#696。目的は概念にせず、まとまりにする：① の 2 の学習上のまとまり）
+  - {id: GRP-chart-compare, category: 図表, name: 比較：量の大小を並べる, summary: 分類ごとの量を並べて、どれが大きいかを比べる}
+  - {id: GRP-chart-share, category: 図表, name: 割合：全体の中の内訳を見る, summary: 全体を 100% として、どの分類がどれだけを占めるかを見る}
+  - {id: GRP-chart-trend, category: 図表, name: 推移：時間に沿った変化を見る, summary: 時間の順に並んだ値の増え方・減り方を見る}
+  - {id: GRP-chart-one, category: 図表, name: 分布：1つの変数の値の散らばりを見る, summary: 1つの量的変数の値が、どこにどれだけあるかを表や図にする}
+  - {id: GRP-chart-two, category: 図表, name: 関係：2つの変数の組を見る, summary: 2つの変数の値の組を、表や点で並べて関係を見る}
   - {id: GRP-sum-center, category: 要約（代表値・ばらつき）, name: 真ん中を1つの数にする, summary: データの中心を、平均・真ん中の値・多い値・倍率の平均で表す}
   - {id: GRP-sum-pos, category: 要約（代表値・ばらつき）, name: 並べた位置で区切る, summary: 小さい順に並べた位置の値と、その間の広がり・外れた値}
   - {id: GRP-sum-spread, category: 要約（代表値・ばらつき）, name: 平均からのずれで測る, summary: 平均からのずれを2乗して平均し、ばらつきを1つの数や物差しにする}
