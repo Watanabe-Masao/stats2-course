@@ -450,7 +450,32 @@ def _power_fig(x: dict, state: dict, tour: dict) -> dict:
             "lines": [f"検出力 {x['power']:.2f}　β {x['beta']:.2f}　有意水準 {_n(x['alpha'])}"]}
 
 
+QUAL_CATS = ["食品", "日用品", "衣料", "家電", "その他"]   # 統計図ラボの qual の部門（graph_lab の CAT と同じ）
+
+
+def _qual(state: dict, tour: dict) -> dict:
+    """統計図ラボの qual（#696）：度数から割合・食品の中心角・上位2つの割合（ラボと別に Python で求めて照らす）"""
+    n = [int(v) for v in state.get("n", [45, 25, 15, 10, 5])]
+    N = sum(n)
+    order = sorted(range(len(n)), key=lambda i: (-n[i], i))
+    share = [v / N for v in n]
+    return {"kind": state.get("kind", "bar"), "n": n, "N": N, "order": order, "topShare": share[order[0]],
+            "share:0": share[0], "angle:0": share[0] * 360, "top2": share[order[0]] + share[order[1]]}
+
+
+def _qual_fig(x: dict, state: dict, tour: dict) -> dict:
+    pairs = [[c, v] for c, v in zip(QUAL_CATS, x["n"])]
+    if x["kind"] == "pie":
+        return {"type": "pie", "parts": pairs, "unit": "件"}
+    if x["kind"] == "band":
+        return {"type": "bands", "rows": [["全体", x["n"]]], "cats": QUAL_CATS, "total": False}
+    if x["kind"] == "pareto":
+        return {"type": "bars", "bars": [pairs[i] for i in x["order"]], "unit": "件", "cumulative": True}
+    return {"type": "bars", "bars": pairs, "unit": "件"}
+
+
 MODES = {
+    ("LAB-graph", "qual"): {"calc": _qual, "check": ("topShare", "share:0", "angle:0", "top2"), "figure": _qual_fig},
     ("LAB-pois", "approx"): {"calc": _approx, "check": ("lambda", "bin", "poi", "diff", "maxdiff", "bvar"), "figure": _approx_fig},
     ("LAB-binom", "path"): {"calc": _path, "check": ("path", "ncr", "pk"), "figure": _path_fig},
     ("LAB-binom", "pmf"): {"calc": _pmf_binom, "check": ("pk", "mean", "var", "sd", "ngap"), "figure": _pmf_binom_fig},

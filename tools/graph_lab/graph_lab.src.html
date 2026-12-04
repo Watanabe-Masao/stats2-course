@@ -59,7 +59,7 @@
  <input type="range" id="q4" min="0" max="100" step="1" value="5" data-name="その他">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="qplot"></div>
- <div class="card res key" id="qsum"></div>
+ <div class="card res key" id="qsum" data-tour-anchor></div>   <!-- 解説の段（issue 696）：埋め込み（320px）では数だけを出し、注目する数を囲む（図は大きく枠に収まらない。画面の解説は部品で図を描く） -->
  <div class="res det" id="qtab"></div>
 </div>
 
@@ -195,7 +195,7 @@ function qRender(){const Q=qVals();let s="";
   s+=`<path d="M24 ${H} ${pts.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ")}" fill="none" stroke="var(--fg)" stroke-width="2"/>`+pts.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--fg)"/><text x="${p[0]}" y="${p[1]-6}" font-size="10" text-anchor="end" fill="var(--fg)">${Math.round(p[2]*100)}%</text>`).join("");
   s+=`<line x1="20" y1="${H}" x2="${W-12}" y2="${H}" stroke="var(--line)"/></svg><div class="mut">多い順に棒を並べ、累積の割合を折れ線で重ねる。上位いくつで全体の何%かが読める。</div>`;}
  $("qplot").innerHTML=s;
- $("qsum").innerHTML=`<div>合計 ${Q.N}　いちばん多い：<b>${Q.topName}</b>（${f(Q.topShare*100,1)}%）</div><div>食品の割合 ${f(Q["share:0"]*100,1)}% → 円グラフの中心角 <b>${f(Q["angle:0"],1)}°</b>　上位2つで <b>${f(Q.top2*100,1)}%</b></div>`;
+ $("qsum").innerHTML=`<div>合計 ${Q.N}　いちばん多い：<b data-focus="topShare">${Q.topName}（${f(Q.topShare*100,1)}%）</b></div><div><span data-focus="share:0">食品の割合 ${f(Q["share:0"]*100,1)}%</span> → 円グラフの中心角 <b data-focus="angle:0">${f(Q["angle:0"],1)}°</b>　上位2つで <b data-focus="top2">${f(Q.top2*100,1)}%</b></div>`;   // data-focus：解説の段で注目する数を囲む（issue 696）
  $("qtab").innerHTML=`<table><tr><th>カテゴリ</th><th>度数（割合）</th></tr>${CAT.map((c,i)=>`<tr><td>${c}</td><td>${Q.n[i]}（${f(Q.share[i]*100,1)}%）</td></tr>`).join("")}</table>`;}
 LK.register("qual",{name:"質的データの図",
  init(){CAT.forEach((c,i)=>LK.stepper($("q"+i),qRender));$("qkind").onchange=qRender;qRender();},
