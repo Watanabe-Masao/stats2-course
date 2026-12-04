@@ -406,7 +406,7 @@ relations:
     description: 全確率の公式の各項は、乗法定理で「場合の確率×その場合の条件付き確率」と書いたもの。
     labs:
       - {id: LAB-prob, preset: rel-mult-total-tour, purpose: 不良で検出 18 個と良品で検出 49 個の2つの道すじを、乗法定理で求めて足すと全確率になるのを段ごとに見る}
-      - {id: LAB-prob, preset: rel-bayes-free, purpose: 元の割合・検出率・誤検出率を動かし、2つの道すじの個数と、その和（全確率）を確かめる}
+      - {id: LAB-prob, preset: rel-bayes-free, purpose: 元の割合・検出率・偽陽性率を動かし、2つの道すじの個数と、その和（全確率）を確かめる}
     figures: [FIG-LAB-prob-rel-mult-total-tour-1]
     checks:
       - 1000*0.02*0.9 == 18 and abs(1000*0.98*0.05 - 49) < 1e-9 and abs((18+49)/1000 - 0.067) < 1e-12
@@ -434,7 +434,7 @@ relations:
       result: 結果を見たあとの見込み P(H|D)（検出された品が不良である確率 約 27%）。
     labs:
       - {id: LAB-prob, preset: rel-prior-post-tour, purpose: 不良率 2% から、検出1回で約 27%、2回で約 87% へ更新され、元の割合で事後確率が大きく変わるのを段ごとに見る}
-      - {id: LAB-prob, preset: rel-bayes-free, purpose: 元の割合・検出率・誤検出率を自分で動かし、事後確率の動きを確かめる}
+      - {id: LAB-prob, preset: rel-bayes-free, purpose: 元の割合・検出率・偽陽性率を自分で動かし、事後確率の動きを確かめる}
     figures: [FIG-LAB-prob-rel-prior-post-tour-1, FIG-LAB-prob-rel-prior-post-tour-3, FIG-LAB-prob-rel-prior-post-tour-4]
     checks:
       - abs(18/67 - 0.269) < 0.001 and abs(16.2/(16.2+2.45) - 0.869) < 0.001 and abs(0.02*0.9 + 0.98*0.05 - 0.067) < 1e-12
