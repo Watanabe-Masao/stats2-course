@@ -661,7 +661,7 @@ def dev(sp: dict) -> str:
             c.add(f'<line x1="{X(float(m)):.1f}" y1="{yy}" x2="{X(v):.1f}" y2="{yy}" stroke="{col}" stroke-width="2" stroke-dasharray="4 3"/>')
             c.circle(X(v), yy, 4, col)
         y = y0 + 12 * n + 6
-        if grand:
+        if grand or sp.get("plain"):   # plain：平均だけを書く（教科書の第8章。平方和はまだ習っていない。#719）
             y = c.para(8, y + 8, f"平均 {_num(float(m))}", 344, 12.5, INK) + 4
         else:
             y = c.para(8, y + 8, f"平均 {_num(float(m))}・偏差平方和 {_num(float(ss))}・分散（n）{_num(float(ss / n))}・不偏分散 {_num(float(ss / (n - 1)))}", 344, 12.5, INK) + 4
@@ -1533,10 +1533,12 @@ def specs(course: Course) -> dict[str, dict]:
                                      "used_by": [uid]}
     from tour import figure_specs   # 解説付き再生の段ごとの静止図（数は段階データから計算する）
     out.update(figure_specs(course))
+    from book import chapter_figures   # 教科書の章の静止図（数は章の本文にある数だけ。#719）
+    out.update(chapter_figures(course))
     return out
 
 
-LAYOUT_KEYS = ("type", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values")
+LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values")
 
 
 def _strings(v):

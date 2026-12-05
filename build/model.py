@@ -164,7 +164,8 @@ def load_course() -> Course:
 
 
 # ---- 本文の構造 --------------------------------------------------------
-CONTAINERS = {"toggle", "task", "ask", "key", "summary", "pattern", "warn", "info"}
+CONTAINERS = {"toggle", "task", "ask", "key", "summary", "pattern", "warn", "info",
+              "def", "read", "words", "deep", "compare", "caution", "example", "check"}   # 下の8つは教科書の章の表現の型（#719）
 _OPEN = re.compile(r"^:::\s*(\w+)\s*(.*)$")
 _PROBLEM = re.compile(r"\{\{problem:([^}]+)\}\}")
 
@@ -413,7 +414,11 @@ def _check_token(c: Course, where: str, kind: str, arg):
         return [f"{where}: 段階 {arg} がない"]
     if kind == "shared" and arg not in c.shared:
         return [f"{where}: 共通文言 {arg} がない"]
-    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref",
+    if kind == "book":   # 教科書の節（{{book:CH-08#s-mean}}。単元から章の節を直接指す。#719 の R-04）
+        from book import section_title
+        if section_title(arg) is None:
+            return [f"{where}: 教科書の節 {arg} がない（content/textbook/ の章と節の id）"]
+    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref", "book",
                     "stages_table", "powers_list"}:
         return [f"{where}: 未知の部品 {{{{{kind}}}}}"]
     return []

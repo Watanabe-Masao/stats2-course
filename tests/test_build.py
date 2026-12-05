@@ -2280,5 +2280,80 @@ class TestBook(unittest.TestCase):
 
     def test_supplement_needs_section(self):
         def edit(d):
-            self._ch8(d)["requires"][0]["supplement"] = "9｜"
+            self._ch8(d)["requires"][0]["supplement"] = "s-none"
         self.assertTrue(any("補う節" in e for e in self._with(edit)))
+
+    # R-02（#719）：公開の審査では、まだ公開していない前の章に前提を頼れない
+    def test_published_cannot_rely_on_planned(self):
+        self.assertEqual(self.book.errors(self.c, self.lo), [])   # 下書きなら通る（設計の審査）
+        errs = self._with(lambda d: self._ch8(d).update(status="published"))
+        self.assertTrue(any("TERM-freqtable" in e and "R-02" in e for e in errs), errs)
+
+    # R-02：同じ章で補う概念は、最初に使う節より前（か同じ節）で補う
+    def test_supplement_after_first_use_stops(self):
+        def edit(d):
+            self._ch8(d)["requires"][0]["supplement"] = "s-review"   # Σ を最初に使うのは s-mean
+        self.assertTrue(any("使う前に補う" in e for e in self._with(edit)))
+
+    # ⑥ の 4：章の中で、前提知識（中央値 → 分位点）をあとの節で教えると止まる
+    def test_order_within_chapter(self):
+        def edit(d):
+            secs = self._ch8(d)["sections"]
+            q = next(x for x in secs if x["id"] == "s-quantile")
+            m = next(x for x in secs if x["id"] == "s-median")
+            q["teaches"], m["teaches"] = m["teaches"], q["teaches"]
+        self.assertTrue(any("あとの節" in e for e in self._with(edit)))
+
+    # R-01：公開した節の印が消えたら止まり、moved で送れば通る
+    def test_section_id_permanence(self):
+        def drop(d):
+            ch = self._ch8(d)
+            ch["sections"] = [x for x in ch["sections"] if x["id"] != "s-median"]
+            ch["moved"] = {k: v for k, v in ch["moved"].items() if v != "s-median"}
+        errs = self._with(drop)
+        self.assertTrue(any("s-4" in e and "R-01" in e for e in errs), errs)
+        self.assertTrue(any("印" in e for e in self._with(lambda d: self._ch8(d)["sections"][0].update(id="S1"))))
+
+
+class TestTextAssumptions(unittest.TestCase):
+    """例題データの「文章が成り立つ条件」（#719 の R-03）。
+    確かめる対象：データを替えて、偶数個・最頻値が1つ・最大値が1つ・右に裾の条件が崩れると止まり、割り切れない数を書式なしで書くと止まる。
+    想定する故障：数は自動で替わるが「偶数個なので真ん中2つの平均」などの文がそのまま残り、意味が壊れる。
+    既存との違い：TestDatasets は数がいっしょに替わることを見る。ここは文の前提が崩れたことを見つけるか"""
+
+    def _errs(self, values):
+        import datasets
+        tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
+        src = load_yaml(datasets.PATH)
+        src["buy10"]["values"] = values
+        tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
+        old = datasets.PATH
+        datasets.PATH = tmp
+        datasets.datasets.cache_clear()
+        try:
+            return datasets.assumption_errors()
+        finally:
+            datasets.PATH = old
+            datasets.datasets.cache_clear()
+
+    def test_now_ok(self):
+        import datasets
+        self.assertEqual(datasets.assumption_errors(), [])
+
+    def test_each_change_is_caught(self):
+        cases = {
+            "偶数個": [1, 1, 2, 2, 2, 3, 3, 4, 17],             # 9個
+            "最頻値が1つ": [1, 1, 1, 2, 2, 2, 3, 4, 5, 17],     # 1 と 2 が3回ずつ
+            "いちばん大きい値が1人だけ": [1, 1, 2, 2, 2, 3, 3, 4, 17, 17],
+            "右に裾": [1, 13, 14, 14, 14, 15, 15, 16, 16, 17],  # 平均 ＜ 中央値
+        }
+        for why, vals in cases.items():
+            with self.subTest(why):
+                self.assertTrue(any(why in e for e in self._errs(vals)), (why, self._errs(vals)))
+
+    def test_unrounded_value_needs_format(self):
+        import datasets
+        with self.assertRaises(ValueError):
+            datasets.expand_text("{{val:10/3}}")
+        self.assertEqual(datasets.expand_text("{{val:10/3|.1f}}"), "3.3")
+

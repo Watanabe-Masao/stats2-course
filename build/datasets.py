@@ -4,11 +4,13 @@
 原本の書き方
 - データ：content/datasets.yaml に `id: {name, unit, values}`。id は名前（英字・数字・_）
 - 本文・yaml の文：`{{data:buy10}}` → 「1, 1, 2, …」（値を「, 」で並べる）。`{{data:buy10|json}}` → [1,1,2,…]（ラボの JS）
-- 計算した数：`{{val:式}}`。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
+- 計算した数：`{{val:式}}`、計算した数の並び：`{{list:式}}`（sorted(buy10)[:5] など）。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
   `{{val:式|.1f}}` のように書式も付けられる。書式がなければ、整数はそのまま、小数は余分な 0 を付けずに書く
 - yaml の値：`{dataset: buy10}` → その値の並び（図の spec の data・作業台の values など）。`distinct: true` で重なりを除いて小さい順。
   値が `{{val:式}}` だけの文字列は数になる（ラボの expect など）
 - 1つの数の条件は `id: {name, value}`（例：最大の値を替える先）
+- `assumptions`：文章が成り立つ条件（expr・why・used_in）。数は値から替わっても文の言い方は替わらないので、データを替えて条件が崩れたら build が止める
+- 書式なしの {{val:}} は小数第3位までで割り切れる数だけ（割り切れない数は |.1f などで丸めを決める）
 
 読み込みのとき（model.load_yaml と単元の本文を読むとき）に展開するので、ほかの build（Notion・知識ネットワーク・ラボ・
 検算・lint）は展開した文だけを見る。データを1か所直すと、本文・図・ラボの数がいっしょに変わる。
@@ -25,7 +27,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 PATH = ROOT / "content" / "datasets.yaml"
-TOKEN = re.compile(r"\{\{(data|val):([^{}|]+?)(?:\|([^{}]+))?\}\}")
+TOKEN = re.compile(r"\{\{(data|val|list):([^{}|]+?)(?:\|([^{}]+))?\}\}")
 
 
 @lru_cache(maxsize=1)
@@ -47,6 +49,11 @@ def datasets() -> dict[str, dict]:
 
 
 def _fmt(v, spec: str | None) -> str:
+    """数を文に書く形。負の数の印は本文と同じ「−」（U+2212）"""
+    return _fmt0(v, spec).replace("-", "−")
+
+
+def _fmt0(v, spec: str | None) -> str:
     if spec:
         return format(float(v), spec)
     if isinstance(v, bool):
@@ -54,7 +61,28 @@ def _fmt(v, spec: str | None) -> str:
     f = float(v)
     if f.is_integer():
         return str(int(f))
+    if abs(f * 1000 - round(f * 1000)) > 1e-9:   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
+        raise ValueError(f"{{{{val:…}}}} の値 {f} は小数第3位で割り切れない。書式（|.1f など）を付けて丸めを決める")
     return f"{f:.6g}"
+
+
+def assumption_errors() -> list[str]:
+    """データに書いた「文章が成り立つ条件」（assumptions）が、今の値で成り立つか（R-03。#719）。
+    数は値から自動で替わるが、文の言い方（「偶数個なので真ん中2つの平均」「最頻値は1つ」）は替わらない。
+    データを替えて条件が崩れたら止め、その条件に頼る文を書き直させる"""
+    from model import _guard
+    env = _env()
+    err = []
+    for k, v in datasets().items():
+        for a in v.get("assumptions") or []:
+            try:
+                ok = bool(eval(_guard(a["expr"]), env))  # noqa: S307
+            except Exception as ex:  # noqa: BLE001
+                ok, a = False, {**a, "why": f"{a.get('why', '')}（式のエラー {ex}）"}
+            if not ok:
+                err.append(f"datasets.yaml {k}：文章が成り立つ条件が崩れた → {a['expr']}。{a.get('why', '')}"
+                           f"（この条件に頼る文：{', '.join(a.get('used_in') or ['書いていない'])}）")
+    return err
 
 
 def data_env() -> dict:
@@ -71,7 +99,7 @@ def _env() -> dict:
 
 
 def expand_text(s: str, where: str = "") -> str:
-    if "{{data:" not in s and "{{val:" not in s:
+    if "{{data:" not in s and "{{val:" not in s and "{{list:" not in s:
         return s
     ds = datasets()
 
@@ -89,7 +117,10 @@ def expand_text(s: str, where: str = "") -> str:
                 raise ValueError(f"{where}：{{{{data:{arg}|{spec}}}}} の書式は json だけ")
             return ", ".join(_fmt(x, None) for x in vals)
         from model import _guard
-        return _fmt(eval(_guard(arg), _env()), spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
+        v = eval(_guard(arg), _env())  # noqa: S307
+        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）
+            return ", ".join(_fmt(x, spec) for x in v)
+        return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
     return TOKEN.sub(one, s)
 

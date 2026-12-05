@@ -1,16 +1,19 @@
-"""教科書の入口（統計学テキスト。#717。渡辺さん 2026-12-05）の原本を確かめ、読む画面のデータを書き出す。
+"""教科書の入口（統計学テキスト。#717・#719。渡辺さん 2026-12-05）の原本を確かめ、読む画面のデータを書き出す。
 
-原本：content/textbook/index.yaml（章の並び）と CH-xx.yaml（章）。章の本文は単元の原稿の節をそのまま出す
-（同じ説明を2か所に持たない。初学の説明の正本を章に一本化するのは、第8章の見本が通ってから）。
+原本：content/textbook/index.yaml（章の並び）と CH-xx.yaml（章）。節の本文は章の原稿（content/textbook/CH-xx/<節の id>.md）。
+初学の体系的な説明の正本は章で、単元（U06 など）は {{book:CH-08#s-mean}} で章の節を指す（#719 の R-04）。
 
-止めるもの（製本 ⑥ の 4）
-- 章が教える概念（teaches）の、学ぶ順（learning_order）の前提知識が、前の章で教えておらず（by）、この章で補ってもいない（supplement）
-- requires の by が前の章でない・その章の teaches にない。supplement の節がこの章にない
-- 節の原稿・見出しがない、概念がない
+止めるもの
+- 節の印（id）が s-英小文字・数字でない・重なる。公開した印（docs/book-ids.json）が消えた（章の moved で送れば通る。R-01）
+- 製本 ⑥ の 4：章が教える概念の前提知識を、前の章で教えず、この章で補ってもいない。章の中で前提知識をあとの節で教えている。
+  同じ章で補う（supplement）概念を、補う節より前の節で使っている（R-02）
+- 公開の審査（status: published）では、まだ公開していない前の章に前提を頼れない。下書きは予定の章（planned）でよい（R-02）
+- 章の checks（本文に手で書いた数の検算）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
 本文は節ごとの部品（md・note・box・fig・lab・problem）の並び。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。
+節の印を固定する：python3 build/book.py --lock-ids
 """
 from __future__ import annotations
 
@@ -52,16 +55,38 @@ def _sections_of(src: str) -> list[tuple[str, str]]:
     return out
 
 
-def _source(c: Course, sec: dict) -> tuple[str, str] | None:
-    uid, _, sid = sec["from"].partition("/")
-    body = (c.units.get(uid) or {}).get("bodies", {}).get(sid)
-    if not body:
-        return None
-    hits = [(h, b) for h, b in _sections_of(body) if h.startswith(sec["heading"])]
-    return hits[0] if len(hits) == 1 else None
+SEC_ID = re.compile(r"^s-[a-z0-9]+(?:-[a-z0-9]+)*$")
+IDS = ROOT / "docs" / "book-ids.json"   # 公開した節の印（URL の bs）。消えたら止める（R-01。#719）
+
+
+def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
+    """節の原稿：章の原稿（content/textbook/CH-xx/<節の id>.md）か、単元の原稿の節（from・heading）"""
+    from datasets import expand_text
+    if sec.get("from"):
+        uid, _, sid = sec["from"].partition("/")
+        body = (c.units.get(uid) or {}).get("bodies", {}).get(sid)
+        if not body:
+            return None
+        hits = [(h, b) for h, b in _sections_of(body) if h.startswith(sec["heading"])]
+        return hits[0] if len(hits) == 1 else None
+    f = BOOK / ch["id"] / f"{sec['id']}.md"
+    return (sec.get("title", ""), expand_text(f.read_text(encoding="utf-8"), str(f))) if f.exists() else None
+
+
+def _names(c: Course, cid: str) -> list[str]:
+    """本文の中で概念を指す語（用語の名前と、括弧の中の別名）"""
+    n = (c.terms.get(cid) or {}).get("name", "")
+    m = re.match(r"^(.*?)（(.*?)）$", n)
+    return [x for x in ([m.group(1), m.group(2)] if m else [n]) if x]
+
+
+def _published(ch: dict) -> bool:
+    return ch.get("status") == "published"
 
 
 def errors(c: Course, learning_order: list[dict]) -> list[str]:
+    """章の前提（製本 ⑥ の 4）と節。設計の審査（下書き）は、前の章に置く予定（planned）なら通す。
+    公開の審査（status: published）は、前の章が公開済みか、この章で補ってあることを求める（R-02。#719）"""
     book = load_book()
     if not book:
         return []
@@ -75,19 +100,30 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
         prereq.setdefault(e["to"].split(":")[-1], set()).add(e["from"].split(":")[-1])
     for ch in book["chapters"]:
         where = f"教科書 {ch['id']}"
-        for t in ch.get("teaches") or []:
+        for t in _teaches(ch):
             if t not in c.terms:
                 err.append(f"{where}：teaches の {t} が用語にない")
         if ch.get("status") == "planned":
             continue
-        heads = []
-        for sec in ch.get("sections") or []:
-            src = _source(c, sec)
+        pub = _published(ch)
+        secs = ch.get("sections") or []
+        sids = [s.get("id", "") for s in secs]
+        for sid in sids:
+            if not SEC_ID.match(sid):
+                err.append(f"{where}：節の id「{sid}」は s-英小文字・数字（例 s-mean）。並び順から作らない（R-01）")
+        if len(set(sids)) != len(sids):
+            err.append(f"{where}：節の id が重なる")
+        bodies = []
+        for sec in secs:
+            src = _source(c, ch, sec)
             if src is None:
-                err.append(f"{where}：節 {sec.get('from')} の見出し「{sec.get('heading')}」が原稿に1つだけない")
+                err.append(f"{where}：節 {sec.get('id')} の原稿がない（content/textbook/{ch['id']}/{sec.get('id')}.md か from・heading）")
+                bodies.append("")
             else:
-                heads.append(sec["heading"])
-        taught_before = {t for other in book["chapters"][:pos[ch["id"]]] for t in other.get("teaches") or []}
+                bodies.append(src[1])
+        sidx = {sid: i for i, sid in enumerate(sids)}
+        before = book["chapters"][:pos[ch["id"]]]
+        taught_before = {t for other in before if (_published(other) or not pub) for t in _teaches(other)}
         covered = set()
         for r in ch.get("requires") or []:
             cid = r.get("concept")
@@ -98,25 +134,112 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 b = r["by"]
                 if b not in pos or pos[b] >= pos[ch["id"]]:
                     err.append(f"{where}：{cid} の by {b} が前の章でない（後の章への予告は requires に書かない）")
-                elif cid not in (book["chapters"][pos[b]].get("teaches") or []):
+                elif cid not in _teaches(book["chapters"][pos[b]]):
                     err.append(f"{where}：{cid} の by {b} が、その章の teaches にない")
+                elif pub and not _published(book["chapters"][pos[b]]):
+                    err.append(f"{where}：公開する章の前提 {cid} を、まだ公開していない {b} に頼っている。{b} を先に公開するか、この章で補う（R-02）")
                 else:
                     covered.add(cid)
             elif r.get("supplement"):
-                if r["supplement"] not in heads:
-                    err.append(f"{where}：{cid} を補う節「{r['supplement']}」がこの章にない")
+                sup = r["supplement"]
+                if sup not in sidx:
+                    err.append(f"{where}：{cid} を補う節「{sup}」がこの章にない")
                 elif not r.get("why"):
                     err.append(f"{where}：{cid} を補う節に why（どう補うかの1文）がない")
                 else:
+                    first = next((i for i, b in enumerate(bodies) if any(n in b for n in _names(c, cid))), None)
+                    if first is not None and first < sidx[sup]:
+                        err.append(f"{where}：{cid} を節 {sids[first]} で使っているが、補うのはそのあとの節 {sup}（使う前に補う。R-02）")
                     covered.add(cid)
             else:
                 err.append(f"{where}：{cid} に by（前の章）も supplement（この章で補う節）もない")
-        teaches = set(ch.get("teaches") or [])
+        teaches = set(_teaches(ch))
         for t in sorted(teaches):
             for p in sorted(prereq.get(t, set()) - teaches - taught_before - covered):
                 err.append(f"{where}：{t} の前提知識 {p}（製本 ⑥ の学ぶ順）を、前の章で教えておらず、この章で補ってもいない"
                            f"（requires に by か supplement を書く。⑥ の 4）")
+        # 章の中の順：節ごとの teaches で、⑥ の前提知識を後の節で教えていないか
+        at = {t: i for i, sec in enumerate(secs) for t in (sec.get("teaches") or [])}
+        for t, i in sorted(at.items()):
+            for p in sorted(prereq.get(t, set())):
+                if p in at and at[p] > i:
+                    err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
+    err += _id_errors(book)
+    from model import run_check
+    for ch in book["chapters"]:
+        for e in ch.get("checks") or []:   # 本文に手で書いた数の検算（守ること 5）
+            try:
+                if not run_check(e):
+                    err.append(f"教科書 {ch['id']}：検算が合わない → {e}")
+            except Exception as ex:  # noqa: BLE001
+                err.append(f"教科書 {ch['id']}：検算式のエラー {ex} → {e}")
     return err
+
+
+def section_title(ref: str) -> str | None:
+    """CH-08#s-mean → 「第8章 8.2 算術平均」（ない章・節なら None）"""
+    cid, _, sid = ref.partition("#")
+    book = load_book()
+    ch = next((x for x in (book or {}).get("chapters", []) if x["id"] == cid and x.get("status") != "planned"), None)
+    if not ch:
+        return None
+    no = f"第{int(cid[3:5])}章"
+    if not sid:
+        return f"{no}「{ch['title']}」"
+    sec = next((x for x in ch.get("sections") or [] if x.get("id") == sid), None)
+    return f"{no} {sec.get('number', '')} {sec['title']}".replace("  ", " ") if sec else None
+
+
+def section_url(base: str, ref: str) -> str:
+    cid, _, sid = ref.partition("#")
+    return f"{base.rstrip('/')}/?b={cid}" + (f"&bs={sid}" if sid else "")
+
+
+def chapter_figures(c: Course) -> dict[str, dict]:
+    """章の静止図（章の figures）。図の中の数は、章の本文にある数だけ（単元の図と同じ止め）"""
+    book = load_book()
+    out = {}
+    for ch in (book or {}).get("chapters", []):
+        if ch.get("status") == "planned" or not ch.get("figures"):
+            continue
+        body = "\n".join((_source(c, ch, s) or ("", ""))[1] for s in ch.get("sections") or [])
+        for f in ch["figures"]:
+            out[f["id"]] = {"spec": f.get("spec") or {}, "caption": f.get("caption", ""), "where": f"{ch['id']}:{f['id']}",
+                            "source": body, "used_by": [ch["id"]]}
+    return out
+
+
+def _teaches(ch: dict) -> list[str]:
+    """章が教える概念：節ごとの teaches があればその和、なければ章の teaches"""
+    per = [t for s in ch.get("sections") or [] for t in (s.get("teaches") or [])]
+    return list(dict.fromkeys(per)) if per else list(ch.get("teaches") or [])
+
+
+def _id_errors(book: dict) -> list[str]:
+    """公開した節の印が消えていないか（R-01）。消すなら章の moved に 古い印: 新しい印 を書く"""
+    if not IDS.exists():
+        return []
+    locked = json.loads(IDS.read_text(encoding="utf-8"))
+    err = []
+    for ch in book["chapters"]:
+        now = {s.get("id") for s in ch.get("sections") or []}
+        moved = ch.get("moved") or {}
+        for old, new in moved.items():
+            if new not in now:
+                err.append(f"教科書 {ch['id']}：moved の {old} の行き先 {new} が節にない")
+        for sid in locked.get(ch["id"], []):
+            if sid not in now and moved.get(sid) not in now:
+                err.append(f"教科書 {ch['id']}：公開した節の印 {sid} がない（URL の bs が切れる）。章の moved に {sid}: 新しい印 を書く（R-01）")
+    return err
+
+
+def lock_ids() -> None:
+    book = load_book() or {"chapters": []}
+    now = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
+    for ch in book["chapters"]:
+        if ch.get("status") != "planned":
+            now[ch["id"]] = sorted(set(now.get(ch["id"], [])) | {s["id"] for s in ch.get("sections") or []})
+    IDS.write_text(json.dumps(now, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def _plain_inline(c: Course, text: str) -> str:
@@ -133,6 +256,8 @@ def _plain_inline(c: Course, text: str) -> str:
             return _plain_inline(c, c.shared[arg])
         if kind == "ref":
             return c.shared["refs"][arg]
+        if kind == "book":
+            return section_title(arg) or arg
         return m.group(0)
     return re.sub(r"[ 　]+$", "", TOKEN.sub(tok, text))
 
@@ -201,15 +326,23 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
         if ch.get("status") != "planned":
             item["version"] = ch.get("version", 1)
             item["goal"] = ch.get("goal", "")
-            item["teaches"] = [f"{cid}:{x}" for x in ch.get("teaches") or []]
+            item["teaches"] = [f"{cid}:{x}" for x in _teaches(ch)]
             secs = []
-            for i, sec in enumerate(ch.get("sections") or [], 1):
-                head, body = _source(c, sec)
+            for sec in ch.get("sections") or []:
+                head, body = _source(c, ch, sec)
                 title = sec.get("title") or re.sub(r"^\S+｜", "", _plain_inline(c, head)).strip()
-                secs.append({"id": f"s-{i}", "title": title, "from": sec["from"], "blocks": _blocks(c, t, body)})
+                item_s = {"id": sec["id"], "title": title, "blocks": _blocks(c, t, body)}
+                if sec.get("number"):   # 原本は number（YAML の no は真偽になる）、書き出しは no
+                    item_s["no"] = str(sec["number"])
+                for k in ("lead", "from"):
+                    if sec.get(k):
+                        item_s[k] = str(sec[k])
+                secs.append(item_s)
             item["sections"] = secs
             if ch.get("practice"):
                 item["practice"] = ch["practice"]
+            if ch.get("moved"):
+                item["moved"] = dict(ch["moved"])
         chapters.append(item)
     return {"schema": "kn-book-v1", "course": cid, "id": book["id"], "title": book["title"], "chapters": chapters}
 
@@ -229,3 +362,10 @@ def write(data: dict) -> str:
     path = OUT / f"{data['course']}.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return str(path.relative_to(ROOT))
+
+
+if __name__ == "__main__":
+    import sys
+    if "--lock-ids" in sys.argv:
+        lock_ids()
+        print(f"節の印を固定した：{IDS.relative_to(ROOT)}")
