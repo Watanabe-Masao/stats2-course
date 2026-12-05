@@ -32,33 +32,39 @@ buy10: {name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 
 buy10_top: {name: いちばん大きい値を替える先, unit: 千円, value: 40}   # 1つの数の条件
 ```
 
-- 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`）
+- 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`。小数第3位で割り切れない数は書式が要る）、`{{list:sorted(buy10)[:5]}}`（計算した数の並び）
+- 文章が成り立つ条件：データに `assumptions: [{expr, why, used_in}]`（偶数個・最頻値が1つ・右に裾など）。データを替えて崩れたら build が止める（#719 の R-03）
 - yaml の値：`data: {dataset: buy10}`（図の spec・作業台の values）、`ticks: {dataset: buy10, distinct: true}`。値が `'{{val:式}}'` だけの文字列は数になる（ラボの expect）。`{{` で始まる値は引用符で囲む
 - ラボの HTML：`v:{{data:buy10|json}}`（build/labs.py が展開する）
 - 検算の式からもデータの id が使える。データの性質を固定する検算（`buy10 == [...] and statistics.median(buy10) == 2.5`）を単元の checks に置くと、データを替えたときに落ち、説明が成り立つかを確かめ直せる
 - 展開は読み込みのとき（build/datasets.py）。ほかの build は展開した文だけを見る
 
-## 教科書（content/textbook/。#717）
+## 教科書（content/textbook/。#717・#719）
 
-読んで筋道をつかむ入口（CLAUDE.md の在り方）。index.yaml に章の並び、CH-xx.yaml に章を書く。
+読んで筋道をつかむ入口（CLAUDE.md の在り方）。index.yaml に章の並び、CH-xx.yaml に章、CH-xx/<節の id>.md に節の本文を書く。初学の体系的な説明の正本は章で、単元の初学からは `{{book:CH-08#s-mean}}` で章の節を指す（同じ説明を2か所に書かない）。
 
 ```yaml
 id: CH-08
 title: 代表値
+version: 2
 goal: …（ラボなしで言えるようになること）
-teaches: [TERM-mean, TERM-median, TERM-mode, TERM-quantile]
-requires:   # 本文が必須として使う概念：前の章（by）か、この章の節で補う（supplement＋why）
-  - {concept: TERM-sigma, supplement: "3｜", why: …}
+requires:   # 本文が必須として使う概念：前の章（by）か、この章の節で補う（supplement は節の id、why）
+  - {concept: TERM-sigma, supplement: s-mean, why: …}
   - {concept: TERM-freqtable, by: CH-07}
-sections:   # 本文は単元の原稿の節をそのまま出す（heading は見出しの頭）
-  - {from: U06/S1, heading: "2｜", title: 何を伝えたいかで代表値を選ぶ}
+sections:   # id は URL の bs に出るので変えない。number は表示の番号（YAML の no は真偽になるので number と書く）
+  - {id: s-mean, number: "8.2", title: 算術平均, lead: 合計・均等配分・重心, teaches: [TERM-mean]}
+figures:    # 章の静止図（数は章の本文にある数だけ）
+  - {id: FIG-CH08-shops, caption: …, spec: {type: dev, plain: true, rows: [{label: 店A, data: {dataset: shopA}}]}}
+checks: [...]   # 本文に手で書いた数の検算
+moved: {s-1: s-summary}   # 前に公開した節の印 → 今の節
 practice: U06
 ```
 
-- build が止めるもの（製本 ⑥ の 4）：teaches の概念の ⑥ の前提知識を、前の章でも教えず補ってもいない。by が前の章でない・その章の teaches にない。節がない
-- まだ書いていない章は index.yaml に `status: planned` と予定の teaches だけを書く
+- 節の本文の箱（表現の型）：def（定義）・read（式を読む）・words（統計の言葉）・deep（考え方を深める）・compare（比べて理解する）・caution（適用上の注意）・example（例題）・check（理解の確認。答えは続けて ::: toggle）。全部の節に機械的に入れず、読む流れを切らない所だけに使う
+- build が止めるもの（build/book.py の先頭）：節の印・公開した印の消失（R-01）、⑥ の前提（前の章・この章の補い・章の中の順・補いが使う前か）と公開の審査（R-02）、章の checks
+- まだ書いていない章は index.yaml に `status: planned` と予定の teaches だけ。公開した章の印は `python3 build/book.py --lock-ids` で docs/book-ids.json に固定する
+- 例題の数は content/datasets.yaml から計算する（上の「例題のデータ」）。データに文章が成り立つ条件（assumptions）を書く
 - 書き出し：out/site/book/stats2.json（型は knowledge-net の schema/kn-book-v1.json）。画面は知識ネットワークの読む画面
-- 原稿の節は単元と章の両方から読まれる。単元の中でしか通じない言い方（「初学のゴール」など）を章に出す節に書かない
 
 ## 問題の答えに「ラボで確かめる」を付ける
 

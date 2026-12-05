@@ -201,6 +201,10 @@ class NotionRenderer:
                 cap = cap or self.c.figures[fid].get("caption", "")
                 src = fig_url(self.t["site_base_url"], fid, self.c) if self.t.get("site_base_url") else ASSET_PLACEHOLDER.format(fid)
                 return f'<image source="{src}">\n{self.inline(cap)}\n</image>'
+            if kind == "book":   # 教科書の節へ（読む画面。#719 の R-04）
+                from book import section_title, section_url
+                title = section_title(arg) or arg
+                return f"[📖 {title}]({section_url(self.t['network_url'], arg)})" if self.t.get("network_url") else f"📖 {title}"
             if kind == "ref":
                 pid = (self.t.get("refs") or {}).get(arg)
                 label = self.c.shared["refs"][arg]

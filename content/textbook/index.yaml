@@ -4,5 +4,8 @@
 id: stats2-text
 title: 統計学テキスト
 chapters:   # 読む順。status：planned（まだ書いていない。teaches は予定）・draft（見本）・published
+  - {id: CH-05, title: データの種類と測定尺度, status: planned, teaches: [TERM-scale]}
+  - {id: CH-06, title: 比・割合・率・指数, status: planned}
   - {id: CH-07, title: 分布と可視化, status: planned, teaches: [TERM-freqtable]}
   - {id: CH-08, title: 代表値, status: draft, file: CH-08.yaml}
+  - {id: CH-09, title: ばらつき, status: planned}

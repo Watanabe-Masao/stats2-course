@@ -4,6 +4,12 @@ buy10:
   name: 10人の購入額
   unit: 千円
   values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17]
+  assumptions:   # 文章が成り立つ条件（データを替えて崩れたら build が止める。#719 の R-03）
+    - {expr: 'len(buy10) % 2 == 0', why: 偶数個なので中央値は真ん中2つの平均, used_in: [U06/S1 例題A, CH-08]}
+    - {expr: 'buy10.count(mode(buy10)) > max(buy10.count(y) for y in buy10 if y != mode(buy10))', why: 最頻値が1つに決まる, used_in: [U06/S1, CH-08, FIG-U06-concept]}
+    - {expr: 'sorted(buy10)[-1] > sorted(buy10)[-2]', why: いちばん大きい値が1人だけ（「17千円の1人」）, used_in: [U06/S1, CH-08, LAB-center s1-move]}
+    - {expr: 'mean(buy10) > median(buy10)', why: 右に裾が長く、平均が中央値より右に寄る, used_in: [U06/S1, CH-08, FIG-U06-concept]}
+    - {expr: 'sorted(buy10)[-1] > 3 * mean(buy10)', why: いちばん大きい値が平均を引っ張る外れた値と言える, used_in: [U06/S1, CH-08]}
 buy10_top:
   name: 10人の購入額で、いちばん大きい値を替える先（実験：ラボで動かす）
   unit: 千円
@@ -12,3 +18,69 @@ buy10_small:
   name: 10人の購入額で、いちばん大きい値を替える先（ラボなしで考える）
   unit: 千円
   value: 7
+# ---- 第8章「代表値」（#719）。章の本文・図・章末の問いが参照する ----
+shopA:
+  name: 店Aの7日間の販売数（個）
+  unit: 個
+  values: [48, 50, 52, 49, 51, 50, 50]
+  assumptions:
+    - {expr: 'mean(shopA) == mean(shopB)', why: 2店の平均が同じ（「平均は同じでも販売の様子は違う」）, used_in: [CH-08 s-summary, FIG-CH08-shops]}
+    - {expr: 'len(shopA) % 2 == 1 and len(shopB) % 2 == 1', why: 奇数個なので、四分位数は中央値を除いた下半分・上半分の中央値で求める, used_in: [CH-08 s-limits]}
+shopB:
+  name: 店Bの7日間の販売数（個）
+  unit: 個
+  values: [10, 90, 20, 80, 50, 30, 70]
+  assumptions:
+    - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる, used_in: [CH-08 s-summary]}
+alloc3:
+  name: 均等に分ける例の3つの値
+  values: [2, 4, 9]
+  assumptions:
+    - {expr: 'sum(alloc3) % len(alloc3) == 0', why: 平均が整数になり、均等に分けた値を整数で言える, used_in: [CH-08 s-mean]}
+five:
+  name: 中央値を見る5つの値（いちばん大きい値を動かす）
+  values: [1, 2, 3, 4, 9]
+  assumptions:
+    - {expr: 'len(five) % 2 == 1 and five == sorted(five)', why: 奇数個で、並べた真ん中の値が中央値, used_in: [CH-08 s-median]}
+five_top:
+  name: 5つの値のいちばん大きい値を替える先
+  value: 90
+three:
+  name: 誤差の測り方を比べる3つの値
+  values: [1, 2, 9]
+  assumptions:
+    - {expr: 'len(three) % 2 == 1 and mean(three) != median(three)', why: 中央値が1つの値に決まり、平均と違う, used_in: [CH-08 s-loss, FIG-CH08-loss]}
+twin:
+  name: 2つの山に分かれた6つの値
+  values: [10, 10, 10, 90, 90, 90]
+  assumptions:
+    - {expr: 'mean(twin) == median(twin) and all(abs(x - mean(twin)) > 30 for x in twin)', why: 平均も中央値も同じ値で、その近くに観測値が1つもない, used_in: [CH-08 s-limits]}
+wgroup_n:
+  name: 2店の客の数（人）
+  values: [100, 300]
+wgroup_x:
+  name: 2店の客1人あたりの平均購入額（円）
+  values: [1000, 2000]
+  assumptions:
+    - {expr: 'wgroup_n[0] != wgroup_n[1] and wgroup_x[0] != wgroup_x[1]', why: 人数も平均も違うので、単純な平均と重み付き平均が分かれる, used_in: [CH-08 s-wmean]}
+pair28:
+  name: 3つの平均を比べる2つの正の値
+  values: [2, 8]
+  assumptions:
+    - {expr: 'all(x > 0 for x in pair28) and pair28[0] != pair28[1]', why: 正の値で、等しくない（調和≦幾何≦算術が等号なしで並ぶ）, used_in: [CH-08 s-kinds]}
+four:
+  name: 中央値の最小化解が一つに決まらない4つの値
+  values: [1, 2, 9, 10]
+  assumptions:
+    - {expr: 'len(four) % 2 == 0 and sorted(four)[1] < sorted(four)[2]', why: 偶数個で真ん中2つが違う（その間のどの値でも絶対偏差和が最小）, used_in: [CH-08 s-loss]}
+q5:
+  name: 章末の計算問題の5つの値
+  values: [3, 5, 5, 7, 10]
+  assumptions:
+    - {expr: 'len(q5) % 2 == 1 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 奇数個で最頻値が1つ, used_in: [CH-08 s-review]}
+class_n:
+  name: 2クラスの人数（人）
+  values: [20, 30]
+class_x:
+  name: 2クラスの平均点（点）
+  values: [60, 70]

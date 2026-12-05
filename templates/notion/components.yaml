@@ -8,6 +8,15 @@ callouts:
   pattern: {icon: "🧩", color: blue_bg, title: 説明の型}
   warn:    {icon: "⚠️", color: red_bg}
   info:    {icon: "💡", color: blue_bg}
+  # 教科書の章の表現の型（#719。章は知識ネットワークの読む画面で出す。単元の原稿で使ったときの Notion の見た目）
+  def:     {icon: "📘", color: blue_bg, title: 定義}
+  read:    {icon: "🔎", color: gray_bg, title: 式を読む}
+  words:   {icon: "💬", color: gray_bg, title: 統計の言葉}
+  deep:    {icon: "🧭", color: gray_bg, title: 考え方を深める}
+  compare: {icon: "⚖️", color: gray_bg, title: 比べて理解する}
+  caution: {icon: "⚠️", color: yellow_bg, title: 適用上の注意}
+  example: {icon: "📝", color: gray_bg, title: 例題}
+  check:   {icon: "✅", color: green_bg, title: 理解の確認}
 
 code_block: {icon: "🧮", color: gray_bg}   # 原本の ```txt（式のまとめ）の出し先。Notion のコードの欄は iPhone で折り返さないので枠にする（#489。::: の枠とは別）
 

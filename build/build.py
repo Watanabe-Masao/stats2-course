@@ -46,6 +46,8 @@ def main(argv: list[str]) -> int:
     from exp_numbers import errors as exp_number_errors
     from network import load_experiments
     errors += exp_number_errors(load_experiments())   # 実験室の原本の文に手で書いた数（#714）
+    from datasets import assumption_errors
+    errors += assumption_errors()   # 例題のデータを替えたときに、文章が成り立つ条件（#719 の R-03）
     print(f"単元 {len(course.units)}・問題 {sum(len(u['problems']) for u in course.units.values())}・検算 {n} 件")
     if errors:
         return fail("エラー", errors)
