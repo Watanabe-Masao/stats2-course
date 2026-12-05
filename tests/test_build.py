@@ -2245,8 +2245,11 @@ class TestBook(unittest.TestCase):
         import book
         self.book = book
         self.c = COURSE
-        net = json.loads((ROOT / "out" / "site" / "net" / "stats2.json").read_text(encoding="utf-8"))
-        self.lo = net["learning_order"]
+        from learning import learning_order, load_learning   # 生成物（out/）を読まずに原本から求める（単体テストは build の前に走る）
+        from network import load_network
+        rels, ders = load_network()
+        edges, _ = learning_order(rels, ders, load_learning(), set(self.c.terms))
+        self.lo = [{"from": a, "to": b} for a, b, *_ in edges]
         self.orig = book.load_book
 
     def _with(self, edit):
