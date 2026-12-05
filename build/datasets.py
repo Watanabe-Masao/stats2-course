@@ -93,7 +93,7 @@ def data_env() -> dict:
 def _env() -> dict:
     from model import CHECK_ENV   # 検算の式と同じ関数で計算する（別の計算の道具を増やさない）
     env = {"__builtins__": {}, **CHECK_ENV, "mean": statistics.mean, "median": statistics.median,
-           "mode": statistics.mode, "fmean": statistics.fmean}
+           "mode": statistics.mode, "fmean": statistics.fmean, "set": set}
     env.update(data_env())
     return env
 

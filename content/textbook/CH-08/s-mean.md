@@ -31,6 +31,8 @@ $$
 
 **見方3：つり合う点。** 各値から平均を引いた差（値−平均）を、その値の**偏差**という。偏差を全部足すと、いつもちょうど 0 になる。{{data:alloc3}} なら、（{{val:alloc3[0]}}−{{val:mean(alloc3)}}）＋（{{val:alloc3[1]}}−{{val:mean(alloc3)}}）＋（{{val:alloc3[2]}}−{{val:mean(alloc3)}}）＝（{{val:alloc3[0] - mean(alloc3)}}）＋（{{val:alloc3[1] - mean(alloc3)}}）＋{{val:alloc3[2] - mean(alloc3)}}＝0 である。数直線の上に同じ重さのおもりを値の位置に置くと、平均の位置でちょうどつり合う。平均は分布の**重心**である。
 
+{{fig:FIG-CH08-balance}}
+
 $$
 \sum_{i=1}^{n}(x_i-\bar{x})=\sum_{i=1}^{n}x_i-n\bar{x}=0
 $$

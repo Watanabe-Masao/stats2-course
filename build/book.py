@@ -347,6 +347,27 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
     return {"schema": "kn-book-v1", "course": cid, "id": book["id"], "title": book["title"], "chapters": chapters}
 
 
+def leftover_errors(data: dict) -> list[str]:
+    """書き出しの文に、展開されなかった部品の記号（{{・}}）が残っていないか（数式の中の }} は除く）。
+    2026-12-05 に「6}}人」が残った（#719）"""
+    err = []
+
+    def walk(o, where):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                walk(v, f"{where}/{k}")
+        elif isinstance(o, list):
+            for i, v in enumerate(o):
+                walk(v, f"{where}/{i}")
+        elif isinstance(o, str):
+            plain = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", o, flags=re.S)
+            if "{{" in plain or "}}" in plain:
+                m = re.search(r".{0,20}(\{\{|\}\}).{0,20}", plain)
+                err.append(f"教科書の書き出し {where}：部品の記号が残っている …{m.group(0) if m else ''}…")
+    walk(data, "")
+    return err
+
+
 SCHEMA = ROOT / "docs" / "knowledge-net" / "schema" / "kn-book-v1.json"   # 写し（元は knowledge-net。sync_schema.py で取り込む）
 
 

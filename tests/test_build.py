@@ -2304,6 +2304,13 @@ class TestBook(unittest.TestCase):
             q["teaches"], m["teaches"] = m["teaches"], q["teaches"]
         self.assertTrue(any("あとの節" in e for e in self._with(edit)))
 
+    def test_leftover_braces_stop(self):
+        """書き出しに部品の記号が残ると止まり、数式の中の }} は止めない（2026-12-05 の「6}}人」）"""
+        ok = {"chapters": [{"sections": [{"blocks": [{"t": "md", "md": "$$\\frac{1}{x_i}}$$ と $a_{b}}$"}]}]}]}
+        self.assertEqual(self.book.leftover_errors(ok), [])
+        bad = {"chapters": [{"sections": [{"blocks": [{"t": "md", "md": "10人中6}}人"}]}]}]}
+        self.assertTrue(self.book.leftover_errors(bad))
+
     # R-01：公開した節の印が消えたら止まり、moved で送れば通る
     def test_section_id_permanence(self):
         def drop(d):
@@ -2321,11 +2328,11 @@ class TestTextAssumptions(unittest.TestCase):
     想定する故障：数は自動で替わるが「偶数個なので真ん中2つの平均」などの文がそのまま残り、意味が壊れる。
     既存との違い：TestDatasets は数がいっしょに替わることを見る。ここは文の前提が崩れたことを見つけるか"""
 
-    def _errs(self, values):
+    def _errs(self, values, name="buy10", key="values"):
         import datasets
         tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
         src = load_yaml(datasets.PATH)
-        src["buy10"]["values"] = values
+        src[name][key] = values
         tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
         old = datasets.PATH
         datasets.PATH = tmp
@@ -2345,11 +2352,28 @@ class TestTextAssumptions(unittest.TestCase):
             "偶数個": [1, 1, 2, 2, 2, 3, 3, 4, 17],             # 9個
             "最頻値が1つ": [1, 1, 1, 2, 2, 2, 3, 4, 5, 17],     # 1 と 2 が3回ずつ
             "いちばん大きい値が1人だけ": [1, 1, 2, 2, 2, 3, 3, 4, 17, 17],
-            "右に裾": [1, 13, 14, 14, 14, 15, 15, 16, 16, 17],  # 平均 ＜ 中央値
+            "平均が中央値より右": [1, 13, 14, 14, 14, 15, 15, 16, 16, 17],  # 平均 ＜ 中央値
         }
         for why, vals in cases.items():
             with self.subTest(why):
                 self.assertTrue(any(why in e for e in self._errs(vals)), (why, self._errs(vals)))
+
+    def test_other_texts_are_guarded(self):
+        """外部レビュー v0.4 の M-T04・M-T05（#719）：数は替わっても文が偽になる変更を止める"""
+        cases = [
+            ("alloc3", "values", [1, 2, 3], "どの値とも違う"),          # 平均 2 がデータの中にある
+            ("five_top", "value", 0, "さらに大きくする"),               # 変更の向きが逆
+            ("four", "values", [1, 2, 9, 10, 11, 12], "4つ"),          # 個数が変わる
+            ("twin", "values", [10, 10, 90, 90, 90, 10], None),        # 並びだけ違う：成り立つ（止めない）
+            ("wgroup_n", "values", [300, 100], "強く効く"),             # 人数の多い店が入れ替わる
+        ]
+        for name, key, v, why in cases:
+            with self.subTest(name):
+                errs = self._errs(v, name, key)
+                if why is None:
+                    self.assertEqual(errs, [])
+                else:
+                    self.assertTrue(any(name in e and why in e for e in errs), errs)
 
     def test_unrounded_value_needs_format(self):
         import datasets

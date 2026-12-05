@@ -107,6 +107,8 @@ def main(argv: list[str]) -> int:
     if book_errors:
         return fail("教科書（content/textbook/）", book_errors)
     book_data = book.export(course, r.t, net["course"]["id"])
+    if book_data and book.leftover_errors(book_data):
+        return fail("教科書の書き出し（部品の記号の残り）", book.leftover_errors(book_data))
     if book_data and book.schema_errors(book_data):
         return fail("教科書の書き出し（docs/knowledge-net/schema/kn-book-v1.json）", book.schema_errors(book_data))
     legacy_errors, legacy_lines = legacy_status(pages)
