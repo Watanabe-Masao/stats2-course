@@ -43,6 +43,9 @@ def main(argv: list[str]) -> int:
                 errors.append(f"{tid}: 検算が合わない → {e}")
         except Exception as ex:  # noqa: BLE001
             errors.append(f"{tid}: 検算式のエラー {ex} → {e}")
+    from exp_numbers import errors as exp_number_errors
+    from network import load_experiments
+    errors += exp_number_errors(load_experiments())   # 実験室の原本の文に手で書いた数（#714）
     print(f"単元 {len(course.units)}・問題 {sum(len(u['problems']) for u in course.units.values())}・検算 {n} 件")
     if errors:
         return fail("エラー", errors)
