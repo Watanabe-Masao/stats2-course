@@ -2144,3 +2144,37 @@ class UnitPageExport(unittest.TestCase):
         src = (Path(__file__).resolve().parent.parent / "content" / "units" / "U14" / "S1.md").read_text(encoding="utf-8")
         self.assertIn(_entry("U14")[:20], src)
         self.assertIn("1人も使わなかった", _entry("U14"))
+
+
+class TestExpNumbers(unittest.TestCase):
+    """実験室の原本の文に手で書いた数（#714）。
+    確かめる対象：画面に出ない欄に計算の結果を書き足したら止まり、条件のデータにある数は数えないこと。
+    想定する故障：理論から出る数を原本に書き写し、条件を変えたとき原本だけ古くなる。上限を下げ忘れる。
+    既存との違い：checks は書いた式の正しさを見る。ここは検算のない数が文に増えないかを見る。"""
+
+    def setUp(self):
+        from exp_numbers import errors, text_numbers
+        from network import load_experiments
+        self.errors, self.text_numbers, self.exps = errors, text_numbers, load_experiments()
+
+    def test_now_within_limits(self):
+        self.assertEqual(self.errors(self.exps), [])
+
+    def test_added_result_stops(self):
+        exps = copy.deepcopy(self.exps)
+        item = exps[0]["catalog"][0]["items"][0]
+        item["finds"] = (item.get("finds") or "") + "（この場面では約 47.3%）"
+        errs = self.errors(exps)
+        self.assertTrue(any(exps[0]["id"] + ":hidden" in e and "47.3%" in e for e in errs), errs)
+
+    def test_condition_in_data_not_counted(self):
+        x = {"id": "EXP-t", "themes": [{"p": 0.3}], "catalog": [{"items": [{"finds": "成功確率 30%・p＝0.3 のとき"}]}]}
+        self.assertEqual(self.text_numbers(x), {"hidden": [], "shown": []})
+
+    def test_decrease_asks_to_lower(self):
+        exps = copy.deepcopy(self.exps)
+        x = next(e for e in exps if e["id"] == "EXP-test")
+        for g in x["catalog"]:
+            for it in g["items"]:
+                it.pop("finds", None)
+        self.assertTrue(any("EXP-test:hidden" in e and "減った" in e for e in self.errors(exps)))
