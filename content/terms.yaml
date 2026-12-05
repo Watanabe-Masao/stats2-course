@@ -1389,7 +1389,7 @@
     formula: 0
     sets:
     - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
-    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: {dataset: buy10}, lo: 0, hi: 40}
   conditions:
     math:
     - text: n は2以上
@@ -1488,7 +1488,7 @@
     formula: 0
     sets:
     - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
-    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: {dataset: buy10}, lo: 0, hi: 40}
   conditions:
     math:
     - text: 平均が正
@@ -5676,7 +5676,7 @@
   data_workspace:   # データの作業台（パターン4。#673）
     formula: 0
     sets:
-    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: {dataset: buy10}, lo: 0, hi: 40}
     - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
   conditions:
     math:
@@ -6570,7 +6570,7 @@
     formula: 0
     sets:
     - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
-    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: {dataset: buy10}, lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある
@@ -6618,7 +6618,7 @@
     formula: 0
     sets:
     - {id: b5, name: 売場B の5日, unit: 個, values: [4, 7, 10, 13, 16], lo: 0, hi: 30}
-    - {id: buy10, name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17], lo: 0, hi: 40}
+    - {id: buy10, name: 10人の購入額, unit: 千円, values: {dataset: buy10}, lo: 0, hi: 40}
   conditions:
     math:
     - text: 値の差に、どこでも同じ意味がある

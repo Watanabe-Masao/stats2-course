@@ -16,6 +16,7 @@ expect は HTML には入れない（答えはラボ自身が計算する）。
 """
 from __future__ import annotations
 
+from datasets import expand_text
 import json
 import re
 import sys
@@ -158,7 +159,7 @@ def _assemble(t: dict, cfg_js: str) -> str:
     # ラボの乱数は math-lab の束（docs/math-lab/random.js。写し）を labkit の前に置き、LK.rng(seed) で使う（#144 P6）
     rand_js = "\n".join(l for l in RANDOM.read_text(encoding="utf-8").splitlines() if not l.startswith("//"))
     kit_js = rand_js + "\n" + _drop_head_comment((TOOLS / "labkit" / "labkit.js").read_text(encoding="utf-8"))
-    src = (t["dir"] / t["src"]).read_text(encoding="utf-8")
+    src = expand_text((t["dir"] / t["src"]).read_text(encoding="utf-8"), str(t["dir"] / t["src"]))   # 例題のデータ（content/datasets.yaml。#717）
     html = (src.replace("/*@LABKIT_CSS@*/", kit_css)
                .replace("/*@LABKIT_JS@*/", kit_js)
                .replace("/*@LABCFG@*/", cfg_js))

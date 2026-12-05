@@ -124,15 +124,15 @@
   label: 計算練習
   format: written
   powers: [P1, P2]
-  prompt: 例題Aの10人の購入額 1, 1, 2, 2, 2, 3, 3, 4, 5, 17（千円）の第1四分位数 Q₁・第3四分位数 Q₃ を求めよ（中央値を除いた下半分・上半分の中央値）。17千円は外れ値候補か（{{unit:U05}} の柵）。
+  prompt: 例題Aの10人の購入額 {{data:buy10}}（千円）の第1四分位数 Q₁・第3四分位数 Q₃ を求めよ（中央値を除いた下半分・上半分の中央値）。17千円は外れ値候補か（{{unit:U05}} の柵）。
   answer: 下半分 1, 1, 2, 2, 2 の中央値 **Q₁＝2**、上半分 3, 3, 4, 5, 17 の中央値 **Q₃＝4**。IQR＝4−2＝2、上の柵＝4＋1.5×2＝7。17は7より大きいので**外れ値候補**。中央値（Q₂）の2.5と合わせて、真ん中の半分の客は2〜4千円に入る。
   checks:
-    - 'statistics.median([1,1,2,2,2]) == 2 and statistics.median([3,3,4,5,17]) == 4 and 4 - 2 == 2 and 4 + Fraction(3,2)*2 == 7 and 17 > 7'
+    - 'sorted(buy10)[:5] == [1,1,2,2,2] and sorted(buy10)[5:] == [3,3,4,5,17] and statistics.median([1,1,2,2,2]) == 2 and statistics.median([3,3,4,5,17]) == 4 and 4 - 2 == 2 and 4 + Fraction(3,2)*2 == 7 and 17 > 7'
   figure:
     type: boxplot
     caption: 10人の購入額の箱ひげ図。箱は Q₁＝2 から Q₃＝4、柵（点線）の外の17が外れ値候補
     rows:
-      - {label: 購入額（千円）, data: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17]}
+      - {label: 購入額（千円）, data: {dataset: buy10}}
     fence: true
     mean: true
     step: 5

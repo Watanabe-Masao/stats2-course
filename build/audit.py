@@ -23,10 +23,11 @@ def norm(s: str) -> str:
 
 
 def new_text(uid: str) -> str:
-    parts = [p.read_text(encoding="utf-8") for p in sorted((CONTENT / "units" / uid).glob("*"))]
+    from datasets import expand_text   # 例題のデータの参照（{{data:}}・{{val:}}）は展開してから比べる（#717）
+    parts = [expand_text(p.read_text(encoding="utf-8"), str(p)) for p in sorted((CONTENT / "units" / uid).glob("*"))]
     pf = CONTENT / "problems" / f"{uid}.yaml"
     if pf.exists():
-        parts.append(pf.read_text(encoding="utf-8"))
+        parts.append(expand_text(pf.read_text(encoding="utf-8"), str(pf)))
     return "\n".join(parts)
 
 

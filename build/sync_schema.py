@@ -23,6 +23,7 @@ OWNER = "Watanabe-Masao"
 FILES = (
     ("knowledge-net", "schema/kn-schema-v2.json", ROOT / "docs" / "knowledge-net" / "schema" / "kn-schema-v2.json"),   # 芯の v2（製本への移行。M4 から書き出す。#263）
     ("knowledge-net", "schema/kn-experiment-v1.json", ROOT / "docs" / "knowledge-net" / "schema" / "kn-experiment-v1.json"),   # 実験室の拡張（#211）
+    ("knowledge-net", "schema/kn-book-v1.json", ROOT / "docs" / "knowledge-net" / "schema" / "kn-book-v1.json"),   # 教科書（読む入口。#717）
     ("knowledge-net", "schema/relation-types.yaml", ROOT / "docs" / "knowledge-net" / "schema" / "relation-types.yaml"),
     ("knowledge-net", "math-lab/packages/ui/tokens.json", ROOT / "docs" / "math-lab" / "tokens.json"),
     # 式の計算の束（木から TeX を作る・木を検査する。build/formula_tex.mjs が読む。#118）
