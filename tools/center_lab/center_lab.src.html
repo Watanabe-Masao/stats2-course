@@ -13,7 +13,7 @@
 <div id="m-mm" class="mode">
  <p class="mut" style="margin:0">平均・中央値・最頻値を同じ図に置く。いちばん大きい値を動かすと、どれが大きく動くか。</p>
  <div class="row ctl"><label>データ <select id="mdata" data-key="data"></select></label></div>
- <input type="range" id="mtop" min="0" max="60" step="1" value="17" data-name="最大の値">
+ <input type="range" id="mtop" min="0" max="60" step="1" value="{{val:max(buy10)}}" data-name="最大の値">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="mplot"></div>
  <div class="card res key" id="msum"></div>
@@ -67,7 +67,7 @@ function trim(a,p){const s=[...a].sort((x,y)=>x-y),k=Math.floor(s.length*p);retu
 
 // ---- 平均・中央値・最頻値
 const DATA={
- buy10:{name:"10人の購入額（千円）",v:[1,1,2,2,2,3,3,4,5,17],unit:"千円"},
+ buy10:{name:"10人の購入額（千円）",v:{{data:buy10|json}},unit:"千円"},
  five:{name:"5個（3〜10）",v:[3,5,5,7,10],unit:""},
  q06:{name:"5個（2〜9）",v:[2,2,3,4,9],unit:""},
  skew5:{name:"5個（1〜22）",v:[1,2,2,3,22],unit:""},

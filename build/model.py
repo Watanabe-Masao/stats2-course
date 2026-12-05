@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from datasets import expand_text
+
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT = ROOT / "content"
 TOOLS = ROOT / "tools"
@@ -44,7 +46,10 @@ _StrictLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _m
 
 def load_yaml(path: Path):
     with open(path, encoding="utf-8") as f:
-        return yaml.load(f, Loader=_StrictLoader)  # noqa: S506 (SafeLoader を継承)
+        d = yaml.load(f, Loader=_StrictLoader)  # noqa: S506 (SafeLoader を継承)
+    # 例題のデータの参照（{dataset: id}・{{data:}}・{{val:}}）を読み込みのときに展開する（#717。build/datasets.py）
+    from datasets import PATH as _DS, resolve
+    return d if Path(path).resolve() == _DS else resolve(d, str(path))
 
 
 # ---- 検算で使える関数 -------------------------------------------------
@@ -88,7 +93,8 @@ def _guard(expr: str):
 
 
 def run_check(expr: str) -> bool:
-    env = {"__builtins__": {}, **CHECK_ENV}
+    from datasets import data_env
+    env = {"__builtins__": {}, **CHECK_ENV, **data_env()}   # 例題のデータ（content/datasets.yaml）の id も使える（#717）
     return bool(eval(_guard(expr), env))  # noqa: S307 (原本は自分たちで管理。_ で始まる名前は _guard が止める)
 
 
@@ -144,7 +150,7 @@ def load_course() -> Course:
         unit["bodies"] = {}
         for s in stages:
             p = udir / f"{s['id']}.md"
-            unit["bodies"][s["id"]] = p.read_text(encoding="utf-8") if p.exists() else None
+            unit["bodies"][s["id"]] = expand_text(p.read_text(encoding="utf-8"), str(p)) if p.exists() else None
         pf = CONTENT / "problems" / f"{uid}.yaml"
         unit["problems"] = {}
         for q in (load_yaml(pf) or []) if pf.exists() else []:

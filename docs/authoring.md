@@ -23,6 +23,43 @@ CLAUDE.md の決まりを、原本に書くときの形（記法・YAML の例�
 
 **Notion での出方**（#489、2026-11-17）：原本の書き方は上のまま。Notion に書き出すときだけ build（render_notion.py の for_phone）が変える：`_` の下付きは、行の中の下付きが全部 Unicode にある字（a e h i j k l m n o p r s t u v x と数字）なら Unicode の下付き（x̄_st → x̄ₛₜ）、1つでもない字（b・y・大文字・漢字）があれば、その行の下付きを全部 Notion の数式（$s_{xy}$）にする。コードの欄（```txt の式のまとめ）は iPhone の Notion で折り返さないので、🧮 の灰色の枠（1行ずつ）にする。3列以上の表は iPhone の Notion で右が切れる（列の幅が決まっていて、ページ幅に合わせる設定でも縮まない。2026-11-17 の実画面）ので、2列にまとめる：1列目はそのまま、2列目に残りの列を改行で重ね、3列目からは灰色の列の見出し（「気をつけること：」）を付ける（#492）。原本は3列のまま書いてよい。公開サイトの画面での出し方は #483 B。
 
+## 例題のデータ（content/datasets.yaml。#717）
+
+本文・図・ラボ・作業台・検算に同じ例題のデータを出すときは、値を書き写さず content/datasets.yaml に1か所だけ書く（条件の数は設定から、結果の数は計算から。渡辺さん 2026-12-05）。
+
+```yaml
+buy10: {name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 5, 17]}
+buy10_top: {name: いちばん大きい値を替える先, unit: 千円, value: 40}   # 1つの数の条件
+```
+
+- 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`）
+- yaml の値：`data: {dataset: buy10}`（図の spec・作業台の values）、`ticks: {dataset: buy10, distinct: true}`。値が `'{{val:式}}'` だけの文字列は数になる（ラボの expect）。`{{` で始まる値は引用符で囲む
+- ラボの HTML：`v:{{data:buy10|json}}`（build/labs.py が展開する）
+- 検算の式からもデータの id が使える。データの性質を固定する検算（`buy10 == [...] and statistics.median(buy10) == 2.5`）を単元の checks に置くと、データを替えたときに落ち、説明が成り立つかを確かめ直せる
+- 展開は読み込みのとき（build/datasets.py）。ほかの build は展開した文だけを見る
+
+## 教科書（content/textbook/。#717）
+
+読んで筋道をつかむ入口（CLAUDE.md の在り方）。index.yaml に章の並び、CH-xx.yaml に章を書く。
+
+```yaml
+id: CH-08
+title: 代表値
+goal: …（ラボなしで言えるようになること）
+teaches: [TERM-mean, TERM-median, TERM-mode, TERM-quantile]
+requires:   # 本文が必須として使う概念：前の章（by）か、この章の節で補う（supplement＋why）
+  - {concept: TERM-sigma, supplement: "3｜", why: …}
+  - {concept: TERM-freqtable, by: CH-07}
+sections:   # 本文は単元の原稿の節をそのまま出す（heading は見出しの頭）
+  - {from: U06/S1, heading: "2｜", title: 何を伝えたいかで代表値を選ぶ}
+practice: U06
+```
+
+- build が止めるもの（製本 ⑥ の 4）：teaches の概念の ⑥ の前提知識を、前の章でも教えず補ってもいない。by が前の章でない・その章の teaches にない。節がない
+- まだ書いていない章は index.yaml に `status: planned` と予定の teaches だけを書く
+- 書き出し：out/site/book/stats2.json（型は knowledge-net の schema/kn-book-v1.json）。画面は知識ネットワークの読む画面
+- 原稿の節は単元と章の両方から読まれる。単元の中でしか通じない言い方（「初学のゴール」など）を章に出す節に書かない
+
 ## 問題の答えに「ラボで確かめる」を付ける
 
 問題に `lab:` を書くと、答えの中にその問題の数値が入ったラボが入る。

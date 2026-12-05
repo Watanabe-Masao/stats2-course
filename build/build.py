@@ -100,6 +100,13 @@ def main(argv: list[str]) -> int:
     net_errors = schema_errors(net) or v2_errors(net)   # 型で止められないものは、型が通ってから（設計書 3.2。#264）
     if net_errors:
         return fail("知識ネットワークのデータ（docs/knowledge-net/schema/kn-schema-v2.json）", net_errors)
+    import book   # 教科書の入口（#717）：章の前提（製本 ⑥ の 4）と節の原稿を確かめてから書き出す
+    book_errors = book.errors(course, net["learning_order"])
+    if book_errors:
+        return fail("教科書（content/textbook/）", book_errors)
+    book_data = book.export(course, r.t, net["course"]["id"])
+    if book_data and book.schema_errors(book_data):
+        return fail("教科書の書き出し（docs/knowledge-net/schema/kn-book-v1.json）", book.schema_errors(book_data))
     legacy_errors, legacy_lines = legacy_status(pages)
     if legacy_errors:
         return fail("旧版の削除の管理表（publish/legacy.yaml）", legacy_errors)
@@ -110,6 +117,8 @@ def main(argv: list[str]) -> int:
     print(f"生成：out/notion/ に {len(pages)} ページ、out/labs/ に {len(labs)} 版、out/site/ にラボ {sum(1 for e in site if not e['query'])} 本・図 {len(course.figures)}（問題・例題の図 {len(figs)}）（生成物の検査 OK）")
     from site_stamp import write_stamp
     write_stamp()   # out/site がどのコミットから作られたかの印（公開の前に deploy_site.sh が照らす。#330）
+    if book_data:
+        print(f"教科書：{book.write(book_data)}（章 {len(book_data['chapters'])}・書いた章 {sum(1 for x in book_data['chapters'] if x['status'] != 'planned')}）")
     filled = sum(1 for x in net["concepts"] if x["status"] == "filled")
     print(f"知識ネットワーク：{write_network(net)}（概念 {filled}・まだ説明のない概念 {len(net['concepts']) - filled}・関係 {len(net['relations'])}・導出 {len(net['derivations'])}）")
     if legacy_lines:

@@ -1,0 +1,19 @@
+id: CH-08
+title: 代表値
+version: 1
+# 合格の条件（#717）：ラボなしでも「典型的な客を伝えるなら中央値、同じ人数で売上を見積もるなら平均」と理由を言える
+goal: たくさんの数を1つの数で言うとき、何を伝えたいかで平均・中央値・最頻値を選び、その理由を言える。典型的な客を伝えるなら中央値、同じ人数で売上を見積もるなら平均。
+teaches: [TERM-mean, TERM-median, TERM-mode, TERM-quantile]
+# 本文が必須として使う概念（⑥ の学ぶ順の前提知識を含む）。前の章で教えるか（by）、この章の中で補うか（supplement：補う節の見出し）
+requires:
+  - {concept: TERM-sigma, supplement: "3｜", why: 式の節で Σxᵢ を「全員の購入額の合計」と言葉で読む}
+  - {concept: TERM-freqtable, by: CH-07}
+# 本文は単元の原稿の節をそのまま出す（同じ説明を2か所に持たない）。heading は原稿の見出しの頭（番号と｜）
+sections:
+  - {from: U06/S1, heading: "0｜", title: 店長の「平均は典型的な客」は正しいか}
+  - {from: U06/S1, heading: "2｜", title: 何を伝えたいかで代表値を選ぶ}
+  - {from: U06/S1, heading: "3｜", title: 式で読む}
+  - {from: U06/S1, heading: "4｜", title: 例題：10人の購入額}
+  - {from: U06/S1, heading: "5｜", title: 確かめる：いちばん大きい値を動かす}
+# 練習（応用・発展・創造）は単元に残し、章の終わりから指す
+practice: U06

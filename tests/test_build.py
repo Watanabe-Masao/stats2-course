@@ -2178,3 +2178,104 @@ class TestExpNumbers(unittest.TestCase):
             for it in g["items"]:
                 it.pop("finds", None)
         self.assertTrue(any("EXP-test:hidden" in e and "減った" in e for e in self.errors(exps)))
+
+
+class TestDatasets(unittest.TestCase):
+    """例題のデータを1か所に置く（#717 の第8章の見本）。
+    確かめる対象：content/datasets.yaml の値を1か所替えると、本文（U06 の初学）・静止図の設定・ラボの版・作業台が
+      いっしょに替わり、データの性質を固定した検算は落ちること。
+    想定する故障：どこかに値を書き写したまま残り、本文と図・ラボで数が食い違う（#698 の 28%／29% と同じ形）。
+    見つけ方：データを替えた写しで読み直し、出どころの違う4か所の数を比べる。既存との違い：checks は式の正しさを見る。ここは参照がつながっているか"""
+
+    def _with(self, values):
+        import datasets
+        tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
+        src = load_yaml(datasets.PATH)
+        src["buy10"]["values"] = values
+        tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
+        old = datasets.PATH
+        datasets.PATH = tmp
+        datasets.datasets.cache_clear()
+        self.addCleanup(lambda: (setattr(datasets, "PATH", old), datasets.datasets.cache_clear()))
+
+    def test_one_change_moves_text_figure_lab_workspace(self):
+        self._with([1, 1, 2, 2, 2, 3, 3, 4, 5, 27])   # いちばん大きい値だけ替える：平均 5、中央値は 2.5 のまま
+        c = load_course()
+        body = c.units["U06"]["bodies"]["S1"]
+        self.assertIn("1, 1, 2, 2, 2, 3, 3, 4, 5, 27", body)
+        self.assertIn("平均は5千円", body)
+        self.assertIn("合計50÷10人＝**5千円**", body)
+        self.assertNotIn("17", body.split("### 6")[0])   # 前の値が本文に残っていない
+        fig = next(f for f in c.units["U06"]["figures"] if f["id"] == "FIG-U06-concept")
+        self.assertEqual(fig["spec"]["data"][-1], 27)
+        self.assertIn("平均5千円", fig["spec"]["note"])
+        pre = c.labs["LAB-center"]["presets"]["s1-mm"]
+        self.assertEqual(pre["expect"], 5)
+        from labs import _assemble
+        self.assertIn("v:[1,1,2,2,2,3,3,4,5,27]", _assemble(c.labs["LAB-center"], ""))
+        found = []
+
+        def walk(o):
+            if isinstance(o, dict):
+                if o.get("id") == "buy10" and "values" in o:
+                    found.append(o["values"])
+                for v in o.values():
+                    walk(v)
+            elif isinstance(o, list):
+                for v in o:
+                    walk(v)
+        walk(load_yaml(ROOT / "content" / "terms.yaml"))   # 作業台の値の表
+        self.assertEqual(len(found), 5)
+        self.assertTrue(all(v[-1] == 27 for v in found), found)
+
+    def test_fixed_properties_check_fails(self):
+        self._with([1, 1, 2, 2, 2, 3, 3, 4, 5, 27])
+        c = load_course()
+        _, errs = run_checks(c)
+        self.assertTrue(any("U06" in e and "buy10" in e for e in errs), errs)
+
+
+class TestBook(unittest.TestCase):
+    """教科書の章の前提（製本 ⑥ の 4。#717）。
+    確かめる対象：章が教える概念の ⑥ の前提知識を、前の章で教えず、この章でも補わないと止まる。後の章を by にすると止まる。
+    想定する故障：章の並びを読む筋道で決めた結果、まだ学べない概念を本文が必須として使う。
+    既存との違い：⑥ の輪の検査は学ぶ順の中だけを見る。ここは章の並びと ⑥ の食い違いを見る"""
+
+    def setUp(self):
+        import book
+        self.book = book
+        self.c = COURSE
+        net = json.loads((ROOT / "out" / "site" / "net" / "stats2.json").read_text(encoding="utf-8"))
+        self.lo = net["learning_order"]
+        self.orig = book.load_book
+
+    def _with(self, edit):
+        data = copy.deepcopy(self.orig())
+        edit(data)
+        self.book.load_book = lambda: data
+        self.addCleanup(lambda: setattr(self.book, "load_book", self.orig))
+        return self.book.errors(self.c, self.lo)
+
+    def _ch8(self, d):
+        return next(x for x in d["chapters"] if x["id"] == "CH-08")
+
+    def test_now_ok(self):
+        self.assertEqual(self.book.errors(self.c, self.lo), [])
+
+    def test_missing_prerequisite_stops(self):
+        def edit(d):   # 度数分布表（最頻値の前提知識）を教える前の章も、この章の補いもない
+            d["chapters"] = [x for x in d["chapters"] if x["id"] != "CH-07"]
+            self._ch8(d)["requires"].pop(1)
+        errs = self._with(edit)
+        self.assertTrue(any("TERM-freqtable" in e and "⑥" in e for e in errs), errs)
+
+    def test_later_chapter_as_by_stops(self):
+        def edit(d):
+            d["chapters"].append({"id": "CH-09", "title": "後の章", "status": "planned", "teaches": ["TERM-sigma"]})
+            self._ch8(d)["requires"][0] = {"concept": "TERM-sigma", "by": "CH-09"}
+        self.assertTrue(any("前の章でない" in e for e in self._with(edit)))
+
+    def test_supplement_needs_section(self):
+        def edit(d):
+            self._ch8(d)["requires"][0]["supplement"] = "9｜"
+        self.assertTrue(any("補う節" in e for e in self._with(edit)))

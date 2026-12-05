@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-book-v1.json",
+  "title": "教科書（読む入口）の型 kn-book",
+  "description": "教材が公開する教科書の章と節。芯（kn-schema）とは別の改訂番号（stats2-course の issue 717。渡辺さん 2026-12-05：教科書は読んで筋道をつかむ入口）。本文は節ごとの部品の並び。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。",
+  "x-revision": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "course", "id", "title", "chapters"],
+  "properties": {
+    "schema": { "const": "kn-book-v1" },
+    "course": { "type": "string", "description": "教材の名前（stats2）。章の teaches の id の頭と同じ" },
+    "id": { "type": "string" },
+    "title": { "type": "string" },
+    "chapters": {
+      "type": "array",
+      "description": "読む順",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "status"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^CH-[0-9]{2}[a-z]?$" },
+          "title": { "type": "string" },
+          "status": { "enum": ["planned", "draft", "published"], "description": "planned＝まだ書いていない（題だけ）" },
+          "version": { "type": "integer", "minimum": 1 },
+          "goal": { "type": "string", "description": "読み終えてラボなしで言えるようになること" },
+          "teaches": { "type": "array", "items": { "type": "string" }, "description": "この章で教える概念（教材名:TERM-…）" },
+          "practice": { "type": "string", "description": "練習（応用・発展・創造）を置く単元の id" },
+          "sections": { "type": "array", "items": { "$ref": "#/$defs/section" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "blocks"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^s-[0-9]+$", "description": "節の印（URL の bs。表示の順と別に固定する）" },
+        "title": { "type": "string" },
+        "from": { "type": "string", "description": "原稿の出どころ（単元/段階。U06/S1）" },
+        "blocks": { "$ref": "#/$defs/blocks" }
+      }
+    },
+    "blocks": { "type": "array", "items": { "$ref": "#/$defs/block" } },
+    "block": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t", "md"],
+          "properties": { "t": { "enum": ["md", "note"] }, "md": { "type": "string" } }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t", "kind", "blocks"],
+          "properties": {
+            "t": { "const": "box" },
+            "kind": { "type": "string", "description": "task（問い）・ask（目的で選ぶ）・key（要点）・toggle（開いて読む）・summary（まとめ）など" },
+            "title": { "type": "string" },
+            "blocks": { "$ref": "#/$defs/blocks" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t", "id", "src"],
+          "properties": {
+            "t": { "const": "fig" },
+            "id": { "type": "string" },
+            "src": { "type": "string" },
+            "dark": { "type": "string" },
+            "caption": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t", "id", "url"],
+          "properties": {
+            "t": { "const": "lab" },
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "url": { "type": "string" },
+            "task": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["t", "id"],
+          "properties": { "t": { "const": "problem" }, "id": { "type": "string" } }
+        }
+      ]
+    }
+  }
+}

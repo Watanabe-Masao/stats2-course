@@ -97,7 +97,8 @@ def _entry(uid: str) -> str:
     f = CONTENT / "units" / uid / "S1.md"
     if not f.exists():
         return ""
-    m = re.search(r"###\s*0｜入口の問い.*?:::\s*task\s*\n(.*?)\n:::", f.read_text(encoding="utf-8"), flags=re.S)
+    from datasets import expand_text   # 例題のデータの参照を展開してから読む（#717）
+    m = re.search(r"###\s*0｜入口の問い.*?:::\s*task\s*\n(.*?)\n:::", expand_text(f.read_text(encoding="utf-8"), str(f)), flags=re.S)
     return _plain(m.group(1)) if m else ""
 
 

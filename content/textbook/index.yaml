@@ -1,0 +1,8 @@
+# 統計学テキスト（教科書の入口。#717。渡辺さん 2026-12-05）
+# 読んで筋道をつかむ入口。知識ネットワークと同じ階層。章の並びは読む筋道で、学ぶ順の正本は製本 ⑥（章との関係は ⑥ の 4）。
+# 第8章の見本で、U06 と本文を二重に持たずに読めるかを確かめてから、ほかの章へ広げる。書き方は docs/authoring.md「教科書」。
+id: stats2-text
+title: 統計学テキスト
+chapters:   # 読む順。status：planned（まだ書いていない。teaches は予定）・draft（見本）・published
+  - {id: CH-07, title: 分布と可視化, status: planned, teaches: [TERM-freqtable]}
+  - {id: CH-08, title: 代表値, status: draft, file: CH-08.yaml}
