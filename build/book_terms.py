@@ -41,12 +41,25 @@ def dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
     return sorted(seen.items(), key=lambda x: -len(x[0])), errs
 
 
+_KANJI = re.compile(r"[\u4e00-\u9fff々]")
+_COMPOUNDS: tuple[str, ...] = ()   # link_book が shared.yaml の book_link_compounds を入れる
+
+
 def _link_plain(text: str, words: list[tuple[str, str]], cid: str, skip: set[str]) -> str:
+    """辞書の語を結ぶ。辞書にない複合語の一部は結ばない（「調和平均」の「平均」を算術平均に結ばない。レビュー v0.5 の V05-02）：
+    - 語の直前が漢字なら、辞書にない漢字の複合語（調和平均・母平均・加重平均・名義尺度）の後ろの部分とみなす
+    - 送り仮名を含む複合語（重み付き平均）は shared.yaml の book_link_compounds に書き、語全体を結ばずに残す"""
     out: list[str] = []
     i = 0
     while i < len(text):
+        comp = next((w for w in _COMPOUNDS if text.startswith(w, i)), None)
+        if comp:
+            out.append(comp)
+            i += len(comp)
+            continue
         hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
-        if hit and hit[1] not in skip:
+        inside = hit and i > 0 and _KANJI.match(text[i - 1])
+        if hit and hit[1] not in skip and not inside:
             out.append(f"[[{cid}:{hit[1]}|{hit[0]}]]")
             i += len(hit[0])
         elif hit:
@@ -130,6 +143,8 @@ def link_book(c, data: dict) -> list[str]:
     words, errs = dictionary(c)
     if errs:
         return errs
+    global _COMPOUNDS
+    _COMPOUNDS = tuple(sorted(c.shared.get("book_link_compounds") or [], key=len, reverse=True))
     ids = {ch["id"] for ch in data["chapters"]}
     for ch in data["chapters"]:
         for sec in ch.get("sections") or []:
