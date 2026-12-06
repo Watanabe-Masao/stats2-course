@@ -65,6 +65,7 @@ practice: U06
 - まだ書いていない章は index.yaml に `status: planned` と予定の teaches だけ。公開した章の印は `python3 build/book.py --lock-ids` で docs/book-ids.json に固定する
 - 例題の数は content/datasets.yaml から計算する（上の「例題のデータ」）。データに文章が成り立つ条件（assumptions）を書く
 - 書き出し：out/site/book/stats2.json（型は knowledge-net の schema/kn-book-v1.json）。画面は知識ネットワークの読む画面
+- 本文の語は build が概念につなぐ（#723）。手で印を付けない。概念の名前（括弧の外）と `aliases`（terms.yaml。どの文脈でも置き換えられる別名。製本 ① の 2）に当たる語を、出てくるたびに `[[stats2:TERM-…|語]]` にする（画面は薄い波線・長押しでちょっと見る・押すとひと目）。長い言い方が先。結ばない所：式・リンク・見出し・その語を定める定義の箱の中の語。ふだんの言葉の意味でも使う語（「範囲に入る」の範囲など）は shared.yaml の `book_link_skip` に理由と書く。同じ言い方が2つの概念に当たると build が止まる。太字にしたのに辞書にない語は build が「辞書にない本文の用語」として数える（止めない。波線を消すかの目安）
 
 ## 問題の答えに「ラボで確かめる」を付ける
 

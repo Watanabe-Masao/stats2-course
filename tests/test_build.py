@@ -2235,6 +2235,53 @@ class TestDatasets(unittest.TestCase):
         self.assertTrue(any("U06" in e and "buy10" in e for e in errs), errs)
 
 
+class TestBookTerms(unittest.TestCase):
+    """教科書の本文の語を概念につなぐ（#723）。
+    確かめる対象：辞書の当て方（長い言い方が先・式とリンクの中は結ばない・定義の箱の中で定める語は結ばない・ふだんの言葉の語は結ばない）と、
+    同じ言い方が2つの概念に当たると止まること。
+    想定する故障：「幾何平均」の中の「平均」を平均に結ぶ・式の TeX が壊れる・定義の箱の中で自分自身に結ぶ・
+    「〜の範囲に入る」を統計の範囲に結んで取り違えさせる・別名の重なりで、どちらの概念を見せるかが黙って決まる。
+    既存との違い：教科書のほかのテストは章の前提と書き出しの形を見る。ここは本文の語と概念の対応を見る"""
+
+    def setUp(self):
+        import book_terms
+        self.bt = book_terms
+        self.words, errs = book_terms.dictionary(COURSE)
+        self.assertEqual(errs, [])
+
+    def link(self, md, skip=frozenset()):
+        return self.bt.link_md(md, self.words, "s", set(skip))
+
+    def test_longest_first_and_protect(self):
+        out = self.link("幾何平均と平均。式 $\\bar{x}$ の平均。[平均](https://x) 標準偏差 標本平均")
+        self.assertIn("[[s:TERM-geomean|幾何平均]]", out)
+        self.assertIn("と[[s:TERM-mean|平均]]。", out)
+        self.assertIn("$\\bar{x}$", out)                       # 式の中は変えない
+        self.assertIn("[平均](https://x)", out)                  # リンクの中は結ばない
+        self.assertIn("[[s:TERM-sd|標準偏差]]", out)
+        self.assertNotIn("TERM-dev", out)                        # 「標準偏差」の中の「偏差」を結ばない
+        self.assertIn("[[s:TERM-sample-mean|標本平均]]", out)   # 同じ所から始まる「標本」より長い言い方が先
+        self.assertEqual(self.link("$$\na = 平均\n$$"), "$$\na = 平均\n$$")   # 行をまたぐ式
+
+    def test_def_box_and_everyday_words(self):
+        blocks = [{"t": "box", "kind": "def", "title": "中央値",
+                   "blocks": [{"t": "md", "md": "真ん中の値を**中央値**という。2つの平均を中央値とする。"}]},
+                  {"t": "md", "md": "この範囲に入る中央値"}]
+        self.bt.link_blocks(blocks, self.words, "s")
+        inner = blocks[0]["blocks"][0]["md"]
+        self.assertNotIn("TERM-median", inner)                   # 定める箱の中で自分に結ばない
+        self.assertIn("[[s:TERM-mean|平均]]", inner)              # ほかの語は結ぶ
+        self.assertEqual(blocks[1]["md"], "この範囲に入る[[s:TERM-median|中央値]]")   # 範囲はふだんの言葉（shared.yaml の book_link_skip）
+
+    def test_conflict_stops(self):
+        c = copy.copy(COURSE)
+        terms = copy.deepcopy(COURSE.terms)
+        terms["TERM-median"]["aliases"] = ["平均"]
+        c.terms = terms
+        _, errs = self.bt.dictionary(c)
+        self.assertTrue(any("「平均」" in e for e in errs))
+
+
 class TestBook(unittest.TestCase):
     """教科書の章の前提（製本 ⑥ の 4。#717）。
     確かめる対象：章が教える概念の ⑥ の前提知識を、前の章で教えず、この章でも補わないと止まる。後の章を by にすると止まる。

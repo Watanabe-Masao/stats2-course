@@ -1,0 +1,133 @@
+"""教科書の本文の語を概念につなぐ（stats2-course #723。渡辺さん 2026-12-06）。
+
+本文に出てくる概念の名前を、出てくるたびに `[[教材名:TERM-…|本文の語]]` にする。画面（knowledge-net の BookPage）は
+これを薄い波線の語にし、長押しで「ちょっと見る」（図・名前・定義1文）、押すとひと目を出す。
+
+- 辞書：概念の名前（「平均（算術平均）」の括弧の外）と別名（terms.yaml の `aliases`。製本 ① の 2：どの文脈でも置き換えられる名前）。
+  定義1文か説明のある語だけ。同じ言い方が2つの概念に当たると、どちらか決められないので build を止める
+- 長い言い方を先に当てる（「幾何平均」の中の「平均」、「標準偏差」の中の「偏差」を別の語にしない）
+- 結ばない所：式（$…$・$$…$$）・リンク・見出しの行・その語自身を定める定義の箱の中（箱の中で太字にした語）
+- 本文で太字にしたのに辞書にない語は、「辞書にない本文の用語」として数える（波線を消すかの目安。#723）
+"""
+from __future__ import annotations
+
+import re
+
+# 守る所：式・リンク・すでに結んだ語
+_PROTECT = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$|\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)", re.S)
+_BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)
+
+
+def _core(name: str) -> str:
+    return re.sub(r"（[^）]*）", "", name).strip()
+
+
+def dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
+    """(言い方, 概念 id) を長い順に。と、同じ言い方が2つの概念に当たる誤り。"""
+    seen: dict[str, str] = {}
+    errs: list[str] = []
+    skip = set(c.shared.get("book_link_skip") or [])   # ふだんの言葉でも使う語（shared.yaml）
+    for tid, t in c.terms.items():
+        if not (t.get("short") or t.get("definition")) or tid in skip:
+            continue
+        words = {t["name"], _core(t["name"]), *(t.get("aliases") or [])}
+        for w in words:
+            w = str(w).strip()
+            if len(w) < 2:
+                continue
+            if w in seen and seen[w] != tid:
+                errs.append(f"教科書の語の辞書：「{w}」が {seen[w]} と {tid} の両方に当たる（別名を見直す。製本 ① の 2）")
+            seen.setdefault(w, tid)
+    return sorted(seen.items(), key=lambda x: -len(x[0])), errs
+
+
+def _link_plain(text: str, words: list[tuple[str, str]], cid: str, skip: set[str]) -> str:
+    out: list[str] = []
+    i = 0
+    while i < len(text):
+        hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
+        if hit and hit[1] not in skip:
+            out.append(f"[[{cid}:{hit[1]}|{hit[0]}]]")
+            i += len(hit[0])
+        elif hit:
+            out.append(hit[0])
+            i += len(hit[0])
+        else:
+            out.append(text[i])
+            i += 1
+    return "".join(out)
+
+
+def link_md(md: str, words: list[tuple[str, str]], cid: str, skip: set[str] = frozenset()) -> str:
+    lines = []
+    for line in md.split("\n"):
+        if line.lstrip().startswith("#"):   # 見出しの行は結ばない
+            lines.append(line)
+            continue
+        parts, last = [], 0
+        for m in _PROTECT.finditer(line):
+            parts.append(_link_plain(line[last:m.start()], words, cid, skip))
+            parts.append(m.group(0))
+            last = m.end()
+        parts.append(_link_plain(line[last:], words, cid, skip))
+        lines.append("".join(parts))
+    # $$…$$ が行をまたぐ形は、行ごとに見ると式の中を結ぶので、まとめて守り直す
+    joined = "\n".join(lines)
+    return re.sub(r"\$\$.*?\$\$", lambda m: re.sub(r"\[\[[^|\]]*\|([^\]]*)\]\]", r"\1", m.group(0)), joined, flags=re.S)
+
+
+def _bold_terms(blocks: list[dict]) -> list[str]:
+    out = []
+    for b in blocks:
+        if b.get("t") == "md":
+            out += [re.sub(r"\[\[[^|\]]*\|([^\]]*)\]\]", r"\1", x) for x in _BOLD.findall(b["md"])]
+        out += _bold_terms(b.get("blocks") or [])
+    return out
+
+
+def link_blocks(blocks: list[dict], words: list[tuple[str, str]], cid: str, skip: set[str] = frozenset()) -> None:
+    by_word = dict(words)
+    for b in blocks:
+        if b.get("t") == "md":
+            b["md"] = link_md(b["md"], words, cid, skip)
+        elif b.get("t") == "note":
+            b["md"] = link_md(b["md"], words, cid, skip)
+        elif b.get("t") == "box":
+            inner_skip = set(skip)
+            if b.get("kind") == "def":   # その語自身を定める箱の中では、定める語（太字）を結ばない
+                inner_skip |= {by_word[w] for w in _bold_terms(b.get("blocks") or []) + [b.get("title", "")] if w in by_word}
+            link_blocks(b.get("blocks") or [], words, cid, inner_skip)
+
+
+def link_book(c, data: dict) -> list[str]:
+    """data（book.export の書き出し）の本文を結ぶ。誤り（辞書の重なり）を返す。"""
+    words, errs = dictionary(c)
+    if errs:
+        return errs
+    for ch in data["chapters"]:
+        for sec in ch.get("sections") or []:
+            link_blocks(sec["blocks"], words, data["course"])
+    return []
+
+
+_NOT_TERM = re.compile(r"[0-9０-９=＝≦≧<>＜＞、。：:！？!?「」()（）{}\[\]$]")
+
+
+_KANA = re.compile(r"[ぁ-ん]")
+
+
+def unlinked(c, data: dict) -> list[str]:
+    """本文で太字にしたのに、辞書にない語（辞書にない本文の用語の候補）。ひらがなの多い句（「何を代表させたいか」）は語でないとみなす。"""
+    known = {w for w, _ in dictionary(c)[0]}
+    found: list[str] = []
+    for ch in data["chapters"]:
+        for sec in ch.get("sections") or []:
+            for w in _bold_terms(sec["blocks"]):
+                raw = w.strip()
+                if raw in known or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
+                    continue
+                if len(_KANA.findall(raw)) >= 3:
+                    continue
+                if raw not in found:
+                    found.append(raw)
+    return found
