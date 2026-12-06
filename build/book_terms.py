@@ -153,6 +153,23 @@ def link_book(c, data: dict) -> list[str]:
     return []
 
 
+def joined(c, data: dict) -> list[str]:
+    """結んだ語のすぐ後ろに漢字が続く所（「偏差平方和」の「偏差」のように、複合語の前の部分だけを結んだかもしれない所）。
+    shared.yaml の book_link_joined_ok にある形は除く。語全体を結ばずに残すなら book_link_compounds へ（レビュー v0.6）"""
+    ok = set(c.shared.get("book_link_joined_ok") or [])
+    found: set[str] = set()
+    for ch in data["chapters"]:
+        for sec in ch.get("sections") or []:
+            def look(md):
+                for m in re.finditer(r"\[\[[^|\]]+\|([^\]]+)\]\]([\u4e00-\u9fff々]+)", md):
+                    w = m.group(1) + m.group(2)
+                    if not any(w.startswith(x) for x in ok):
+                        found.add(w)
+                return md
+            _walk_md(sec["blocks"], look)
+    return sorted(found)
+
+
 def missing_chapters(data: dict) -> list[str]:
     """本文が指すのに目次（index.yaml）にない章（全部の章を目次に並べると自動でつながる。#723）。"""
     ids = {ch["id"] for ch in data["chapters"]}
