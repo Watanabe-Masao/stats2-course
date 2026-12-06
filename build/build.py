@@ -107,6 +107,11 @@ def main(argv: list[str]) -> int:
     if book_errors:
         return fail("教科書（content/textbook/）", book_errors)
     book_data = book.export(course, r.t, net["course"]["id"])
+    if book_data:   # 本文の語を概念につなぐ（長押しでちょっと見る・押すとひと目。#723）
+        import book_terms
+        term_errors = book_terms.link_book(course, book_data)
+        if term_errors:
+            return fail("教科書の語の辞書（content/terms.yaml の名前と aliases）", term_errors)
     if book_data and book.leftover_errors(book_data):
         return fail("教科書の書き出し（部品の記号の残り）", book.leftover_errors(book_data))
     if book_data and book.schema_errors(book_data):
@@ -123,6 +128,9 @@ def main(argv: list[str]) -> int:
     write_stamp()   # out/site がどのコミットから作られたかの印（公開の前に deploy_site.sh が照らす。#330）
     if book_data:
         print(f"教科書：{book.write(book_data)}（章 {len(book_data['chapters'])}・書いた章 {sum(1 for x in book_data['chapters'] if x['status'] != 'planned')}）")
+        miss = book_terms.unlinked(course, book_data)
+        if miss:   # 波線を消すかの目安（#723）。止めない
+            print(f"⚠ 教科書：辞書にない本文の用語（太字で、どの概念にも結ばれていない）{len(miss)}：{'・'.join(miss[:30])}")
     filled = sum(1 for x in net["concepts"] if x["status"] == "filled")
     print(f"知識ネットワーク：{write_network(net)}（概念 {filled}・まだ説明のない概念 {len(net['concepts']) - filled}・関係 {len(net['relations'])}・導出 {len(net['derivations'])}）")
     if legacy_lines:
