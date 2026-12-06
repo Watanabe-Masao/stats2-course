@@ -323,6 +323,8 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
     chapters = []
     for ch in book["chapters"]:
         item = {"id": ch["id"], "title": ch["title"], "status": ch.get("status", "planned")}
+        if ch.get("status") == "planned" and _teaches(ch):   # 準備中の章も教える概念を出す（本文の章の参照から、今学べる単元へ案内する。#723）
+            item["teaches"] = [f"{cid}:{x}" for x in _teaches(ch)]
         if ch.get("status") != "planned":
             item["version"] = ch.get("version", 1)
             item["goal"] = ch.get("goal", "")

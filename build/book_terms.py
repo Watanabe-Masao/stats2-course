@@ -99,15 +99,58 @@ def link_blocks(blocks: list[dict], words: list[tuple[str, str]], cid: str, skip
             link_blocks(b.get("blocks") or [], words, cid, inner_skip)
 
 
+_CHREF = re.compile(r"第([0-9]+)章")
+
+
+def link_chapters(md: str, chapters: set[str], self_id: str) -> str:
+    """「第7章」を目次にある章へつなぐ（#723）。目次にない章・自分の章はつながない。式・リンク・結んだ語の中は触らない。"""
+    def one(text: str) -> str:
+        def rep(m):
+            cid = f"CH-{int(m.group(1)):02d}"
+            return f"[[book:{cid}|{m.group(0)}]]" if cid in chapters and cid != self_id else m.group(0)
+        return _CHREF.sub(rep, text)
+    out, last = [], 0
+    for m in _PROTECT.finditer(md):
+        out.append(one(md[last:m.start()]))
+        out.append(m.group(0))
+        last = m.end()
+    out.append(one(md[last:]))
+    return "".join(out)
+
+
+def _walk_md(blocks: list[dict], fn) -> None:
+    for b in blocks:
+        if b.get("t") in ("md", "note"):
+            b["md"] = fn(b["md"])
+        _walk_md(b.get("blocks") or [], fn)
+
+
 def link_book(c, data: dict) -> list[str]:
     """data（book.export の書き出し）の本文を結ぶ。誤り（辞書の重なり）を返す。"""
     words, errs = dictionary(c)
     if errs:
         return errs
+    ids = {ch["id"] for ch in data["chapters"]}
     for ch in data["chapters"]:
         for sec in ch.get("sections") or []:
             link_blocks(sec["blocks"], words, data["course"])
+            _walk_md(sec["blocks"], lambda md, ch=ch: link_chapters(md, ids, ch["id"]))
     return []
+
+
+def missing_chapters(data: dict) -> list[str]:
+    """本文が指すのに目次（index.yaml）にない章（全部の章を目次に並べると自動でつながる。#723）。"""
+    ids = {ch["id"] for ch in data["chapters"]}
+    found: set[int] = set()
+    for ch in data["chapters"]:
+        for sec in ch.get("sections") or []:
+            def look(md):
+                for m in _CHREF.finditer(re.sub(r"\[\[[^\]]*\]\]", "", md)):
+                    if f"CH-{int(m.group(1)):02d}" not in ids:
+                        found.add(int(m.group(1)))
+                return md
+            _walk_md(sec["blocks"], look)
+    return [f"第{n}章" for n in sorted(found)]
 
 
 _NOT_TERM = re.compile(r"[0-9０-９=＝≦≧<>＜＞、。：:！？!?「」()（）{}\[\]$]")
