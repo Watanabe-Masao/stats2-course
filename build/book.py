@@ -216,17 +216,26 @@ def _teaches(ch: dict) -> list[str]:
 
 
 def _id_errors(book: dict) -> list[str]:
-    """公開した節の印が消えていないか（R-01）。消すなら章の moved に 古い印: 新しい印 を書く"""
+    """公開した節の印が消えていないか（R-01）。消すなら章の moved に 古い印: 新しい印 を書く。
+    台帳の側からも見る（レビュー v0.5 の V05-10）：台帳がない・台帳の章が目次から消えた・今ある節の印を moved の移行元にした、を止める"""
     if not IDS.exists():
+        if any(ch.get("status") in ("draft", "published") for ch in book["chapters"]):
+            return [f"教科書：節の印の台帳 {IDS.relative_to(ROOT)} がない（書いた章がある。python3 build/book.py --lock-ids で作る）"]
         return []
     locked = json.loads(IDS.read_text(encoding="utf-8"))
     err = []
+    chapters = {ch["id"]: ch for ch in book["chapters"]}
+    for cid in locked:
+        if cid not in chapters:
+            err.append(f"教科書：台帳にある章 {cid} が目次にない（公開した章の URL が切れる）")
     for ch in book["chapters"]:
         now = {s.get("id") for s in ch.get("sections") or []}
         moved = ch.get("moved") or {}
         for old, new in moved.items():
             if new not in now:
                 err.append(f"教科書 {ch['id']}：moved の {old} の行き先 {new} が節にない")
+            if old in now:
+                err.append(f"教科書 {ch['id']}：moved の移行元 {old} は今ある節の印（その節の URL が別の節へ送られる）")
         for sid in locked.get(ch["id"], []):
             if sid not in now and moved.get(sid) not in now:
                 err.append(f"教科書 {ch['id']}：公開した節の印 {sid} がない（URL の bs が切れる）。章の moved に {sid}: 新しい印 を書く（R-01）")

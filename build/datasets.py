@@ -63,7 +63,7 @@ def _fmt0(v, spec: str | None) -> str:
         return str(int(f))
     if abs(f * 1000 - round(f * 1000)) > 1e-9:   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
         raise ValueError(f"{{{{val:…}}}} の値 {f} は小数第3位で割り切れない。書式（|.1f など）を付けて丸めを決める")
-    return f"{f:.6g}"
+    return f"{round(f, 3):.15g}"   # 小数第3位まで、桁数で丸めない（1234.567 を 1234.57 にしない。V05-12）
 
 
 def assumption_errors() -> list[str]:
@@ -142,7 +142,12 @@ def resolve(obj, where: str = ""):
     if isinstance(obj, str):
         m = TOKEN.fullmatch(obj.strip())
         if m and m.group(1) == "val" and not m.group(3):   # 値そのものが {{val:式}} なら数のまま（ラボの expect など）
-            v = float(expand_text(obj.strip(), where))
+            # 文に書く形（「−」・丸め）を通さず、式の値をそのまま使う（レビュー v0.5 の V05-12：負の数で止まり、丸めが入った）
+            from model import _guard
+            v = eval(_guard(m.group(2).strip()), _env())  # noqa: S307
+            if isinstance(v, bool) or not isinstance(v, (int, float)):
+                raise ValueError(f"{where}：{obj.strip()} は数を返す式にする")
+            v = float(v)
             return int(v) if v.is_integer() else v
         return expand_text(obj, where)
     return obj

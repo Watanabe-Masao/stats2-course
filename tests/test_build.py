@@ -2198,6 +2198,27 @@ class TestDatasets(unittest.TestCase):
         datasets.datasets.cache_clear()
         self.addCleanup(lambda: (setattr(datasets, "PATH", old), datasets.datasets.cache_clear()))
 
+    def test_number_and_text_paths(self):
+        # 値そのものの {{val:式}} は数のまま（負の数・桁の多い数を文の形で丸めない）、文の中は小数第3位まで書く（レビュー v0.5 の V05-12）
+        import datasets
+        self.assertEqual(datasets.resolve("{{val:-3}}", "t"), -3)
+        self.assertEqual(datasets.resolve("{{val:1234.567}}", "t"), 1234.567)
+        self.assertEqual(datasets.expand_text("x={{val:1234.567}}"), "x=1234.567")
+        self.assertEqual(datasets.expand_text("x={{val:-2.5}}"), "x=−2.5")
+
+    def test_q5_count_is_part_of_text(self):
+        # 問2 の文「5つの値」「3番目」は q5 が5個であることに頼る。7個にしたら止まる（V05-11）
+        import datasets
+        tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
+        src = load_yaml(datasets.PATH)
+        src["q5"]["values"] = [3, 5, 5, 7, 10, 11, 12]
+        tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
+        old = datasets.PATH
+        datasets.PATH = tmp
+        datasets.datasets.cache_clear()
+        self.addCleanup(lambda: (setattr(datasets, "PATH", old), datasets.datasets.cache_clear()))
+        self.assertTrue(any("q5" in e for e in datasets.assumption_errors()))
+
     def test_one_change_moves_text_figure_lab_workspace(self):
         self._with([1, 1, 2, 2, 2, 3, 3, 4, 5, 27])   # いちばん大きい値だけ替える：平均 5、中央値は 2.5 のまま
         c = load_course()
@@ -2273,6 +2294,18 @@ class TestBookTerms(unittest.TestCase):
         self.assertIn("[[s:TERM-mean|平均]]", inner)              # ほかの語は結ぶ
         self.assertEqual(blocks[1]["md"], "この範囲に入る[[s:TERM-median|中央値]]")   # 範囲はふだんの言葉（shared.yaml の book_link_skip）
 
+    def test_unregistered_compounds(self):
+        # 辞書にない複合語の一部を結ばない（レビュー v0.5 の V05-02：調和平均の「平均」から算術平均が開いた）
+        self.bt._COMPOUNDS = ("重み付き平均",)
+        self.addCleanup(setattr, self.bt, "_COMPOUNDS", ())
+        out = self.link("調和平均・母平均・加重平均・重み付き平均・名義尺度。全体の平均と幾何平均と尺度")
+        for w in ("調和平均", "母平均", "加重平均", "重み付き平均", "名義尺度"):
+            self.assertIn(w, out)
+            self.assertNotIn(f"|{w[-2:]}]]{w}", out)
+        self.assertEqual(out.count("TERM-mean|"), 1)                 # 「全体の平均」だけ
+        self.assertIn("[[s:TERM-geomean|幾何平均]]", out)          # 登録済みの複合語は結ぶ
+        self.assertEqual(out.count("TERM-scale|"), 1)                # 単独の「尺度」だけ
+
     def test_chapter_refs(self):
         # 目次にある章だけ・自分の章はつながない・式とリンクの中は触らない（#723）
         out = self.bt.link_chapters("第7章と第8章と第19章。$第7章$ [第7章](x)", {"CH-07", "CH-08"}, "CH-08")
@@ -2313,6 +2346,18 @@ class TestBook(unittest.TestCase):
 
     def _ch8(self, d):
         return next(x for x in d["chapters"] if x["id"] == "CH-08")
+
+    def test_id_ledger_from_ledger_side(self):
+        # 台帳の側からも見る（レビュー v0.5 の V05-10）：章ごと消す・今ある節の印を移行元にする・台帳がない
+        e = self._with(lambda d: d["chapters"].remove(self._ch8(d)))
+        self.assertTrue(any("台帳にある章 CH-08" in x for x in e), e)
+        e = self._with(lambda d: self._ch8(d).setdefault("moved", {}).update({"s-mean": "s-median"}))
+        self.assertTrue(any("移行元 s-mean は今ある節" in x for x in e), e)
+        old = self.book.IDS
+        self.book.IDS = old.with_name("no-such-book-ids.json")
+        self.addCleanup(setattr, self.book, "IDS", old)
+        e = self._with(lambda d: None)
+        self.assertTrue(any("台帳" in x and "がない" in x for x in e), e)
 
     def test_now_ok(self):
         self.assertEqual(self.book.errors(self.c, self.lo), [])

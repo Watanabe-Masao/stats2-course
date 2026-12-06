@@ -86,7 +86,7 @@ q5:
   name: 章末の計算問題の5つの値
   values: [3, 5, 5, 7, 10]
   assumptions:
-    - {expr: 'len(q5) % 2 == 1 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 奇数個で最頻値が1つ, used_in: [CH-08 s-review]}
+    - {expr: 'len(q5) == 5 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 5個（文の「5つの値」「3番目」）で最頻値が1つ（レビュー v0.5 の V05-11：7個にしても止まらなかった）, used_in: [CH-08 s-review 問2]}
 class_n:
   name: 2クラスの人数（人）
   values: [20, 30]
