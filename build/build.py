@@ -129,6 +129,9 @@ def main(argv: list[str]) -> int:
     if book_data:
         print(f"教科書：{book.write(book_data)}（章 {len(book_data['chapters'])}・書いた章 {sum(1 for x in book_data['chapters'] if x['status'] != 'planned')}）")
         miss = book_terms.unlinked(course, book_data)
+        noch = book_terms.missing_chapters(book_data)
+        if noch:   # 目次に並べると自動でつながる（#723）。止めない
+            print(f"⚠ 教科書：目次にない章を指す参照 {len(noch)}：{'・'.join(noch)}")
         if miss:   # 波線を消すかの目安（#723）。止めない
             print(f"⚠ 教科書：辞書にない本文の用語（太字で、どの概念にも結ばれていない）{len(miss)}：{'・'.join(miss[:30])}")
     filled = sum(1 for x in net["concepts"] if x["status"] == "filled")

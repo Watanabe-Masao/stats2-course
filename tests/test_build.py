@@ -2273,6 +2273,11 @@ class TestBookTerms(unittest.TestCase):
         self.assertIn("[[s:TERM-mean|平均]]", inner)              # ほかの語は結ぶ
         self.assertEqual(blocks[1]["md"], "この範囲に入る[[s:TERM-median|中央値]]")   # 範囲はふだんの言葉（shared.yaml の book_link_skip）
 
+    def test_chapter_refs(self):
+        # 目次にある章だけ・自分の章はつながない・式とリンクの中は触らない（#723）
+        out = self.bt.link_chapters("第7章と第8章と第19章。$第7章$ [第7章](x)", {"CH-07", "CH-08"}, "CH-08")
+        self.assertEqual(out, "[[book:CH-07|第7章]]と第8章と第19章。$第7章$ [第7章](x)")
+
     def test_conflict_stops(self):
         c = copy.copy(COURSE)
         terms = copy.deepcopy(COURSE.terms)
