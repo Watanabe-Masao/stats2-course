@@ -46,7 +46,7 @@ figures:
     spec:
       type: boxplot
       rows:
-        - {label: 購入額（千円）, data: {dataset: buy10}}
+        - {label: 購入額（千円）・上下半分の中央値で求めた例, data: {dataset: buy10}}
       mean: true
       step: 2
 # 本文に手で書いた数（例・選び肢の例）の検算。例題データから出す数は {{val:}} で計算するので書かない
