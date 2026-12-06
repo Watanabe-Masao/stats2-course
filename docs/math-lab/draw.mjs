@@ -1236,7 +1236,7 @@ function drawBoxplot(sp, theme = "file") {
 	sp.rows.forEach((r, i) => {
 		const F = Fs[i];
 		const head = r.label ? `${r.label}：` : "";
-		y = c.para(8, y + 4, `${head}Q₁ ${num(F.q1)}・中央値 ${num(F.q2)}・Q₃ ${num(F.q3)}・IQR ${num(F.iqr)}`, 344, 12.5, "ink");
+		y = c.para(8, y + 4, `${head}Q₁ ${num(F.q1)}・中央値 ${num(F.q2)}・Q₃ ${num(F.q3)}` + (sp.iqr === false ? "" : `・IQR ${num(F.iqr)}`), 344, 12.5, "ink");
 		if (sp.fence) {
 			const out = F.out.map(num).join("・") || "なし";
 			y = c.para(8, y, `柵 ${num(F.lo)} と ${num(F.hi)} → 外れ値候補：${out}`, 344, 12.5, F.out.length ? "bad" : "ink-2");
@@ -1319,4 +1319,4 @@ const DATA_TYPES = [
 	"bands",
 	"pie"
 ];
-export { CAT_COLORS, DATA_TYPES, canDrawDist, densityOf, distPoints, drawBands, drawBars, drawBoxplot, drawCenters, drawData, drawDist, drawHist, drawLine, drawPie, drawScatter, five, wrap };
+export { CAT_COLORS, DATA_TYPES, canDrawDist, densityOf, distPoints, drawBands, drawBars, drawBoxplot, drawCenters, drawData, drawDist, drawHist, drawLine, drawPie, drawScatter, five, hexOf, wrap };

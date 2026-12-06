@@ -6208,10 +6208,10 @@
   sources:
   - source: 公式2級範囲表
     locator: データの記述（代表値）
-  chart: {kind: hist, data: {dataset: buy10}, start: 0, width: 3, mark: 1, cumulative: true, axis_label: 購入額（千円）, note: 客10人の購入額。下から8割の位置（0.8 分位点）は、並べた 1＋0.8×9＝8.2 番目で、8番目の4千円と9番目の5千円の間を 0.2 進んだ 4.2千円（定義の補間）。累積相対度数が初めて 0.8 以上になる 3〜6千円の柱の中にある。}
+  chart: {kind: hist, data: {dataset: buy10}, start: 0, width: 3, mark: 1, cumulative: true, axis_label: 購入額（千円）, note: 客10人の購入額。下から8割の位置（0.8 分位点）は、並べた 1＋0.8×9＝8.2 番目で、8番目の4千円と9番目の5千円の間を 0.2 進んだ 4.2千円（この教材の分位点の決め方。補間）。「少なくとも8割が収まる」と言う決め方なら、累積相対度数が初めて 0.8 以上になる8番目の4千円。累積相対度数が初めて 0.8 以上になる 3〜6千円の柱の中にある。}
   checks:
   - abs(1 + 0.9*9 - 9.1) < 1e-9 and abs(10 + 0.1*(15-10) - 10.5) < 1e-9 and 1 + 0.5*3 == 2.5 and abs(1 + 0.9*8 - 8.2) < 1e-9 and abs(1/9 - 0.11) < 0.005
-  - 'abs(1 + 0.8 * (len(buy10) - 1) - 8.2) < 1e-9 and sorted(buy10)[7] == 4 and sorted(buy10)[8] == 5 and abs(4 + 0.2 * (5 - 4) - 4.2) < 1e-9 and abs(statistics.quantiles(buy10, n=10, method="inclusive")[7] - 4.2) < 1e-9 and sum(1 for x in buy10 if x < 3) / len(buy10) < 0.8 <= sum(1 for x in buy10 if x < 6) / len(buy10) and 3 <= statistics.quantiles(buy10, n=10, method="inclusive")[7] < 6'   # 概要の図の note：定義の補間値 4.2 が、累積が初めて 0.8 以上になる柱（3〜6）の中（レビュー v0.5 の V05-01：0.9 では補間値 6.2 が柱の外だった）
+  - 'abs(1 + 0.8 * (len(buy10) - 1) - 8.2) < 1e-9 and sorted(buy10)[7] == 4 and sorted(buy10)[8] == 5 and abs(4 + 0.2 * (5 - 4) - 4.2) < 1e-9 and abs(statistics.quantiles(buy10, n=10, method="inclusive")[7] - 4.2) < 1e-9 and sum(1 for x in buy10 if x < 3) / len(buy10) < 0.8 <= sum(1 for x in buy10 if x < 6) / len(buy10) and 3 <= statistics.quantiles(buy10, n=10, method="inclusive")[7] < 6 and math.ceil(0.8 * len(buy10)) == 8 and sum(1 for x in buy10 if x <= 4) / len(buy10) >= 0.8 > sum(1 for x in buy10 if x < 4) / len(buy10)'   # 概要の図の note：この教材の決め方の補間値 4.2 と、「少なくとも8割」の決め方の4千円（読書の観察 2026-12-07）。補間値 4.2 が、累積が初めて 0.8 以上になる柱（3〜6）の中（レビュー v0.5 の V05-01：0.9 では補間値 6.2 が柱の外だった）
 - id: TERM-range
   name: 範囲
   en: range
