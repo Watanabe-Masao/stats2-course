@@ -554,7 +554,7 @@ def boxplot(sp: dict) -> str:
     for r, F in zip(rows, Fs):
         head = f"{r['label']}：" if r.get("label") else ""
         out = "・".join(_num(v) for v in F["out"]) or "なし"
-        y = c.para(8, y + 4, f"{head}Q₁ {_num(F['q1'])}・中央値 {_num(F['q2'])}・Q₃ {_num(F['q3'])}・IQR {_num(F['iqr'])}", 344, 12.5, INK)
+        y = c.para(8, y + 4, f"{head}Q₁ {_num(F['q1'])}・中央値 {_num(F['q2'])}・Q₃ {_num(F['q3'])}" + (f"・IQR {_num(F['iqr'])}" if sp.get('iqr', True) else ""), 344, 12.5, INK)
         if sp.get("fence"):
             y = c.para(8, y, f"柵 {_num(F['lo'])} と {_num(F['hi'])} → 外れ値候補：{out}", 344, 12.5, RED if F["out"] else INK2)
     if sp.get("note"):
