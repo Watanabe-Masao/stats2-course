@@ -262,6 +262,20 @@ def _plain_inline(c: Course, text: str) -> str:
     return re.sub(r"[ 　]+$", "", TOKEN.sub(tok, text))
 
 
+def _fig_size(c: Course, fid: str) -> tuple[int, int] | None:
+    """図の SVG の幅と高さ（width・height。なければ viewBox）"""
+    from labs import fig_bytes
+    try:
+        head = fig_bytes(c, fid)[:600].decode("utf-8", "ignore")
+    except Exception:
+        return None
+    w, h = re.search(r'\swidth="([0-9.]+)"', head), re.search(r'\sheight="([0-9.]+)"', head)
+    if w and h:
+        return round(float(w.group(1))), round(float(h.group(1)))
+    vb = re.search(r'viewBox="[0-9.\-]+ [0-9.\-]+ ([0-9.]+) ([0-9.]+)"', head)
+    return (round(float(vb.group(1))), round(float(vb.group(2)))) if vb else None
+
+
 def _blocks(c: Course, t: dict, src: str) -> list[dict]:
     from labs import fig_url, fig_url_dark, lab_url
     base = t.get("site_base_url", "")
@@ -296,6 +310,9 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 dark = fig_url_dark(base, fid, c)
                 if dark:
                     item["dark"] = dark
+                size = _fig_size(c, fid)
+                if size:   # 図の大きさ（画面が読み込む前に場所をとる。遅れて届く図で読む所がずれない。#723・#724）
+                    item["w"], item["h"] = size
                 out.append(item)
             elif m and m.group(1) == "lab":
                 flush()

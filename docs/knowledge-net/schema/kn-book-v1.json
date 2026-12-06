@@ -3,7 +3,7 @@
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-book-v1.json",
   "title": "教科書（読む入口）の型 kn-book",
   "description": "教材が公開する教科書の章と節。芯（kn-schema）とは別の改訂番号（stats2-course の issue 717。渡辺さん 2026-12-05：教科書は読んで筋道をつかむ入口）。本文は節ごとの部品の並び。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。",
-  "x-revision": 3,
+  "x-revision": 4,
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "course", "id", "title", "chapters"],
@@ -80,7 +80,9 @@
             "id": { "type": "string" },
             "src": { "type": "string" },
             "dark": { "type": "string" },
-            "caption": { "type": "string" }
+            "caption": { "type": "string" },
+            "w": { "type": "integer", "minimum": 1, "description": "図の幅（SVG の width。画面は読み込む前に場所をとる。改訂4）" },
+            "h": { "type": "integer", "minimum": 1, "description": "図の高さ（SVG の height。改訂4）" }
           }
         },
         {
