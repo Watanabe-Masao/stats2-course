@@ -130,6 +130,9 @@ def main(argv: list[str]) -> int:
         print(f"教科書：{book.write(book_data)}（章 {len(book_data['chapters'])}・書いた章 {sum(1 for x in book_data['chapters'] if x['status'] != 'planned')}）")
         miss = book_terms.unlinked(course, book_data)
         noch = book_terms.missing_chapters(book_data)
+        join = book_terms.joined(course, book_data)
+        if join:   # 複合語の前の部分だけを結んだかもしれない（レビュー v0.6）。止めない
+            print(f"⚠ 教科書：結んだ語のすぐ後ろに漢字が続く所 {len(join)}：{'・'.join(join[:20])}（語の意味のままなら shared.yaml の book_link_joined_ok、複合語なら book_link_compounds へ）")
         if noch:   # 目次に並べると自動でつながる（#723）。止めない
             print(f"⚠ 教科書：目次にない章を指す参照 {len(noch)}：{'・'.join(noch)}")
         if miss:   # 波線を消すかの目安（#723）。止めない

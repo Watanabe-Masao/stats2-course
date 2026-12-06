@@ -2306,6 +2306,15 @@ class TestBookTerms(unittest.TestCase):
         self.assertIn("[[s:TERM-geomean|幾何平均]]", out)          # 登録済みの複合語は結ぶ
         self.assertEqual(out.count("TERM-scale|"), 1)                # 単独の「尺度」だけ
 
+    def test_joined_kanji_warns(self):
+        # 結んだ語のすぐ後ろに漢字が続く所を知らせる（レビュー v0.6：「偏差平方和」の「偏差」が偏差のカードを開いた）。
+        # 想定する故障：後ろに続く複合語の前の部分を結び、別の量の説明を開く。許した形（平均点）は知らせない
+        c = copy.copy(COURSE)
+        c.shared = dict(COURSE.shared, book_link_joined_ok=["平均点"])
+        md = "[[s:TERM-dev|偏差]]平方和と[[s:TERM-mean|平均]]点と[[s:TERM-mean|平均]]の"
+        data = {"chapters": [{"id": "CH-08", "sections": [{"blocks": [{"t": "md", "md": md}]}]}]}
+        self.assertEqual(self.bt.joined(c, data), ["偏差平方和"])
+
     def test_chapter_refs(self):
         # 目次にある章だけ・自分の章はつながない・式とリンクの中は触らない（#723）
         out = self.bt.link_chapters("第7章と第8章と第19章。$第7章$ [第7章](x)", {"CH-07", "CH-08"}, "CH-08")
