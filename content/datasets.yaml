@@ -23,6 +23,8 @@ buy10_small:
   name: 10人の購入額で、いちばん大きい値を替える先（ラボなしで考える）
   unit: 千円
   value: 7
+  assumptions:
+    - {expr: 'sorted(buy10)[-2] <= buy10_small < max(buy10)', why: 替えたあとも最大の値のまま小さくなる（範囲は縮み、四分位数の順位は変わらないので四分位範囲は変わらない。第9章の独立再審査 R9-09a）, used_in: [CH-09 s-range・s-choose]}
 # ---- 第8章「代表値」（#719）。章の本文・図・章末の問いが参照する ----
 shopA:
   name: 店Aの7日間の販売数（個）
