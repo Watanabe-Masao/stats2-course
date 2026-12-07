@@ -16,5 +16,15 @@
   "s-review",
   "s-summary",
   "s-wmean"
+ ],
+ "CH-09": [
+  "s-choose",
+  "s-cv",
+  "s-range",
+  "s-review",
+  "s-sd",
+  "s-unbiased",
+  "s-variance",
+  "s-why-spread"
  ]
 }

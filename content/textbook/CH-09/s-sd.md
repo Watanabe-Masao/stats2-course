@@ -1,14 +1,14 @@
 データの分散は、単位が2乗になる（9.3）。販売数なら「個²」で、元の値と同じ物差しで読めない。2乗をほどいて、元の単位に戻す。
 
 ::: def データの標準偏差
-データの分散 v の正の平方根 √v を**データの標準偏差**という。元のデータと同じ単位で、散らばりの大きさを表す。
+データの分散 v の0以上の平方根 √v を**データの標準偏差**という。元のデータと同じ単位で、散らばりの大きさを表す。
 :::
 
 $$
 \sqrt{v}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2}
 $$
 
-2つの店では、店Aが √{{val:round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2)}}≒**{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5, 2)}} 個**、店Bが √{{val:round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)}}≒**{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5, 1)}} 個**である。店Aは平均から1個ほど、店Bは30個ほど、というように、元の単位で比べられる。
+2つの店では、店Aが √{{val:round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2)}}≒**{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5, 2)}} 個**、店Bが √{{val:round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)}}≒**{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5, 1)}} 個**である。店Aは平均から約{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5)}}個、店Bは約{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5)}}個、というように、元の単位で比べられる。
 
 データの標準偏差は「平均から、ふつうどれくらい離れているか」の目安として読む。ただし「2乗して平均してから根号をとった」値なので、離れ方（偏差の絶対値）の単純な平均ではない。データの標準偏差は、離れ方の単純な平均と同じか、それより大きい（同じになるのは、すべての値が平均からちょうど同じだけ離れているときだけ）。大きく外れた値があると、その差が開く。
 
