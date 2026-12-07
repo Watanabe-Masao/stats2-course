@@ -59,7 +59,7 @@ def _link_plain(text: str, words: list[tuple[str, str]], cid: str, skip: set[str
             continue
         hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
         inside = hit and i > 0 and _KANJI.match(text[i - 1])
-        if hit and hit[1] not in skip and not inside:
+        if hit and hit[1] is not None and hit[1] not in skip and not inside:
             out.append(f"[[{cid}:{hit[1]}|{hit[0]}]]")
             i += len(hit[0])
         elif hit:
@@ -146,11 +146,29 @@ def link_book(c, data: dict) -> list[str]:
     global _COMPOUNDS
     _COMPOUNDS = tuple(sorted(c.shared.get("book_link_compounds") or [], key=len, reverse=True))
     ids = {ch["id"] for ch in data["chapters"]}
+    from book import load_book
+    src = {ch["id"]: ch for ch in (load_book() or {}).get("chapters", [])}
+    errs: list[str] = []
     for ch in data["chapters"]:
+        w, e = chapter_words(c, words, src.get(ch["id"], {}).get("link_as") or {}, ch["id"])
+        errs += e
         for sec in ch.get("sections") or []:
-            link_blocks(sec["blocks"], words, data["course"])
+            link_blocks(sec["blocks"], w, data["course"])
             _walk_md(sec["blocks"], lambda md, ch=ch: link_chapters(md, ids, ch["id"]))
-    return []
+    return errs
+
+
+def chapter_words(c, words: list[tuple[str, str]], link_as: dict, chid: str) -> tuple[list[tuple[str, str]], list[str]]:
+    """章ごとの読み替え（章の YAML の link_as：{言い方: 概念 id}）。文脈で指すものが決まる語を、その章ではその概念に結ぶ
+    （第9章の「分散」はデータの分散。確率変数の分散のカードを開かない。#740 の G4 で3役の AI と独立の数学検証が指摘。
+    同じ型は #732 の2回目にも出た）。別名（aliases）はどの文脈でも置き換えられる名前なので、文脈の読み替えは章に書く（製本 ① の 2）"""
+    if not link_as:
+        return words, []
+    # 値が null（~）の言い方は、その章では結ばない（引用した名前「分散（n-1で割る）」の中の語を、読み替えた概念に結ばない）
+    errs = [f"教科書 {chid}：link_as の {t}（「{w}」）が用語にない" for w, t in link_as.items() if t is not None and t not in c.terms]
+    over = {str(w): t for w, t in link_as.items() if t is None or t in c.terms}
+    merged = [(w, t) for w, t in words if w not in over] + list(over.items())
+    return sorted(merged, key=lambda x: -len(x[0])), errs
 
 
 def joined(c, data: dict) -> list[str]:

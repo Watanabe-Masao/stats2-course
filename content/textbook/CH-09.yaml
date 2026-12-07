@@ -1,0 +1,75 @@
+id: CH-09
+title: ばらつき
+version: 1
+# 制作票は #740（章制作システム v1.0。G1 は渡辺さん 2026-12-07 に承認）。G2 で骨格の s-deviation（9.3）を外した：
+# 「偏差の和が 0 → 符号を消す」は s-variance の頭と同じ話で、2か所に持たないため
+goal: 同じ平均でも散らばり方が違うことを数で説明でき、目的・データの種類・分布の形から、範囲・四分位範囲・データの分散・データの標準偏差・変動係数を選び、その単位と意味を言える。手元のデータを記述する分散（n で割る）と、母集団の分散を推し量る不偏分散（n−1 で割る）を混同しない。
+# この章では、名前だけの「分散」「標準偏差」は n で割るものも n−1 で割るものも指す総称なので結ばない（確率変数の分散のカードも、
+# n の側だけのカードも開かない。G4 の指摘と独立審査 R9-07）。結ぶのは「データの分散」「不偏分散」のように方式を名前に含む語だけ
+link_as: {分散: null, 標準偏差: null}
+requires:
+  - {concept: TERM-mean, by: CH-08}
+  - {concept: TERM-median, by: CH-08}
+  - {concept: TERM-quartile, by: CH-08}
+  - {concept: TERM-dev, by: CH-08}
+  - {concept: TERM-sigma, supplement: s-variance, why: 第8章 8.2 の「式を読む」と同じく Σ を「全部足す」印として読む（節の中で一言添える）}
+  - {concept: TERM-scale, by: CH-05}
+  - {concept: TERM-pop-var, supplement: s-unbiased, why: 「母集団の散らばり（母分散）」を節の頭で一言で言い、くわしくは推定の章}
+  - {concept: TERM-sample-mean, supplement: s-unbiased, why: 「標本の平均 x̄」を母集団の平均 μ と並べて言う}
+  - {concept: TERM-statistic, supplement: s-unbiased, why: 「標本から計算する数＝統計量」を一言で言う（不偏分散も統計量）}
+sections:
+  - {id: s-why-spread, number: "9.1", title: 平均だけでは何が消えるか, lead: 散らばりを1つの数にする}
+  - {id: s-range, number: "9.2", title: 範囲と四分位範囲, lead: 端の幅と真ん中の幅, teaches: [TERM-range, TERM-iqr, TERM-boxplot, TERM-outlier]}
+  - {id: s-variance, number: "9.3", title: データの分散, lead: なぜ2乗して平均するのか, teaches: [TERM-data-var]}
+  - {id: s-sd, number: "9.4", title: データの標準偏差, lead: 元の単位に戻す, teaches: [TERM-data-sd]}
+  - {id: s-unbiased, number: "9.5", title: n で割るか n−1 で割るか, lead: 記述と推し量りを分ける, teaches: [TERM-unbvar]}
+  - {id: s-cv, number: "9.6", title: 変動係数, lead: 大きさの違う量の散らばりを比べる, teaches: [TERM-cv]}
+  - {id: s-choose, number: "9.7", title: ばらつきの指標を選ぶ, lead: 外れた値と山の数}
+  - {id: s-review, number: "9.8", title: まとめと理解の確認, lead: 知識・計算・説明・比較・反例・応用}
+figures:
+  - id: FIG-CH09-box
+    caption: 10人の購入額の箱ひげ図（第8章 8.5 と同じデータ）。箱の長さが四分位範囲、▲が平均。右の○は柵 Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}} より大きい{{val:max(buy10)}}千円で、ひげは柵の内側のいちばん外の値（{{val:sorted(buy10)[-2]}}千円）まで
+    spec:
+      type: boxplot
+      rows:
+        - {label: 購入額（千円）, data: {dataset: buy10}}
+      mean: true
+      step: 2
+  - id: FIG-CH09-shops-dev
+    caption: 第8章の2つの店の7日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}、店Bが{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}と大きく違う。店Aは点線が短く、ほとんど見えない
+    spec:
+      type: dev
+      plain: true
+      step: 10
+      title: 偏差の長さを比べる
+      rows:
+        - {label: 店A, data: {dataset: shopA}}
+        - {label: 店B, data: {dataset: shopB}}
+  - id: FIG-CH09-buy-dev
+    caption: 10人の購入額の偏差。縦の線が平均{{val:mean(buy10)}}千円。{{val:max(buy10)}}千円の1人の点線（偏差{{val:max(buy10) - mean(buy10)}}）がとび抜けて長い。2乗すると{{val:(max(buy10) - mean(buy10)) ** 2}}で、偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち8割を超える
+    spec:
+      type: dev
+      plain: true
+      step: 2
+      title: 1人の偏差が散らばりの大半を決める
+      rows:
+        - {label: 購入額, data: {dataset: buy10}}
+  - id: FIG-CH09-cv
+    caption: 5人の身長と体重の変動係数。s はどちらも約{{val:round(statistics.stdev(cv_h), 2)}}（cm と kg）で同じだが、平均で割ると、体重（平均{{val:mean(cv_w)}}）の方が身長（平均{{val:mean(cv_h)}}）より散らばりが大きい
+    spec:
+      type: bars
+      bars: [[身長, "{{val:round(statistics.stdev(cv_h) / mean(cv_h), 3)}}"], [体重, "{{val:round(statistics.stdev(cv_w) / mean(cv_w), 3)}}"]]
+      decimals: 3
+      title: 変動係数（s÷平均）
+# 本文に手で書いた数（図の説明・選び肢の例）の検算。例題データから出す数は {{val:}} で計算するので書かない
+# 本文と図の数は {{val:}} で datasets から計算する（R9-09）。ここは datasets に対して成り立つべき性質と、手で書いた数だけを確かめる
+checks:
+  - '(max(buy10) - statistics.mean(buy10)) ** 2 / sum((x - statistics.mean(buy10)) ** 2 for x in buy10) > 0.8'   # 図と 9.4 の「8割を超える」（データを変えるとここで止まる）
+  - 'round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2) * 2 < round((sum((x - statistics.mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)'   # 9.7 の「半分以下になる」
+  - 'statistics.median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) < max(buy10) and sorted(buy10)[-2] <= statistics.median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) and statistics.median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) < min(buy10)'   # 9.2 の例題「外れ値は最大の1人だけ・左に外れ値なし」
+  - 'statistics.stdev(cv_h) == statistics.stdev(cv_w) and statistics.mean(cv_w) < statistics.mean(cv_h)'   # 9.6「s は同じ・体重の方が散らばりが大きい」
+  - 'statistics.mean([-30, 50, 50, 50, 50, 50, 50, 130]) == 50 and statistics.pstdev([-30, 50, 50, 50, 50, 50, 50, 130]) == statistics.pstdev(twin)'   # 問6 の反例（twin と同じデータの標準偏差）
+  - 'statistics.median([6, 7, 8, 9]) == 7.5 and statistics.median([6, 7, 100, 100]) == 53.5 and statistics.median([1, 2, 3, 4]) == 2.5 and 53.5 + 1.5 * 51 == 130'   # 9.2 の注意の反例（R9-06）
+  - '4 / 2 == 2 and 30 / 200 == 0.15'   # 問7
+  - 'statistics.median([3, 4, 4, 5, 5, 5, 6, 7, 9, 40]) == 5 and statistics.median([3, 4, 4, 5, 5]) == 4 and statistics.median([5, 6, 7, 9, 40]) == 7 and 7 + 1.5 * 3 == 11.5 < 40'   # 問8
+  - '754.27 / 678.84 > 1.111 and 754.27 / 678.84 < 1.1112'   # 9.5：Microsoft の VAR.S・VAR.P の例（10個）の比が 10/9

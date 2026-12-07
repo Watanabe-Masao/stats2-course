@@ -204,7 +204,9 @@ def chapter_figures(c: Course) -> dict[str, dict]:
             continue
         body = "\n".join((_source(c, ch, s) or ("", ""))[1] for s in ch.get("sections") or [])
         for f in ch["figures"]:
-            out[f["id"]] = {"spec": f.get("spec") or {}, "caption": f.get("caption", ""), "where": f"{ch['id']}:{f['id']}",
+            from datasets import expand_text
+            # 図の注記の数も datasets から計算する（{{val:}}。手で書いた数がデータの変更に置いていかれない。第9章の独立審査 R9-09）
+            out[f["id"]] = {"spec": f.get("spec") or {}, "caption": expand_text(f.get("caption", ""), f"{ch['id']}:{f['id']}"), "where": f"{ch['id']}:{f['id']}",
                             "source": body, "used_by": [ch["id"]]}
     return out
 
@@ -315,7 +317,8 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 flush()
                 fid, _, cap = m.group(2).partition("|")
                 f = c.figures[fid]
-                item = {"t": "fig", "id": fid, "src": fig_url(base, fid, c), "caption": _plain_inline(c, cap or f.get("caption", ""))}
+                from datasets import expand_text
+                item = {"t": "fig", "id": fid, "src": fig_url(base, fid, c), "caption": _plain_inline(c, expand_text(cap or f.get("caption", ""), fid))}
                 dark = fig_url_dark(base, fid, c)
                 if dark:
                     item["dark"] = dark
