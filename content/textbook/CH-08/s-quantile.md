@@ -35,7 +35,7 @@ Q₁ と Q₃ は、真ん中あたりの広がりを表す境目である。た
 :::
 
 ::: toggle Excel・R・Python で確かめる
-表計算ソフト（Excel・Google スプレッドシート）には、四分位数を求める関数（計算をまとめて行う命令）がある。QUARTILE.INC 関数は、セルに =QUARTILE.INC(データのセル, 3) と書くと Q₃ を返す（3 の所を 1 にすると Q₁）。この関数は四分位数にも上の p 分位点の決め方（「1＋p(n−1) 番目」の補間）を使うので、購入額では {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}} になる。関数は「四分位数」と呼ぶが、決め方はこの本の 0.75 分位点と同じである。レポートには、たとえば「第3四分位数 {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（Excel の QUARTILE.INC 関数で求めた）」と、値と方式を1行で書く。PERCENTILE.INC 関数（=PERCENTILE.INC(データのセル, 0.9)）は、p 分位点を同じ決め方で返す。QUARTILE.EXC 関数は「(n＋1)p 番目」を使う、また別の決め方である。R の quantile() と Python の numpy.percentile も、初めの設定では同じ補間を使う。
+表計算ソフト（Excel・Google スプレッドシート）には、四分位数を求める関数（計算をまとめて行う命令）がある。QUARTILE.INC 関数は、セルに =QUARTILE.INC(データのセル, 3) と書くと Q₃ を返す（3 の所を 1 にすると Q₁）。この関数は四分位数にも上の p 分位点の決め方（「1＋p(n−1) 番目」の補間）を使うので、購入額では {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}} になる。関数は「四分位数」と呼ぶが、決め方はこの本の 0.75 分位点と同じである。レポートには、たとえば「第3四分位数 {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（Excel の QUARTILE.INC 関数で求めた）」と、値と方式を1行で書く。PERCENTILE.INC 関数（=PERCENTILE.INC(データのセル, 0.9)）は、p 分位点を同じ決め方で返す。QUARTILE.EXC 関数は、0 と 1 の端を含まない別の決め方を使うので、値が違うことがある。R の quantile() と Python の numpy.percentile も、初めの設定では同じ補間を使う。
 :::
 
 分位点は「下からどのくらいの位置か」を言う数なので、目的がはっきりした言い方に向く。「配達の9割は○分以内に届いた」の○分は 0.9 分位点の考え方である。ただし、補間（上の p 分位点の決め方）で求めた値は観測された値の間をとるので、その値以下の実績が 9 割以上あるとは限らない。
