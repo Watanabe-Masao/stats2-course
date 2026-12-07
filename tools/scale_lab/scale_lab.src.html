@@ -35,7 +35,7 @@
  <p class="mut" style="margin:0">5段階の満足度（各100人）。ふつうは 1〜5 点をつけて平均するが、「段階の間隔は等しい」は仮定にすぎない。両端の段階につける点を変えると、どちらの店が上になるか。</p>
  <div id="lbars" class="det"></div>
  <input type="range" id="l5" min="4.1" max="8" step="0.1" value="5" data-name="とても満足" data-unit="点">
- <input type="range" id="l1" min="-3" max="1.9" step="0.1" value="1" data-name="とても不満" data-unit="点">
+ <input type="range" id="l1" min="-5" max="1.9" step="0.1" value="1" data-name="とても不満" data-unit="点">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res"><table id="ltab"></table></div>
  <div id="lform"></div>
@@ -131,9 +131,10 @@ function uRows(){const k=KINDS[$("ukind").value],a=+$("ua").value,b=+$("ub").val
 function uRender(){const k=KINDS[$("ukind").value],rows=uRows();
  $("utab").innerHTML="<tr><th>単位</th><th>差 B−A</th><th>B÷A</th></tr>"+rows.map(r=>`<tr><td>${r.n}<div class="mut">A＝${fmt(r.A)}　B＝${fmt(r.B)}</div></td><td>${fmt(r.d)}</td><td>${r.r===null?"—（0で割れない）":r.r.toFixed(3)}</td></tr>`).join("");
  $("uform").innerHTML=LK.formula(rows.map(r=>`${r.n.replace(/（.*）/,"")}：${r.expr} → B÷A＝${LK.fmtNum(r.B)}÷${LK.fmtNum(r.A)}＝${r.r===null?"—":r.r.toFixed(3)}`));
- const valid=rows.filter(r=>r.r!==null),same=valid.length===rows.length&&valid.every(r=>Math.abs(r.r-valid[0].r)<1e-9);
- $("usum").innerHTML=(same?`<div class="ok">何倍（B÷A）は、どの単位でも同じ。</div><div>どの単位でも0が「無い」を表す（掛け算だけの換算）ので、何倍と言える。</div>`:
-  `<div class="ng">何倍（B÷A）が単位によって変わる。</div><div>単位ごとに0の位置が違う（足し算の入った換算）ので、「B は A の何倍」には意味がない。差は単位の換算（×1.8 など）の分だけ変わるが、同じ情報を表す。</div>`)+
+ // 説明は尺度で決める（計算した比が偶然そろう A＝B や、0 で割れる A＝0 で取り違えない。独立審査 R5-07）
+ const same=k.scale===3;
+ $("usum").innerHTML=(same?`<div class="ok">何倍（B÷A）は、どの単位でも同じ（A が 0 のときは割れない）。</div><div>どの単位でも0が「無い」を表す（掛け算だけの換算）ので、何倍と言える。</div>`:
+  `<div class="ng">何倍（B÷A）は単位によって変わりうる（A＝B のときだけは、どの単位でも 1）。</div><div>単位ごとに0の位置が違う（足し算の入った換算）ので、「B は A の何倍」には意味がない。差は単位の換算（×1.8 など）の分だけ変わるが、同じ情報を表す。</div>`)+
   `<div class="mut">${SCALES[k.scale]}尺度：${CALC[k.scale]}</div>`;}
 LK.register("unit",{name:"単位を変える",
  init(){$("ukind").onchange=uSetup;LK.stepper($("ua"),uRender);LK.stepper($("ub"),uRender);uSetup();},
@@ -143,7 +144,7 @@ LK.register("unit",{name:"単位を変える",
 
 // ---- 満足度の平均
 const LV=["とても不満","不満","普通","満足","とても満足"];
-const ST={A:[0,0,60,40,0],B:[20,10,0,10,60]};
+const ST={A:{{data:sat_a|json}},B:{{data:sat_b|json}}};   // content/datasets.yaml（第5章 5.4 と同じ人数。独立審査 R5-08）
 const lscores=()=>[+$("l1").value,2,3,4,+$("l5").value];
 const lmean=(c,s)=>c.reduce((t,k,i)=>t+k*s[i],0)/c.reduce((a,b)=>a+b,0);
 function lmedian(c){const n=c.reduce((a,b)=>a+b,0);const at=r=>{let cum=0;for(let i=0;i<5;i++){cum+=c[i];if(cum>=r)return i;}};return [at(Math.floor((n+1)/2)),at(Math.ceil((n+1)/2))];}
@@ -203,7 +204,7 @@ function cRender(){const r=cVals();
   `<div>数字の振り方を変えると平均は変わる（1・2なら${((1*r.n1+2*r.n2)/100).toFixed(2)}、0・1なら${(r.n2/100).toFixed(2)}）。「平均の性別」には意味がない。</div>`+
   `<div style="margin-top:4px">ただし<b>2つの値しかない</b>ときは、平均から女性の割合を逆算できる：<b>${r.p.toFixed(0)}%</b></div>`;
  $("cform").innerHTML=LK.formula([`平均＝(${r.c1}×${r.n1}＋${r.c2}×${r.n2})÷100＝${r.m.toFixed(2)}`,`女性の割合＝(平均−${r.c1})÷(${r.c2}−${r.c1})＝${(r.p/100).toFixed(2)}`]);
- $("c3").innerHTML=`<div><b>3つ以上の値だと？</b>　店舗A・B・Cに 1・2・3 を振る。</div><table><tr><th>構成（A・B・C）</th><th>「店舗の平均」</th></tr><tr><td>50人・20人・30人</td><td>${((50*1+20*2+30*3)/100).toFixed(2)}</td></tr><tr><td>40人・40人・20人</td><td>${((40*1+40*2+20*3)/100).toFixed(2)}</td></tr></table><div class="mut">構成が違っても平均は同じ 1.80。3つ以上の名義の平均からは、何も読み取れない。</div>`;}
+ $("c3").innerHTML=`<div><b>3つ以上の値だと？</b>　店舗A・B・Cに 1・2・3 を振る。</div><table><tr><th>構成（A・B・C）</th><th>「店舗の平均」</th></tr><tr><td>50人・20人・30人</td><td>${((50*1+20*2+30*3)/100).toFixed(2)}</td></tr><tr><td>40人・40人・20人</td><td>${((40*1+40*2+20*3)/100).toFixed(2)}</td></tr></table><div class="mut">構成が違っても平均は同じ 1.80。3つ以上の値に 1・2・3 を振った平均からは、何も読み取れない。ただし、着目する店舗（たとえば A）を 1、ほかを 0 にすれば、平均は A の割合になる（50人なら 0.50）。</div>`;}
 LK.register("code",{name:"数字のラベル",
  init(){$("cpair").onchange=cRender;LK.stepper($("cn"),cRender);cRender();},
  apply(s){if(s.pair)$("cpair").value=s.pair;if(s.n2!==undefined)LK.setRange("cn",s.n2);cRender();},
