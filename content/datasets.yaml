@@ -107,3 +107,13 @@ wait10:
   assumptions:
     - {expr: 'len(wait10) == 10 and mode(wait10) <= median(wait10) < mean(wait10) and max(wait10) > 3 * mean(wait10)', why: 10個で、1つの大きな値が平均を引っ張る（典型は中央値、合計は平均の問い）, used_in: [CH-08 s-review 問9]}
     - {expr: 'sum(1 for x in wait10 if x < mean(wait10)) > len(wait10) // 2', why: 平均より短い人の方が多い, used_in: [CH-08 s-review 問9]}
+cv_h:
+  name: 5人の身長（第9章の変動係数）
+  unit: cm
+  values: [150, 155, 160, 165, 170]
+  assumptions:
+    - {expr: 'statistics.stdev(cv_h) == statistics.stdev(cv_w)', why: 身長と体重で標準偏差がちょうど同じ（同じ標準偏差でも変動係数が違う例）, used_in: [CH-09 s-cv]}
+cv_w:
+  name: 5人の体重（第9章の変動係数）
+  unit: kg
+  values: [45, 50, 55, 60, 65]

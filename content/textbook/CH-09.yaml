@@ -1,15 +1,37 @@
 id: CH-09
 title: ばらつき
 version: 1
-# G1 の見本（#740。章制作システム v1.0 の 01・08）。代表節 s-variance だけを書いた段階。ほかの節は骨格（#740 の制作票 D）で、全節を同時に書かない
-goal: 同じ平均でも散らばり方が違うことを数で説明でき、目的・データの種類・分布の形から、範囲・四分位範囲・データの分散・データの標準偏差・変動係数を選び、その単位と意味を言える。手元のデータを記述する分散（n で割る）と、母集団の分散を推定する不偏分散（n−1 で割る）を混同しない。
+# 制作票は #740（章制作システム v1.0。G1 は渡辺さん 2026-12-07 に承認）。G2 で骨格の s-deviation（9.3）を外した：
+# 「偏差の和が 0 → 符号を消す」は s-variance の頭と同じ話で、2か所に持たないため
+goal: 同じ平均でも散らばり方が違うことを数で説明でき、目的・データの種類・分布の形から、範囲・四分位範囲・データの分散・データの標準偏差・変動係数を選び、その単位と意味を言える。手元のデータを記述する分散（n で割る）と、母集団の分散を推し量る不偏分散（n−1 で割る）を混同しない。
 requires:
   - {concept: TERM-mean, by: CH-08}
-  - {concept: TERM-dev, supplement: s-variance, why: 第8章 8.2 で出た「平均からのずれ」を、節の頭で表にして確かめ直す}
+  - {concept: TERM-median, by: CH-08}
+  - {concept: TERM-quartile, by: CH-08}
+  - {concept: TERM-dev, by: CH-08}
   - {concept: TERM-sigma, supplement: s-variance, why: 第8章 8.2 の「式を読む」と同じく Σ を「全部足す」印として読む（節の中で一言添える）}
+  - {concept: TERM-scale, by: CH-05}
+  - {concept: TERM-pop-var, supplement: s-unbiased, why: 「母集団の散らばり（母分散）」を節の頭で一言で言い、くわしくは推定の章}
+  - {concept: TERM-sample-mean, supplement: s-unbiased, why: 「標本の平均 x̄」を母集団の平均 μ と並べて言う}
+  - {concept: TERM-statistic, supplement: s-unbiased, why: 「標本から計算する数＝統計量」を一言で言う（不偏分散も統計量）}
 sections:
-  - {id: s-variance, number: "9.4", title: データの分散, lead: なぜ2乗して平均するのか, teaches: [TERM-data-var]}
+  - {id: s-why-spread, number: "9.1", title: 平均だけでは何が消えるか, lead: 散らばりを1つの数にする}
+  - {id: s-range, number: "9.2", title: 範囲と四分位範囲, lead: 端の幅と真ん中の幅, teaches: [TERM-range, TERM-iqr, TERM-boxplot, TERM-outlier]}
+  - {id: s-variance, number: "9.3", title: データの分散, lead: なぜ2乗して平均するのか, teaches: [TERM-data-var]}
+  - {id: s-sd, number: "9.4", title: データの標準偏差, lead: 元の単位に戻す, teaches: [TERM-data-sd]}
+  - {id: s-unbiased, number: "9.5", title: n で割るか n−1 で割るか, lead: 記述と推し量りを分ける, teaches: [TERM-unbvar]}
+  - {id: s-cv, number: "9.6", title: 変動係数, lead: 大きさの違う量の散らばりを比べる, teaches: [TERM-cv]}
+  - {id: s-choose, number: "9.7", title: ばらつきの指標を選ぶ, lead: 外れた値と山の数}
+  - {id: s-review, number: "9.8", title: まとめと理解の確認, lead: 知識・計算・説明・比較・反例・応用}
 figures:
+  - id: FIG-CH09-box
+    caption: 10人の購入額の箱ひげ図（第8章 8.5 と同じデータ）。箱の長さが四分位範囲、▲が平均。右の○は Q₃＋1.5×(Q₃−Q₁) より大きい17千円で、ひげは柵の内側のいちばん外の値（5千円）まで
+    spec:
+      type: boxplot
+      rows:
+        - {label: 購入額（千円）, data: {dataset: buy10}}
+      mean: true
+      step: 2
   - id: FIG-CH09-shops-dev
     caption: 第8章の2つの店の7日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが10、店Bが5800と大きく違う
     spec:
@@ -20,5 +42,29 @@ figures:
       rows:
         - {label: 店A, data: {dataset: shopA}}
         - {label: 店B, data: {dataset: shopB}}
+  - id: FIG-CH09-buy-dev
+    caption: 10人の購入額の偏差。縦の線が平均4千円。17千円の1人の点線（偏差13）がとび抜けて長い。2乗すると169で、偏差平方和202のうち8割を超える
+    spec:
+      type: dev
+      plain: true
+      step: 2
+      title: 1人の偏差が散らばりの大半を決める
+      rows:
+        - {label: 購入額, data: {dataset: buy10}}
+  - id: FIG-CH09-cv
+    caption: 5人の身長と体重の変動係数。標準偏差はどちらも約7.91（cm と kg）で同じだが、平均で割ると、体重（平均55）の方が身長（平均160）より散らばりが大きい
+    spec:
+      type: bars
+      bars: [[身長, 0.049], [体重, 0.144]]
+      decimals: 3
+      title: 変動係数（s÷平均）
+# 本文に手で書いた数（図の説明・選び肢の例）の検算。例題データから出す数は {{val:}} で計算するので書かない
 checks:
-  - 'sum((x - statistics.mean([48, 50, 52, 49, 51, 50, 50])) ** 2 for x in [48, 50, 52, 49, 51, 50, 50]) == 10 and sum((x - statistics.mean([10, 90, 20, 80, 50, 30, 70])) ** 2 for x in [10, 90, 20, 80, 50, 30, 70]) == 5800'   # 図の説明の 10 と 5800
+  - 'sum((x - statistics.mean([48, 50, 52, 49, 51, 50, 50])) ** 2 for x in [48, 50, 52, 49, 51, 50, 50]) == 10 and sum((x - statistics.mean([10, 90, 20, 80, 50, 30, 70])) ** 2 for x in [10, 90, 20, 80, 50, 30, 70]) == 5800'   # FIG-CH09-shops-dev の 10 と 5800
+  - 'statistics.mean([1, 1, 2, 2, 2, 3, 3, 4, 5, 17]) == 4 and (17 - 4) ** 2 == 169 and sum((x - 4) ** 2 for x in [1, 1, 2, 2, 2, 3, 3, 4, 5, 17]) == 202 and 169 / 202 > 0.8'   # FIG-CH09-buy-dev の 4・13・169・202・8割
+  - 'statistics.median([3, 3, 4, 5, 17]) + 1.5 * (statistics.median([3, 3, 4, 5, 17]) - statistics.median([1, 1, 2, 2, 2])) < 17 and 5 <= 7'   # FIG-CH09-box：柵は7、17だけが外、ひげの端は5
+  - 'abs(statistics.stdev([150, 155, 160, 165, 170]) - 7.91) < 0.005 and round(statistics.stdev([150, 155, 160, 165, 170]) / 160, 3) == 0.049 and round(statistics.stdev([45, 50, 55, 60, 65]) / 55, 3) == 0.144'   # FIG-CH09-cv
+  - 'statistics.mean([-30, 50, 50, 50, 50, 50, 50, 130]) == 50 and statistics.pstdev([-30, 50, 50, 50, 50, 50, 50, 130]) == 40 == statistics.pstdev([10, 10, 10, 90, 90, 90])'   # s-review 問6 の反例
+  - '4 / 2 == 2 and 30 / 200 == 0.15'   # s-review 問7
+  - 'statistics.median([3, 4, 4, 5, 5, 5, 6, 7, 9, 40]) == 5 and statistics.median([3, 4, 4, 5, 5]) == 4 and statistics.median([5, 6, 7, 9, 40]) == 7 and 7 + 1.5 * 3 == 11.5 < 40'   # s-review 問8
+  - '754.27 / 678.84 > 1.111 and 754.27 / 678.84 < 1.1112'   # s-unbiased：Microsoft の VAR.S・VAR.P の例（10個）の比が 10/9
