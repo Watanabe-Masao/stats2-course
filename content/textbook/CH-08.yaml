@@ -11,7 +11,7 @@ requires:
 # 本文は章の原稿（content/textbook/CH-08/<節の id>.md）。節の id は URL の bs に出るので変えない（#719 の R-01。docs/book-ids.json）
 sections:
   - {id: s-summary, number: "8.1", title: 代表値とは何か, lead: たくさんの値を1つの数で表すということ}
-  - {id: s-mean, number: "8.2", title: 算術平均, lead: 合計・均等配分・重心, teaches: [TERM-mean]}
+  - {id: s-mean, number: "8.2", title: 算術平均, lead: 合計・均等配分・重心, teaches: [TERM-mean, TERM-dev]}   # 偏差は 8.2 の「見方3」で定義する（第9章が by CH-08 で使う。#740 の未決 3、渡辺さん 2026-12-07）
   - {id: s-median, number: "8.3", title: 中央値, lead: 大きさではなく順番で考える, teaches: [TERM-median]}
   - {id: s-mode, number: "8.4", title: 最頻値, lead: 出た回数で中心をとらえる, teaches: [TERM-mode]}
   - {id: s-quantile, number: "8.5", title: 分位点, lead: 分布の中の位置を表す, teaches: [TERM-quantile, TERM-quartile]}
