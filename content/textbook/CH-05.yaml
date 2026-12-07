@@ -2,14 +2,22 @@ id: CH-05
 title: データの種類と測定尺度
 version: 1
 # 制作票は #751（章制作システム v1.0。G0 の判断は渡辺さん 2026-12-07：変数を骨格で足す・時系列や一次二次データは入れない・
-# s-unit に LAB-scale・範囲表は G2 までに確かめる）。G1 の見本は代表節 s-scale（5.3）だけ。骨格（5.1〜5.7）は #751 の D
+# s-unit に LAB-scale・範囲表は G2 までに確かめる）。G1 は見本 s-scale で承認（2026-12-07）。G2 で全節。⑥ の 4 に合わせ、尺度（s-scale）を質的・量的（s-qualquant）の前にした（質的・量的は尺度で定める。REL-scale-qual）
 goal: 表のデータを見て、各変数を質的変数・量的変数（離散・連続）と4つの尺度に理由つきで分けられる。そのデータで「同じか・順番・差・何倍」のどこまで言えるかを、単位や番号の付け方を変えても変わらないかで確かめられる。記録の仕方で使える計算が変わることを説明できる。
+# 5.6 の「標準偏差」は手元のデータの散らばり（第9章 9.4）を指すので、確率変数の標準偏差（TERM-sd）ではなくデータの標準偏差に結ぶ
+link_as: {標準偏差: TERM-data-sd}
 requires:
-  - {concept: TERM-variable, supplement: s-scale, why: 見本の段階では 5.1（s-data）がまだないので、節の頭で「表の1列が変数」と一言で言う（G2 で s-data の teaches にする）}
-  - {concept: TERM-qual, supplement: s-scale, why: 見本の段階では 5.2（s-qualquant）がまだないので、節の頭で一言で言う（G2 で s-qualquant の teaches にする）}
-  - {concept: TERM-quant, supplement: s-scale, why: TERM-qual と同じ}
+  - {concept: TERM-mean, supplement: s-data, why: 「値を全部足して個数で割った値」と一言で言う（意味と性質は第8章。作る順と読む順を分ける。⑥ の 4）}
+  - {concept: TERM-median, supplement: s-qualquant, why: 「並べた真ん中の値」と一言で言う（くわしくは第8章 8.3）}
+  - {concept: TERM-ratio, supplement: s-qualquant, why: 「全体に対する割合」を度数のまとめ方として一言で使う（くわしくは第6章）}
 sections:
-  - {id: s-scale, number: "5.3", title: 4つの尺度, lead: 同じか・順番・差・何倍, teaches: [TERM-scale]}
+  - {id: s-data, number: "5.1", title: データの表と変数, lead: 1行が個体、1列が変数, teaches: [TERM-variable]}
+  - {id: s-scale, number: "5.2", title: 4つの尺度, lead: 同じか・順番・差・何倍, teaches: [TERM-scale]}
+  - {id: s-qualquant, number: "5.3", title: 質的変数と量的変数, lead: 分類か数量か・数えるか測るか, teaches: [TERM-qual, TERM-quant]}
+  - {id: s-unit, number: "5.4", title: 付け替えても変わらないもの, lead: 単位や点の付け方で結論が変わるか}
+  - {id: s-coding, number: "5.5", title: 記録の仕方と尺度, lead: 区切る・点を付ける・0 と 1}
+  - {id: s-choose, number: "5.6", title: 尺度で使える要約, lead: 使ってよいものと選ぶもの}
+  - {id: s-review, number: "5.7", title: まとめと理解の確認, lead: 判定・説明・付け替え・反例}
 figures:
   - id: FIG-CH05-ladder
     caption: 例題の4つの変数を尺度の段に置く。図の上の名義から下の比例へ進むほど、同じか・順番・差・何倍と言えることが増える（定義の「上の段階」は、図では下の段）。平均に意味があるのは間隔尺度と比例尺度、何倍と言えるのは比例尺度だけ
@@ -21,7 +29,12 @@ figures:
         - {name: 最高気温（℃）, scale: 2, note: 平均◯・何倍✕}
         - {name: 販売個数, scale: 3, note: 平均◯・何倍◯}
 checks:
-  - 'Fraction(20, 10) == 2 and round((20 + 273.15) / (10 + 273.15), 3) == 1.035 and round((20 * 1.8 + 32) / (10 * 1.8 + 32), 2) == 1.36'   # 5.3 の 20℃と10℃（℃・K・℉）
-  - 'Fraction(30 - 20, 20 - 10) == 1 and (30 * 1.8 + 32) - (20 * 1.8 + 32) == (20 * 1.8 + 32) - (10 * 1.8 + 32) == 18 and (10 * 1.8 + 32, 20 * 1.8 + 32, 30 * 1.8 + 32) == (50, 68, 86)'   # 5.3 の「差どうしの比は単位で変わらない」
-  - 'Fraction(2000, 1000) == 2 and Fraction(2, 1) == 2'   # 5.3 の 2 kg と 1 kg（2000 g と 1000 g）
-  - 'Fraction(305 + 312, 2) == Fraction(617, 2) and 617 / 2 == 308.5 and 30 * 1.8 + 32 == 86'   # 5.3 の例題の店番の平均と、30℃＝86℉
+  - 'Fraction(20, 10) == 2 and round((20 + 273.15) / (10 + 273.15), 3) == 1.035 and round((20 * 1.8 + 32) / (10 * 1.8 + 32), 2) == 1.36'   # 5.2 の 20℃と10℃（℃・K・℉）
+  - 'Fraction(30 - 20, 20 - 10) == 1 and (30 * 1.8 + 32) - (20 * 1.8 + 32) == (20 * 1.8 + 32) - (10 * 1.8 + 32) == 18 and (10 * 1.8 + 32, 20 * 1.8 + 32, 30 * 1.8 + 32) == (50, 68, 86)'   # 5.2 の「差どうしの比は単位で変わらない」
+  - 'Fraction(2000, 1000) == 2 and Fraction(2, 1) == 2'   # 5.2 の 2 kg と 1 kg（2000 g と 1000 g）
+  - 'Fraction(305 + 312, 2) == Fraction(617, 2) and 617 / 2 == 308.5 and 30 * 1.8 + 32 == 86'   # 5.2 の例題の店番の平均と、30℃＝86℉
+  - '(3 * 60 + 4 * 40) / 100 == 3.4 and (1 * 20 + 2 * 10 + 4 * 10 + 5 * 60) / 100 == 3.8 and (-5 * 20 + 2 * 10 + 4 * 10 + 5 * 60) / 100 == 2.6'   # 5.4 の満足度の平均（LAB-scale の likert のデータと同じ）
+  - 'statistics.median([3] * 60 + [4] * 40) == 3 and statistics.median([1] * 20 + [2] * 10 + [4] * 10 + [5] * 60) == 5 and 40 + 0 == 40 and 10 + 60 == 70'   # 5.4 の中央値の段と「満足」以上の割合
+  - 'Fraction(1 * 8 + 2 * 10 + 3 * 2, 20) == Fraction(17, 10) and Fraction(1 * 10 + 2 * 8 + 3 * 2, 20) == Fraction(8, 5) and Fraction(10, 20) == Fraction(1, 2) and Fraction(6, 10) == Fraction(3, 5)'   # 5.5 の例題と会員の割合
+  - '50 * 36 == 18 * 100 and Fraction(10 + 20 + 30, 3) == 20 and Fraction(1 + 2 + 3, 3) == 2 and Fraction(301 + 305 + 309, 3) == 305'   # 5.7 の問5・問6、5.1 の店番の平均
+  - '33 * 100 == 55 * 60'   # 5.3 の来店手段「車が 60 人中 33 人、55%」

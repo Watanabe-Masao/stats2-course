@@ -42,6 +42,11 @@ presets:
     predict: {type: number, key: "ratio:1", label: "K で B÷A", unit: "倍"}
     expect: 1.035
     why: 単位を変えると0の位置が動くので、何倍の値が変わる（℃では2倍、Kでは約1.035倍）。
+  ch05-unit:   # 教科書 第5章 5.4（#751）。5.3 で ℃・K・℉ の何倍を本文に出すので、予測は置かず、単位を替えて動くもの・動かないものを見る
+    mode: unit
+    set: {kind: temp, a: 10, b: 20}
+    unlock: [kind]
+    task: 単位を ℃・K・℉ と替えて、何倍（B÷A）と差（B−A）がどう動くかを読む。次にデータを「重さ」「売上金額」に切り替えて、同じことをする。
   s1-exA:
     mode: judge
     set: {items: [店番, 満足度（不満・普通・満足）, 気温（℃）, 販売個数]}
