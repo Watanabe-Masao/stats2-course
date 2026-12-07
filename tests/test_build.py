@@ -2324,6 +2324,9 @@ class TestBookTerms(unittest.TestCase):
         self.assertEqual(e, ["教科書 CH-09：link_as の TERM-nope（「量」）が用語にない"])
         md = self.bt.link_md("分散と不偏分散", w, "s")
         self.assertEqual(md, "[[s:TERM-data-var|分散]]と[[s:TERM-unbvar|不偏分散]]")
+        # null は結ばない（引用した名前の中の語）
+        w, _ = self.bt.chapter_words(c, words, {"分散": "TERM-data-var", "分散（n-1で割る）": None}, "CH-09")
+        self.assertEqual(self.bt.link_md("「分散（n-1で割る）」と分散", w, "s"), "「分散（n-1で割る）」と[[s:TERM-data-var|分散]]")
 
     def test_chapter_refs(self):
         # 目次にある章だけ・自分の章はつながない・式とリンクの中は触らない（#723）

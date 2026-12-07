@@ -59,7 +59,7 @@ def _link_plain(text: str, words: list[tuple[str, str]], cid: str, skip: set[str
             continue
         hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
         inside = hit and i > 0 and _KANJI.match(text[i - 1])
-        if hit and hit[1] not in skip and not inside:
+        if hit and hit[1] is not None and hit[1] not in skip and not inside:
             out.append(f"[[{cid}:{hit[1]}|{hit[0]}]]")
             i += len(hit[0])
         elif hit:
@@ -164,8 +164,9 @@ def chapter_words(c, words: list[tuple[str, str]], link_as: dict, chid: str) -> 
     同じ型は #732 の2回目にも出た）。別名（aliases）はどの文脈でも置き換えられる名前なので、文脈の読み替えは章に書く（製本 ① の 2）"""
     if not link_as:
         return words, []
-    errs = [f"教科書 {chid}：link_as の {t}（「{w}」）が用語にない" for w, t in link_as.items() if t not in c.terms]
-    over = {str(w): t for w, t in link_as.items() if t in c.terms}
+    # 値が null（~）の言い方は、その章では結ばない（引用した名前「分散（n-1で割る）」の中の語を、読み替えた概念に結ばない）
+    errs = [f"教科書 {chid}：link_as の {t}（「{w}」）が用語にない" for w, t in link_as.items() if t is not None and t not in c.terms]
+    over = {str(w): t for w, t in link_as.items() if t is None or t in c.terms}
     merged = [(w, t) for w, t in words if w not in over] + list(over.items())
     return sorted(merged, key=lambda x: -len(x[0])), errs
 
