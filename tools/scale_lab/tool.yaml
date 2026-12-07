@@ -18,7 +18,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     values: ["ratio:0", "ratio:1", "ratio:2", "diff:0", "diff:1", "diff:2"]
   - key: likert
     name: 満足度の平均
-    purpose: 段階につける点を変えると平均の順位は入れ替わるが、中央値と割合は変わらない
+    purpose: 段階につける点を変えると平均の順位は入れ替わるが、中央の段階と割合は変わらない
     set: [s1, s5]
     values: [meanA, meanB, winner]
   - key: bin
@@ -68,7 +68,7 @@ presets:
     task: 10℃→15℃ の上がり幅（差 B−A）を、℃・K・℉ で読む。前の版の上がり幅を、この上がり幅で割る。
   s5-likert:
     mode: likert
-    task: 2店の5段階の棒と、平均点・中央値・「満足」以上の割合を並べて見る。両端の点を動かして、動く数と動かない数を分ける。動かない数を読んで、2店の棒の形の違いのうち、どこが数に出てこないかを見る。
+    task: 2店の5段階の棒と、平均点・中央の段階・「満足」以上の割合を並べて見る。両端の点を動かして、動く数と動かない数を分ける。動かない数を読んで、2店の棒の形の違いのうち、どこが数に出てこないかを見る。
   s6-year:
     mode: unit
     set: {kind: year, a: 2005, b: 2020}
@@ -76,7 +76,7 @@ presets:
 used_by: [U04]
 tests:
   - node tools/test_labs.js            # out/labs の全部：エラー・380px・ライト／ダーク・予測の前に結果が隠れる・予測の答え＝ラボの値
-  - node tools/scale_lab/check.js      # 本文に書いた値（2.000/1.035/1.360、3.40/3.80/3.26、41.6/41.5、1.80）
+  - node tools/scale_lab/check.js      # 単位の比（2.000/1.035/1.360）・年齢（41.6/41.5）・1.80 と、満足度は datasets の sat_a・sat_b から別に計算した期待値と照合
 checked:
   browser_380px: 2026-10-27
   notion_iphone: 2026-10-28   # 表示・動作を確認。埋め込み用の小さい表示は試験ページで確認

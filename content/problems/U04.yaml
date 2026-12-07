@@ -197,7 +197,7 @@
     task: ラボの A店と B店（回答の分かれ方が違う2店）で比べる。「とても満足」を5点ではなく4.1点として平均すると、平均点で上になるのはどちらの店か。
     predict: {type: choice, key: winner, label: "平均点で上になる店", options: [A店, B店, 同じ]}
     expect: A店
-    why: 1〜5点なら B店（3.80）が上、4.1点にすると A店（3.40）が上。中央値と「満足」以上の割合（40%・70%）は変わらない。
+    why: 1〜5点なら B店（{{val:(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4]) / sum(sat_b)|.2f}}）が上、4.1点にすると B店は {{val:(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 4.1 * sat_b[4]) / sum(sat_b)|.2f}} に下がり、A店（{{val:(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 4.1 * sat_a[4]) / sum(sat_a)|.2f}}）が上。中央の段階と「満足」以上の割合（{{val:(sat_a[3] + sat_a[4]) * 100 / sum(sat_a)}}%・{{val:(sat_b[3] + sat_b[4]) * 100 / sum(sat_b)}}%）は変わらない。
 
 - id: Q-U04-021
   stage: S3
