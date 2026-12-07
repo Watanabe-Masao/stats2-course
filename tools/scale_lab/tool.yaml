@@ -31,7 +31,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     purpose: 名義に振る数字で平均が変わる。2値なら平均から割合を逆算できる。3値以上に 1・2・3 を振った平均は読めないが、着目する値を 1、ほかを 0 にすれば割合になる（第5章の独立審査 R5-02）
     set: [pair, n2]
     values: [mean, prop]
-data: 満足度 A店[0,0,60,40,0]・B店[20,10,0,10,60]（とても不満→とても満足）。年齢20人（平均41.6歳）
+data: 満足度の人数は content/datasets.yaml の sat_a・sat_b（第5章 5.4 と同じ。ラボの src が data の json で読む）。年齢20人（平均41.6歳）
 # 段階ごとの使い方（本文では {{lab:LAB-scale@名前}}）。問題ごとの使い方は problems/*.yaml の lab に書く。
 presets:
   s1-temp:
