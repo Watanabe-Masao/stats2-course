@@ -1,0 +1,24 @@
+id: CH-09
+title: ばらつき
+version: 1
+# G1 の見本（#740。章制作システム v1.0 の 01・08）。代表節 s-variance だけを書いた段階。ほかの節は骨格（#740 の制作票 D）で、全節を同時に書かない
+goal: 同じ平均でも散らばり方が違うことを数で説明でき、目的・データの種類・分布の形から、範囲・四分位範囲・データの分散・データの標準偏差・変動係数を選び、その単位と意味を言える。手元のデータを記述する分散（n で割る）と、母集団の分散を推定する不偏分散（n−1 で割る）を混同しない。
+requires:
+  - {concept: TERM-mean, by: CH-08}
+  - {concept: TERM-dev, supplement: s-variance, why: 第8章 8.2 で出た「平均からのずれ」を、節の頭で表にして確かめ直す}
+  - {concept: TERM-sigma, supplement: s-variance, why: 第8章 8.2 の「式を読む」と同じく Σ を「全部足す」印として読む（節の中で一言添える）}
+sections:
+  - {id: s-variance, number: "9.4", title: データの分散, lead: なぜ2乗して平均するのか, teaches: [TERM-data-var]}
+figures:
+  - id: FIG-CH09-shops-dev
+    caption: 第8章の2つの店の7日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが10、店Bが5800と大きく違う
+    spec:
+      type: dev
+      plain: true
+      step: 10
+      title: 偏差の長さを比べる
+      rows:
+        - {label: 店A, data: {dataset: shopA}}
+        - {label: 店B, data: {dataset: shopB}}
+checks:
+  - 'sum((x - statistics.mean([48, 50, 52, 49, 51, 50, 50])) ** 2 for x in [48, 50, 52, 49, 51, 50, 50]) == 10 and sum((x - statistics.mean([10, 90, 20, 80, 50, 30, 70])) ** 2 for x in [10, 90, 20, 80, 50, 30, 70]) == 5800'   # 図の説明の 10 と 5800
