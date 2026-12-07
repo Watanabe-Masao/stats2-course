@@ -1,0 +1,27 @@
+# 記法だけの見本。既存の章ID・概念ID・ファイル・データを確認し置換する。
+# このファイルをそのままリポジトリに入れても合格しない。内容/IDはG0/G1で決める。
+# index.yaml の例：
+#   - {id: CH-XX, title: "章題", status: draft, file: CH-XX.yaml}
+# planned の時は file の代わりに予定 teaches。published は別審査。
+id: CH-XX
+title: "章題（置換）"
+version: 1
+goal: "本文と静止図だけで、何を説明・計算・選択・判断できるようになるか（置換）"
+requires:
+  - {concept: TERM-REPLACE, by: CH-YY}
+  - {concept: TERM-REPLACE2, supplement: s-topic, why: "初めて使う前にどう補うか"}
+sections:
+  - {id: s-topic, number: "X.1", title: "節題（置換）", lead: "読む問い", teaches: [TERM-REPLACE3]}
+  - {id: s-review, number: "X.2", title: "理解の確認", lead: "理由と条件を確かめる"}
+# 各節は content/textbook/CH-XX/s-topic.md 等に置く。図が必要なときだけ実際のID/specを設定。
+# figures:
+#   - id: FIG-CHXX-example
+#     caption: "読み方・単位・条件"
+#     spec: {type: dev, plain: true, rows: [{label: A, data: {dataset: existing-id}}]}
+# 章に手で書いた値の検算を checks に追加する。次の式は書き方の例で実際の章の検算ではない。
+# checks:
+#   - 'statistics.mean([1, 2, 3]) == 2'
+# 既存の単元IDを確認して置く：
+# practice: UXX
+# 旧IDを移すときだけ、実際に公開されたIDから意味の同じ節へ：
+# moved: {s-old: s-topic}
