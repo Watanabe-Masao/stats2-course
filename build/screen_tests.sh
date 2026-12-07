@@ -7,6 +7,7 @@
 # 既存との違い：knowledge-net の CI は、取り込んだ見本（公開済みの教材）で走る。ここは、まだ公開していない教材のブランチの生成物で走る。
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT="$PWD"
 KN="${KN_DIR:-.kn}"
 [ -f out/site/net/stats2.json ] || { echo "❌ out/site/net/stats2.json がない（python3 build/build.py を先に）"; exit 1; }
 if [ ! -d "$KN/.git" ]; then
@@ -22,4 +23,9 @@ npx vitest run tests/unit
 npm run build --silent >/dev/null
 SPECS="${SCREEN_SPECS:-heading category-list concept-page claims conditions relation-open relmap-pairs v2-read map-icons}"
 npx playwright test --project=chromium $(for s in $SPECS; do printf 'tests/e2e/%s.spec.ts ' "$s"; done)
+# 候補の教科書（#741。章制作システム v1.0 の 05 の 3）：このブランチの教科書の生成物と図で、書いた全部の章の形を読書画面で確かめる。
+# 確かめる対象・想定する故障・見つけ方は knowledge-net の tests/e2e/book-candidate.spec.ts の頭。ここは入力を渡すだけ
+if [ -f "$ROOT/out/site/book/stats2.json" ]; then
+  BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project=chromium tests/e2e/book-candidate.spec.ts
+fi
 echo "✅ 画面のテスト OK"
