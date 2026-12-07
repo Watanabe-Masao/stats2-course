@@ -2315,6 +2315,16 @@ class TestBookTerms(unittest.TestCase):
         data = {"chapters": [{"id": "CH-08", "sections": [{"blocks": [{"t": "md", "md": md}]}]}]}
         self.assertEqual(self.bt.joined(c, data), ["偏差平方和"])
 
+    def test_chapter_link_as(self):
+        # 章の link_as：その章では「分散」をデータの分散に結ぶ（#740 の G4）。想定する故障：文脈の違う概念（確率変数の分散）のカードを開く。
+        # 長い語（不偏分散）は読み替えに食われず、そのまま長い方に結ぶ。用語にない id は誤りとして返す
+        words = [("不偏分散", "TERM-unbvar"), ("分散", "TERM-var")]
+        c = copy.copy(COURSE)
+        w, e = self.bt.chapter_words(c, words, {"分散": "TERM-data-var", "量": "TERM-nope"}, "CH-09")
+        self.assertEqual(e, ["教科書 CH-09：link_as の TERM-nope（「量」）が用語にない"])
+        md = self.bt.link_md("分散と不偏分散", w, "s")
+        self.assertEqual(md, "[[s:TERM-data-var|分散]]と[[s:TERM-unbvar|不偏分散]]")
+
     def test_chapter_refs(self):
         # 目次にある章だけ・自分の章はつながない・式とリンクの中は触らない（#723）
         out = self.bt.link_chapters("第7章と第8章と第19章。$第7章$ [第7章](x)", {"CH-07", "CH-08"}, "CH-08")
