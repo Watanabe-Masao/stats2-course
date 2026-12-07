@@ -914,6 +914,20 @@ relations:
       units:
       - U04
     version: 2
+  - id: REL-variable-qual
+    from: TERM-qual
+    to: TERM-variable
+    type: 一種
+    description: 質的変数は、値が分類を表す変数（名義尺度か順序尺度）。変数の1つ。
+    basis: {units: [U04]}
+    version: 1
+  - id: REL-variable-quant
+    from: TERM-quant
+    to: TERM-variable
+    type: 一種
+    description: 量的変数は、値が数量を表す変数（間隔尺度か比例尺度）。変数の1つ。
+    basis: {units: [U04]}
+    version: 1
   - id: REL-qual-quant-contrast
     from: TERM-qual
     to: TERM-quant
