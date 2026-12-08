@@ -63,7 +63,7 @@
 :::
 
 ::: toggle 答えの例
-正しくない。人数を比べると B店が多いが、B店は客が多い（{{val:sum(mode_b)}}人と {{val:sum(mode_a)}}人）。「傾向」は客数の違いをならした割合で比べる。割合は A店 {{val:100 * mode_a[1] / sum(mode_a)}}%、B店 {{val:100 * mode_b[1] / sum(mode_b)}}% で、A店の方が高い。
+正しくない。人数を比べると B店が多いが、B店は客が多い（{{val:sum(mode_b)}}人と {{val:sum(mode_a)}}人）。「傾向」は客数の違いをならした割合で比べる。割合は A店 {{val:100 * mode_a[1] / sum(mode_a)|.0f}}%、B店 {{val:100 * mode_b[1] / sum(mode_b)|.0f}}% で、A店の方が高い。
 :::
 
 ::: check 問8（転移：記録の仕方と幅）

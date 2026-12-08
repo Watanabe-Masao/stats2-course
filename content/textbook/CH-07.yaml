@@ -92,13 +92,13 @@ figures:
       bars: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
       unit: 人
   - id: FIG-CH07-pie
-    caption: 同じA店の内訳を円グラフにした。全体（{{val:sum(mode_a)}}人）のうち、車が {{val:100 * mode_a[1] / sum(mode_a)}}%
+    caption: 同じA店の内訳を円グラフにした。全体（{{val:sum(mode_a)}}人）のうち、車が {{val:100 * mode_a[1] / sum(mode_a)|.0f}}%
     spec:
       type: pie
       parts: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
       unit: 人
   - id: FIG-CH07-band
-    caption: A店（{{val:sum(mode_a)}}人）と B店（{{val:sum(mode_b)}}人）の来店手段の内訳を、同じ長さの帯にそろえた。車の割合は A店 {{val:100 * mode_a[1] / sum(mode_a)}}%、B店 {{val:100 * mode_b[1] / sum(mode_b)}}%
+    caption: A店（{{val:sum(mode_a)}}人）と B店（{{val:sum(mode_b)}}人）の来店手段の内訳を、同じ長さの帯にそろえた。車の割合は A店 {{val:100 * mode_a[1] / sum(mode_a)|.0f}}%、B店 {{val:100 * mode_b[1] / sum(mode_b)|.0f}}%
     spec:
       type: bands
       cats: [車, 徒歩, バス]
