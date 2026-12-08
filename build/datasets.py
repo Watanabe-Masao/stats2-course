@@ -61,6 +61,8 @@ def _fmt0(v, spec: str | None) -> str:
             # 食い違う（第7章の自己レビュー 2026-12-08）。計算は元の精度のまま行い、ここは表示だけを決める。
             # 許す誤差：小数第12位より細かい差（3.7549999999999994 のような計算の誤差）だけを消してから丸める。2.3449999996 のような
             # 本当の差は残す（第7章の外部レビュー R7-G4-19。前は小数第9位で消していて、2.35 と出た）
+            # 適用範囲：教材の数の大きさ（およそ 1e-6 〜 1e6）で使う。任意の精度の十進数に厳密な四捨五入を保証する方式ではないので、
+            # とても小さな確率や細かい桁を扱う章で再評価する（外部レビュー R7-G5-03）
             from decimal import ROUND_HALF_UP, Decimal
             return str(Decimal(repr(round(float(v), 12))).quantize(Decimal(1).scaleb(-int(m.group(1))), rounding=ROUND_HALF_UP))
         return format(float(v), spec)
