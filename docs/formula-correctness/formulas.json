@@ -517,7 +517,7 @@
    },
    {
     "symbol": "A",
-    "meaning": "比べる量（部分）",
+    "meaning": "比べる量",
     "key": "A",
     "kind": "value",
     "domain": {
@@ -526,7 +526,7 @@
    },
    {
     "symbol": "B",
-    "meaning": "もとにする量（全体。正のときだけ）",
+    "meaning": "もとにする量（正のときだけ）",
     "key": "B",
     "kind": "value",
     "domain": {
