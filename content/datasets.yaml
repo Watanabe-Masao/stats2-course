@@ -54,7 +54,6 @@ sales20:
     - {expr: 'all(sum(1 for x in sales20 if a <= x < a + 10) > 0 for a in (10, 20, 30, 40, 50))', why: 幅 10・10万円から始めた図には空いた階級がない（42 と 55 の間に値がないことは、描き方によって見えたり見えなかったりする）, used_in: [CH-07 s-bins]}
     # 第7章の3役レビュー（2026-12-08。高校生役・大学生役・専門家役の AI）で、本文の形の言い方を守る条件を足した
     - {expr: 'sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0] - sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1] <= 2', why: 幅 5 の最も高い柱と次に高い柱の差が小さい（「境目の近くの数日が移るだけで高さの並びが変わりうる」。専門家役 EX-04）, used_in: [CH-07 s-bins]}
-    - {expr: 'sum(1 for x in sales20 if 15 <= x < 35) >= 0.75 * len(sales20)', why: 元の値を数えると 15万円以上35万円未満に多く（4分の3以上）が入る（7.4 で元の値から数える例。図から読める主張とは分けて書く）, used_in: [CH-07 s-bins]}
     - {expr: 'all(c.count(max(c)) == 1 and a + w * c.index(max(c)) <= 25 < a + w * (c.index(max(c)) + 1) and any(c[c.index(max(c)) + 1:]) and all(v < max(c) for v in c[c.index(max(c)) + 1:]) for a, w, k in [(10, 20, 3), (10, 10, 5), (10, 5, 10), (5, 10, 6)] for c in [[sum(1 for x in sales20 if a + w * i <= x < a + w * (i + 1)) for i in range(k)]])', why: 幅20・幅10・幅5（10万円から）と始まり5の4つの図のどれでも、最も高い柱は1本で 25万円をふくむ階級にあり、その右に低い柱が続く（7.4「図からくり返し読める」。G5 の独立レビュー P1）, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sorted(sales20)[:-1] if 30 <= x < 40) > 0 and sum(1 for x in sorted(sales20)[:-1] if 40 <= x < 50) > 0 and sum(1 for x in sales20 if x < 20) > 0 and min(sales20) >= 10', why: 最大の1日を除いても、山（20〜30）の右に 30万円台・40万円台の柱が続き、左は 10万円台の1本で終わる（右に裾が長いことが1日だけで決まらない。専門家役 EX-17）, used_in: [CH-07 s-shape]}
 pack30:

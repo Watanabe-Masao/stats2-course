@@ -37,5 +37,15 @@
 :::
 
 ::: toggle 答え
-幹 3｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 3]|sp}}、幹 4｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 4]|sp}}、幹 5｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 5]|sp}}、幹 6｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 6]|sp}}、幹 7｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 7]|sp}}、幹 8｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 8]|sp}}、幹 9｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 9]|sp}}。(1) 幹 8（{{val:sum(1 for x in quiz30 if x // 10 == 8)}}個）。(2) 低い点の側（左）に裾が長い。(3) 30個なので、小さい方から15番目と16番目（{{val:sorted(quiz30)[14]}} と {{val:sorted(quiz30)[15]}}）の平均で **{{val:median(quiz30)}}点**。
+| 幹（十の位） | 葉（一の位） |
+| --- | --- |
+| 3 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 3]|sp}} |
+| 4 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 4]|sp}} |
+| 5 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 5]|sp}} |
+| 6 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 6]|sp}} |
+| 7 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 7]|sp}} |
+| 8 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 8]|sp}} |
+| 9 | {{list:[x % 10 for x in sorted(quiz30) if x // 10 == 9]|sp}} |
+
+(1) 幹 8（{{val:sum(1 for x in quiz30 if x // 10 == 8)}}個）。(2) 低い点の側（左）に裾が長い。(3) 30個なので、小さい方から15番目と16番目（{{val:sorted(quiz30)[14]}} と {{val:sorted(quiz30)[15]}}）の平均で **{{val:median(quiz30)}}点**。
 :::
