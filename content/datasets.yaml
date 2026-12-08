@@ -25,6 +25,25 @@ buy10_small:
   value: 7
   assumptions:
     - {expr: 'sorted(buy10)[-2] <= buy10_small < max(buy10)', why: 替えたあとも最大の値のまま小さくなる（範囲は縮み、四分位数の順位は変わらないので四分位範囲は変わらない。第9章の独立再審査 R9-09a）, used_in: [CH-09 s-range・s-choose]}
+# ---- 第5章「データの種類と測定尺度」（#751）。5.4 の本文・検算と LAB-scale の likert が参照する（独立審査 R5-08） ----
+sat_a:
+  name: A店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）
+  unit: 人
+  values: [0, 0, 60, 40, 0]
+  assumptions:
+    - {expr: 'sum(sat_a) == sum(sat_b) == 100', why: 「各 100 人」の言い方（人数がそのまま割合の%になる）, used_in: [CH-05 s-unit, LAB-scale likert]}
+    - {expr: 'len(sat_a) == len(sat_b) == 5 and all(x >= 0 and x == round(x) for x in sat_a + sat_b)', why: 5段階の人数（0 以上の整数。第5章の第2回独立審査 R5-08a）, used_in: [CH-05 s-unit, LAB-scale likert, U04 S5, TERM-quant]}
+    - {expr: '(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 4.1 * sat_b[4]) / sum(sat_b) < (1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) / sum(sat_a)', why: 「とても満足」を 4.1 点にすると B店が A店を下回る（TERM-quant の反例）, used_in: [TERM-quant, LAB-scale check.js]}
+    - {expr: 'sat_a[1] == sat_a[4] == sat_b[2] == 0', why: A店は「普通」と「満足」だけ（U04 S5「不満の客は1人もいない」）、A店に「とても満足」がいないので 4.1 点にしても A店の平均は変わらない（TERM-quant・Q-U04-020）、B店に「普通」がいない（U04 S5 の B店の人数の並べ方）。第5章の第3回独立審査 R5-08b, used_in: [U04 S5, TERM-quant, Q-U04-020]}
+    - {expr: 'sat_b[3] + sat_b[4] > sat_a[3] + sat_a[4]', why: 「満足」以上の割合でも B店が上（U04 S5「どちらの数でも B店が上」）, used_in: [U04 S5]}
+    - {expr: 'sat_a[0] == 0', why: A店に「とても不満」がいないので、その点を替えても A店の平均は変わらない, used_in: [CH-05 s-unit]}
+    - {expr: '(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) < (1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4])', why: 1〜5 点の平均では B店が上, used_in: [CH-05 s-unit]}
+    - {expr: '(-5 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) > (-5 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4])', why: 「とても不満」を −5 点にすると A店が上（結論が入れ替わる例。ラボの下限は −5）, used_in: [CH-05 s-unit, LAB-scale likert]}
+    - {expr: 'sum(sat_a[:2]) < sum(sat_a) / 2 < sum(sat_a[:3]) and sum(sat_b[:4]) < sum(sat_b) / 2', why: 中央の2人が同じ段階に入る（A店は普通、B店はとても満足。順序だけで中央の段階が1つに決まる）, used_in: [CH-05 s-unit]}
+sat_b:
+  name: B店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）
+  unit: 人
+  values: [20, 10, 0, 10, 60]
 # ---- 第8章「代表値」（#719）。章の本文・図・章末の問いが参照する ----
 shopA:
   name: 店Aの7日間の販売数（個）

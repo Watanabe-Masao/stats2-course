@@ -18,7 +18,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     values: ["ratio:0", "ratio:1", "ratio:2", "diff:0", "diff:1", "diff:2"]
   - key: likert
     name: 満足度の平均
-    purpose: 段階につける点を変えると平均の順位は入れ替わるが、中央値と割合は変わらない
+    purpose: 段階につける点を変えると平均の順位は入れ替わるが、中央の段階と割合は変わらない
     set: [s1, s5]
     values: [meanA, meanB, winner]
   - key: bin
@@ -28,10 +28,10 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     values: [classMean, rawMean]
   - key: code
     name: 数字のラベル
-    purpose: 名義に振る数字で平均が変わる。2値なら平均から割合を逆算できるが、3値以上では読めない
+    purpose: 名義に振る数字で平均が変わる。2値なら平均から割合を逆算できる。3値以上に 1・2・3 を振った平均は読めないが、着目する値を 1、ほかを 0 にすれば割合になる（第5章の独立審査 R5-02）
     set: [pair, n2]
     values: [mean, prop]
-data: 満足度 A店[0,0,60,40,0]・B店[20,10,0,10,60]（とても不満→とても満足）。年齢20人（平均41.6歳）
+data: 満足度の人数は content/datasets.yaml の sat_a・sat_b（第5章 5.4 と同じ。ラボの src が data の json で読む）。年齢20人（平均41.6歳）
 # 段階ごとの使い方（本文では {{lab:LAB-scale@名前}}）。問題ごとの使い方は problems/*.yaml の lab に書く。
 presets:
   s1-temp:
@@ -42,6 +42,11 @@ presets:
     predict: {type: number, key: "ratio:1", label: "K で B÷A", unit: "倍"}
     expect: 1.035
     why: 単位を変えると0の位置が動くので、何倍の値が変わる（℃では2倍、Kでは約1.035倍）。
+  ch05-unit:   # 教科書 第5章 5.4（#751）。5.3 で ℃・K・℉ の何倍を本文に出すので、予測は置かず、単位を替えて動くもの・動かないものを見る
+    mode: unit
+    set: {kind: temp, a: 10, b: 20}
+    unlock: [kind]
+    task: 単位を ℃・K・℉ と替えて、何倍（B÷A）と差（B−A）がどう動くかを読む。次にデータを「重さ」「売上金額」に切り替えて、同じことをする。
   s1-exA:
     mode: judge
     set: {items: [店番, 満足度（不満・普通・満足）, 気温（℃）, 販売個数]}
@@ -63,7 +68,7 @@ presets:
     task: 10℃→15℃ の上がり幅（差 B−A）を、℃・K・℉ で読む。前の版の上がり幅を、この上がり幅で割る。
   s5-likert:
     mode: likert
-    task: 2店の5段階の棒と、平均点・中央値・「満足」以上の割合を並べて見る。両端の点を動かして、動く数と動かない数を分ける。動かない数を読んで、2店の棒の形の違いのうち、どこが数に出てこないかを見る。
+    task: 2店の5段階の棒と、平均点・中央の段階・「満足」以上の割合を並べて見る。両端の点を動かして、動く数と動かない数を分ける。動かない数を読んで、2店の棒の形の違いのうち、どこが数に出てこないかを見る。
   s6-year:
     mode: unit
     set: {kind: year, a: 2005, b: 2020}
@@ -71,7 +76,7 @@ presets:
 used_by: [U04]
 tests:
   - node tools/test_labs.js            # out/labs の全部：エラー・380px・ライト／ダーク・予測の前に結果が隠れる・予測の答え＝ラボの値
-  - node tools/scale_lab/check.js      # 本文に書いた値（2.000/1.035/1.360、3.40/3.80/3.26、41.6/41.5、1.80）
+  - node tools/scale_lab/check.js      # 単位の比（2.000/1.035/1.360）・年齢（41.6/41.5）・1.80 と、満足度は datasets の sat_a・sat_b から別に計算した期待値と照合
 checked:
   browser_380px: 2026-10-27
   notion_iphone: 2026-10-28   # 表示・動作を確認。埋め込み用の小さい表示は試験ページで確認
