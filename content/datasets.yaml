@@ -179,7 +179,8 @@ pair28:
   name: 3つの平均を比べる2つの正の値
   values: [2, 8]
   assumptions:
-    - {expr: 'all(x > 0 for x in pair28) and pair28[0] != pair28[1]', why: 正の値で、等しくない（調和≦幾何≦算術が等号なしで並ぶ）, used_in: [CH-08 s-kinds]}
+    - {expr: 'all(x > 0 for x in pair28) and pair28[0] < pair28[1]', why: 正の値で、等しくない（調和≦幾何≦算術が等号なしで並ぶ）。小さい順（半円の図で左が小さい方 a）, used_in: [CH-08 s-kinds]}
+    - {expr: 'all(all(m[k] < m[k + 1] for k in range(6)) and min(pair28) < m[0] and m[-1] < max(pair28) for m in [[((pair28[0] ** r + pair28[1] ** r) / 2) ** (1 / r) if r else (pair28[0] * pair28[1]) ** 0.5 for r in range(-3, 4)]])', why: 図の一般化平均が r＝−3〜3 で増え続け、2つの値の間にある（本文「r を大きくすると大きくなる」「最大値・最小値に近づく」と図の点の並び）, used_in: [CH-08 s-kinds, FIG-CH08-genmean]}
 four:
   name: 中央値の最小化解が一つに決まらない4つの値
   values: [1, 2, 9, 10]

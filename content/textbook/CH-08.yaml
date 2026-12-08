@@ -22,6 +22,24 @@ sections:
   - {id: s-choose, number: "8.10", title: 代表値を選ぶということ, lead: 目的とデータの構造から判断する}
   - {id: s-review, number: "8.11", title: まとめと理解の確認, lead: 知識・計算・説明・比較・反例・応用}
 figures:
+  - id: FIG-CH08-means-circle
+    caption: 2つの値 {{data:pair28}} を直径に並べた半円。半径が算術平均 x̄、分け目に立てた垂線が幾何平均 G、その垂線の先から引いた半径へ分け目から下ろした垂線で切り取った長さが調和平均 H。長さの並びが H≦G≦x̄ になる
+    spec:
+      type: means_semicircle
+      values: {dataset: pair28}
+      lines:
+        - 直径は a＋b なので、半径（橙）は (a＋b)/2＝x̄。分け目から半円まで立てた垂線（青）は √(ab)＝G。その垂線の先と中心を結ぶ半径に、分け目から垂線を下ろして切り取った長さ（赤）が H。
+        - 半径はどの垂線より短くない（x̄≧G）。赤は青を斜辺とする直角三角形の1辺なので、青より短い（G≧H）。a と b が等しいと、分け目が中心に来て、3つは同じ長さになる。
+  - id: FIG-CH08-genmean
+    caption: 2つの値 {{data:pair28}} の一般化平均を、r の小さい方から順に並べた。r＝−1・0・1 が調和平均・幾何平均・算術平均で、r を小さくしていくと小さい方の値 {{val:min(pair28)}} に、大きくしていくと大きい方の値 {{val:max(pair28)}} に近づく（両端の −∞・＋∞ は、r をどこまでも小さく・大きくした行き先）。横の間隔は r の大きさに比例しない
+    spec:
+      type: line
+      title: r を変えたときの一般化平均（横は r）
+      series:
+        - label: 一般化平均（{{data:pair28}}）
+          values: ["{{val:min(pair28)}}", "{{val:2 / (1/pair28[0] + 1/pair28[1])}}", "{{val:(pair28[0] * pair28[1]) ** 0.5}}", "{{val:mean(pair28)}}", "{{val:max(pair28)}}"]
+      labels: ["−∞", "−1 H", "0 G", "1 x̄", "＋∞"]
+      zero: true
   - id: FIG-CH08-shops
     caption: 2つの店の7日間の販売数。点1つが1日、縦の線が平均。点線は各日の平均からのずれ（偏差。8.2）。店Aはずれが小さく、点線はほとんど見えない。平均は同じでも、店Bは大きく散らばる
     spec:
