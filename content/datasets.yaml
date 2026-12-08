@@ -31,7 +31,7 @@ sales20:
   unit: 万円
   values: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]
   assumptions:
-    - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
+    - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60 and all(x == round(x) for x in sales20)', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること。値は整数（幹葉図の葉を一の位にする。第7章 G4 の R7-G4-06）, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
     - {expr: 'sum(1 for x in sales20 if 20 <= x < 30) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (10, 30, 40, 50))', why: 幅10・10万円から始めると、最も度数の多い階級は 20〜30 の1つ, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 25 <= x < 35) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (5, 15, 35, 45, 55))', why: 幅10のまま始まりを 5 にすると、最も度数の多い階級は 25〜35 の1つに移る（ほかの全部の階級より多い。第7章の G1 の独立レビュー R7-05）, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図（と幅 5 の図）で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
@@ -65,7 +65,7 @@ quiz30:
   unit: 点
   values: [34, 47, 52, 58, 61, 66, 68, 71, 73, 75, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 98]
   assumptions:
-    - {expr: 'len(quiz30) == 30 and min(quiz30) >= 30 and max(quiz30) < 100', why: 「30人」と、30点から幅10点の7つの階級に全部が入ること（100点の人はいない）, used_in: [CH-07 s-shape, FIG-CH07-left]}
+    - {expr: 'len(quiz30) == 30 and min(quiz30) >= 30 and max(quiz30) < 100 and all(x == round(x) for x in quiz30)', why: 「30人」と、30点から幅10点の7つの階級に全部が入ること（100点の人はいない）, used_in: [CH-07 s-shape, FIG-CH07-left]}
     - {expr: 'sum(1 for x in quiz30 if 80 <= x < 90) > max(sum(1 for x in quiz30 if a <= x < a + 10) for a in (30, 40, 50, 60, 70, 90))', why: 最も度数の多い階級は 80〜90 の1つ（山は高い点の側）, used_in: [CH-07 s-shape]}
     - {expr: 'sum(1 for x in quiz30 if 30 <= x < 70) < sum(1 for x in quiz30 if 80 <= x < 90) < 4 * sum(1 for x in quiz30 if 30 <= x < 70)', why: 30〜70 にまとめた度数は 80〜90 より少ないのに、幅4倍のまま高さにすると面積が 80〜90 を超える（7.8 の問3）, used_in: [CH-07 s-review]}
     - {expr: 'sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) != sum(quiz30)', why: 階級値で求めた平均が元の平均とずれる（7.8 の問2）, used_in: [CH-07 s-review]}
@@ -78,6 +78,7 @@ buy40:
     - {expr: 'len(buy40) == 40 and min(buy40) >= 0 and max(buy40) < 8', why: 「40人」と、0 千円から幅 1 千円の8つの階級に全部が入ること, used_in: [CH-07 s-shape, FIG-CH07-two]}
     - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2)) and sum(1 for x in buy40 if 5 <= x < 6) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (4, 6)) and max(sum(1 for x in buy40 if a <= x < a + 1) for a in (2, 3)) < min(sum(1 for x in buy40 if 1 <= x < 2), sum(1 for x in buy40 if 5 <= x < 6))', why: 1〜2 と 5〜6 がそれぞれ両隣より高く、その間（2〜4）はどちらの山より低い（山が2つ）, used_in: [CH-07 s-shape]}
     - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2, 3, 4, 5, 6, 7))', why: いちばん高い柱は 1〜2 千円（7.8 の問5。中央値のある 3〜4 とは別）, used_in: [CH-07 s-review]}
+    - {expr: '[k for k in range(8) if all(sum(1 for x in buy40 if k <= x < k + 1) > sum(1 for x in buy40 if j <= x < j + 1) for j in (k - 1, k + 1) if 0 <= j < 8)] == [1, 5]', why: 両隣より高い柱（山）は 1〜2 と 5〜6 の2つだけ（ほかに山がない。第7章 G4 の R7-G4-08）, used_in: [CH-07 s-shape]}
     - {expr: '3 <= mean(buy40) < 4 and 3 <= median(buy40) < 4 and sum(1 for x in buy40 if 3 <= x < 4) < sum(1 for x in buy40 if 1 <= x < 2) / 2', why: 平均も中央値も、2つの山の間の低い階級 3〜4 に入る（その階級の人は、山の階級の半分より少ない）, used_in: [CH-07 s-shape]}
 mode_a:
   name: A店の客の来店手段（人。徒歩・車・バス）
@@ -85,10 +86,10 @@ mode_a:
   values: [12, 20, 8]
   assumptions:
     - {expr: 'len(mode_a) == len(mode_b) == 3 and all(x >= 0 and x == round(x) for x in mode_a + mode_b)', why: 3つの分類の人数（0 以上の整数）, used_in: [CH-07 s-qual]}
-    - {expr: 'mode_b[1] > mode_a[1] and mode_b[1] / sum(mode_b) < mode_a[1] / sum(mode_a)', why: 車で来た人は人数では B店が多いのに、割合では A店が高い（人数と割合で向きが逆）, used_in: [CH-07 s-qual]}
-    - {expr: 'mode_a[1] >= mode_a[0] >= mode_a[2] and 2 * mode_a[1] == sum(mode_a)', why: A店の棒グラフは多い順（車・徒歩・バス）に並べた。車はちょうど半分, used_in: [CH-07 s-qual, FIG-CH07-bars]}
+    - {expr: 'mode_b[1] > mode_a[1] and mode_b[1] / sum(mode_b) < mode_a[1] / sum(mode_a) and round(100 * mode_b[1] / sum(mode_b)) < round(100 * mode_a[1] / sum(mode_a))', why: 車で来た人は人数では B店が多いのに、割合では A店が高い（人数と割合で向きが逆）。整数の%に丸めても向きが見える（第7章 G4 の R7-G4-10）, used_in: [CH-07 s-qual]}
+    - {expr: 'mode_a[1] > mode_a[0] > mode_a[2] and 2 * mode_a[1] == sum(mode_a)', why: A店の棒グラフは多い順（車・徒歩・バス）に並べた。車はちょうど半分, used_in: [CH-07 s-qual, FIG-CH07-bars]}
     - {expr: 'mode_b[2] > mode_a[2] and mode_a[2] * sum(mode_b) == mode_b[2] * sum(mode_a)', why: バスで来た人は、人数では B店が多く、割合は同じ（7.7 の問い）, used_in: [CH-07 s-qual]}
-    - {expr: 'sum(mode_b) > sum(mode_a) and mode_a[1] == max(mode_a) and mode_b[0] == max(mode_b)', why: 客数は B店が多い。最も多い手段は A店が車、B店が徒歩, used_in: [CH-07 s-qual]}
+    - {expr: 'sum(mode_b) > sum(mode_a) and mode_a[1] > max(mode_a[0], mode_a[2]) and mode_b[0] > max(mode_b[1], mode_b[2])', why: 客数は B店が多い。最も多い手段は A店が車、B店が徒歩（同数はない。第7章 G4 の R7-G4-09）, used_in: [CH-07 s-qual]}
 mode_b:
   name: B店の客の来店手段（人。徒歩・車・バス）
   unit: 人

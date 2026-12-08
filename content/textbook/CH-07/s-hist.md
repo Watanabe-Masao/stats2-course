@@ -16,7 +16,7 @@
 
 {{fig:FIG-CH07-merge-ng}}
 
-高さを**度数÷階級の幅**にすると、柱の面積が度数に戻る。この高さを**度数密度**という。30〜60 なら {{val:sum(1 for x in sales20 if 30 <= x < 60)}}÷30＝{{val:sum(1 for x in sales20 if 30 <= x < 60) / 30|.3f}}（1万円あたりの日数）で、面積は {{val:sum(1 for x in sales20 if 30 <= x < 60) / 30|.3f}}×30＝{{val:sum(1 for x in sales20 if 30 <= x < 60)}}日分になる。
+高さを**度数÷階級の幅**にすると、柱の面積が度数に戻る。この高さを**度数密度**という。30〜60 なら {{val:sum(1 for x in sales20 if 30 <= x < 60)}}÷30（≒{{val:sum(1 for x in sales20 if 30 <= x < 60) / 30|.3f}}。1万円あたりの日数）で、面積は ({{val:sum(1 for x in sales20 if 30 <= x < 60)}}÷30)×30＝{{val:sum(1 for x in sales20 if 30 <= x < 60)}}日分になる。小数に丸めた {{val:sum(1 for x in sales20 if 30 <= x < 60) / 30|.3f}} を掛けると、ちょうど {{val:sum(1 for x in sales20 if 30 <= x < 60)}} にはならない。面積を考えるときは、丸める前の値（分数）のまま計算する。
 
 {{fig:FIG-CH07-merge}}
 

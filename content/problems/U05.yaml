@@ -344,7 +344,7 @@
   format: written
   powers: [P1, P2]
   prompt: 20日の売上（{{data:sales20}} 万円）を、十の位を幹・一の位を葉にした幹葉図にせよ。葉がいちばん多い幹はどれか。幹葉図から中央値を読め。
-  answer: 幹1｜{{list:[x % 10 for x in sales20 if x // 10 == 1]|sp}}、幹2｜{{list:[x % 10 for x in sales20 if x // 10 == 2]|sp}}、幹3｜{{list:[x % 10 for x in sales20 if x // 10 == 3]|sp}}、幹4｜{{list:[x % 10 for x in sales20 if x // 10 == 4]|sp}}、幹5｜{{list:[x % 10 for x in sales20 if x // 10 == 5]|sp}}。葉がいちばん多いのは**幹2（{{val:sum(1 for x in sales20 if x // 10 == 2)}}個）**。{{val:len(sales20) // 2}}番目と{{val:len(sales20) // 2 + 1}}番目の葉は {{val:sorted(sales20)[len(sales20) // 2 - 1]}} と {{val:sorted(sales20)[len(sales20) // 2]}} なので、中央値は **{{val:median(sales20)}}**。横に倒すと、幅10のヒストグラム（{{list:[sum(1 for x in sales20 if x // 10 == k) for k in range(1, 6)]}}）と同じ形になる。
+  answer: 幹1｜{{list:[x % 10 for x in sorted(sales20) if x // 10 == 1]|sp}}、幹2｜{{list:[x % 10 for x in sorted(sales20) if x // 10 == 2]|sp}}、幹3｜{{list:[x % 10 for x in sorted(sales20) if x // 10 == 3]|sp}}、幹4｜{{list:[x % 10 for x in sorted(sales20) if x // 10 == 4]|sp}}、幹5｜{{list:[x % 10 for x in sorted(sales20) if x // 10 == 5]|sp}}。葉がいちばん多いのは**幹2（{{val:sum(1 for x in sales20 if x // 10 == 2)}}個）**。{{val:len(sales20) // 2}}番目と{{val:len(sales20) // 2 + 1}}番目の葉は {{val:sorted(sales20)[len(sales20) // 2 - 1]}} と {{val:sorted(sales20)[len(sales20) // 2]}} なので、中央値は **{{val:median(sales20)}}**。横に倒すと、幅10のヒストグラム（{{list:[sum(1 for x in sales20 if x // 10 == k) for k in range(1, 6)]}}）と同じ形になる。
   no_checks: 数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions。第7章 G2・R7-08）
   lab:
     id: LAB-graph

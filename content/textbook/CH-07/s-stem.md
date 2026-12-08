@@ -4,11 +4,11 @@
 
 | 幹（10万円） | 葉（1万円） |
 | --- | --- |
-| 1 | {{list:[x % 10 for x in sales20 if x // 10 == 1]|sp}} |
-| 2 | {{list:[x % 10 for x in sales20 if x // 10 == 2]|sp}} |
-| 3 | {{list:[x % 10 for x in sales20 if x // 10 == 3]|sp}} |
-| 4 | {{list:[x % 10 for x in sales20 if x // 10 == 4]|sp}} |
-| 5 | {{list:[x % 10 for x in sales20 if x // 10 == 5]|sp}} |
+| 1 | {{list:[x % 10 for x in sorted(sales20) if x // 10 == 1]|sp}} |
+| 2 | {{list:[x % 10 for x in sorted(sales20) if x // 10 == 2]|sp}} |
+| 3 | {{list:[x % 10 for x in sorted(sales20) if x // 10 == 3]|sp}} |
+| 4 | {{list:[x % 10 for x in sorted(sales20) if x // 10 == 4]|sp}} |
+| 5 | {{list:[x % 10 for x in sorted(sales20) if x // 10 == 5]|sp}} |
 
 この表を**幹葉図**という。幹 2・葉 1 は 21万円を表し、葉の数がその行の値の個数になる。
 
@@ -33,5 +33,5 @@
 :::
 
 ::: toggle 答え
-幹 3｜{{list:[x % 10 for x in quiz30 if x // 10 == 3]|sp}}、幹 4｜{{list:[x % 10 for x in quiz30 if x // 10 == 4]|sp}}、幹 5｜{{list:[x % 10 for x in quiz30 if x // 10 == 5]|sp}}、幹 6｜{{list:[x % 10 for x in quiz30 if x // 10 == 6]|sp}}、幹 7｜{{list:[x % 10 for x in quiz30 if x // 10 == 7]|sp}}、幹 8｜{{list:[x % 10 for x in quiz30 if x // 10 == 8]|sp}}、幹 9｜{{list:[x % 10 for x in quiz30 if x // 10 == 9]|sp}}。(1) 幹 8（{{val:sum(1 for x in quiz30 if x // 10 == 8)}}個）。(2) 低い点の側（左）に裾が長い。(3) 30個なので、小さい方から15番目と16番目（{{val:sorted(quiz30)[14]}} と {{val:sorted(quiz30)[15]}}）の平均で **{{val:median(quiz30)}}点**。
+幹 3｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 3]|sp}}、幹 4｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 4]|sp}}、幹 5｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 5]|sp}}、幹 6｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 6]|sp}}、幹 7｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 7]|sp}}、幹 8｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 8]|sp}}、幹 9｜{{list:[x % 10 for x in sorted(quiz30) if x // 10 == 9]|sp}}。(1) 幹 8（{{val:sum(1 for x in quiz30 if x // 10 == 8)}}個）。(2) 低い点の側（左）に裾が長い。(3) 30個なので、小さい方から15番目と16番目（{{val:sorted(quiz30)[14]}} と {{val:sorted(quiz30)[15]}}）の平均で **{{val:median(quiz30)}}点**。
 :::
