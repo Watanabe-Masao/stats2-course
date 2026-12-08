@@ -34,7 +34,12 @@ sales20:
     - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
     - {expr: 'sum(1 for x in sales20 if 20 <= x < 30) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (10, 30, 40, 50))', why: 幅10・10万円から始めると、最も度数の多い階級は 20〜30 の1つ, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 25 <= x < 35) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (5, 15, 35, 45, 55))', why: 幅10のまま始まりを 5 にすると、最も度数の多い階級は 25〜35 の1つに移る（ほかの全部の階級より多い。第7章の G1 の独立レビュー R7-05）, used_in: [CH-07 s-bins]}
-    - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図（と幅 5 の図）で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
+    # 以下は、最多の階級のほかに本文が言う形（第7章の G1 の独立再審査 R7-09：最多の階級と、データ全体のまとまりは別の主張）
+    - {expr: 'sum(1 for x in sales20 if 10 <= x < 30) > len(sales20) / 2', why: 幅 20 では 10〜30 の柱に過半数がまとまる, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sales20 if x >= 30) < sum(1 for x in sales20 if x < 30) and sum(1 for x in sales20 if 30 <= x < 40) > sum(1 for x in sales20 if 40 <= x < 50) >= sum(1 for x in sales20 if 50 <= x < 60) and max(sales20) - median(sales20) > median(sales20) - min(sales20)', why: 幅 10 では、20〜30 から売上の大きい側へ、柱が低くなりながら少数の値がのびる（30 以上は 30 未満より少なく、大きい側の柱は 30〜40 から一段下がり、その先も高くならず、中央値から最大値までの方が最小値までより遠い）, used_in: [CH-07 s-bins]}
+    - {expr: 'max(sum(1 for x in sales20 if a <= x < a + 5) for a in (20, 25)) > max(sum(1 for x in sales20 if a <= x < a + 5) for a in (10, 15, 30, 35, 40, 45, 50, 55))', why: 幅 5 でも、最も度数の多い柱は 20万円台（20〜25 か 25〜30）にある, used_in: [CH-07 s-bins]}
+    - {expr: 'all(sum(1 for x in sales20 if a <= x < a + 10) > 0 for a in (10, 20, 30, 40, 50))', why: 幅 10・10万円から始めた図には空いた階級がない（42 と 55 の間に値がないことは、描き方によって見えたり見えなかったりする）, used_in: [CH-07 s-bins]}
 # ---- 第5章「データの種類と測定尺度」（#751）。5.4 の本文・検算と LAB-scale の likert が参照する（独立審査 R5-08） ----
 sat_a:
   name: A店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）
