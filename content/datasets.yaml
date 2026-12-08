@@ -52,6 +52,10 @@ sales20:
     - {expr: 'sum(1 for x in sales20 if x >= 30) < sum(1 for x in sales20 if x < 30) and sum(1 for x in sales20 if 30 <= x < 40) > sum(1 for x in sales20 if 40 <= x < 50) >= sum(1 for x in sales20 if 50 <= x < 60) and max(sales20) - median(sales20) > median(sales20) - min(sales20)', why: 幅 10 では、20〜30 から売上の大きい側へ、柱が低くなりながら少数の値がのびる（30 以上は 30 未満より少なく、大きい側の柱は 30〜40 から一段下がり、その先も高くならず、中央値から最大値までの方が最小値までより遠い）, used_in: [CH-07 s-bins]}
     - {expr: 'max(sum(1 for x in sales20 if a <= x < a + 5) for a in (20, 25)) > max(sum(1 for x in sales20 if a <= x < a + 5) for a in (10, 15, 30, 35, 40, 45, 50, 55))', why: 幅 5 でも、最も度数の多い柱は 20万円台（20〜25 か 25〜30）にある, used_in: [CH-07 s-bins]}
     - {expr: 'all(sum(1 for x in sales20 if a <= x < a + 10) > 0 for a in (10, 20, 30, 40, 50))', why: 幅 10・10万円から始めた図には空いた階級がない（42 と 55 の間に値がないことは、描き方によって見えたり見えなかったりする）, used_in: [CH-07 s-bins]}
+    # 第7章の3役レビュー（2026-12-08。高校生役・大学生役・専門家役の AI）で、本文の形の言い方を守る条件を足した
+    - {expr: 'sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0] - sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1] <= 2', why: 幅 5 の最も高い柱と次に高い柱の差が小さい（「境目の近くの数日が移るだけで高さの並びが変わりうる」。専門家役 EX-04）, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sales20 if 15 <= x < 35) >= 0.75 * len(sales20) and sum(1 for x in sales20 if x >= 35) < sum(1 for x in sales20 if 15 <= x < 35) and max(sales20) >= 50', why: 「値の多くが 15〜35万円ほどに集まり、大きい側に少数の値がのびる」が、10万円から始めた幅10・幅5と始まり5の図のどれにも言える（専門家役 EX-01）, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sorted(sales20)[:-1] if 30 <= x < 40) > 0 and sum(1 for x in sorted(sales20)[:-1] if 40 <= x < 50) > 0 and sum(1 for x in sales20 if x < 20) > 0 and min(sales20) >= 10', why: 最大の1日を除いても、山（20〜30）の右に 30万円台・40万円台の柱が続き、左は 10万円台の1本で終わる（右に裾が長いことが1日だけで決まらない。専門家役 EX-17）, used_in: [CH-07 s-shape]}
 pack30:
   name: 500 g と表示したひき肉のパック30個の重さ
   unit: g
@@ -60,6 +64,7 @@ pack30:
     - {expr: 'len(pack30) == 30 and min(pack30) >= 494 and max(pack30) < 508', why: 「30個」と、494 g から幅 2 g の7つの階級に全部が入ること, used_in: [CH-07 s-shape, FIG-CH07-bell]}
     - {expr: 'all(abs(sum(1 for x in pack30 if a <= x < a + 2) - sum(1 for x in pack30 if 506 - (a - 494) <= x < 508 - (a - 494))) <= 1 for a in range(494, 508, 2))', why: 真ん中の階級をはさんで、左右の階級の度数がほぼ同じ（差は1個以下）。「左右がほぼ対称」, used_in: [CH-07 s-shape]}
     - {expr: 'all(sum(1 for x in pack30 if a <= x < a + 2) < sum(1 for x in pack30 if a + 2 <= x < a + 4) for a in (494, 496, 498)) and all(sum(1 for x in pack30 if a <= x < a + 2) > sum(1 for x in pack30 if a + 2 <= x < a + 4) for a in (500, 502, 504))', why: 500〜502 に向かって柱が高くなり、そこから低くなる（山が1つ）, used_in: [CH-07 s-shape]}
+    - {expr: 'all(all(c[i] <= c[i + 1] for i in range(c.index(max(c)))) and all(c[i] >= c[i + 1] for i in range(c.index(max(c)), 7)) and all(abs(c[i] - c[7 - i]) <= 1 for i in range(8)) for c in [[sum(1 for x in pack30 if 493 + 2 * k <= x < 495 + 2 * k) for k in range(8)]])', why: 始まりを 1 g ずらして 493 g から描いても、山は1つ（上がってから下がる）で、左右はほぼ対称（専門家役 EX-05）, used_in: [CH-07 s-shape]}
 quiz30:
   name: 確認テスト（100点満点）を受けた30人の得点
   unit: 点
@@ -70,6 +75,7 @@ quiz30:
     - {expr: 'sum(1 for x in quiz30 if 30 <= x < 70) < sum(1 for x in quiz30 if 80 <= x < 90) < 4 * sum(1 for x in quiz30 if 30 <= x < 70)', why: 30〜70 にまとめた度数は 80〜90 より少ないのに、幅4倍のまま高さにすると面積が 80〜90 を超える（7.8 の問3）, used_in: [CH-07 s-review]}
     - {expr: 'sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) != sum(quiz30)', why: 階級値で求めた平均が元の平均とずれる（7.8 の問2）, used_in: [CH-07 s-review]}
     - {expr: 'all(sum(1 for x in quiz30 if a <= x < a + 10) <= sum(1 for x in quiz30 if a + 10 <= x < a + 20) for a in (30, 40, 50, 60, 70)) and median(quiz30) - min(quiz30) > 2 * (max(quiz30) - median(quiz30))', why: 低い点の側へ、柱が低くなりながら長くのびる（左に裾が長い。中央値から最小値までが、最大値までの2倍より遠い）, used_in: [CH-07 s-shape]}
+    - {expr: 'all(c[0] == 1 and c[1] == 0 and c.index(max(c)) >= 5 for c in [[sum(1 for x in quiz30 if 25 + 10 * k <= x < 35 + 10 * k) for k in range(8)]])', why: 始まりを 5点ずらすと、いちばん低い1人の柱が離れ、山は高い点の側（75点以上）にある（専門家役 EX-02 の得点）, used_in: [CH-07 s-shape]}
 buy40:
   name: ある日の客40人の1回の購入額
   unit: 千円
@@ -80,6 +86,7 @@ buy40:
     - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2, 3, 4, 5, 6, 7))', why: いちばん高い柱は 1〜2 千円（7.8 の問5。中央値のある 3〜4 とは別）, used_in: [CH-07 s-review]}
     - {expr: '[k for k in range(8) if all(sum(1 for x in buy40 if k <= x < k + 1) > sum(1 for x in buy40 if j <= x < j + 1) for j in (k - 1, k + 1) if 0 <= j < 8)] == [1, 5]', why: 両隣より高い柱（山）は 1〜2 と 5〜6 の2つだけ（ほかに山がない。第7章 G4 の R7-G4-08）, used_in: [CH-07 s-shape]}
     - {expr: '3 <= mean(buy40) < 4 and 3 <= median(buy40) < 4 and sum(1 for x in buy40 if 3 <= x < 4) < sum(1 for x in buy40 if 1 <= x < 2) / 2', why: 平均も中央値も、2つの山の間の低い階級 3〜4 に入る（その階級の人は、山の階級の半分より少ない）, used_in: [CH-07 s-shape]}
+    - {expr: 'all(len([k for k in range(n) if all(c[k] > c[j] for j in (k - 1, k + 1) if 0 <= j < n)]) == 2 for c, n in [([sum(1 for x in buy40 if i - 0.5 <= x < i + 0.5) for i in range(9)], 9), ([sum(1 for x in buy40 if 2 * i <= x < 2 * i + 2) for i in range(4)], 4)])', why: 始まりを 0.5 千円にずらしても、幅を 2 千円にしても、両隣より高い柱（山）がちょうど2つ（「山は2つ現れる」。専門家役 EX-02）, used_in: [CH-07 s-shape]}
 mode_a:
   name: A店に同じ1時間に来た客全員の来店手段（人。徒歩・車・バス）
   unit: 人
@@ -90,6 +97,8 @@ mode_a:
     - {expr: 'mode_a[1] > mode_a[0] > mode_a[2] and 2 * mode_a[1] == sum(mode_a)', why: A店の棒グラフは多い順（車・徒歩・バス）に並べた。車はちょうど半分, used_in: [CH-07 s-qual, FIG-CH07-bars]}
     - {expr: 'mode_b[2] > mode_a[2] and mode_a[2] * sum(mode_b) == mode_b[2] * sum(mode_a)', why: バスで来た人は、人数では B店が多く、割合は同じ（7.7 の問い）, used_in: [CH-07 s-qual]}
     - {expr: 'sum(mode_b) > sum(mode_a) and mode_a[1] > max(mode_a[0], mode_a[2]) and mode_b[0] > max(mode_b[1], mode_b[2])', why: 客数は B店が多い。最も多い手段は A店が車、B店が徒歩（同数はない。第7章 G4 の R7-G4-09）, used_in: [CH-07 s-qual]}
+    - {expr: '(100 * mode_b[0]) % sum(mode_b) == 0', why: B店の徒歩の割合が整数の%（7.8 問7(1) の「×割合＝人数」をそのまま書ける）, used_in: [CH-07 s-review 問7]}
+    - {expr: 'abs((mode_a[1] + mode_b[1]) / (sum(mode_a) + sum(mode_b)) - mode_b[1] / sum(mode_b)) < abs((mode_a[1] + mode_b[1]) / (sum(mode_a) + sum(mode_b)) - mode_a[1] / sum(mode_a)) and round(100 * (mode_a[1] + mode_b[1]) / (sum(mode_a) + sum(mode_b))) != round((100 * mode_a[1] / sum(mode_a) + 100 * mode_b[1] / sum(mode_b)) / 2)', why: 2店を合わせた車の割合は、2つの割合の単純な平均と違い、客の多い B店の割合に近い（7.8 問7(2)(3)）, used_in: [CH-07 s-review 問7]}
 mode_b:
   name: B店に同じ1時間に来た客全員の来店手段（人。徒歩・車・バス）
   unit: 人

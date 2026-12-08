@@ -26,16 +26,22 @@ figures:
     caption: 20日の売上の累積相対度数グラフ。最初の階級の下の端（10万円）を 0 とし、各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は {{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は {{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}
     spec:
       type: line
-      title: ○万円未満の日の割合（累積相対度数）
+      title: その値より小さい日の割合（累積相対度数）
       series:
         - label: 累積相対度数
           values: ["{{val:sum(1 for x in sales20 if x < 10) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 20) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 30) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 40) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 50) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 60) / len(sales20)}}"]
+        - label: 0.5（全体の半分）の線。線が 0.5 を横切る区間に中央値がある
+          values: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+          dash: "4 4"
+          show_values: false
       labels: [10万円, 20万円, 30万円, 40万円, 50万円, 60万円]
       zero: true
   - id: FIG-CH07-merge-ng
     caption: 誤った描き方。30〜60 の3つの階級を1つにまとめ、度数 {{val:sum(1 for x in sales20 if 30 <= x < 60)}} をそのまま高さにした。幅が3倍の柱は面積も大きく、20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）より多いように見える
     spec:
       type: hist
+      title: ✕ 誤った描き方（高さ＝度数。柱の上の数は日数）
+      note: 柱の面積（幅10万円を1とする）：10〜20 は {{val:sum(1 for x in sales20 if 10 <= x < 20)}}、20〜30 は {{val:sum(1 for x in sales20 if 20 <= x < 30)}}、30〜60 は {{val:sum(1 for x in sales20 if 30 <= x < 60)}}×3＝{{val:3 * sum(1 for x in sales20 if 30 <= x < 60)}}。日数の少ない 30〜60 が、いちばん大きく見える
       classes: [[10, 20, "{{val:sum(1 for x in sales20 if 10 <= x < 20)}}"], [20, 30, "{{val:sum(1 for x in sales20 if 20 <= x < 30)}}"], [30, 60, "{{val:sum(1 for x in sales20 if 30 <= x < 60)}}"]]
       axis_label: 売上（万円）
   - id: FIG-CH07-merge
@@ -44,6 +50,7 @@ figures:
       type: hist
       classes: [[10, 20, "{{val:sum(1 for x in sales20 if 10 <= x < 20)}}"], [20, 30, "{{val:sum(1 for x in sales20 if 20 <= x < 30)}}"], [30, 60, "{{val:sum(1 for x in sales20 if 30 <= x < 60)}}"]]
       density: true
+      title: ○ 正しい描き方（高さ＝度数密度。柱の上の数は1万円あたりの日数）
       axis_label: 売上（万円）
   - id: FIG-CH07-w10
     caption: 20日の売上を、10万円から幅10万円で区切ったヒストグラム。いちばん度数の多い階級は 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）
@@ -78,7 +85,7 @@ figures:
       width: 10
       axis_label: 得点（点）
   - id: FIG-CH07-two
-    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（約 {{val:mean(buy40)|.2f}}千円）も中央値（約 {{val:median(buy40)|.2f}}千円）も、丸める前の値でその間の低い階級 3〜4 に入る
+    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（{{val:mean(buy40)}}千円）も中央値（{{val:median(buy40)}}千円）も、その間の低い階級 3〜4 に入る
     spec:
       type: hist
       data: {dataset: buy40}
@@ -91,6 +98,7 @@ figures:
       type: bars
       bars: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
       unit: 人
+      title: A店の来店手段（客 {{val:sum(mode_a)}}人）
   - id: FIG-CH07-pie
     caption: 同じA店の内訳を円グラフにした。全体（{{val:sum(mode_a)}}人）のうち、車が {{val:100 * mode_a[1] / sum(mode_a)|.0f}}%
     spec:
@@ -104,5 +112,6 @@ figures:
       cats: [車, 徒歩, バス]
       rows: [[A店, ["{{val:mode_a[1]}}", "{{val:mode_a[0]}}", "{{val:mode_a[2]}}"]], [B店, ["{{val:mode_b[1]}}", "{{val:mode_b[0]}}", "{{val:mode_b[2]}}"]]]
       total: false
+      lines: ["全体の大きさ：A店 {{val:sum(mode_a)}}人、B店 {{val:sum(mode_b)}}人（帯の長さはどちらも 100%）"]
 checks:
   - '1 + math.log2(20) > 5 and 1 + math.log2(20) < 6'   # 7.4 のスタージェスの目安（n＝20 で 5〜6 本）
