@@ -25,6 +25,16 @@ buy10_small:
   value: 7
   assumptions:
     - {expr: 'sorted(buy10)[-2] <= buy10_small < max(buy10)', why: 替えたあとも最大の値のまま小さくなる（範囲は縮み、四分位数の順位は変わらないので四分位範囲は変わらない。第9章の独立再審査 R9-09a）, used_in: [CH-09 s-range・s-choose]}
+# ---- 第7章「分布と可視化」（#755）。7.4 の本文・図と LAB-dist・LAB-graph の「20日の売上」が参照する（G2 の 9：既存の単元の本文と問題・check.js は G2 で移す） ----
+sales20:
+  name: ある店の20日の売上
+  unit: 万円
+  values: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]
+  assumptions:
+    - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
+    - {expr: 'sum(1 for x in sales20 if 20 <= x < 30) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (10, 30, 40, 50))', why: 幅10・10万円から始めると、山（いちばん度数の多い階級）は 20〜30 の1つ, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sales20 if 25 <= x < 35) > sum(1 for x in sales20 if 15 <= x < 25)', why: 始まりを 15 にずらすと、いちばん度数の多い階級が 25〜35 に移る（同じ幅でも始まりで形が変わる例）, used_in: [CH-07 s-bins]}
+    - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and max(sales20) >= 55', why: 始まり 15 の図で 45〜55 が空き、55 だけが離れた柱になる, used_in: [CH-07 s-bins]}
 # ---- 第5章「データの種類と測定尺度」（#751）。5.4 の本文・検算と LAB-scale の likert が参照する（独立審査 R5-08） ----
 sat_a:
   name: A店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）

@@ -1,0 +1,29 @@
+id: CH-07
+title: 分布と可視化
+version: 1
+# 制作票は #755（章制作システム v1.0。G0 の判断は渡辺さん 2026-12-08：箱ひげ図は予告だけ（教えるのは第9章 9.2）・折れ線は逆引きの表だけ・
+# 分布の形は言葉と図で歪度の式は範囲外（参考）・代表節は 7.4）。G1 の見本は代表節 s-bins（7.4）だけ。骨格（7.1〜7.8）は #755 の D
+goal: 1つの量的変数のデータを度数分布表とヒストグラムにまとめ、階級の決め方で見え方が変わることを確かめて、分布の形（山の数・左右の偏り・裾・飛び離れた値）を言葉で説明できる。質的変数は目的に合わせて棒・円・帯グラフを選べる。何を知りたいかから図を選べる。
+requires:
+  - {concept: TERM-mean, supplement: s-bins, why: 「値から計算する数は、図の描き方では変わらない」と一言で使う（くわしくは第8章）}
+  - {concept: TERM-median, supplement: s-bins, why: TERM-mean と同じ}
+sections:
+  # G1 の見本の間だけ、s-bins が度数分布表とヒストグラムを教える（第8章が TERM-freqtable を by CH-07 で指すため）。G2 で 7.2（s-freq）・7.3（s-hist）へ移す
+  - {id: s-bins, number: "7.4", title: 階級の決め方で見え方が変わる, lead: 幅と始まりを変えて、残る特徴を読む, teaches: [TERM-freqtable, TERM-hist]}
+figures:
+  - id: FIG-CH07-w10
+    caption: 20日の売上を、10万円から幅10万円で区切ったヒストグラム。いちばん度数の多い階級は 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）
+    spec:
+      type: hist
+      data: {dataset: sales20}
+      start: 10
+      width: 10
+      axis_label: 売上（万円）
+  - id: FIG-CH07-s5
+    caption: 同じ20日を、幅は10万円のまま、5万円から始めて区切った。いちばん度数の多い階級は 25〜35（{{val:sum(1 for x in sales20 if 25 <= x < 35)}}日）に移り、45〜55 が空いて 55 だけが離れた柱になる
+    spec:
+      type: hist
+      data: {dataset: sales20}
+      start: 5
+      width: 10
+      axis_label: 売上（万円）
