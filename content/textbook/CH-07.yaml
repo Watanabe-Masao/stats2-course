@@ -31,7 +31,7 @@ figures:
         - label: 累積相対度数
           values: ["{{val:sum(1 for x in sales20 if x < 10) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 20) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 30) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 40) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 50) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 60) / len(sales20)}}"]
         - label: 0.5（全体の半分）の線。線が 0.5 を横切る区間に中央値がある
-          values: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+          values: [0.5, null, null, null, null, 0.5]
           dash: "4 4"
           show_values: false
       labels: [10万円, 20万円, 30万円, 40万円, 50万円, 60万円]
@@ -85,7 +85,7 @@ figures:
       width: 10
       axis_label: 得点（点）
   - id: FIG-CH07-two
-    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（約 {{val:mean(buy40)|.2f}}千円）も中央値（約 {{val:median(buy40)|.2f}}千円）も、その間の低い階級 3〜4 に入る
+    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（約 {{val:mean(buy40)|.2f}}千円）も中央値（{{val:median(buy40)|.2f}}千円）も、その間の低い階級 3〜4 に入る
     spec:
       type: hist
       data: {dataset: buy40}
@@ -93,7 +93,7 @@ figures:
       width: 1
       axis_label: 購入額（千円）
   - id: FIG-CH07-bars
-    caption: A店の客 {{val:sum(mode_a)}}人の来店手段を、人数の棒にした。棒は離して並べ、縦軸は 0 から
+    caption: A店の客 {{val:sum(mode_a)}}人の来店手段を、人数の棒にした。棒は離して並べ、0 から立てた
     spec:
       type: bars
       bars: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
