@@ -78,7 +78,7 @@ figures:
       width: 10
       axis_label: 得点（点）
   - id: FIG-CH07-two
-    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（{{val:mean(buy40)|.2f}}千円）も中央値（{{val:median(buy40)|.2f}}千円）も、その間の低い階級 3〜4 に入る
+    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（約 {{val:mean(buy40)|.2f}}千円）も中央値（約 {{val:median(buy40)|.2f}}千円）も、丸める前の値でその間の低い階級 3〜4 に入る
     spec:
       type: hist
       data: {dataset: buy40}

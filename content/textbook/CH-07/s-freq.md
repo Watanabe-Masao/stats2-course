@@ -27,7 +27,7 @@
 | 50 | {{val:sum(1 for x in sales20 if x < 50)}} | {{val:sum(1 for x in sales20 if x < 50) / len(sales20)|.2f}} |
 | 60 | {{val:sum(1 for x in sales20 if x < 60)}} | {{val:sum(1 for x in sales20 if x < 60) / len(sales20)|.2f}} |
 
-各階級の上の端に累積相対度数を打って結ぶと、**累積度数グラフ**（ここでは累積相対度数のグラフ）になる。線は右へ行っても下がることはなく、最後は 1 に着く。線が急に上がる所は、値が多く集まっている所である。
+各階級の上の端に累積相対度数を打って結ぶと、**累積度数グラフ**（ここでは累積相対度数のグラフ）になる。線は右へ行っても下がることはなく、最後は 1 に着く。線が急に上がる所は、値が多く集まっている所である。正確な割合が読めるのは階級の境目（打った点）だけで、点の間を結んだ線の上の値は、階級の中で値が一様に並ぶとみなした近似である（分位点は第8章 8.5）。
 
 {{fig:FIG-CH07-cum}}
 
@@ -38,12 +38,12 @@
 表から平均（値を全部足して個数で割った値。第8章 8.2）を出すときは、各階級の値を真ん中の値（**階級値**。10〜20 なら 15）で代表させ、階級値×度数を足して全体の個数で割る。
 
 （15×{{val:sum(1 for x in sales20 if 10 <= x < 20)}}＋25×{{val:sum(1 for x in sales20 if 20 <= x < 30)}}＋35×{{val:sum(1 for x in sales20 if 30 <= x < 40)}}＋45×{{val:sum(1 for x in sales20 if 40 <= x < 50)}}＋55×{{val:sum(1 for x in sales20 if 50 <= x < 60)}}）÷{{val:len(sales20)}}
-＝{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10))}}÷{{val:len(sales20)}}＝**{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) / len(sales20)|.1f}}**（万円）
+＝{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10))}}÷{{val:len(sales20)}}＝**{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) / len(sales20)|.2f}}**（万円）
 
-元の20個の値の平均は {{val:mean(sales20)|.1f}}万円で、一致しない。同じ階級の中の値を全部その真ん中の値とみなしたので、階級の中で値がかたよっていれば、その分だけずれる。表から求めた平均は近似である（これは第5章 5.5 の「年代で記録した年齢」と同じ）。元の値が手に入るなら、元の値で計算する。
+元の20個の値の平均は {{val:sum(sales20)}}÷{{val:len(sales20)}}＝{{val:mean(sales20)|.2f}}万円で、一致しない（合計が {{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10))}} と {{val:sum(sales20)}} で違う）。同じ階級の中の値を全部その真ん中の値とみなしたので、階級の中で値がかたよっていれば、その分だけずれる。表から求めた平均は近似である（これは第5章 5.5 の「年代で記録した年齢」と同じ）。元の値が手に入るなら、元の値で計算する。
 
 ::: caution 度数分布表を作るときに気をつけること
-- **境目の値をどちらに入れるかを書く。** {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}}万円の日を、「以上・未満」で数えると {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}}〜{{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) + 10}} に入り、「より大きく・以下」で数えると {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10}}〜{{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}} に入る。決め方を書かないと、同じデータから {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10}}〜{{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}} が {{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10 <= x < min(x for x in sales20 if x % 10 == 0 and 10 < x < 60))}}日の表と {{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10 < x <= min(x for x in sales20 if x % 10 == 0 and 10 < x < 60))}}日の表ができる。
+- **境目の値をどちらに入れるかを書く。** {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}}万円の日を、「以上・未満」で数えると {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}}〜{{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) + 10}} に入り、「より大きく・以下」で数えると {{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60) - 10}}〜{{val:min(x for x in sales20 if x % 10 == 0 and 10 < x < 60)}} に入る。境目の値の入る階級が変わるので、決め方を書かないと、同じデータから人によって違う度数分布表ができることがある。
 - **階級は重ならず、すき間なく、全部の値を含むようにする。** 「10〜20」と「20〜30」で 20 を両方に数えると、合計が個数を超える。
 - **値が分類（部門・来店手段）のときは、この形の表ではない。** 分類ごとに数えた表は 7.7 で扱う。
 :::

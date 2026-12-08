@@ -2450,7 +2450,8 @@ class TestRounding(unittest.TestCase):
     def test_half_up(self):
         import datasets
         for t, want in [("{{val:751 / 200|.2f}}", "3.76"), ("{{val:0.125|.2f}}", "0.13"), ("{{val:2.5|.0f}}", "3"), ("{{val:1 / 3|.2f}}", "0.33"),
-                        ("{{val:0.1 + 0.2|.1f}}", "0.3"), ("{{val:9 / 20|.2f}}", "0.45"), ("{{val:0 - 0.125|.2f}}", "−0.13"), ("{{val:28|.1f}}", "28.0")]:
+                        ("{{val:0.1 + 0.2|.1f}}", "0.3"), ("{{val:9 / 20|.2f}}", "0.45"), ("{{val:0 - 0.125|.2f}}", "−0.13"), ("{{val:28|.1f}}", "28.0"),
+                        ("{{val:2.3449999996|.2f}}", "2.34"), ("{{val:3.7549999999999994|.2f}}", "3.76")]:
             self.assertEqual(datasets.expand_text(t, "t"), want, t)
 
     def test_equal_sign(self):

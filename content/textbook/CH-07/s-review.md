@@ -23,7 +23,7 @@
 :::
 
 ::: toggle 答え
-度数は 30〜40 から順に {{list:[sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)]}}。(1) 80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人、相対度数は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}÷30≒**{{val:sum(1 for x in quiz30 if 80 <= x < 90) / len(quiz30)|.2f}}**。(2) 80点未満は {{val:sum(1 for x in quiz30 if x < 80)}}人で、{{val:sum(1 for x in quiz30 if x < 80)}}÷30≒**{{val:sum(1 for x in quiz30 if x < 80) / len(quiz30)|.2f}}**。(3) 階級値（35・45・…・95）で求めると約 {{val:sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) / len(quiz30)|.2f}}点、元の値の平均は約 {{val:mean(quiz30)|.2f}}点。階級の中の値を真ん中の値とみなしたので、ずれる。
+度数は 30〜40 から順に {{list:[sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)]}}。(1) 80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人、相対度数は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}÷30≒**{{val:sum(1 for x in quiz30 if 80 <= x < 90) / len(quiz30)|.2f}}**。(2) 80点未満は {{val:sum(1 for x in quiz30 if x < 80)}}人で、{{val:sum(1 for x in quiz30 if x < 80)}}÷30≒**{{val:sum(1 for x in quiz30 if x < 80) / len(quiz30)|.2f}}**。(3) 階級値（35・45・…・95）×度数の合計は {{val:sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10))}}、元の値の合計は {{val:sum(quiz30)}} で、30 で割ると約 {{val:sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) / len(quiz30)|.2f}}点と約 {{val:mean(quiz30)|.2f}}点。階級の中の値を真ん中の値とみなしたので、ずれる。
 :::
 
 ::: check 問3（面積で表す）
@@ -31,7 +31,7 @@
 :::
 
 ::: toggle 答え
-30〜70 の度数は {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人で、幅は 40点（ほかの階級の4倍）。度数のまま高さにすると面積が {{val:4 * sum(1 for x in quiz30 if 30 <= x < 70)}} になり、80〜90 の柱（面積 {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}）より多いように見える。実際は 30〜70 の方が少ない（{{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人と {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人）。高さを度数÷幅にすると、30〜70 は {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}÷40＝**{{val:sum(1 for x in quiz30 if 30 <= x < 70) / 40|.3f}}**、70〜80 は {{val:sum(1 for x in quiz30 if 70 <= x < 80) / 10|.1f}}、80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90) / 10|.1f}}、90〜100 は {{val:sum(1 for x in quiz30 if 90 <= x < 100) / 10|.1f}}。30〜70 の柱は低く広くなり、面積が {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人分になる。
+30〜70 の度数は {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人で、幅は 40点（ほかの階級の4倍）。度数のまま高さにすると、幅10点を1として面積を比べて {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}×4＝{{val:4 * sum(1 for x in quiz30 if 30 <= x < 70)}} になり、80〜90 の柱（面積 {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}）より多いように見える。実際は 30〜70 の方が少ない（{{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人と {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人）。高さを度数÷幅にすると、30〜70 は {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}÷40＝**{{val:sum(1 for x in quiz30 if 30 <= x < 70) / 40|.3f}}**、70〜80 は {{val:sum(1 for x in quiz30 if 70 <= x < 80) / 10|.1f}}、80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90) / 10|.1f}}、90〜100 は {{val:sum(1 for x in quiz30 if 90 <= x < 100) / 10|.1f}}。30〜70 の柱は低く広くなり、面積が {{val:sum(1 for x in quiz30 if 30 <= x < 70)}}人分になる。
 :::
 
 ::: check 問4（説明：何が残り、何が消えるか）
@@ -47,7 +47,7 @@
 :::
 
 ::: toggle 答えの例
-正しくない。購入額40人では、いちばん高い柱は 1〜2 千円（{{val:sum(1 for x in buy40 if 1 <= x < 2)}}人）だが、中央値は {{val:median(buy40)|.2f}}千円で、3〜4 千円の階級にある。山が2つあると、中央値は2つの山の間の、人の少ない階級に入ることがある。いちばん高い柱は「値が多く集まる所」で、真ん中の位置とは別のものである。
+正しくない。購入額40人では、いちばん高い柱は 1〜2 千円（{{val:sum(1 for x in buy40 if 1 <= x < 2)}}人）だが、中央値は約 {{val:median(buy40)|.2f}}千円（丸める前の値で）3〜4 千円の階級にある。山が2つあると、中央値は2つの山の間の、人の少ない階級に入ることがある。いちばん高い柱は「値が多く集まる所」で、真ん中の位置とは別のものである。
 :::
 
 ::: check 問6（事実と解釈を分ける）
@@ -71,7 +71,7 @@
 :::
 
 ::: toggle 答えの例
-5 の倍数の階級だけ柱が高くなり、とがった山がいくつもあるように見える。記録を5分単位に丸めたことで生まれた山かもしれない。元の待ち時間にも同じ特徴があるかは、この記録だけでは分からない（自動で記録した時刻など、丸めていない記録と比べれば確かめられる）。5 の倍数が1つの階級の真ん中に入るように、幅5分で区切るなど、記録の単位より広い幅で描く。描き方を変えてもくり返し現れる特徴を読む（7.4）。
+5 の倍数を含む階級が周りより高くなり、とがった山がいくつも現れることがある。記録を5分単位に丸めたことで生まれた山かもしれない。元の待ち時間にも同じ特徴があるかは、この記録だけでは分からない（自動で記録した時刻など、丸めていない記録と比べれば確かめられる）。5 の倍数が1つの階級の真ん中に入るように、幅5分で区切るなど、記録の単位と同じか、それより広い幅で描き直して確かめる。描き方を変えてもくり返し現れる特徴を読む（7.4）。
 :::
 
 ::: check 問9（転移：図を選び、言えないことを書く）

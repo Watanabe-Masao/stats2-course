@@ -57,10 +57,12 @@ def _fmt0(v, spec: str | None) -> str:
     if spec:
         m = re.fullmatch(r"\.(\d)f", spec)
         if m and not isinstance(v, bool):
-            # 小数第 n 位への丸めは四捨五入（半分は切り上げ）。format() は2進の小数の都合で 3.755 を 3.75 にし、学校の四捨五入（3.76）と
-            # 食い違う（第7章の自己レビュー 2026-12-08）。計算の誤差（3.7549999999999994）は、先に小数第9位で丸めて消す
+            # 表示の丸め：小数第 n 位への四捨五入（半分は切り上げ）。format() は2進の小数の都合で 3.755 を 3.75 にし、学校の四捨五入（3.76）と
+            # 食い違う（第7章の自己レビュー 2026-12-08）。計算は元の精度のまま行い、ここは表示だけを決める。
+            # 許す誤差：小数第12位より細かい差（3.7549999999999994 のような計算の誤差）だけを消してから丸める。2.3449999996 のような
+            # 本当の差は残す（第7章の外部レビュー R7-G4-19。前は小数第9位で消していて、2.35 と出た）
             from decimal import ROUND_HALF_UP, Decimal
-            return str(Decimal(repr(round(float(v), 9))).quantize(Decimal(1).scaleb(-int(m.group(1))), rounding=ROUND_HALF_UP))
+            return str(Decimal(repr(round(float(v), 12))).quantize(Decimal(1).scaleb(-int(m.group(1))), rounding=ROUND_HALF_UP))
         return format(float(v), spec)
     if isinstance(v, bool):
         raise ValueError(f"{{{{val:…}}}} の値が真偽 {v}（数を返す式にする）")
@@ -136,7 +138,8 @@ def expand_text(s: str, where: str = "") -> str:
 
 def _round_guard(v, spec, m, where: str) -> None:
     """丸めて値が変わるのに、すぐ前が「＝」の文を止める（第7章の G4 の R7-G4-01。2026-12-08）：0.333… を「＝0.33」と書くと等しくない。「≒」にする。
-    （丸め方そのものは _fmt0 が四捨五入に決める）"""
+    （丸め方そのものは _fmt0 が四捨五入に決める）。見るのは「＝」のすぐ後ろに書式つきの {{val}} がある形だけで、手で書いた式や、
+    間に別の字がある形は見ない（外部レビュー R7-G4-20。数式の正しさ全体を保証するものではない）"""
     mm = re.fullmatch(r"\.(\d)f", spec or "")
     if not mm or isinstance(v, bool):
         return
