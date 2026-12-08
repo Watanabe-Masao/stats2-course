@@ -2441,6 +2441,27 @@ class TestBook(unittest.TestCase):
         self.assertTrue(any("印" in e for e in self._with(lambda d: self._ch8(d)["sections"][0].update(id="S1"))))
 
 
+class TestRounding(unittest.TestCase):
+    """丸めて書く数（第7章の G4 の R7-G4-01 と自己レビュー。2026-12-08）。
+    確かめる対象：小数第 n 位への丸めが四捨五入（半分は切り上げ）で、丸めて変わる値を「＝」で結んだ文で展開が止まる。正確な値・「≒」は通る。
+    想定する故障：3.755 が 3.75 と出る（四捨五入は 3.76）。7÷30＝0.233 と書いて、等しくない2つを等号で結ぶ。
+    既存との違い：TestTextAssumptions は書式なしの割り切れない数を見る。ここは書式を付けた数の丸め方と等号"""
+
+    def test_half_up(self):
+        import datasets
+        for t, want in [("{{val:751 / 200|.2f}}", "3.76"), ("{{val:0.125|.2f}}", "0.13"), ("{{val:2.5|.0f}}", "3"), ("{{val:1 / 3|.2f}}", "0.33"),
+                        ("{{val:0.1 + 0.2|.1f}}", "0.3"), ("{{val:9 / 20|.2f}}", "0.45"), ("{{val:0 - 0.125|.2f}}", "−0.13"), ("{{val:28|.1f}}", "28.0")]:
+            self.assertEqual(datasets.expand_text(t, "t"), want, t)
+
+    def test_equal_sign(self):
+        import datasets
+        for t in ["7÷30≒{{val:7 / 30|.3f}}", "9÷20＝**{{val:9 / 20|.2f}}**", "約 {{val:10 / 3|.2f}}"]:
+            datasets.expand_text(t, "t")
+        for t in ["7÷30＝{{val:7 / 30|.3f}}", "10÷30＝**{{val:10 / 30|.2f}}**", "＝{{val:751 / 200|.2f}}"]:
+            with self.assertRaises(ValueError, msg=t):
+                datasets.expand_text(t, "t")
+
+
 class TestTextAssumptions(unittest.TestCase):
     """例題データの「文章が成り立つ条件」（#719 の R-03）。
     確かめる対象：データを替えて、偶数個・最頻値が1つ・最大値が1つ・右に裾の条件が崩れると止まり、割り切れない数を書式なしで書くと止まる。

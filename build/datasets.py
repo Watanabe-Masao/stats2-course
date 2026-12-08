@@ -55,6 +55,12 @@ def _fmt(v, spec: str | None) -> str:
 
 def _fmt0(v, spec: str | None) -> str:
     if spec:
+        m = re.fullmatch(r"\.(\d)f", spec)
+        if m and not isinstance(v, bool):
+            # 小数第 n 位への丸めは四捨五入（半分は切り上げ）。format() は2進の小数の都合で 3.755 を 3.75 にし、学校の四捨五入（3.76）と
+            # 食い違う（第7章の自己レビュー 2026-12-08）。計算の誤差（3.7549999999999994）は、先に小数第9位で丸めて消す
+            from decimal import ROUND_HALF_UP, Decimal
+            return str(Decimal(repr(round(float(v), 9))).quantize(Decimal(1).scaleb(-int(m.group(1))), rounding=ROUND_HALF_UP))
         return format(float(v), spec)
     if isinstance(v, bool):
         raise ValueError(f"{{{{val:…}}}} の値が真偽 {v}（数を返す式にする）")
@@ -122,9 +128,22 @@ def expand_text(s: str, where: str = "") -> str:
             if spec == "sp":
                 return " ".join(_fmt(x, None) for x in v)
             return ", ".join(_fmt(x, spec) for x in v)
+        _round_guard(v, spec, m, where)
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
     return TOKEN.sub(one, s)
+
+
+def _round_guard(v, spec, m, where: str) -> None:
+    """丸めて値が変わるのに、すぐ前が「＝」の文を止める（第7章の G4 の R7-G4-01。2026-12-08）：0.333… を「＝0.33」と書くと等しくない。「≒」にする。
+    （丸め方そのものは _fmt0 が四捨五入に決める）"""
+    mm = re.fullmatch(r"\.(\d)f", spec or "")
+    if not mm or isinstance(v, bool):
+        return
+    n, f = int(mm.group(1)), float(v)
+    before = m.string[max(0, m.start() - 4):m.start()].replace("*", "").replace(" ", "")
+    if before.endswith(("＝", "=")) and abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
+        raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
 
 
 def resolve(obj, where: str = ""):

@@ -81,7 +81,7 @@ buy40:
     - {expr: '[k for k in range(8) if all(sum(1 for x in buy40 if k <= x < k + 1) > sum(1 for x in buy40 if j <= x < j + 1) for j in (k - 1, k + 1) if 0 <= j < 8)] == [1, 5]', why: 両隣より高い柱（山）は 1〜2 と 5〜6 の2つだけ（ほかに山がない。第7章 G4 の R7-G4-08）, used_in: [CH-07 s-shape]}
     - {expr: '3 <= mean(buy40) < 4 and 3 <= median(buy40) < 4 and sum(1 for x in buy40 if 3 <= x < 4) < sum(1 for x in buy40 if 1 <= x < 2) / 2', why: 平均も中央値も、2つの山の間の低い階級 3〜4 に入る（その階級の人は、山の階級の半分より少ない）, used_in: [CH-07 s-shape]}
 mode_a:
-  name: A店の客の来店手段（人。徒歩・車・バス）
+  name: A店に同じ1時間に来た客全員の来店手段（人。徒歩・車・バス）
   unit: 人
   values: [12, 20, 8]
   assumptions:
@@ -91,7 +91,7 @@ mode_a:
     - {expr: 'mode_b[2] > mode_a[2] and mode_a[2] * sum(mode_b) == mode_b[2] * sum(mode_a)', why: バスで来た人は、人数では B店が多く、割合は同じ（7.7 の問い）, used_in: [CH-07 s-qual]}
     - {expr: 'sum(mode_b) > sum(mode_a) and mode_a[1] > max(mode_a[0], mode_a[2]) and mode_b[0] > max(mode_b[1], mode_b[2])', why: 客数は B店が多い。最も多い手段は A店が車、B店が徒歩（同数はない。第7章 G4 の R7-G4-09）, used_in: [CH-07 s-qual]}
 mode_b:
-  name: B店の客の来店手段（人。徒歩・車・バス）
+  name: B店に同じ1時間に来た客全員の来店手段（人。徒歩・車・バス）
   unit: 人
   values: [45, 27, 18]
 # ---- 第5章「データの種類と測定尺度」（#751）。5.4 の本文・検算と LAB-scale の likert が参照する（独立審査 R5-08） ----

@@ -23,7 +23,7 @@ sections:
   - {id: s-review, number: "7.8", title: まとめと理解の確認, lead: 選ぶ・まとめる・読む・反例・転移}
 figures:
   - id: FIG-CH07-cum
-    caption: 20日の売上の累積相対度数グラフ。各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は {{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は {{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}
+    caption: 20日の売上の累積相対度数グラフ。最初の階級の下の端（10万円）を 0 とし、各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は {{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は {{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}
     spec:
       type: line
       title: ○万円未満の日の割合（累積相対度数）

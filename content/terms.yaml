@@ -829,7 +829,7 @@
   definition: 量的なデータを、互いに重ならずすべての値を含む区間（階級）に分け、各階級に入る値の個数（度数）を階級の順に並べた表。相対度数（度数÷総数）や累積度数を添えることが多い。
   no_checks: 例と反例の数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions。第7章 G2・R7-08）
   version: 1
-  chart: {kind: hist, data: {dataset: sales20}, start: 10, width: 10, cumulative: true, axis_label: 売上（万円）, note: '20日の売上を10万円ごと（以上・未満）に数えると {{list:[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]}}日。30万円ちょうどの日は30〜40に入る。'}   # 概要の図（#577 D3a。度数は図を作るときにデータから数える）
+  chart: {kind: hist, data: {dataset: sales20}, start: 10, width: 10, cumulative: true, axis_label: 売上（万円）, note: '20日の売上を10万円ごと（以上・未満）に数えると、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]}}（日）。30万円ちょうどの日は30〜40に入る。'}   # 概要の図（#577 D3a。度数は図を作るときにデータから数える）
   principle: 1つ1つの値を手放して「どの区間に何個」だけを残すことで、たくさんの値の集まり方（どこに多く、どちらに広がるか）が読めるようになる。その代わり、同じ階級の中の値の違いは消え、階級の幅と区切りの置き方で見え方が変わる。
   conditions:
     math:

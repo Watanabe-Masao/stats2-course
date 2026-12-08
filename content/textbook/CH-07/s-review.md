@@ -19,11 +19,11 @@
 :::
 
 ::: check 問2（度数分布表を作る）
-7.5 の確認テスト30人の得点 {{data:quiz30}} を、30点から幅10点で度数分布表にせよ。(1) 80〜90 の度数と相対度数、(2) 80点未満の人の割合（累積相対度数）を求めよ。(3) 階級値で求めた平均と、元の値の平均を比べよ。
+7.5 の確認テスト30人の得点 {{list:sorted(quiz30)}} を、30点から幅10点で度数分布表にせよ。(1) 80〜90 の度数と相対度数、(2) 80点未満の人の割合（累積相対度数）を求めよ。(3) 階級値で求めた平均と、元の値の平均を比べよ。
 :::
 
 ::: toggle 答え
-度数は 30〜40 から順に {{list:[sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)]}}。(1) 80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人、相対度数は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}÷30＝**{{val:sum(1 for x in quiz30 if 80 <= x < 90) / len(quiz30)|.2f}}**。(2) 80点未満は {{val:sum(1 for x in quiz30 if x < 80)}}人で、**{{val:sum(1 for x in quiz30 if x < 80) / len(quiz30)|.2f}}**。(3) 階級値（35・45・…・95）で求めると {{val:sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) / len(quiz30)|.2f}}点、元の値の平均は {{val:mean(quiz30)|.2f}}点。階級の中の値を真ん中の値とみなしたので、ずれる。
+度数は 30〜40 から順に {{list:[sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)]}}。(1) 80〜90 は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}人、相対度数は {{val:sum(1 for x in quiz30 if 80 <= x < 90)}}÷30≒**{{val:sum(1 for x in quiz30 if 80 <= x < 90) / len(quiz30)|.2f}}**。(2) 80点未満は {{val:sum(1 for x in quiz30 if x < 80)}}人で、{{val:sum(1 for x in quiz30 if x < 80)}}÷30≒**{{val:sum(1 for x in quiz30 if x < 80) / len(quiz30)|.2f}}**。(3) 階級値（35・45・…・95）で求めると約 {{val:sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) / len(quiz30)|.2f}}点、元の値の平均は約 {{val:mean(quiz30)|.2f}}点。階級の中の値を真ん中の値とみなしたので、ずれる。
 :::
 
 ::: check 問3（面積で表す）
