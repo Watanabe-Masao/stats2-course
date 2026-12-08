@@ -499,6 +499,73 @@
   }
  },
  {
+  "concept": "TERM-ratio",
+  "index": 0,
+  "id": "F-ratio-def",
+  "label": "割合の定義",
+  "tex": "p=\\dfrac{A}{B}",
+  "symbols": [
+   {
+    "symbol": "p",
+    "meaning": "割合",
+    "key": "p",
+    "kind": "value",
+    "concept": "TERM-ratio",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "A",
+    "meaning": "比べる量",
+    "key": "A",
+    "kind": "value",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "B",
+    "meaning": "もとにする量（正のときだけ）",
+    "key": "B",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "p"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "sym": "A"
+      },
+      {
+       "sym": "B"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "不変",
+    "条件しだい"
+   ]
+  }
+ },
+ {
   "concept": "TERM-var",
   "index": 0,
   "id": "F-var-def",
