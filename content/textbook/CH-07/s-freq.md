@@ -37,9 +37,8 @@
 
 表から平均（値を全部足して個数で割った値。第8章 8.2）を出すときは、各階級の値を真ん中の値（**階級値**。10〜20 なら 15）で代表させ、階級値×度数を足して全体の個数で割る。
 
-$$
-\frac{15\times {{val:sum(1 for x in sales20 if 10 <= x < 20)}}+25\times {{val:sum(1 for x in sales20 if 20 <= x < 30)}}+35\times {{val:sum(1 for x in sales20 if 30 <= x < 40)}}+45\times {{val:sum(1 for x in sales20 if 40 <= x < 50)}}+55\times {{val:sum(1 for x in sales20 if 50 <= x < 60)}}}{ {{val:len(sales20)}} }={{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) / len(sales20)|.1f}}
-$$
+（15×{{val:sum(1 for x in sales20 if 10 <= x < 20)}}＋25×{{val:sum(1 for x in sales20 if 20 <= x < 30)}}＋35×{{val:sum(1 for x in sales20 if 30 <= x < 40)}}＋45×{{val:sum(1 for x in sales20 if 40 <= x < 50)}}＋55×{{val:sum(1 for x in sales20 if 50 <= x < 60)}}）÷{{val:len(sales20)}}
+＝{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10))}}÷{{val:len(sales20)}}＝**{{val:sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) / len(sales20)|.1f}}**（万円）
 
 元の20個の値の平均は {{val:mean(sales20)|.1f}}万円で、一致しない。同じ階級の中の値を全部その真ん中の値とみなしたので、階級の中で値がかたよっていれば、その分だけずれる。表から求めた平均は近似である（これは第5章 5.5 の「年代で記録した年齢」と同じ）。元の値が手に入るなら、元の値で計算する。
 
