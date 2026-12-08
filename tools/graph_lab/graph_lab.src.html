@@ -72,7 +72,7 @@ const $=LK.$,esc=LK.esc;
 const f=(v,d=2)=>{if(typeof v!=="number"||!isFinite(v))return String(v);const r=+v.toFixed(d);return String(Object.is(r,-0)?0:r);};
 const W=340;
 const DATA={
- sales:{name:"20日の売上（万円）",v:[12,15,18,19,21,22,22,24,25,26,27,28,29,30,31,33,35,38,42,55],lo:10},
+ sales:{name:"20日の売上（万円）",v:{{data:sales20|json}},lo:10},   // content/datasets.yaml（第7章 7.4 と同じ。issue 755）
  nine:{name:"9個のデータ",v:[3,5,6,7,8,9,10,12,30],lo:0},
  visits:{name:"8日の来店客数（人）",v:[47,49,51,52,55,58,60,120],lo:40}};
 const CAT=["食品","日用品","衣料","家電","その他"];

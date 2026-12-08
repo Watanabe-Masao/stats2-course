@@ -1189,7 +1189,7 @@ function drawHist(sp, theme = "file") {
 	}
 	if (dens) {
 		y += 8;
-		for (const [a, b, n] of cls) y = c.para(8, y + 4, `${num(a)}〜${num(b)}：度数${n}÷幅${num(b - a)}＝高さ${num(Number((n / (b - a)).toFixed(3)))}（面積＝${n}）`, 344, 12.5, "ink");
+		for (const [a, b, n] of cls) y = c.para(8, y + 4, `${num(a)}〜${num(b)}：度数${n}÷幅${num(b - a)}${Math.abs(n / (b - a) - Number((n / (b - a)).toFixed(3))) < 1e-12 ? "＝" : "≒"}高さ${num(Number((n / (b - a)).toFixed(3)))}（面積＝${n}）`, 344, 12.5, "ink");
 	} else if (sp.cumulative) {
 		y += 8;
 		let cum = 0;

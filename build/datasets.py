@@ -4,7 +4,7 @@
 原本の書き方
 - データ：content/datasets.yaml に `id: {name, unit, values}`。id は名前（英字・数字・_）
 - 本文・yaml の文：`{{data:buy10}}` → 「1, 1, 2, …」（値を「, 」で並べる）。`{{data:buy10|json}}` → [1,1,2,…]（ラボの JS）
-- 計算した数：`{{val:式}}`、計算した数の並び：`{{list:式}}`（sorted(buy10)[:5] など）。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
+- 計算した数：`{{val:式}}`、計算した数の並び：`{{list:式}}`（sorted(buy10)[:5] など。`|sp` で空白でつなぐ）。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
   `{{val:式|.1f}}` のように書式も付けられる。書式がなければ、整数はそのまま、小数は余分な 0 を付けずに書く
 - yaml の値：`{dataset: buy10}` → その値の並び（図の spec の data・作業台の values など）。`distinct: true` で重なりを除いて小さい順。
   値が `{{val:式}}` だけの文字列は数になる（ラボの expect など）
@@ -55,6 +55,16 @@ def _fmt(v, spec: str | None) -> str:
 
 def _fmt0(v, spec: str | None) -> str:
     if spec:
+        m = re.fullmatch(r"\.(\d)f", spec)
+        if m and not isinstance(v, bool):
+            # 表示の丸め：小数第 n 位への四捨五入（半分は切り上げ）。format() は2進の小数の都合で 3.755 を 3.75 にし、学校の四捨五入（3.76）と
+            # 食い違う（第7章の自己レビュー 2026-12-08）。計算は元の精度のまま行い、ここは表示だけを決める。
+            # 許す誤差：小数第12位より細かい差（3.7549999999999994 のような計算の誤差）だけを消してから丸める。2.3449999996 のような
+            # 本当の差は残す（第7章の外部レビュー R7-G4-19。前は小数第9位で消していて、2.35 と出た）
+            # 適用範囲：教材の数の大きさ（およそ 1e-6 〜 1e6）で使う。任意の精度の十進数に厳密な四捨五入を保証する方式ではないので、
+            # とても小さな確率や細かい桁を扱う章で再評価する（外部レビュー R7-G5-03）
+            from decimal import ROUND_HALF_UP, Decimal
+            return str(Decimal(repr(round(float(v), 12))).quantize(Decimal(1).scaleb(-int(m.group(1))), rounding=ROUND_HALF_UP))
         return format(float(v), spec)
     if isinstance(v, bool):
         raise ValueError(f"{{{{val:…}}}} の値が真偽 {v}（数を返す式にする）")
@@ -118,11 +128,27 @@ def expand_text(s: str, where: str = "") -> str:
             return ", ".join(_fmt(x, None) for x in vals)
         from model import _guard
         v = eval(_guard(arg), _env())  # noqa: S307
-        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）
+        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）
+            if spec == "sp":
+                return " ".join(_fmt(x, None) for x in v)
             return ", ".join(_fmt(x, spec) for x in v)
+        _round_guard(v, spec, m, where)
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
     return TOKEN.sub(one, s)
+
+
+def _round_guard(v, spec, m, where: str) -> None:
+    """丸めて値が変わるのに、すぐ前が「＝」の文を止める（第7章の G4 の R7-G4-01。2026-12-08）：0.333… を「＝0.33」と書くと等しくない。「≒」にする。
+    （丸め方そのものは _fmt0 が四捨五入に決める）。見るのは「＝」のすぐ後ろに書式つきの {{val}} がある形だけで、手で書いた式や、
+    間に別の字がある形は見ない（外部レビュー R7-G4-20。数式の正しさ全体を保証するものではない）"""
+    mm = re.fullmatch(r"\.(\d)f", spec or "")
+    if not mm or isinstance(v, bool):
+        return
+    n, f = int(mm.group(1)), float(v)
+    before = m.string[max(0, m.start() - 4):m.start()].replace("*", "").replace(" ", "")
+    if before.endswith(("＝", "=")) and abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
+        raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
 
 
 def resolve(obj, where: str = ""):
@@ -149,5 +175,11 @@ def resolve(obj, where: str = ""):
                 raise ValueError(f"{where}：{obj.strip()} は数を返す式にする")
             v = float(v)
             return int(v) if v.is_integer() else v
+        if m and m.group(1) == "list" and not m.group(3):   # 値そのものが {{list:式}} なら数の並びのまま（図のデータ：値を1つ変えたデータなど。第7章 G2）
+            from model import _guard
+            vs = list(eval(_guard(m.group(2).strip()), _env()))  # noqa: S307
+            if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in vs):
+                raise ValueError(f"{where}：{obj.strip()} は数の並びを返す式にする")
+            return [int(x) if float(x).is_integer() else float(x) for x in vs]
         return expand_text(obj, where)
     return obj
