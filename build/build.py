@@ -106,6 +106,16 @@ def main(argv: list[str]) -> int:
     book_errors = book.errors(course, net["learning_order"])
     if book_errors:
         return fail("教科書（content/textbook/）", book_errors)
+    import typography   # 組版の決まり（#762。正本は docs/production/03 の 4.1）。T1〜T3 は止め、T4（強調の太字）は知らせる
+    ty_err, ty_warn = [], []
+    for f in typography.chapter_files():
+        e, w = typography.lint(f.read_text(encoding="utf-8"), str(f.relative_to(typography.ROOT)))
+        ty_err += e
+        ty_warn += w
+    if ty_err:
+        return fail("教科書の組版（docs/production/03 の 4.1）", ty_err)
+    if ty_warn:
+        print(f"⚠ 教科書の組版：強調かもしれない太字 {len(ty_warn)}（T4）：{'・'.join(x.split('：')[0] for x in ty_warn[:12])}")
     book_data = book.export(course, r.t, net["course"]["id"])
     if book_data:   # 本文の語を概念につなぐ（長押しでちょっと見る・押すとひと目。#723）
         import book_terms

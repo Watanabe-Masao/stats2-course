@@ -2522,3 +2522,43 @@ class TestTextAssumptions(unittest.TestCase):
             datasets.expand_text("{{val:10/3}}")
         self.assertEqual(datasets.expand_text("{{val:10/3|.1f}}"), "3.3")
 
+
+
+# 確かめる対象：教科書の組版の決まりの検査と直し（build/typography.py。#762）。
+# 想定する故障：機械の直しが囲みの行（::: def 題）・式（$…$・$$…$$）・数の部品の中を壊す（2026-12-09 に「::: def算術平均」にした）。
+#   引用「> 」・和字と数字の間の空白を見逃す。「」の中の札の空白や、x₁ のあとの空白（画面の自動の空きが掛からない字）を誤って止める。
+# 見つけ方：小さな原稿を直して、壊してはいけない所がそのままか、直すべき所が直ったかを見る。判定は止める・止めないの数で見る。
+# 既存のテストとの違い：build の全体（第8章などの原稿）は「今の原稿で止まらない」しか見ない。ここは直しの壊し方と、判定の境目を見る。
+# 検出の確かめ（2026-12-09）：fix_text の囲みの行の分岐を外すと test_fix_keeps_box で落ちることを見た
+class TestTypography(unittest.TestCase):
+    def setUp(self):
+        sys.path.insert(0, str(ROOT / "build"))
+        import typography
+        self.T = typography
+
+    def test_fix_keeps_box(self):
+        src = "::: def 算術平均\nn 個の値の合計を n で割る。\n:::\n::: toggle Excel・R・Python で確かめる\n:::"
+        out = self.T.fix_text(src)
+        self.assertIn("::: def 算術平均", out)
+        self.assertIn("n個の値の合計をnで割る。", out)
+        self.assertIn("::: toggle Excel・R・Pythonで確かめる", out)
+
+    def test_fix_keeps_math_and_tokens(self):
+        src = "平均 $\\bar{x}$ は {{val:mean(a)}} 日。\n$$\nL = 2 個\n$$\nx₁ から {{val:a[0]}} 万円"
+        out = self.T.fix_text(src)
+        self.assertIn("平均 $\\bar{x}$ は", out)          # 式の前後の空白は残す
+        self.assertIn("は{{val:mean(a)}}日。", out)        # 数の部品の前後の空白は消す
+        self.assertIn("L = 2 個", out)                    # 別行の式は触らない
+        self.assertIn("x₁ から{{val:a[0]}}万円", out)      # x₁ のあとの空白は残す
+
+    def test_lint_stops_and_passes(self):
+        err, _ = self.T.lint("> 問い\n20 日の売上\n。（1） 答え", "t")
+        self.assertEqual(len(err), 3)
+        err, _ = self.T.lint("「B店 徒歩 50%」とあった。\nとても不満（1）の人\n平均 $\\bar{x}$ は", "t")
+        self.assertEqual(err, [])
+
+    def test_lint_bold(self):
+        _, warn = self.T.lint("それは**とても大事なことであり、忘れてはいけない**ことである。", "t")
+        self.assertEqual(len(warn), 1)
+        _, warn = self.T.lint("**要点の1文である。** 続き\n値を**階級**という。\n::: def 平均\n**算術平均**という。\n:::", "t")
+        self.assertEqual(warn, [])
