@@ -1512,7 +1512,49 @@ def sqsplit(sp: dict) -> str:
         y = c.para(8, y, ln, 344, 12.5, INK2)
     return c.done(y + 6)
 
-TYPES = {"sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
+
+# ---- 2つの正の値の3つの平均を半円の長さで並べる（第8章 8.7） ----
+def means_semicircle(sp: dict) -> str:
+    """直径 a＋b の半円。直径を a と b に分ける点 P に立てた垂線が幾何平均 G＝√(ab)、半径が算術平均 x̄＝(a＋b)/2、
+    垂線の上の端 D から中心 O への線に P から下ろした垂線の足 E と D の間が調和平均 H＝G²/x̄。長さで H≦G≦x̄ が見える。
+    values: [a, b]（正の数、a≦b）。長さは図を作るときに計算する"""
+    a, b = (float(v) for v in sp["values"])
+    if a <= 0 or b <= 0 or a > b:
+        raise ValueError("means_semicircle の values は 0 より大きい [小さい方, 大きい方]")
+    import math
+    c = Canvas()
+    x0, x1, base = 30, 330, 196
+    k = (x1 - x0) / (a + b)
+    R = (a + b) / 2 * k
+    ox, px = x0 + R, x0 + a * k
+    g = math.sqrt(a * b)
+    dx, dy = px, base - g * k                                   # 垂線の上の端 D（半円の上）
+    ux, uy = (ox - dx) / R, (base - dy) / R                     # D から O への向き（長さは半径）
+    t = (px - dx) * ux + (base - dy) * uy                       # P を DO に下ろした足 E までの長さ（＝H）
+    ex, ey = dx + ux * t, dy + uy * t
+    pts = " ".join(f"{ox + R * math.cos(math.pi * i / 60):.1f},{base - R * math.sin(math.pi * i / 60):.1f}" for i in range(61))
+    c.add(f'<polyline points="{pts}" fill="none" stroke="{INK3}" stroke-width="1.5"/>')
+    c.line(x0, base, px, base, VIOLET, 4)                       # 小さい方の値 a
+    c.line(px, base, x1, base, INK2, 4)                         # 大きい方の値 b
+    c.line(ox, base, ox, base - R, ORANGE, 3.5)                 # 算術平均＝半径
+    c.line(dx, dy, ox, base, INK3, 1.2, "4 3")                  # D から中心への半径
+    c.line(px, base, ex, ey, INK3, 1.2, "4 3")                  # P から DO への垂線
+    c.line(px, base, dx, dy, BLUE, 3.5)                         # 幾何平均＝垂線
+    c.line(dx, dy, ex, ey, RED, 3.5)                            # 調和平均＝D から E
+    for (x, y) in ((px, base), (ox, base), (dx, dy), (ex, ey)):
+        c.circle(x, y, 2.6, INK)
+    lab = lambda x, y, s, col, anc="middle": c.add(f'<text x="{x:.1f}" y="{y:.1f}" font-size="12.5" fill="{col}" text-anchor="{anc}" font-weight="bold" stroke="{BG}" stroke-width="3" paint-order="stroke">{esc(s)}</text>')
+    lab((x0 + px) / 2, base + 18, f"a＝{_num(a)}", VIOLET)
+    lab((px + x1) / 2, base + 18, f"b＝{_num(b)}", INK2)
+    lab(ox + 6, base - R * 0.55, f"x̄＝{_num((a + b) / 2)}", ORANGE, "start")
+    lab(px - 6, (base + dy) / 2 + 10, f"G＝{_num(g)}", BLUE, "end")
+    lab((dx + ex) / 2 - 6, (dy + ey) / 2 - 6, f"H＝{_num(g * g / ((a + b) / 2))}", RED, "end")
+    y = base + 44
+    for ln in sp.get("lines") or []:
+        y = c.para(8, y, ln, 344, 12.5, INK2)
+    return c.done(y + 6)
+
+TYPES = {"means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
          "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
