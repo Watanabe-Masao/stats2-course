@@ -32,7 +32,7 @@ buy10: {name: 10人の購入額, unit: 千円, values: [1, 1, 2, 2, 2, 3, 3, 4, 
 buy10_top: {name: いちばん大きい値を替える先, unit: 千円, value: 40}   # 1つの数の条件
 ```
 
-- 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`。小数第3位で割り切れない数は書式が要る）、`{{list:sorted(buy10)[:5]}}`（計算した数の並び）
+- 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`。小数第3位で割り切れない数は書式が要る）、`{{list:sorted(buy10)[:5]}}`（計算した数の並び。「, 」でつなぐ。`{{list:式|sp}}` で空白でつなぐ：幹葉図の葉）。yaml の値そのものを `{{val:式}}` にすると数のまま、`{{list:式}}` にすると数の並びのまま入る（図のデータ：値を1つ変えたデータなど）
 - 文章が成り立つ条件：データに `assumptions: [{expr, why, used_in}]`（偶数個・最頻値が1つ・右に裾など）。データを替えて崩れたら build が止める（#719 の R-03）
 - yaml の値：`data: {dataset: buy10}`（図の spec・作業台の values）、`ticks: {dataset: buy10, distinct: true}`。値が `'{{val:式}}'` だけの文字列は数になる（ラボの expect）。`{{` で始まる値は引用符で囲む
 - ラボの HTML：`v:{{data:buy10|json}}`（build/labs.py が展開する）

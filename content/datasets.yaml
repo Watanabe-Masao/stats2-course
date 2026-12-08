@@ -35,11 +35,61 @@ sales20:
     - {expr: 'sum(1 for x in sales20 if 20 <= x < 30) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (10, 30, 40, 50))', why: 幅10・10万円から始めると、最も度数の多い階級は 20〜30 の1つ, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 25 <= x < 35) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (5, 15, 35, 45, 55))', why: 幅10のまま始まりを 5 にすると、最も度数の多い階級は 25〜35 の1つに移る（ほかの全部の階級より多い。第7章の G1 の独立レビュー R7-05）, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図（と幅 5 の図）で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
+    - {expr: '20 <= median(sales20) < 30 and sum(1 for x in sales20 if x < 20) < len(sales20) / 2 < sum(1 for x in sales20 if x < 30)', why: 累積相対度数が 0.5 をまたぐのは 20〜30 の階級で、中央値もそこにある（7.2）, used_in: [CH-07 s-freq]}
+    - {expr: 'sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) != sum(sales20)', why: 階級値で求めた平均が、元の値の平均と一致しない（7.2「一致しない」）, used_in: [CH-07 s-freq]}
+    - {expr: 'any(x % 10 == 0 and 10 < x < 60 for x in sales20)', why: 境目ちょうどの値（10万円ごとの区切りに乗る日）がある。以上・未満の決め方で表が変わる例（7.2）と、TERM-freqtable の反例, used_in: [CH-07 s-freq, TERM-freqtable]}
+    - {expr: 'sum(1 for x in sales20 if 30 <= x < 60) < sum(1 for x in sales20 if 20 <= x < 30) < 1.5 * sum(1 for x in sales20 if 30 <= x < 60)', why: 30〜60 にまとめた度数は 20〜30 より少ないのに、そのまま高さにすると面積（3倍）が 20〜30 の2倍を超える（7.3 と TERM-hist の反例）, used_in: [CH-07 s-hist, TERM-hist]}
+    - {expr: 'any(20 <= x < 25 for x in sales20) and any(25 <= x < 30 for x in sales20)', why: 幹葉図の幹 2 の葉が、前半（0〜4）にも後半（5〜9）にもある（7.6）, used_in: [CH-07 s-stem]}
+    - {expr: 'len(sales20) % 4 == 0 and sum(1 for x in sales20 if x > (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))) == 1 and max(sales20) > (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))) and min(sales20) >= (median(sorted(sales20)[:len(sales20) // 2]) - 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))', why: 四分位数は半分ずつに分けて求め、半分も偶数個なので真ん中2つの平均になる（U05 S1「5番目と6番目」）。柵の外にあるのは最大値の1つだけ（上にだけ外れ値候補。U05 S1 の例題A と TERM-boxplot・TERM-iqr・TERM-outlier）, used_in: [U05 S1, TERM-boxplot, TERM-iqr, TERM-outlier]}
+    - {expr: 'abs((median(sales20) - median(sorted(sales20)[:len(sales20) // 2])) - (median(sorted(sales20)[len(sales20) // 2:]) - median(sales20))) <= 1 and abs((median(sorted(sales20)[:len(sales20) // 2]) - min(sales20)) - (max(x for x in sales20 if x <= (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))) - median(sorted(sales20)[len(sales20) // 2:]))) <= 1', why: 箱の左右（中央値からの長さ）とひげの左右の長さの差がどちらも 1万円以下（TERM-boxplot「箱とひげはほぼ左右対称」）, used_in: [TERM-boxplot]}
+    - {expr: 'median(sorted(sorted(sales20)[:1] + [sorted(sales20)[1] + 7] + sorted(sales20)[2:])) == median(sales20) and median(sorted(sorted(sales20)[:1] + [sorted(sales20)[1] + 7] + sorted(sales20)[2:])[:len(sorted(sorted(sales20)[:1] + [sorted(sales20)[1] + 7] + sorted(sales20)[2:])) // 2]) != median(sorted(sales20)[:len(sorted(sales20)) // 2]) and sorted(sales20)[1] + 7 < sorted(sales20)[len(sales20) // 2 - 1]', why: 2番目に小さい値を7大きくしても中央値の位置をまたがず、中央値は変わらず Q₁ だけが動く（U05 S5）, used_in: [U05 S5]}
+    - {expr: 'all(median((sorted(sales20)[:-k] + [max(sales20)] * k)[len((sorted(sales20)[:-k] + [max(sales20)] * k)) // 2:]) == median(sorted(sales20)[len(sorted(sales20)) // 2:]) and sum(1 for x in (sorted(sales20)[:-k] + [max(sales20)] * k) if x > median((sorted(sales20)[:-k] + [max(sales20)] * k)[len((sorted(sales20)[:-k] + [max(sales20)] * k)) // 2:]) + 1.5 * (median((sorted(sales20)[:-k] + [max(sales20)] * k)[len((sorted(sales20)[:-k] + [max(sales20)] * k)) // 2:]) - median((sorted(sales20)[:-k] + [max(sales20)] * k)[:len((sorted(sales20)[:-k] + [max(sales20)] * k)) // 2]))) == k for k in (2, 3, 4)) and median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) > median(sorted(sales20)[len(sorted(sales20)) // 2:]) and sum(1 for x in (sorted(sales20)[:-5] + [max(sales20)] * 5) if x > median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) + 1.5 * (median((sorted(sales20)[:-5] + [max(sales20)] * 5)[len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2:]) - median((sorted(sales20)[:-5] + [max(sales20)] * 5)[:len((sorted(sales20)[:-5] + [max(sales20)] * 5)) // 2]))) == 0', why: 上の値を2〜4個最大値にそろえる間は Q₃ と柵が変わらず外れ値の点が2・3・4と増え、5個目で Q₃ が上がって外れ値の点が0になる（U05 S5）, used_in: [U05 S5]}
     # 以下は、最多の階級のほかに本文が言う形（第7章の G1 の独立再審査 R7-09：最多の階級と、データ全体のまとまりは別の主張）
     - {expr: 'sum(1 for x in sales20 if 10 <= x < 30) > len(sales20) / 2', why: 幅 20 では 10〜30 の柱に過半数がまとまる, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if x >= 30) < sum(1 for x in sales20 if x < 30) and sum(1 for x in sales20 if 30 <= x < 40) > sum(1 for x in sales20 if 40 <= x < 50) >= sum(1 for x in sales20 if 50 <= x < 60) and max(sales20) - median(sales20) > median(sales20) - min(sales20)', why: 幅 10 では、20〜30 から売上の大きい側へ、柱が低くなりながら少数の値がのびる（30 以上は 30 未満より少なく、大きい側の柱は 30〜40 から一段下がり、その先も高くならず、中央値から最大値までの方が最小値までより遠い）, used_in: [CH-07 s-bins]}
     - {expr: 'max(sum(1 for x in sales20 if a <= x < a + 5) for a in (20, 25)) > max(sum(1 for x in sales20 if a <= x < a + 5) for a in (10, 15, 30, 35, 40, 45, 50, 55))', why: 幅 5 でも、最も度数の多い柱は 20万円台（20〜25 か 25〜30）にある, used_in: [CH-07 s-bins]}
     - {expr: 'all(sum(1 for x in sales20 if a <= x < a + 10) > 0 for a in (10, 20, 30, 40, 50))', why: 幅 10・10万円から始めた図には空いた階級がない（42 と 55 の間に値がないことは、描き方によって見えたり見えなかったりする）, used_in: [CH-07 s-bins]}
+pack30:
+  name: 500 g と表示したひき肉のパック30個の重さ
+  unit: g
+  values: [495, 496, 497, 497, 498, 498, 499, 499, 499, 498, 499, 500, 500, 500, 501, 501, 501, 500, 501, 502, 502, 503, 503, 502, 503, 502, 504, 505, 504, 507]
+  assumptions:
+    - {expr: 'len(pack30) == 30 and min(pack30) >= 494 and max(pack30) < 508', why: 「30個」と、494 g から幅 2 g の7つの階級に全部が入ること, used_in: [CH-07 s-shape, FIG-CH07-bell]}
+    - {expr: 'all(abs(sum(1 for x in pack30 if a <= x < a + 2) - sum(1 for x in pack30 if 506 - (a - 494) <= x < 508 - (a - 494))) <= 1 for a in range(494, 508, 2))', why: 真ん中の階級をはさんで、左右の階級の度数がほぼ同じ（差は1個以下）。「左右がほぼ対称」, used_in: [CH-07 s-shape]}
+    - {expr: 'all(sum(1 for x in pack30 if a <= x < a + 2) < sum(1 for x in pack30 if a + 2 <= x < a + 4) for a in (494, 496, 498)) and all(sum(1 for x in pack30 if a <= x < a + 2) > sum(1 for x in pack30 if a + 2 <= x < a + 4) for a in (500, 502, 504))', why: 500〜502 に向かって柱が高くなり、そこから低くなる（山が1つ）, used_in: [CH-07 s-shape]}
+quiz30:
+  name: 確認テスト（100点満点）を受けた30人の得点
+  unit: 点
+  values: [34, 47, 52, 58, 61, 66, 68, 71, 73, 75, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 98]
+  assumptions:
+    - {expr: 'len(quiz30) == 30 and min(quiz30) >= 30 and max(quiz30) < 100', why: 「30人」と、30点から幅10点の7つの階級に全部が入ること（100点の人はいない）, used_in: [CH-07 s-shape, FIG-CH07-left]}
+    - {expr: 'sum(1 for x in quiz30 if 80 <= x < 90) > max(sum(1 for x in quiz30 if a <= x < a + 10) for a in (30, 40, 50, 60, 70, 90))', why: 最も度数の多い階級は 80〜90 の1つ（山は高い点の側）, used_in: [CH-07 s-shape]}
+    - {expr: 'sum(1 for x in quiz30 if 30 <= x < 70) < sum(1 for x in quiz30 if 80 <= x < 90) < 4 * sum(1 for x in quiz30 if 30 <= x < 70)', why: 30〜70 にまとめた度数は 80〜90 より少ないのに、幅4倍のまま高さにすると面積が 80〜90 を超える（7.8 の問3）, used_in: [CH-07 s-review]}
+    - {expr: 'sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) != sum(quiz30)', why: 階級値で求めた平均が元の平均とずれる（7.8 の問2）, used_in: [CH-07 s-review]}
+    - {expr: 'all(sum(1 for x in quiz30 if a <= x < a + 10) <= sum(1 for x in quiz30 if a + 10 <= x < a + 20) for a in (30, 40, 50, 60, 70)) and median(quiz30) - min(quiz30) > 2 * (max(quiz30) - median(quiz30))', why: 低い点の側へ、柱が低くなりながら長くのびる（左に裾が長い。中央値から最小値までが、最大値までの2倍より遠い）, used_in: [CH-07 s-shape]}
+buy40:
+  name: ある日の客40人の1回の購入額
+  unit: 千円
+  values: [0.6, 0.8, 0.9, 1.1, 1.2, 1.3, 1.4, 1.4, 1.5, 1.6, 1.7, 1.8, 1.9, 2.2, 2.4, 2.6, 2.8, 3.1, 3.3, 3.6, 4.1, 4.3, 4.4, 4.6, 4.8, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7, 5.9, 6.1, 6.2, 6.4, 6.6, 6.8, 7.3, 7.7]
+  assumptions:
+    - {expr: 'len(buy40) == 40 and min(buy40) >= 0 and max(buy40) < 8', why: 「40人」と、0 千円から幅 1 千円の8つの階級に全部が入ること, used_in: [CH-07 s-shape, FIG-CH07-two]}
+    - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2)) and sum(1 for x in buy40 if 5 <= x < 6) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (4, 6)) and max(sum(1 for x in buy40 if a <= x < a + 1) for a in (2, 3)) < min(sum(1 for x in buy40 if 1 <= x < 2), sum(1 for x in buy40 if 5 <= x < 6))', why: 1〜2 と 5〜6 がそれぞれ両隣より高く、その間（2〜4）はどちらの山より低い（山が2つ）, used_in: [CH-07 s-shape]}
+    - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2, 3, 4, 5, 6, 7))', why: いちばん高い柱は 1〜2 千円（7.8 の問5。中央値のある 3〜4 とは別）, used_in: [CH-07 s-review]}
+    - {expr: '3 <= mean(buy40) < 4 and 3 <= median(buy40) < 4 and sum(1 for x in buy40 if 3 <= x < 4) < sum(1 for x in buy40 if 1 <= x < 2) / 2', why: 平均も中央値も、2つの山の間の低い階級 3〜4 に入る（その階級の人は、山の階級の半分より少ない）, used_in: [CH-07 s-shape]}
+mode_a:
+  name: A店の客の来店手段（人。徒歩・車・バス）
+  unit: 人
+  values: [12, 20, 8]
+  assumptions:
+    - {expr: 'len(mode_a) == len(mode_b) == 3 and all(x >= 0 and x == round(x) for x in mode_a + mode_b)', why: 3つの分類の人数（0 以上の整数）, used_in: [CH-07 s-qual]}
+    - {expr: 'mode_b[1] > mode_a[1] and mode_b[1] / sum(mode_b) < mode_a[1] / sum(mode_a)', why: 車で来た人は人数では B店が多いのに、割合では A店が高い（人数と割合で向きが逆）, used_in: [CH-07 s-qual]}
+    - {expr: 'mode_a[1] >= mode_a[0] >= mode_a[2] and 2 * mode_a[1] == sum(mode_a)', why: A店の棒グラフは多い順（車・徒歩・バス）に並べた。車はちょうど半分, used_in: [CH-07 s-qual, FIG-CH07-bars]}
+    - {expr: 'mode_b[2] > mode_a[2] and mode_a[2] * sum(mode_b) == mode_b[2] * sum(mode_a)', why: バスで来た人は、人数では B店が多く、割合は同じ（7.7 の問い）, used_in: [CH-07 s-qual]}
+    - {expr: 'sum(mode_b) > sum(mode_a) and mode_a[1] == max(mode_a) and mode_b[0] == max(mode_b)', why: 客数は B店が多い。最も多い手段は A店が車、B店が徒歩, used_in: [CH-07 s-qual]}
+mode_b:
+  name: B店の客の来店手段（人。徒歩・車・バス）
+  unit: 人
+  values: [45, 27, 18]
 # ---- 第5章「データの種類と測定尺度」（#751）。5.4 の本文・検算と LAB-scale の likert が参照する（独立審査 R5-08） ----
 sat_a:
   name: A店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）

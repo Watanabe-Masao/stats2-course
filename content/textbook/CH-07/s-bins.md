@@ -1,15 +1,13 @@
 度数分布表とヒストグラムは、値を区切った**階級**ごとに個数（度数）を数えて描く（7.2・7.3）。描く前に、2つのことを決めている。**階級の幅**と、**最初の階級をどこから始めるか**である。この2つはデータが決めるのではなく、描く人が決める。決め方を変えると、何が変わり、何が変わらないか。
 
-ある店の20日の売上 {{data:sales20}}（万円）で確かめる。10万円から、幅10万円で区切ると、次の図になる。
-
-{{fig:FIG-CH07-w10}}
+7.2・7.3 の20日の売上（万円）で確かめる。7.3 の図は、10万円から幅10万円で区切ったものだった。
 
 **幅を変える。** 下のラボで、幅を 20・10・5 と変えてみる。
 
 {{lab:LAB-dist@ch07-bins}}
 
 ::: toggle 観察の例（動かしてから開く）
-幅 20（10〜30・30〜50・50〜70）では、柱は3本で、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 20) for a in range(10, 70, 20)]}}。{{val:len(sales20)}} 日のうち過半数が 10〜30 の柱に入る。20万円台に集まっているのか、10万円台にも同じくらいあるのかは、この図からは読めない。幅 10 では、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]}} で、最も度数の多い階級は 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}} 日）。そこから売上の大きい側へ、柱が低くなりながら少数の値がのびる。幅 5 では柱が10本になり、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)]}}。最も高い柱は 20万円台にあって {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0]}} 日、次に高い柱は {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]}} 日で、差は {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0] - sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]}} 日しかない。境目の近くの数日が隣の柱へ移るだけで、高さの並びが変わりうる。45〜55 の2本は空き、55万円の1日が離れて見える。どの幅でも、度数を全部足すと {{val:len(sales20)}} 日である。
+幅 20（10〜30・30〜50・50〜70）では、柱は3本で、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 20) for a in range(10, 70, 20)]}}。{{val:len(sales20)}} 日のうち過半数が 10〜30 の柱に入る。20万円台に集まっているのか、10万円台にも同じくらいあるのかは、この図からは読めない。幅 10 では、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]}} で、最も度数の多い階級は 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}} 日）。そこから売上の大きい側へ、柱が低くなりながら少数の値がのびる。幅 5 では柱が10本になり、度数は {{list:[sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)]}}。最も高い柱は 20万円台にあって {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0]}} 日、次に高い柱は {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]}} 日で、差は {{val:sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[0] - sorted((sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)), reverse=True)[1]}} 日である。境目の近くの数日が隣の柱へ移るだけで、高さの並びが変わりうる。45〜55 の2本は空き、55万円の1日が離れて見える。どの幅でも、度数を全部足すと {{val:len(sales20)}} 日である。
 :::
 
 幅が広すぎると、形がつぶれて、値のまとまる位置も裾も読めなくなる。本当は2つのまとまりがあるデータでも、幅を広げれば1本の柱にまとまってしまう。狭すぎると、1つの階級に入る値が少なくなり、たまたまの上がり下がりが山や谷に見える。このデータ（20個）では、柱が5〜8本くらいになる幅から試すとよかった。どの幅がよいかは、データの個数や分布、何を見たいかで変わる。

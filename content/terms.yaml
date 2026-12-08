@@ -827,8 +827,9 @@
   question: たくさんの数値を、どのあたりに多いか分かるようにまとめるには？
   gist: 20日分の売上の数字を並べても、どのあたりの日が多いかは見えにくい。10万円ごとに区切って見るなら、区切りごとに何を残し何が消えるかを考え、30万円ちょうどの日をどちらに入れるかも先に決めておく。
   definition: 量的なデータを、互いに重ならずすべての値を含む区間（階級）に分け、各階級に入る値の個数（度数）を階級の順に並べた表。相対度数（度数÷総数）や累積度数を添えることが多い。
+  no_checks: 例と反例の数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions。第7章 G2・R7-08）
   version: 1
-  chart: {kind: hist, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55], start: 10, width: 10, cumulative: true, axis_label: 売上（万円）, note: 20日の売上を10万円ごと（以上・未満）に数えると 4・9・5・1・1日。30万円ちょうどの日は30〜40に入る。}   # 概要の図（#577 D3a。度数は図を作るときにデータから数える）
+  chart: {kind: hist, data: {dataset: sales20}, start: 10, width: 10, cumulative: true, axis_label: 売上（万円）, note: '20日の売上を10万円ごと（以上・未満）に数えると {{list:[sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)]}}日。30万円ちょうどの日は30〜40に入る。'}   # 概要の図（#577 D3a。度数は図を作るときにデータから数える）
   principle: 1つ1つの値を手放して「どの区間に何個」だけを残すことで、たくさんの値の集まり方（どこに多く、どちらに広がるか）が読めるようになる。その代わり、同じ階級の中の値の違いは消え、階級の幅と区切りの置き方で見え方が変わる。
   conditions:
     math:
@@ -839,18 +840,14 @@
     - 境目の値をどちらの階級に入れるか（以上・未満）を表に書く。書かないと、同じデータから人によって違う表ができることがある
     - 階級の幅や区切りの位置を変えると、山の位置や数が違って見えることがある。形の結論は、2つ以上の区切り方で確かめる
     - 総数の違う2つのデータ（20日と30日）を比べるときは、度数ではなく相対度数で比べる
-  example: 20日の売上を10万円ごとの「以上・未満」の階級に分けると、10〜20 が4日、20〜30 が9日、30〜40 が5日（30万円ちょうどの日はここに入る）、40〜50 が1日、50〜60 が1日で、合計20日。20万円台に集まり、大きい側に裾が伸びている。
-  counterexample: 20日の売上の階級を「10〜20・20〜30…」とだけ書き、30万円ちょうどの日をどちらに入れるかを決めないと、「以上・未満」で数えた人は 20〜30 が9日・30〜40 が5日、「より大きく・以下」で数えた人は 20〜30 が10日・30〜40 が4日になり、同じデータから違う表ができる。
+  example: 20日の売上を10万円ごとの「以上・未満」の階級に分けると、10〜20 が{{val:sum(1 for x in sales20 if 10 <= x < 20)}}日、20〜30 が{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日、30〜40 が{{val:sum(1 for x in sales20 if 30 <= x < 40)}}日（30万円ちょうどの日はここに入る）、40〜50 が{{val:sum(1 for x in sales20 if 40 <= x < 50)}}日、50〜60 が{{val:sum(1 for x in sales20 if 50 <= x < 60)}}日で、合計{{val:len(sales20)}}日。20万円台に集まり、大きい側に裾が伸びている。
+  counterexample: 20日の売上の階級を「10〜20・20〜30…」とだけ書き、{{val:min(x for x in sales20 if x % 10 == 0)}}万円ちょうどの日をどちらに入れるかを決めないと、「以上・未満」で数えた人は {{val:min(x for x in sales20 if x % 10 == 0) - 10}}〜{{val:min(x for x in sales20 if x % 10 == 0)}} が{{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0) - 10 <= x < min(x for x in sales20 if x % 10 == 0))}}日・{{val:min(x for x in sales20 if x % 10 == 0)}}〜{{val:min(x for x in sales20 if x % 10 == 0) + 10}} が{{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0) <= x < min(x for x in sales20 if x % 10 == 0) + 10)}}日、「より大きく・以下」で数えた人は {{val:min(x for x in sales20 if x % 10 == 0) - 10}}〜{{val:min(x for x in sales20 if x % 10 == 0)}} が{{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0) - 10 < x <= min(x for x in sales20 if x % 10 == 0))}}日・{{val:min(x for x in sales20 if x % 10 == 0)}}〜{{val:min(x for x in sales20 if x % 10 == 0) + 10}} が{{val:sum(1 for x in sales20 if min(x for x in sales20 if x % 10 == 0) < x <= min(x for x in sales20 if x % 10 == 0) + 10)}}日になり、同じデータから違う表ができる。
   misconceptions:
   - misconception: 度数分布表から、元のデータの平均がちょうど出せる
     correction: 階級の真ん中の値（階級値）で計算した平均は近似。同じ階級の中の値の違いが消えているので、元の値の平均とずれうる
   sources:
   - source: 公式2級範囲表
     locator: データの記述（度数分布とヒストグラム）
-  checks:
-  - 4+9+5+1+1 == 20 and Fraction(9, 20) == Fraction(45, 100)
-  - sum(1 for x in [12,15,18,19,21,22,22,24,25,26,27,28,29,30,31,33,35,38,42,55] if 20 < x <= 30) == 10 and sum(1 for x in [12,15,18,19,21,22,22,24,25,26,27,28,29,30,31,33,35,38,42,55] if 30 < x <= 40) == 4
-  - '[sum(1 for x in [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55] if a <= x < a+10) for a in (10,20,30,40,50)] == [4,9,5,1,1]'
 - id: TERM-bar
   name: 棒グラフ
   en: bar chart
@@ -1021,8 +1018,9 @@
   question: 度数分布表の形を、一目で見るには？
   gist: 度数分布表の階級を横に並べ、その上に柱を立てる。最後の階級だけ幅が2倍のとき、柱の高さを度数のままにすると、その階級が大きく見えてしまう。
   definition: 度数分布表の各階級の上に、面積がその階級の度数（相対度数）に比例する柱を、すき間なく並べた図。階級の幅がそろうときは、柱の高さを度数にして描いてよい。
+  no_checks: 例と反例の数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions。第7章 G2・R7-08）
   version: 1
-  chart: {kind: hist, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55], start: 10, width: 10, mark: 1, axis_label: 売上（万円）, note: 20〜30 の柱がいちばん高く（9日）、大きい側へ低い柱が続く。右に裾が伸びた形。}   # 概要の図（#577 D3a）
+  chart: {kind: hist, data: {dataset: sales20}, start: 10, width: 10, mark: 1, axis_label: 売上（万円）, note: '20〜30 の柱がいちばん高く（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）、大きい側へ低い柱が続く。右に裾が伸びた形。'}   # 概要の図（#577 D3a）
   principle: 量的なデータの階級は数直線の上で隣り合っているので、柱をすき間なく並べ、面積で度数を表す。幅の違う階級が混ざるときは、高さを度数÷幅（度数密度）にしないと、幅の広い階級が多く見える。形（山の位置と数・裾の向き）を見る図で、1つ1つの値と、階級の中の値の違いは見えない。
   conditions:
     math:
@@ -1033,16 +1031,13 @@
     - 名義のデータ（部門）は、柱をすき間なく並べると、並べた順に意味があるように見える。棒を離した棒グラフにする
     - 階級の幅を変えると、見える形が変わる。山が1つか2つか、裾がどちらに伸びるかは、幅を変えて確かめる
   example: 20日の売上の度数分布表から描くと、20〜30 の柱がいちばん高く、右（大きい側）に低い柱が続く。右に裾が伸びた形と読む。
-  counterexample: 20日の売上を 10〜20・20〜30・30〜60 の3つの階級にまとめ、30〜60 の度数7をそのまま高さにすると、幅が3倍の柱の面積は 7×3＝21 で、20〜30 の柱（9）の2倍を超える。30〜60 の日数は 20〜30 より少ないのに、多いように見える。高さを 7÷3≒2.3（10万円あたりの日数）にすれば、面積が7日分になる（相対度数で描くなら、さらに20で割る）。
+  counterexample: 20日の売上を 10〜20・20〜30・30〜60 の3つの階級にまとめ、30〜60 の度数{{val:sum(1 for x in sales20 if 30 <= x < 60)}}をそのまま高さにすると、幅が3倍の柱の面積は {{val:sum(1 for x in sales20 if 30 <= x < 60)}}×3＝{{val:3 * sum(1 for x in sales20 if 30 <= x < 60)}} で、20〜30 の柱（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}）の2倍を超える。30〜60 の日数は 20〜30 より少ないのに、多いように見える。高さを {{val:sum(1 for x in sales20 if 30 <= x < 60)}}÷3≒{{val:sum(1 for x in sales20 if 30 <= x < 60) / 3|.1f}}（10万円あたりの日数）にすれば、面積が{{val:sum(1 for x in sales20 if 30 <= x < 60)}}日分になる（相対度数で描くなら、さらに{{val:len(sales20)}}で割る）。
   misconceptions:
   - misconception: ヒストグラムと棒グラフは同じ図
     correction: 棒グラフは分類ごとの量を、棒を離して並べた図で、並べる順は自由。ヒストグラムは量を区切った階級の柱を、すき間なく並べた図で、柱の面積が度数を表す
   sources:
   - source: 公式2級範囲表
     locator: データの記述（度数分布とヒストグラム）
-  checks:
-  - 5+1+1 == 7 and 7*3 == 21 and 21 > 2*9 and abs(7/3 - 2.3) < 0.05
-  - 'sum(1 for x in [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55] if 20 <= x < 30) == 9'
 - id: TERM-boxplot
   name: 箱ひげ図
   en: box plot
@@ -1057,7 +1052,7 @@
   gist: 2つの店の30日分の来店客数を、1本ずつの数直線の上で比べたい。全部の値を打つと重なって見にくいので、どの位置の値だけを残せば、真ん中・広がり・端を比べられるかを考える。
   definition: 最小値・第1四分位数・中央値・第3四分位数・最大値の5つの数を、1本の数直線の上に、Q₁ から Q₃ までの箱、箱の中の中央値の線、箱の両端から最小値・最大値までのひげで表した図。柵の外の値を外れ値として点で描き、ひげを柵の内側のいちばん外の値までにすることもある。
   version: 1
-  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]}], step: 10, note: （カードの例：20日の売上。本文の例とは別のデータ）箱は Q₁ 21.5〜Q₃ 32、中の線が中央値 26.5。ひげは 42 まで伸び、55 は点で描く。}   # 概要の図（#577 D3a。四分位数は図を作るときにデータから求める）
+  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: {dataset: sales20}}], step: 10, note: '（カードの例：20日の売上。本文の例とは別のデータ）箱は Q₁ {{val:median(sorted(sales20)[:len(sales20) // 2])}}〜Q₃ {{val:median(sorted(sales20)[len(sales20) // 2:])}}、中の線が中央値 {{val:median(sales20)}}。ひげは {{val:max(x for x in sales20 if x <= (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))))}} まで伸び、{{val:max(sales20)}} は点で描く。'}   # 概要の図（#577 D3a。四分位数は図を作るときにデータから求める）
   principle: 5つの数だけを使うので、店舗別・月別のように多くの分布を並べて、真ん中（中央値）、真ん中のおよそ半分の広がり（箱の長さ）、偏り（中央値が箱のどちら寄りか・ひげの長さ）をすばやく比べられる。その代わり、山の数や、箱の中で値がどう集まっているかは見えない。
   conditions:
     math:
@@ -1068,7 +1063,7 @@
     - ひげの端を最小値・最大値にしたか、柵の内側のいちばん外の値にしたかを図に添える。添えないと、同じデータのひげの長さが図によって違い、読む人が取り違える
     - 個数の少ないデータ（10個に満たない）では、四分位数が1つ2つの値で大きく動く。値の点を重ねて描く
     - 山が2つあるデータでも、箱は1つになる。形を見たいときは、ヒストグラムと並べる
-  example: 20日の売上は、最小 12、Q₁ 21.5、中央値 26.5、Q₃ 32、最大 55。55 は上の柵 47.75 の外なので点で描き、ひげは 42 まで伸ばす。箱とひげはほぼ左右対称で、大きい側の裾は、柵の外の 55 の点に表れる。
+  example: 20日の売上は、最小 {{val:min(sales20)}}、Q₁ {{val:median(sorted(sales20)[:len(sales20) // 2])}}、中央値 {{val:median(sales20)}}、Q₃ {{val:median(sorted(sales20)[len(sales20) // 2:])}}、最大 {{val:max(sales20)}}。{{val:max(sales20)}} は上の柵 {{val:(median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))}} の外なので点で描き、ひげは {{val:max(x for x in sales20 if x <= (median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))))}} まで伸ばす。箱とひげはほぼ左右対称で、大きい側の裾は、柵の外の {{val:max(sales20)}} の点に表れる。
   counterexample: A（10, 11, 11, 12, 28, 29, 29, 30）と B（10, 11, 11, 19, 21, 29, 29, 30）は、どちらも最小 10・Q₁ 11・中央値 20・Q₃ 29・最大 30 で、箱ひげ図はまったく同じになる。けれども A は 12 と 28 の間に値が1つもない2つの山で、B は真ん中にも値がある。箱ひげ図は、この違いを表さない。
   misconceptions:
   - misconception: 箱の中で、長いほうの側にデータが多い
@@ -1077,7 +1072,6 @@
   - source: 公式2級範囲表
     locator: データの記述（箱ひげ図）
   checks:
-  - 26.5 - 21.5 < 32 - 26.5 and 42 - 32 > 21.5 - 12
   - sorted([10, 11, 11, 12, 28, 29, 29, 30])[1:3] == [11, 11] and (12+28)/2 == 20 and (19+21)/2 == 20 and sorted([10, 11, 11, 19, 21, 29, 29, 30])[5:7] == [29, 29]
 - id: TERM-quartile
   name: 四分位数
@@ -1101,7 +1095,7 @@
       outside: n＝1 では下と上の半分がない。順序だけのデータでは、半分の中央値が2つの段階の間になると、平均が出せず定まらない
     data:
     - 表計算ソフトや電卓の四分位数は、決め方が教材と違うことがある（1＋p(n−1) 番目を線形補間で求める決め方では、1〜10 の10個の Q₁ は 3.25。この教材では 3）。補間で出した値は、この教材の四分位数ではないので、答えが少しずれたら決め方を確かめる
-  example: 20日の売上では、下の半分10個（12〜26）の中央値が Q₁＝(21＋22)÷2＝21.5、上の半分10個（27〜55）の中央値が Q₃＝(31＋33)÷2＝32。
+  example: 20日の売上では、下の半分{{val:len(sales20) // 2}}個（{{val:sorted(sales20)[0]}}〜{{val:sorted(sales20)[len(sales20) // 2 - 1]}}）の中央値が Q₁＝({{val:sorted(sales20)[len(sales20) // 2 // 2 - 1]}}＋{{val:sorted(sales20)[len(sales20) // 2 // 2]}})÷2＝{{val:median(sorted(sales20)[:len(sales20) // 2])}}、上の半分{{val:len(sales20) // 2}}個（{{val:sorted(sales20)[len(sales20) // 2]}}〜{{val:sorted(sales20)[-1]}}）の中央値が Q₃＝({{val:sorted(sales20)[len(sales20) // 2 + len(sales20) // 2 // 2 - 1]}}＋{{val:sorted(sales20)[len(sales20) // 2 + len(sales20) // 2 // 2]}})÷2＝{{val:median(sorted(sales20)[len(sales20) // 2:])}}。
   counterexample: 7個のデータ 1, 2, 3, 4, 5, 6, 7 で、真ん中の 4 をどちらの半分にも入れないと Q₁ は 1, 2, 3 の中央値で 2、4 を両方の半分に入れると 1, 2, 3, 4 の中央値で 2.5。決め方を書かずに Q₁ の値を比べることはできない。
   misconceptions:
   - misconception: Q₁ と Q₃ の間には、ちょうど半分の値がある
@@ -1111,7 +1105,7 @@
     locator: データの記述（箱ひげ図）
   chart: {kind: boxplot, rows: [{label: 客10人の購入額（千円）・上下半分の中央値で求めた例, data: {dataset: buy10}}], step: 2, note: この本の決め方（下半分・上半分の中央値）で区切ると Q₁＝2・中央値 2.5・Q₃＝4。表計算ソフトの QUARTILE.INC 関数では Q₃＝3.75 になり、決め方で値が変わる（8.5）。}
   checks:
-  - (21+22)/2 == 21.5 and (31+33)/2 == 32 and (2+3)/2 == 2.5
+  - (2+3)/2 == 2.5
   - 1 + 0.25*(10-1) == 3.25 and statistics.median([1, 2, 3, 4, 5]) == 3
   - "statistics.median(sorted(buy10)[:5]) == 2 and statistics.median(buy10) == 2.5 and statistics.median(sorted(buy10)[5:]) == 4 and statistics.quantiles(buy10, n=4, method='inclusive')[2] == 3.75"   # 概要の図の note
 - id: TERM-iqr
@@ -1128,7 +1122,7 @@
   gist: 12日分の売上で、大雨の日と大売り出しの日の2日だけが飛び抜けている。範囲はこの2日で大きく変わるので、端の数日に左右されない幅の測り方を考える。
   definition: 第3四分位数から第1四分位数を引いた値 Q₃−Q₁。真ん中の半分（およそ半分。ちょうどとは限らない）の値が入る範囲の長さで、箱ひげ図の箱の長さ。
   version: 2   # 2：外れ値に左右されない条件を、この教材の四分位数の決め方で言い直した（第9章の独立審査 R9-06。2026-12-07）
-  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]}, {label: 最大の55を65に直したもの, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 65]}], step: 10, note: （カードの例：20日の売上。本文の例とは別のデータ）上の段の最大の55を65に直すと、範囲は43から53に伸びる。箱の長さ（IQR）はどちらも 32−21.5＝10.5 で動かない。}   # 概要の図（#577 段3 の見直し。例と同じ2つのデータ）
+  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: {dataset: sales20}}, {label: '最大の{{val:max(sales20)}}を{{val:max(sales20) + 10}}に直したもの', data: '{{list:sorted(sales20)[:-1] + [max(sales20) + 10]}}'}], step: 10, note: '（カードの例：20日の売上。本文の例とは別のデータ）上の段の最大の{{val:max(sales20)}}を{{val:max(sales20) + 10}}に直すと、範囲は{{val:max(sales20) - min(sales20)}}から{{val:max(sales20) + 10 - min(sales20)}}に伸びる。箱の長さ（IQR）はどちらも {{val:median(sorted(sales20)[len(sales20) // 2:])}}−{{val:median(sorted(sales20)[:len(sales20) // 2])}}＝{{val:(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}} で動かない。'}   # 概要の図（#577 段3 の見直し。例と同じ2つのデータ）
   principle: 「外れ値に左右されにくい」は範囲と比べた一般的な性質で、保証されるのは成立条件の個数の条件を満たすときだけ。個数がある程度あれば端の値を使わないので、外れ値1つで大きく変わる範囲（最大値−最小値）と違って、外れ値に左右されにくいばらつきの物差しになる。外れ値を決める柵の物差しに使えるのはこのため（物差しが外れ値自身で伸びない）。その代わり、外側の半分の値の散らばりは表さない。
   conditions:
     math:
@@ -1137,7 +1131,7 @@
       outside: k が m/2 以上だと、Q₃（Q₁）の計算に変えた値が入るので、四分位範囲が変わらないことを保証できない。たとえば 1〜9 の9個で上の2個を 100 にすると（2/9 は 4分の1 より少ないが、m＝4 の半分の 2 に届く）、Q₃ は 7.5 から 53.5 に、四分位範囲は 5 から 51 になる
     data:
     - 2つのデータのばらつきを比べるときは、同じ決め方の四分位数で計算する
-  example: 20日の売上では IQR＝32−21.5＝10.5（万円）。最大の 55 を 65 に直しても IQR は 10.5 のままだが、範囲は 55−12＝43 から 65−12＝53 に伸びる。
+  example: 20日の売上では IQR＝{{val:median(sorted(sales20)[len(sales20) // 2:])}}−{{val:median(sorted(sales20)[:len(sales20) // 2])}}＝{{val:(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}}（万円）。最大の {{val:max(sales20)}} を {{val:max(sales20) + 10}} に直しても IQR は {{val:(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}} のままだが、範囲は {{val:max(sales20)}}−{{val:min(sales20)}}＝{{val:max(sales20) - min(sales20)}} から {{val:max(sales20) + 10}}−{{val:min(sales20)}}＝{{val:max(sales20) + 10 - min(sales20)}} に伸びる。
   counterexample: A（10, 20, 21, 22, 23, 24, 25, 40）と B（19, 20, 21, 22, 23, 24, 25, 26）は、どちらも Q₁＝20.5・Q₃＝24.5 で、IQR は 4。けれども範囲は A が 30、B が 7 で、A の端の値はずっと散らばっている。
   misconceptions:
   - misconception: IQR が同じなら、ばらつきも同じ
@@ -1146,7 +1140,6 @@
   - source: 公式2級範囲表
     locator: データの記述（ばらつき）
   checks:
-  - 32 - 21.5 == 10.5 and 55 - 12 == 43 and 65 - 12 == 53
   - (20+21)/2 == 20.5 and (24+25)/2 == 24.5 and 40 - 10 == 30 and 26 - 19 == 7
   - statistics.median([6, 7, 8, 9]) == 7.5 and statistics.median([6, 7, 100, 100]) == 53.5 and statistics.median([1, 2, 3, 4]) == 2.5 and 53.5 - 2.5 == 51 and 7.5 - 2.5 == 5 and 2 / 9 < 1 / 4 and 2 >= (9 // 2) / 2   # R9-06 の反例
 - id: TERM-outlier
@@ -1163,7 +1156,7 @@
   gist: 12日分の青果の廃棄数で、1日だけ極端に多い日がある。どこからを「ほかから大きく離れた」とするかを、目で見て決めるのではなく、どの日数のデータにも同じように使える決まりで決めたい。
   definition: ほかの値から大きく離れているとみなす値。この教材では箱ひげ図の柵を基準にし、Q₁−1.5×IQR より小さい値か、Q₃＋1.5×IQR より大きい値を外れ値とする（本文では、誤りかどうかを確かめる前の値なので「外れ値候補」とも呼ぶ）。
   version: 2   # 2：「4分の1より少ない」を、判定が飛び抜けた値に左右されにくいための目安として言い直した（R9-06）
-  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]}], fence: true, step: 10, note: （カードの例：20日の売上。本文の例とは別のデータ）柵（点線）は 21.5−1.5×10.5＝5.75 と 32＋1.5×10.5＝47.75。その外の 55 が外れ値候補。}   # 概要の図（#577 D3a）
+  chart: {kind: boxplot, rows: [{label: 20日の売上（万円）, data: {dataset: sales20}}], fence: true, step: 10, note: '（カードの例：20日の売上。本文の例とは別のデータ）柵（点線）は {{val:median(sorted(sales20)[:len(sales20) // 2])}}−1.5×{{val:(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}}＝{{val:(median(sorted(sales20)[:len(sales20) // 2]) - 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))}} と {{val:median(sorted(sales20)[len(sales20) // 2:])}}＋1.5×{{val:(median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}}＝{{val:(median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))}}。その外の {{val:max(sales20)}} が外れ値候補。'}   # 概要の図（#577 D3a）
   principle: 真ん中の半分の広がり（IQR）を物差しにして、その1.5倍より外を「飛び抜けている」とみなす。飛び抜けた値が少ないうちは、物差しに外れ値自身が入らないので、飛び抜けた値が大きいほど物差しも伸びて見つけにくくなる、ということが起きない。1.5 は慣習で決めた目安で、外れ値は「誤り」ではなく「理由を確かめる候補」。
   conditions:
     math:
@@ -1174,7 +1167,7 @@
     - z の大きさで決めるなど別の目安では、同じ値でも外れ値かどうかが違うことがある。どの基準で決めたかを添える
     - 外れ値を見つけたら、消す前に理由を確かめる（入力の誤りか、セールの日のような本当の値か）。本当の値なら残し、含めた結論と除いた結論を並べる
     - 大きい側に裾の長い分布（売上・所得）では、柵の外の値がふつうに出る。外れ値が多いときは、先に分布の形を見る
-  example: 20日の売上では、柵が 21.5−15.75＝5.75 と 32＋15.75＝47.75 で、55 が外れ値。55 の日に何があったか（セール・イベント）を確かめる。
+  example: 20日の売上では、柵が {{val:median(sorted(sales20)[:len(sales20) // 2])}}−{{val:1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}}＝{{val:(median(sorted(sales20)[:len(sales20) // 2]) - 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))}} と {{val:median(sorted(sales20)[len(sales20) // 2:])}}＋{{val:1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2]))}}＝{{val:(median(sorted(sales20)[len(sales20) // 2:]) + 1.5 * (median(sorted(sales20)[len(sales20) // 2:]) - median(sorted(sales20)[:len(sales20) // 2])))}} で、{{val:max(sales20)}} が外れ値。{{val:max(sales20)}} の日に何があったか（セール・イベント）を確かめる。
   counterexample: 8日の来店客数 47, 49, 51, 52, 55, 58, 60, 120 では、上の柵は 72.5 で、120人の日が外れ値になる。ところが 60人の日も 120人だった（週末が2日あった）とすると、Q₃＝(58＋120)÷2＝89、IQR＝39、上の柵は 147.5 に広がり、120人の2日はどちらも外れ値でなくなる。飛び抜けた日が増えるほど、柵の基準では見つけにくくなる。
   misconceptions:
   - misconception: 外れ値は誤りなので、消してから計算する
@@ -1183,7 +1176,6 @@
   - source: 公式2級範囲表
     locator: データの記述（箱ひげ図）
   checks:
-  - 1.5*10.5 == 15.75 and 21.5 - 15.75 == 5.75 and 32 + 15.75 == 47.75 and 55 > 47.75
   - (49+51)/2 == 50 and (58+60)/2 == 59 and 59 + 1.5*9 == 72.5 and (58+120)/2 == 89 and 89 - 50 == 39 and 89 + 1.5*39 == 147.5
 - id: TERM-ratio
   name: 割合

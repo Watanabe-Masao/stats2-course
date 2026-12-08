@@ -4,7 +4,7 @@
 原本の書き方
 - データ：content/datasets.yaml に `id: {name, unit, values}`。id は名前（英字・数字・_）
 - 本文・yaml の文：`{{data:buy10}}` → 「1, 1, 2, …」（値を「, 」で並べる）。`{{data:buy10|json}}` → [1,1,2,…]（ラボの JS）
-- 計算した数：`{{val:式}}`、計算した数の並び：`{{list:式}}`（sorted(buy10)[:5] など）。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
+- 計算した数：`{{val:式}}`、計算した数の並び：`{{list:式}}`（sorted(buy10)[:5] など。`|sp` で空白でつなぐ）。式は検算の式と同じ関数（mean・median・mode・sum・len など）とデータの id（buy10 はその値の並び）。
   `{{val:式|.1f}}` のように書式も付けられる。書式がなければ、整数はそのまま、小数は余分な 0 を付けずに書く
 - yaml の値：`{dataset: buy10}` → その値の並び（図の spec の data・作業台の values など）。`distinct: true` で重なりを除いて小さい順。
   値が `{{val:式}}` だけの文字列は数になる（ラボの expect など）
@@ -118,7 +118,9 @@ def expand_text(s: str, where: str = "") -> str:
             return ", ".join(_fmt(x, None) for x in vals)
         from model import _guard
         v = eval(_guard(arg), _env())  # noqa: S307
-        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）
+        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）
+            if spec == "sp":
+                return " ".join(_fmt(x, None) for x in v)
             return ", ".join(_fmt(x, spec) for x in v)
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
@@ -149,5 +151,11 @@ def resolve(obj, where: str = ""):
                 raise ValueError(f"{where}：{obj.strip()} は数を返す式にする")
             v = float(v)
             return int(v) if v.is_integer() else v
+        if m and m.group(1) == "list" and not m.group(3):   # 値そのものが {{list:式}} なら数の並びのまま（図のデータ：値を1つ変えたデータなど。第7章 G2）
+            from model import _guard
+            vs = list(eval(_guard(m.group(2).strip()), _env()))  # noqa: S307
+            if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in vs):
+                raise ValueError(f"{where}：{obj.strip()} は数の並びを返す式にする")
+            return [int(x) if float(x).is_integer() else float(x) for x in vs]
         return expand_text(obj, where)
     return obj

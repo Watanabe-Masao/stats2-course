@@ -1,16 +1,50 @@
 id: CH-07
 title: 分布と可視化
 version: 1
-# 制作票は #755（章制作システム v1.0。G0 の判断は渡辺さん 2026-12-08：箱ひげ図は予告だけ（教えるのは第9章 9.2）・折れ線は逆引きの表だけ・
-# 分布の形は言葉と図で、歪度・尖度は第9章に節を足して教える（2級の範囲。G1 の独立レビュー R7-01 で「範囲外」を訂正）・代表節は 7.4）。G1 の見本は代表節 s-bins（7.4）だけ。骨格（7.1〜7.8）は #755 の D
-goal: 1つの量的変数のデータを度数分布表とヒストグラムにまとめ、階級の決め方で見え方が変わることを確かめて、分布の形（山の数・左右の偏り・裾・飛び離れた値）を言葉で説明できる。質的変数は目的に合わせて棒・円・帯グラフを選べる。何を知りたいかから図を選べる。
+# 制作票は #755（章制作システム v1.0）。G0 の判断（渡辺さん 2026-12-08）：箱ひげ図は予告だけ（教えるのは第9章 9.2）・折れ線は逆引きの表だけ・
+# 分布の形は言葉と図で、歪度・尖度は第9章に節を足して教える（#757。G1 の独立レビュー R7-01 で「範囲外」を訂正）・代表節は 7.4。
+# G1 は代表節 7.4 で承認（2026-12-08。R7-01〜R7-10 を閉鎖）。G2 で全節（渡辺さん 2026-12-08：データが持つ情報と、図にすることで見える情報・失われる情報を区別できることを中心に）
+goal: 何を知りたいかから図を選べる。1つの量的変数のデータを度数分布表とヒストグラムにまとめ、何が見えて何が消えるかを言える。階級の決め方で見え方が変わることを確かめ、くり返し現れる特徴から分布の形（山の数・左右の偏り・裾・飛び離れた値）を言葉で説明できる。質的変数は、量を比べるか内訳を比べるかで、棒・円・帯グラフを選べる。
 requires:
-  - {concept: TERM-mean, supplement: s-bins, why: 「値から計算する数は、図の描き方では変わらない」と一言で使う（くわしくは第8章）}
-  - {concept: TERM-median, supplement: s-bins, why: TERM-mean と同じ}
+  - {concept: TERM-quant, by: CH-05}
+  - {concept: TERM-qual, by: CH-05}
+  - {concept: TERM-scale, by: CH-05}
+  - {concept: TERM-ratio, supplement: s-choose, why: 内訳（割合）を図で見る問いと、相対度数（度数÷総数）を一言で使う（くわしくは第6章）}
+  - {concept: TERM-mean, supplement: s-freq, why: 階級値で平均を近似する所と、描き方で変わらない数として一言で使う（くわしくは第8章 8.2）}
+  - {concept: TERM-median, supplement: s-freq, why: 「並べた真ん中の値」として、累積相対度数の 0.5 の位置で一言で使う（くわしくは第8章 8.3）}
 sections:
-  # G1 の見本の間だけ、s-bins が度数分布表とヒストグラムを教える（第8章が TERM-freqtable を by CH-07 で指すため）。G2 で 7.2（s-freq）・7.3（s-hist）へ移す
-  - {id: s-bins, number: "7.4", title: 階級の決め方で見え方が変わる, lead: 幅と始まりを変えて、残る特徴を読む, teaches: [TERM-freqtable, TERM-hist]}
+  - {id: s-choose, number: "7.1", title: 何を知りたいかで図を選ぶ, lead: 形・比べる・内訳・変化・関係}
+  - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-freqtable]}
+  - {id: s-hist, number: "7.3", title: ヒストグラム, lead: 度数を柱の面積で表す, teaches: [TERM-hist]}
+  - {id: s-bins, number: "7.4", title: 階級の決め方で見え方が変わる, lead: 幅と始まりを変えて、くり返し現れる特徴を読む}
+  - {id: s-shape, number: "7.5", title: 分布の形を読む, lead: 山の数・左右の偏り・裾・飛び離れた値}
+  - {id: s-stem, number: "7.6", title: 幹葉図, lead: 1つ1つの値を残して形を見る}
+  - {id: s-qual, number: "7.7", title: 質的変数の図, lead: 量を比べるか、内訳を比べるか, teaches: [TERM-bar, TERM-pie, TERM-band]}
+  - {id: s-review, number: "7.8", title: まとめと理解の確認, lead: 選ぶ・まとめる・読む・反例・転移}
 figures:
+  - id: FIG-CH07-cum
+    caption: 20日の売上の累積相対度数グラフ。各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は {{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は {{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}
+    spec:
+      type: line
+      title: ○万円未満の日の割合（累積相対度数）
+      series:
+        - label: 累積相対度数
+          values: ["{{val:sum(1 for x in sales20 if x < 10) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 20) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 30) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 40) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 50) / len(sales20)}}", "{{val:sum(1 for x in sales20 if x < 60) / len(sales20)}}"]
+      labels: [10万円, 20万円, 30万円, 40万円, 50万円, 60万円]
+      zero: true
+  - id: FIG-CH07-merge-ng
+    caption: 誤った描き方。30〜60 の3つの階級を1つにまとめ、度数 {{val:sum(1 for x in sales20 if 30 <= x < 60)}} をそのまま高さにした。幅が3倍の柱は面積も大きく、20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）より多いように見える
+    spec:
+      type: hist
+      classes: [[10, 20, "{{val:sum(1 for x in sales20 if 10 <= x < 20)}}"], [20, 30, "{{val:sum(1 for x in sales20 if 20 <= x < 30)}}"], [30, 60, "{{val:sum(1 for x in sales20 if 30 <= x < 60)}}"]]
+      axis_label: 売上（万円）
+  - id: FIG-CH07-merge
+    caption: 正しい描き方。高さを度数÷幅（度数密度）にすると、柱の面積が日数を表す。30〜60 の柱は低く広くなり、面積は {{val:sum(1 for x in sales20 if 30 <= x < 60)}}日分
+    spec:
+      type: hist
+      classes: [[10, 20, "{{val:sum(1 for x in sales20 if 10 <= x < 20)}}"], [20, 30, "{{val:sum(1 for x in sales20 if 20 <= x < 30)}}"], [30, 60, "{{val:sum(1 for x in sales20 if 30 <= x < 60)}}"]]
+      density: true
+      axis_label: 売上（万円）
   - id: FIG-CH07-w10
     caption: 20日の売上を、10万円から幅10万円で区切ったヒストグラム。いちばん度数の多い階級は 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）
     spec:
@@ -20,10 +54,55 @@ figures:
       width: 10
       axis_label: 売上（万円）
   - id: FIG-CH07-s5
-    caption: 同じ20日を、幅は10万円のまま、5万円から始めて区切った。いちばん度数の多い階級は 25〜35（{{val:sum(1 for x in sales20 if 25 <= x < 35)}}日）に移り、45〜55 が空いて 55 だけが離れた柱になる
+    caption: 同じ20日を、幅は10万円のまま、5万円から始めて区切った。いちばん度数の多い階級は 25〜35（{{val:sum(1 for x in sales20 if 25 <= x < 35)}}日）に移り、45〜55 が空いて {{val:max(sales20)}} だけが離れた柱になる
     spec:
       type: hist
       data: {dataset: sales20}
       start: 5
       width: 10
       axis_label: 売上（万円）
+  - id: FIG-CH07-bell
+    caption: 500 g と表示したパック30個の重さ（幅 2 g）。500〜502 を中心に、左右がほぼ対称の山が1つ
+    spec:
+      type: hist
+      data: {dataset: pack30}
+      start: 494
+      width: 2
+      axis_label: 重さ（g）
+  - id: FIG-CH07-left
+    caption: 確認テスト30人の得点（幅10点）。山は 80〜90 にあり、低い点の側へ裾が長くのびる（左に裾が長い）
+    spec:
+      type: hist
+      data: {dataset: quiz30}
+      start: 30
+      width: 10
+      axis_label: 得点（点）
+  - id: FIG-CH07-two
+    caption: 客40人の1回の購入額（幅1千円）。1〜2 千円と 5〜6 千円に山が2つあり、平均（{{val:mean(buy40)|.2f}}千円）も中央値（{{val:median(buy40)|.2f}}千円）も、その間の低い階級 3〜4 に入る
+    spec:
+      type: hist
+      data: {dataset: buy40}
+      start: 0
+      width: 1
+      axis_label: 購入額（千円）
+  - id: FIG-CH07-bars
+    caption: A店の客 {{val:sum(mode_a)}}人の来店手段を、人数の棒にした。棒は離して並べ、縦軸は 0 から
+    spec:
+      type: bars
+      bars: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
+      unit: 人
+  - id: FIG-CH07-pie
+    caption: 同じA店の内訳を円グラフにした。全体（{{val:sum(mode_a)}}人）のうち、車が {{val:100 * mode_a[1] / sum(mode_a)}}%
+    spec:
+      type: pie
+      parts: [[車, "{{val:mode_a[1]}}"], [徒歩, "{{val:mode_a[0]}}"], [バス, "{{val:mode_a[2]}}"]]
+      unit: 人
+  - id: FIG-CH07-band
+    caption: A店（{{val:sum(mode_a)}}人）と B店（{{val:sum(mode_b)}}人）の来店手段の内訳を、同じ長さの帯にそろえた。車の割合は A店 {{val:100 * mode_a[1] / sum(mode_a)}}%、B店 {{val:100 * mode_b[1] / sum(mode_b)}}%
+    spec:
+      type: bands
+      cats: [車, 徒歩, バス]
+      rows: [[A店, ["{{val:mode_a[1]}}", "{{val:mode_a[0]}}", "{{val:mode_a[2]}}"]], [B店, ["{{val:mode_b[1]}}", "{{val:mode_b[0]}}", "{{val:mode_b[2]}}"]]]
+      total: false
+checks:
+  - '1 + math.log2(20) > 5 and 1 + math.log2(20) < 6'   # 7.4 のスタージェスの目安（n＝20 で 5〜6 本）
