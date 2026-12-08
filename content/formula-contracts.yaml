@@ -265,6 +265,11 @@ contracts:
   conditions:
   - text: a ≦ b
     tree: {"op": "le", "args": [{"sym": "a"}, {"sym": "b"}]}
+- formula: F-ratio-def
+  kinds: [定義]
+  properties: [非負, 不変, 条件しだい]
+  note: 不変は A と B を同じ正の数で掛けるとき（人数を百人単位にしても割合は同じ）
+  review: [B が全体（もとにする量）で B＞0 のときだけ, A が B の一部なら 0≦p≦1、前年比のように A＞B もある]
 - formula: F-mean-def
   kinds: [定義]
   properties: [線形, 単位の整合]

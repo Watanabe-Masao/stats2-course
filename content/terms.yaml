@@ -1199,6 +1199,14 @@
   definition: もとにする量（全体）を1として、比べる量がどれだけにあたるかを表した値。100倍すると百分率（%）になる。
   version: 1
   principle: 割合は「何を全体（分母）にしたか」で決まる。同じ80人の購入でも、来店客400人に対してなら0.2、声をかけた100人に対してなら0.8。割合どうしを比べたり平均したりするときは、分母が何で、どれだけの大きさかを一緒に見る。
+  formulas:   # 渡辺さん 2026-12-08 の iPhone 実機：ひと目に割合の式が無かった
+  - id: F-ratio-def
+    label: 割合の定義
+    symbols:
+    - {symbol: p, meaning: 割合, key: p, kind: value, concept: TERM-ratio, domain: {min: 0}}
+    - {symbol: A, meaning: 比べる量（部分）, key: A, kind: value, domain: {min: 0}}
+    - {symbol: B, meaning: もとにする量（全体。正のときだけ）, key: B, kind: value, domain: {min: 0, minOpen: true}}
+    tree: {op: eq, args: [{sym: p}, {op: div, args: [{sym: A}, {sym: B}]}]}
   conditions:
     math:
     - text: もとにする量 B が正（B＞0）
