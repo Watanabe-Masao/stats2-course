@@ -41,6 +41,8 @@ buy10_top: {name: いちばん大きい値を替える先, unit: 千円, value: 
 
 ## 教科書（content/textbook/。#717・#719）
 
+組版の決まり（太字の意味・和字と数字の間の空白・引用・小問の番号）は docs/production/03 の 4.1「組版の表」が正本（#762）。build/typography.py が止める・知らせる。
+
 読んで筋道をつかむ入口（CLAUDE.md の在り方）。index.yaml に章の並び、CH-xx.yaml に章、CH-xx/<節の id>.md に節の本文を書く。初学の体系的な説明の正本は章で、単元の初学からは `{{book:CH-08#s-mean}}` で章の節を指す（同じ説明を2か所に書かない）。
 
 ```yaml
