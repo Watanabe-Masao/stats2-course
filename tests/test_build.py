@@ -2607,6 +2607,11 @@ class TestBookCode(unittest.TestCase):
             "CH-08/s-mean.md": ([F(4)], {"excel": ["4"], "r": ["4"], "python": ["4.0"]}),
             "CH-08/s-median.md": ([F(5, 2)], {"excel": ["2.5"], "r": ["2.5"], "python": ["2.5"]}),
             "CH-08/s-quantile.md": ([F(15, 4), F(31, 5)], {k: ["3.75", "6.2"] for k in ("excel", "r", "python")}),
+            # 範囲＝17−1。偏差平方和＝9×2＋4×3＋1×2＋0＋1＋169＝202。データの分散 202/10、標準偏差 √20.2＝4.494…→4.49、
+            # 不偏分散 202/9＝22.44…→22.44、その平方根 4.737…→4.74（丸めは式・コードの中の ROUND・round）
+            "CH-09/s-range.md": ([F(16)], {k: ["16"] for k in ("excel", "r", "python")}),
+            "CH-09/s-sd.md": ([F(202, 10), F(449, 100)], {k: ["20.2", "4.49"] for k in ("excel", "r", "python")}),
+            "CH-09/s-unbiased.md": ([F(2244, 100), F(474, 100)], {k: ["22.44", "4.74"] for k in ("excel", "r", "python")}),
         }
         for name, (want, outs) in cases.items():
             f = ROOT / "content/textbook" / name
@@ -2621,6 +2626,18 @@ class TestBookCode(unittest.TestCase):
                     self.assertAlmostEqual(float(g), float(w), places=12, msg=(name, lang))
                 self.assertEqual(item["out"].split("\n"), outs[lang], (name, lang))
                 self.assertEqual(self.B.errors(item, lang), [], (name, lang))
+
+    def test_spread_table(self):
+        # 散らばりの表と式の読み方（レビューの受入例 x＝[1, 2, 2, 5]：偏差平方和 9、n で 2.25、n−1 で 3、範囲 4）。
+        # 想定する故障：分母の取り違え（R の var は n−1）・範囲を端の2値のまま出す・同じ値だけのとき 0 にならない
+        x = "1,2,2,5"
+        self.assertEqual(self.B.run_excel(f"=VAR.P({{{x}}})\n=VAR.S({{{x}}})\n=STDEV.P({{{x}}})\n=MAX({{{x}}})-MIN({{{x}}})"), [2.25, 3, 1.5, 4])
+        self.assertEqual(self.B.run_r(f"x <- c({x})\nmean((x - mean(x))^2)\nvar(x)\nsqrt(mean((x - mean(x))^2))\ndiff(range(x))"), [2.25, 3, 1.5, 4])
+        self.assertEqual(self.B.run_excel("=MAX({3,3,3})-MIN({3,3,3})"), [0])
+        with self.assertRaises(ValueError):   # 端の2値は1つの値でない（画面に2つ出る）
+            self.B.run_r(f"x <- c({x})\nrange(x)")
+        with self.assertRaises(ValueError):   # 表にない書き方（添字・print）は止める
+            self.B.run_r(f"x <- c({x})\nx[1]")
 
     def test_median_table(self):
         # 中央値の表（レビューの受入例）：並びの順に依らない、偶数個で真ん中2つが違うときはその平均
