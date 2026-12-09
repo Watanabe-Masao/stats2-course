@@ -128,6 +128,7 @@ R = {
     "length": lambda xs: len(xs),
     "IQR": lambda xs: _q7(xs, 0.75) - _q7(xs, 0.25),
 }
+_R_RESERVED = {"if", "else", "repeat", "while", "function", "for", "next", "break", "TRUE", "FALSE", "NULL", "Inf", "NaN", "NA", "in"}
 _NUMS = r"[-+]?\d+(?:\.\d+)?(?:\s*,\s*[-+]?\d+(?:\.\d+)?)*"
 
 
@@ -167,7 +168,9 @@ def run_r(code: str) -> list[float]:
         s = line.split("#")[0].strip()
         if not s:
             continue
-        m = re.fullmatch(rf"([A-Za-z_][\w.]*)\s*<-\s*c\(({_NUMS})\)", s)
+        m = re.fullmatch(rf"([A-Za-z][A-Za-z0-9_]*)\s*<-\s*c\(({_NUMS})\)", s)   # 名前は英字で始まる単純な名前だけ（外部レビュー：_x を通していた）
+        if m and m.group(1) in _R_RESERVED:
+            raise ValueError(f"R の予約語は名前にできない：{m.group(1)}")
         if m:
             env[m.group(1)] = _nums(m.group(2))
             continue
