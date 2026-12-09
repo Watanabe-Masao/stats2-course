@@ -74,6 +74,8 @@ add("TERM-quant", R(6, 18, 36, 12, 2) + P("M12 18v5 M18 18v3 M24 18v5 M30 18v3 M
 add("TERM-scale", P("M8 38h7v-6h7v-7h7v-7h7v-8") + T("名", 11.5, 47, 6, 600) + T("順", 18.5, 47, 6, 600) + T("間", 25.5, 47, 6, 600) + T("比", 32.5, 47, 6, 600))
 add("TERM-ratio", C(24, 24, 15) + f'<path d="M24 24 L24 9 A15 15 0 0 1 38.3 28.6 Z" fill="currentColor" fill-opacity=".45" stroke="none"/>' + P("M24 24V9 M24 24L38.3 28.6"))
 add("TERM-point", T("%", 13, 30, 14) + T("−", 24, 29, 14) + T("%", 35, 30, 14) + T("pt", 24, 44, 9), "記号")
+add("TERM-growth", R(7, 26, 10, 14, 1, op=.45) + R(29, 14, 10, 26, 1, fill=True) + arrow(13, 20, 30, 9) + AX())   # 前の値から今の値へ（第6章。issue 780）
+add("TERM-index", AX() + P("M6 26h36", stroke_dasharray="2 3", stroke_opacity=".55") + P("M8 26l9-5 8 3 8-9 7-3") + D(8, 26) + T("100", 14, 36, 8, 600))   # 基準を100にした線（第6章。issue 780）
 
 # ── 確率：集合の円と枠
 add("TERM-sample-space", frame() + "".join(D(x, y, 1.9) for x, y in [(14, 16), (24, 15), (34, 17), (13, 26), (23, 25), (33, 27), (17, 34), (29, 34)]) + T("Ω", 38, 14, 7, 600))
