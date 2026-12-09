@@ -50,43 +50,35 @@ def _token_kind(seg: str) -> str:
 
 
 def _space_issues(line: str) -> list[int]:
-    """和字と半角の数字・欧字の間に打った空白の位置（行の中の文字の位置）"""
-    segs = list(_segments(line))
-    flat, kinds = "", []   # 守る所は1字の目印にして、空白の前後を判定する
-    for prot, s in segs:
+    """打ってはいけない空白の、行の中の文字の位置（T2）。検査（lint）と直し（--fix）は、この1つの判定だけを使う
+    （前は直しが別の正規表現で、「」の中の札の空白を消し、和字どうしの空白を残した。#768 の再構築で 2026-12-09 に見つかった）。
+    - 和字と半角の数字・欧字の間、和字どうしの間の空白（太字の ** をはさんでもよい）
+    - 守る所（式・語のリンク・コード）は1字の目印にする。数を出す部品（{{val:…}} など）は半角の数字として扱う
+    - 「」の中の札（「B店 徒歩 50%」）の空白は札の一部として残す"""
+    flat, where = "", []   # where：flat の各字の、元の行の位置（守る所の目印は None）
+    pos = 0
+    for prot, s in _segments(line):
         if prot:
-            k = _token_kind(s)
-            flat += "9" if k == "an" else "\x00"
-            kinds.append((len(flat) - 1, s))
+            flat += "9" if _token_kind(s) == "an" else "\x00"
+            where.append(None)
         else:
             flat += s
-    flat = re.sub(r"「[^「」]*」", lambda m: "「" + "\x01" * (len(m.group(0)) - 2) + "」", flat)   # 「」の中の札は空白も札の一部
+            where.extend(range(pos, pos + len(s)))
+        pos += len(s)
+    flat = re.sub(r"「[^「」]*」", lambda m: "「" + "\x01" * (len(m.group(0)) - 2) + "」", flat)
     hits = []
-    for m in re.finditer(rf"(?<=[{WA}])(\*\*)? (\*\*)?(?=[{AN}{WA}])|(?<=[{AN}])(\*\*)? (\*\*)?(?=[{WA}])", flat):
-        hits.append(m.start())
+    for m in re.finditer(rf"(?<=[{WA}])(?:\*\*)?( )(?:\*\*)?(?=[{AN}{WA}])|(?<=[{AN}])(?:\*\*)?( )(?:\*\*)?(?=[{WA}])", flat):
+        k = m.start(1) if m.start(1) >= 0 else m.start(2)
+        if where[k] is not None:
+            hits.append(where[k])
     return hits
 
 
 def fix_line(line: str) -> str:
-    """T2（和欧間の空白を消す）と T3（全角の小問の番号）を直した行"""
-    out = []
-    segs = list(_segments(line))
-    for i, (prot, s) in enumerate(segs):
-        if prot:
-            out.append(s)
-            continue
-        prev = segs[i - 1] if i else None
-        nxt = segs[i + 1] if i + 1 < len(segs) else None
-        s = SUBQ_FULL.sub(r"(\1)", s)
-        s = re.sub(rf"(?<=[{WA}])((?:\*\*)?) ((?:\*\*)?)(?=[{AN}])", r"\1\2", s)
-        s = re.sub(rf"(?<=[{AN}])((?:\*\*)?) ((?:\*\*)?)(?=[{WA}])", r"\1\2", s)
-        # 数を出す部品の前後（「{{val:…}} 日」「は {{val:…}}」）
-        if prev and prev[0] and _token_kind(prev[1]) == "an":
-            s = re.sub(rf"^((?:\*\*)?) ((?:\*\*)?)(?=[{WA}])", r"\1\2", s)
-        if nxt and nxt[0] and _token_kind(nxt[1]) == "an":
-            s = re.sub(rf"(?<=[{WA}])((?:\*\*)?) ((?:\*\*)?)$", r"\1\2", s)
-        out.append(s)
-    return "".join(out)
+    """T2（検査と同じ判定で、打ってはいけない空白を消す）と T3（全角の小問の番号）を直した行"""
+    drop = set(_space_issues(line))
+    line = "".join(ch for k, ch in enumerate(line) if k not in drop)
+    return "".join(s if prot else SUBQ_FULL.sub(r"(\1)", s) for prot, s in _segments(line))
 
 
 def _blocks(md: str):
