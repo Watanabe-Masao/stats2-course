@@ -50,3 +50,27 @@ $$
 
 合計は{{val:sum(buy10)}}、人数は{{val:len(buy10)}}なので、平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}＝**{{val:mean(buy10)}}千円**。
 :::
+
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、例題の購入額{{val:len(buy10)}}件の平均を求める。どのソフトでも{{val:mean(buy10)}}千円になることを確かめよう（Pythonは{{val:mean(buy10)|.1f}}のように小数で出す）。値は式とコードの中に書いてあるので、コピーして貼るとそのまま動く。
+
+Excel・Googleスプレッドシートでは、空いているセルを1つ選び、セルの中に入らずに貼る。{ }の中は購入額の一覧である。Rではコンソールに貼る。「[1]」の右に出る数が答えである。PythonではNumPy（数の計算をまとめた部品）を使う。NumPyが入っていない所では、Pythonに初めから付いているstatisticsのmeanでも同じ値になる。
+
+```excel
+=AVERAGE({{{list:buy10|c}}})
+=> {{val:mean(buy10)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+mean(buy)
+=> {{val:mean(buy10)}}
+```
+
+```python
+import numpy as np
+buy = [{{list:buy10}}]
+print(np.mean(buy))
+=> {{val:mean(buy10)|.1f}}
+```
+:::
