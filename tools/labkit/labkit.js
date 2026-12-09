@@ -41,6 +41,11 @@ const LK=(()=>{
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m===k));
   if(modes[k].render)modes[k].render();live();}
  function fmtNum(v){if(typeof v!=="number")return String(v);return String(+v.toFixed(3));}
+ // 並べて比べる数の出し方（issue 761。渡辺さん 2026-12-09）：1つの並びは同じ桁にそろえ、末尾の0も付ける（目で比べられ、
+ // 動かしても幅が変わらず表示がちらつかない）。丸めて値が変わったときだけ「≈」を付ける（ちょうどの値と丸めた値を区別する）。
+ // 桁は、そのラボで見分けたい差が丸めで消えない最小の桁にする。文の中の1つの数は fmtNum のまま（そろえない）
+ function fixed(v,d){if(!isFinite(v))return "—";const s=v.toFixed(d);return Number(s)===0?(0).toFixed(d):s;}
+ function approx(v,d,sep){const s=fixed(v,d),x=sep?Number(s).toLocaleString("ja-JP",{minimumFractionDigits:d,maximumFractionDigits:d}):s;return (Math.abs(Number(s)-v)>1e-9*Math.max(1,Math.abs(v))?"≈":"")+x;}
  // −／＋ 付きスライダー：<input type=range id=.. data-name="A" data-unit="℃">
  function stepper(input,onchange){
   const wrap=document.createElement("div");wrap.className="lk-step ctl";
@@ -174,6 +179,6 @@ const LK=(()=>{
   ["input","change","click"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest(".mode"))moved=true;setTimeout(live,0);}));}
  // 乱数（issue 144 の P6）：ラボの中に乱数を書かない。math-lab の種つき乱数（同じ種なら同じ結果）。r() は 0〜1、r.normal()・r.shuffle(a)・r.sample(a,k)・r.int(lo,hi)
  const rng=seed=>{const R=MLRandom.createRandom(seed);const f=()=>R.next();f.seed=R.seed;f.int=(lo,hi)=>R.int(lo,hi);f.normal=()=>MLRandom.normal(R);f.shuffle=a=>MLRandom.shuffle(R,a);f.sample=(a,k)=>MLRandom.sampleWithout(R,a,k);return f;};
- return {cfg,$,esc,rng,get step(){return si;},register,show,start,stepper,setRange,formula,fmtNum,embed:EMBED,focus:FOCUS,get last(){return last;},get locked(){return locked;},value:k=>modes[cur].value(k),get mode(){return cur;},
+ return {cfg,$,esc,rng,get step(){return si;},register,show,start,stepper,setRange,formula,fmtNum,fixed,approx,embed:EMBED,focus:FOCUS,get last(){return last;},get locked(){return locked;},value:k=>modes[cur].value(k),get mode(){return cur;},
   tour:TOUR?{go:tGo,frame:tFrame,play:tPlay,free:tFree,back:tBack,get state(){return {i:T.i,f:T.f,free:T.free,playing:!!T.timer};}}:null};
 })();
