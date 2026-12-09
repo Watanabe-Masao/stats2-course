@@ -129,6 +129,7 @@ def main(argv: list[str]) -> int:
         code_errors = bookcode.walk_errors(book_data)
         if code_errors:
             return fail("教科書のコードの塊（動かした結果）", code_errors)
+        bookcode.strip_out(book_data)
     if book_data and book.schema_errors(book_data):
         return fail("教科書の書き出し（docs/knowledge-net/schema/kn-book-v1.json）", book.schema_errors(book_data))
     legacy_errors, legacy_lines = legacy_status(pages)

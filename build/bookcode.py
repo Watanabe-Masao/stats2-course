@@ -9,7 +9,8 @@
     => {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}
     ```
 
-- 種類は excel・r・python。`=> ` で始まる行は結果（画面は「結果」として出し、コピーに含めない）。結果の行は上から順に、
+- 種類は excel・r・python。`=> ` で始まる行は結果（照らすためだけに書く。書き出しには出さない。どの塊も同じ値になるのが前提なので、
+  本文で「どれでも○○になることを確かめよう」と1回言う。渡辺さん 2026-12-09）。結果の行は上から順に、
   Python なら print の行、Excel なら式の行、R なら値を返す行（代入でない行）に対応する
 - 結果の行は本文と同じ {{val:…}} で書く（本文の数と同じ計算から入れる）。build が式・コードを動かして結果と照らす：
   Python は実際に走らせる（python3 -I、時間の上限つき）。Excel と R はこの環境で動かせないので、関数ごとの実装（下の表。
@@ -197,6 +198,19 @@ def errors(item: dict, where: str) -> list[str]:
         return [f"{where}：{item['lang']} の結果の行の数が違う（動かすと {len(got)}・書いたのは {len(want)}）"]
     return [f"{where}：{item['lang']} の {i + 1} 行目の結果が違う（動かすと {g}・書いたのは {w}）"
             for i, (g, w) in enumerate(zip(got, want)) if not _same(g, w)]
+
+
+def strip_out(data: dict) -> None:
+    """照らしたあと、書き出しから結果の行を外す（画面は塊ごとに結果を出さない）"""
+    def walk(blocks):
+        for b in blocks:
+            if b.get("t") == "code":
+                b.pop("out", None)
+            elif b.get("t") == "box":
+                walk(b.get("blocks") or [])
+    for ch in data.get("chapters") or []:
+        for s in ch.get("sections") or []:
+            walk(s.get("blocks") or [])
 
 
 def walk_errors(data: dict) -> list[str]:

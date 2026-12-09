@@ -37,7 +37,7 @@ Q₁ とQ₃ は、真ん中あたりの広がりを表す境目である。た�
 ::: toggle Excel・R・Pythonで確かめる
 表計算ソフト（Excel・Googleスプレッドシート）には、四分位数を求める関数（計算をまとめて行う命令）がある。QUARTILE.INC関数は、セルに =QUARTILE.INC(データのセル, 3) と書くとQ₃ を返す（3の所を1にするとQ₁）。この関数は四分位数にも上のp分位点の決め方（「1＋p(n−1) 番目」の補間）を使うので、購入額では{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}になる。関数は「四分位数」と呼ぶが、決め方はこの本の0.75分位点と同じである。PERCENTILE.INC関数（=PERCENTILE.INC(データのセル, 0.9)）は、p分位点を同じ決め方で返す。QUARTILE.EXC関数は、0と1の端を含まない別の決め方を使うので、値が違うことがある。Rのquantile() とPythonのnumpy.percentileも、初めの設定では同じ補間を使う。
 
-下の式とコードは、購入額の{{val:len(buy10)}}人分の値を中に書いてあるので、コピーして貼るとそのまま動く。Excelの式は空いたセルに貼る（データのセルの代わりに、値を { } で囲んで並べている）。
+下の式とコードは、購入額の{{val:len(buy10)}}人分の値を中に書いてあるので、コピーして貼るとそのまま動く。Excelの式は空いたセルに貼る（データのセルの代わりに、値を { } で囲んで並べている）。どれで求めても、Q₃ が{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}、0.9分位点が{{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}になることを確かめよう（Rは「75%」のような位置の名前を添えて出す）。
 
 ```excel
 =QUARTILE.INC({{{list:buy10|c}}},3)
@@ -63,7 +63,7 @@ print(np.percentile(buy, 90))
 => {{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}
 ```
 
-Rは結果に「75%」のような位置の名前を添えて出す。レポートには、たとえば「第3四分位数{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（ExcelのQUARTILE.INC関数で求めた）」と、値と方式を1行で書く。
+レポートには、たとえば「第3四分位数{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（ExcelのQUARTILE.INC関数で求めた）」と、値と方式を1行で書く。
 :::
 
 分位点は「下からどのくらいの位置か」を言う数なので、目的がはっきりした言い方に向く。「配達の9割は○分以内に届いた」の○分は0.9分位点の考え方である。ただし、補間（上のp分位点の決め方）で求めた値は観測された値の間をとるので、その値以下の実績が9割以上あるとは限らない。

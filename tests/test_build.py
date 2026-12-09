@@ -2597,6 +2597,9 @@ class TestBookCode(unittest.TestCase):
     def test_split(self):
         item = self.B.split("r", ["x <- c(1, 2)", "mean(x)", "=> 1.5"])
         self.assertEqual(item, {"t": "code", "lang": "r", "code": "x <- c(1, 2)\nmean(x)", "out": "1.5"})
+        data = {"chapters": [{"id": "CH", "sections": [{"id": "s", "blocks": [{"t": "box", "kind": "toggle", "blocks": [item]}]}]}]}
+        self.B.strip_out(data)   # 照らしたあと、画面には結果を出さない（渡辺さん 2026-12-09）
+        self.assertNotIn("out", item)
 
     def test_excel_r_table(self):
         got = self.B.run_excel("=QUARTILE.INC({1,2,3,4,5},1)\n=QUARTILE.EXC({1,2,3,4,5},1)\n=VAR.S({1,2,3,4,5})\n=VAR.P({1,2,3,4,5})")
