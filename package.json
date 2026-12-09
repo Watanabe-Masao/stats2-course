@@ -6,6 +6,7 @@
     "check": "build/check_all.sh"
   },
   "devDependencies": {
-    "playwright": "1.63.0"
+    "playwright": "1.63.0",
+    "webr": "0.6.1"
   }
 }

@@ -23,9 +23,9 @@ $$
 {{fig:FIG-CH09-buy-dev}}
 
 ::: toggle Excel・R・Pythonで確かめる
-下の式とコードは、例題の購入額{{val:len(buy10)}}件のデータの分散とデータの標準偏差（どちらもnで割る）を求める。どのソフトでも、データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}、データの標準偏差は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}（小数第2位に丸めた値）になることを確かめよう。
+下の式とコードは、例題の購入額{{val:len(buy10)}}件の偏差の2乗の和をnで割ってデータの分散を求め、その平方根をデータの標準偏差とする。どのソフトでも、データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}、データの標準偏差は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}（小数第2位に丸めた値）になることを確かめよう。
 
-ExcelのVAR.P関数とSTDEV.P関数は、nで割った分散とその平方根を返す。2行あるので、第8章8.5と同じく、下も空いているセルを選んで貼る。Rのvar() とsd() はn−1で割る（9.5）ので、ここでは「偏差の2乗の平均」をそのまま式に書く。PythonのNumPyのvarとstdは、初めの設定でnで割る。round（ExcelはROUND）は表示を小数第2位までに丸める。
+ExcelのVAR.P関数とSTDEV.P関数は、nで割った分散とその平方根を返す。2行あるので、第8章8.5と同じく、下も空いているセルを選んで貼る。Rのvar() とsd() はn−1で割る（9.5）ので、ここでは「偏差の2乗の平均」をそのまま式に書く。PythonのNumPyのvarとstdは、初めの設定でnで割った分散と、その平方根を返す。round（ExcelはROUND）は表示を小数第2位までに丸める。
 
 ```excel
 =VAR.P({{{list:buy10|c}}})

@@ -2589,7 +2589,7 @@ class TestTypography(unittest.TestCase):
 # 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
 # 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_shown を桁の丸めに戻す・_q7 の
 #   範囲の確かめを外すと test_mismatch_stops で落ち、8.5 の Excel の2行目を PERCENTILE.EXC にすると test_samples で
-#   落ちることを見た
+#   落ちることを見た。形の確かめ（_check_shape）を外すと test_spread_table で落ちることを見た
 class TestBookCode(unittest.TestCase):
     def setUp(self):
         import bookcode
@@ -2633,12 +2633,30 @@ class TestBookCode(unittest.TestCase):
                 self.assertEqual(item["out"].split("\n"), outs[lang], (name, lang))
                 self.assertEqual(self.B.errors(item, lang), [], (name, lang))
 
+    def test_real_r(self):
+        # 実際の R（webR）で動かす経路（2026-12-09）：表の評価と同じ値を R が出すか、止まる式を止めるか。
+        # 想定する故障：webR の呼び出しが壊れて何も照らさない・名前つきの値（quantile の 75%）や文字の表示を取り違える
+        import shutil
+        if not (ROOT / "node_modules" / "webr").exists() or not shutil.which("node"):
+            self.skipTest("webR が入っていない（npm ci）")
+        got = self.B.run_r_real(["x <- c(1, 2, 2, 5)\nquantile(x, 0.75)\nvar(x)\nnames(which(table(x) == max(table(x))))",
+                                 "x <- c(1)\nfoo(x)"])
+        self.assertEqual(got[0], ["2.75", "3", '"2"'])
+        self.assertIn("error", got[1])
+
     def test_spread_table(self):
         # 散らばりの表と式の読み方（レビューの受入例 x＝[1, 2, 2, 5]：偏差平方和 9、n で 2.25、n−1 で 3、範囲 4）。
         # 想定する故障：分母の取り違え（R の var は n−1）・範囲を端の2値のまま出す・同じ値だけのとき 0 にならない
         x = "1,2,2,5"
         self.assertEqual(self.B.run_excel(f"=VAR.P({{{x}}})\n=VAR.S({{{x}}})\n=STDEV.P({{{x}}})\n=MAX({{{x}}})-MIN({{{x}}})"), [2.25, 3, 1.5, 4])
-        self.assertEqual(self.B.run_r(f"x <- c({x})\nmean((x - mean(x))^2)\nvar(x)\nsqrt(mean((x - mean(x))^2))\ndiff(range(x))"), [2.25, 3, 1.5, 4])
+        self.assertEqual(self.B.run_r(f"x <- c({x})\nmean((x - mean(x))^2)\nvar(x)\nround(sqrt(mean((x - mean(x))^2)), 2)\nmax(x) - min(x)"), [2.25, 3, 1.5, 4])
+        # 載せてよい形だけを通す（外部レビュー 2026-12-09：Python の構文として読めれば、Excel・R で動かない書き方も通っていた）
+        for bad in ("=AVERAGE([1,2])", "=AVERAGE({1,2})**2", "=2*AVERAGE({1,2})", "=AVERAGE({1,2})+MAX({1,2})"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.B.run_excel(bad)
+        for bad in ("diff(range(x))", "mean(x) * 2", "x <- [1, 2]", "sqrt(mean((x - mean(x))^2))"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.B.run_r(f"x <- c({x})\n{bad}")
         self.assertEqual(self.B.run_excel("=MAX({3,3,3})-MIN({3,3,3})"), [0])
         with self.assertRaises(ValueError):   # 端の2値は1つの値でない（画面に2つ出る）
             self.B.run_r(f"x <- c({x})\nrange(x)")
