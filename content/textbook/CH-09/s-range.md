@@ -8,6 +8,27 @@
 
 ただし範囲は、端の2つの値だけで決まる。第8章の10人の購入額{{data:buy10}}（千円）では、範囲は{{val:max(buy10)}}−{{val:min(buy10)}}＝{{val:max(buy10) - min(buy10)}}千円である。ところが、いちばん大きい{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えるだけで、範囲は{{val:buy10_small - min(buy10)}}千円に縮む。ほかの9人は何も変わっていない。1人の値が範囲のほとんどを決めている。
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、購入額{{val:len(buy10)}}件の範囲（最大値−最小値）を求める。どのソフトでも{{val:max(buy10) - min(buy10)}}千円になることを確かめよう。貼り方は第8章8.2と同じ（Excelは空いているセル1つ、Rはコンソール）。MAX関数は最大値、MIN関数は最小値を返す。PythonはNumPyを使わず、初めから付いているmaxとminで求める。
+
+```excel
+=MAX({{{list:buy10|c}}})-MIN({{{list:buy10|c}}})
+=> {{val:max(buy10) - min(buy10)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+max(buy) - min(buy)
+=> {{val:max(buy10) - min(buy10)}}
+```
+
+```python
+buy = [{{list:buy10}}]
+print(max(buy) - min(buy))
+=> {{val:max(buy10) - min(buy10)}}
+```
+:::
+
 端の1つに引っ張られない幅として、真ん中の半分を使う。
 
 ::: def 四分位範囲

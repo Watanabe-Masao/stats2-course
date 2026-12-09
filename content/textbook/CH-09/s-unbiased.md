@@ -30,6 +30,36 @@ $$
 これは計算の例である。店の連続した7日間は、曜日・特売・前の日とのつながりがあり、独立に同じ分布から取った標本とは限らない。来週以降の散らばりの見込みに使うなら、その条件を確かめてから使う。
 :::
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、9.4の例題の購入額{{val:len(buy10)}}件を標本とみて、n−1で割った不偏分散とその平方根を求める。どのソフトでも、不偏分散は{{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}、平方根は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)}}（どちらも小数第2位に丸めた値）になることを確かめよう。nで割ったデータの分散{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}（9.4）より大きい。
+
+ExcelのVAR.S関数とSTDEV.S関数、Rのvar() とsd() は、n−1で割る。PythonのNumPyでは、ddof=1を付けるとn−1で割る（付けないとnで割る）。貼り方と丸め方は9.4と同じ。
+
+```excel
+=ROUND(VAR.S({{{list:buy10|c}}}),2)
+=ROUND(STDEV.S({{{list:buy10|c}}}),2)
+=> {{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+round(var(buy), 2)
+round(sd(buy), 2)
+=> {{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)}}
+```
+
+```python
+import numpy as np
+buy = [{{list:buy10}}]
+print(round(np.var(buy, ddof=1), 2))
+print(round(np.std(buy, ddof=1), 2))
+=> {{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)}}
+```
+:::
+
 
 nで割るかn−1で割るかの違いは、nが大きいほど小さくなる。n−1で割った値は、nで割った値のn/(n−1) 倍だからである。{{val:len(shopA)}}日なら約{{val:round(len(shopA) / (len(shopA) - 1), 3)}}倍、100日なら約1.01倍である。
 

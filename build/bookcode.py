@@ -15,12 +15,15 @@
 - 結果の行は本文と同じ {{val:…}} で書く（本文の数と同じ計算から入れる）。build が式・コードを動かして結果と照らす：
   Python は実際に走らせる（python3 -I、時間の上限つき）。Excel と R はこの環境で動かせないので、関数ごとの実装（下の表。
   教材の datasets の計算とは別に、定義から書いた）で式を評価する。表にない関数は止める（確かめられない式を載せない）
+  読む書き方は、配列 {数,…}・c(…)・名前・表の関数・四則と累乗（^）・ROUND／round だけ（式の木で評価する。2026-12-09、
+  範囲の MAX−MIN と R の「偏差の2乗の平均」を書くために広げた）。添字・print・名前の . などは止める。1行は1つの値を返す
 - 照らし方：道具が画面に出す文字と、結果の文字が同じか。Python は印字した文字、R は有効数字7桁、Excel は有効数字15桁
   （_shown）。丸めて見せたいときは、式・コードの中で ROUND・round を書く（丸めを明示する。照らす側で勝手に丸めない）
 - 分位・四分位の番号が範囲の外なら止める（Excel・R でエラーになる式を載せない）
 """
 from __future__ import annotations
 
+import ast
 import math
 import re
 import subprocess
@@ -99,95 +102,148 @@ def _median(xs):
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
+def _vec(v) -> list[float]:
+    """関数に渡すのは値の並び（1つの数も並びとして受ける）"""
+    return list(v) if isinstance(v, list) else [v]
+
+
 EXCEL = {
-    "AVERAGE": lambda xs: _mean(xs),
-    "MEDIAN": lambda xs: _median(xs),
-    "MODE.SNGL": lambda xs: _mode1(xs),
-    "QUARTILE.INC": lambda xs, k: _q7(xs, _quart(k, 0, 4)),
-    "QUARTILE.EXC": lambda xs, k: _q6(xs, _quart(k, 1, 3)),
-    "PERCENTILE.INC": lambda xs, p: _q7(xs, p),
-    "PERCENTILE.EXC": lambda xs, p: _q6(xs, p),
-    "VAR.S": lambda xs: _ss(xs) / (len(xs) - 1),
-    "VAR.P": lambda xs: _ss(xs) / len(xs),
-    "STDEV.S": lambda xs: math.sqrt(_ss(xs) / (len(xs) - 1)),
-    "STDEV.P": lambda xs: math.sqrt(_ss(xs) / len(xs)),
-    "MAX": lambda xs: max(xs),
-    "MIN": lambda xs: min(xs),
-    "SUM": lambda xs: sum(xs),
-    "COUNT": lambda xs: len(xs),
+    "AVERAGE": lambda xs: _mean(_vec(xs)),
+    "MEDIAN": lambda xs: _median(_vec(xs)),
+    "MODE.SNGL": lambda xs: _mode1(_vec(xs)),
+    "QUARTILE.INC": lambda xs, k: _q7(_vec(xs), _quart(k, 0, 4)),
+    "QUARTILE.EXC": lambda xs, k: _q6(_vec(xs), _quart(k, 1, 3)),
+    "PERCENTILE.INC": lambda xs, p: _q7(_vec(xs), p),
+    "PERCENTILE.EXC": lambda xs, p: _q6(_vec(xs), p),
+    "VAR.S": lambda xs: _ss(_vec(xs)) / (len(_vec(xs)) - 1),
+    "VAR.P": lambda xs: _ss(_vec(xs)) / len(_vec(xs)),
+    "STDEV.S": lambda xs: math.sqrt(_ss(_vec(xs)) / (len(_vec(xs)) - 1)),
+    "STDEV.P": lambda xs: math.sqrt(_ss(_vec(xs)) / len(_vec(xs))),
+    "MAX": lambda xs: max(_vec(xs)),
+    "MIN": lambda xs: min(_vec(xs)),
+    "SUM": lambda xs: sum(_vec(xs)),
+    "COUNT": lambda xs: len(_vec(xs)),
+    "SQRT": lambda x: _sqrt(x),
+    "ABS": lambda x: abs(x),
+    "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
-    "mean": lambda xs: _mean(xs),
-    "median": lambda xs: _median(xs),
-    "quantile": lambda xs, p: _q7(xs, p),
-    "var": lambda xs: _ss(xs) / (len(xs) - 1),
-    "sd": lambda xs: math.sqrt(_ss(xs) / (len(xs) - 1)),
-    "max": lambda xs: max(xs),
-    "min": lambda xs: min(xs),
-    "sum": lambda xs: sum(xs),
-    "length": lambda xs: len(xs),
-    "IQR": lambda xs: _q7(xs, 0.75) - _q7(xs, 0.25),
+    "c": lambda *xs: [v for x in xs for v in _vec(x)],
+    "mean": lambda xs: _mean(_vec(xs)),
+    "median": lambda xs: _median(_vec(xs)),
+    "quantile": lambda xs, p: _q7(_vec(xs), p),
+    "var": lambda xs: _ss(_vec(xs)) / (len(_vec(xs)) - 1),
+    "sd": lambda xs: math.sqrt(_ss(_vec(xs)) / (len(_vec(xs)) - 1)),
+    "max": lambda xs: max(_vec(xs)),
+    "min": lambda xs: min(_vec(xs)),
+    "sum": lambda xs: sum(_vec(xs)),
+    "length": lambda xs: len(_vec(xs)),
+    "IQR": lambda xs: _q7(_vec(xs), 0.75) - _q7(_vec(xs), 0.25),
+    "range": lambda xs: [min(_vec(xs)), max(_vec(xs))],
+    "diff": lambda xs: [b - a for a, b in zip(_vec(xs), _vec(xs)[1:])],
+    "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
+    "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
+    "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
 }
 _R_RESERVED = {"if", "else", "repeat", "while", "function", "for", "next", "break", "TRUE", "FALSE", "NULL", "Inf", "NaN", "NA", "in"}
-_NUMS = r"[-+]?\d+(?:\.\d+)?(?:\s*,\s*[-+]?\d+(?:\.\d+)?)*"
 
 
-def _nums(s: str) -> list[float]:
-    return [float(x) for x in s.split(",")]
+def _sqrt(x):
+    if x < 0:
+        raise ValueError("負の数の平方根")
+    return math.sqrt(x)
 
 
-def _args(s: str) -> list[float]:
-    return [float(x) for x in s.split(",") if x.strip()] if s.strip() else []
+def _arith(op, a, b):
+    """四則と累乗。並びと数・同じ長さの並びどうしは要素ごと（R・Excel の配列と同じ）"""
+    f = {ast.Add: lambda x, y: x + y, ast.Sub: lambda x, y: x - y, ast.Mult: lambda x, y: x * y,
+         ast.Div: lambda x, y: x / y, ast.Pow: lambda x, y: x ** y}[type(op)]
+    if isinstance(a, list) or isinstance(b, list):
+        A, B = _vec(a), _vec(b)
+        if len(A) != len(B) and 1 not in (len(A), len(B)):
+            raise ValueError("長さの違う並びどうしの計算（R は繰り返して合わせるが、教材では書かない）")
+        n = max(len(A), len(B))
+        return [f(A[k % len(A)], B[k % len(B)]) for k in range(n)]
+    return f(a, b)
+
+
+def _eval(node, fns: dict, env: dict, what: str):
+    """式の木を、表の関数と名前だけで評価する（ほかの書き方は止める：確かめられない式を載せない）"""
+    if isinstance(node, ast.Expression):
+        return _eval(node.body, fns, env, what)
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)) and not isinstance(node.value, bool):
+        return float(node.value)
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
+        v = _eval(node.operand, fns, env, what)
+        return _arith(ast.Mult(), v, -1.0) if isinstance(node.op, ast.USub) else v
+    if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
+        return _arith(node.op, _eval(node.left, fns, env, what), _eval(node.right, fns, env, what))
+    if isinstance(node, ast.List):
+        return [float(_eval(e, fns, env, what)) for e in node.elts]
+    if isinstance(node, ast.Name):
+        if node.id not in env:
+            raise ValueError(f"定義していない名前：{node.id}")
+        return env[node.id]
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and not node.keywords:
+        name = node.func.id.replace("__", ".")
+        fn = fns.get(name)
+        if not fn:
+            raise ValueError(f"確かめる表にない関数：{name}（build/bookcode.py の {what} に定義から足す）")
+        return fn(*[_eval(a, fns, env, what) for a in node.args])
+    raise ValueError(f"確かめられない書き方：{ast.unparse(node) if hasattr(ast, 'unparse') else type(node).__name__}")
+
+
+def _scalar(v, line: str) -> float:
+    if isinstance(v, list):
+        if len(v) != 1:
+            raise ValueError(f"1つの値を返さない行：{line}（画面に複数の値が出る。差や平均などで1つにする）")
+        return v[0]
+    return v
 
 
 def run_excel(code: str) -> list[float]:
-    """式の行（=関数({数,…}[,数])）ごとの値"""
+    """式の行（=…）ごとの値。配列 {数,…}・表の関数・四則と累乗・ROUND だけを読む"""
     out = []
     for line in code.splitlines():
-        if not line.strip():
+        s = line.strip()
+        if not s:
             continue
-        s, digits = line.strip(), None
-        r = re.fullmatch(r"=ROUND\((.+),\s*(\d+)\)", s)   # 丸めは式の中で明示する（=ROUND(関数(…),桁)）
-        if r:
-            s, digits = "=" + r.group(1), int(r.group(2))
-        m = re.fullmatch(rf"=([A-Z.]+)\(\{{({_NUMS})\}}((?:\s*,\s*[-+]?\d+(?:\.\d+)?)*)\)", s)
-        if not m:
-            raise ValueError(f"確かめられる形でない式：{line}（=関数({{数,…}})・=関数({{数,…}},数)・=ROUND(それ,桁)）")
-        fn = EXCEL.get(m.group(1))
-        if not fn:
-            raise ValueError(f"確かめる表にない関数：{m.group(1)}（build/bookcode.py の EXCEL に定義から足す）")
-        v = fn(_nums(m.group(2)), *_args(m.group(3).lstrip(" ,")))
-        out.append(_excel_round(v, digits) if digits is not None else v)
+        if not s.startswith("="):
+            raise ValueError(f"= で始まらない式：{line}")
+        py = re.sub(r"\b([A-Z]+)\.([A-Z]+)\(", r"\1__\2(", s[1:])   # VAR.P → VAR__P（Python の名前にする）
+        py = py.replace("{", "[").replace("}", "]").replace("^", "**")
+        try:
+            tree = ast.parse(py, mode="eval")
+        except SyntaxError:
+            raise ValueError(f"読めない式：{line}") from None
+        out.append(_scalar(_eval(tree, EXCEL, {}, "EXCEL"), line))
     return out
 
 
 def run_r(code: str) -> list[float]:
-    """代入（名前 <- c(数,…)）と、値を返す行（関数(名前[, 数])）ごとの値"""
+    """代入（名前 <- 式）と、値を返す行（式）ごとの値。c(…)・表の関数・四則と累乗・round だけを読む"""
     env, out = {}, []
     for line in code.splitlines():
         s = line.split("#")[0].strip()
         if not s:
             continue
-        m = re.fullmatch(rf"([A-Za-z][A-Za-z0-9_]*)\s*<-\s*c\(({_NUMS})\)", s)   # 名前は英字で始まる単純な名前だけ（外部レビュー：_x を通していた）
+        m = re.fullmatch(r"(\S+)\s*<-\s*(.+)", s)
+        if m and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", m.group(1)):   # 名前は英字で始まる単純な名前だけ（外部レビュー：_x を通していた）
+            raise ValueError(f"R の名前にできない：{m.group(1)}（英字で始まる単純な名前）")
         if m and m.group(1) in _R_RESERVED:
             raise ValueError(f"R の予約語は名前にできない：{m.group(1)}")
+        expr = (m.group(2) if m else s).replace("^", "**")
+        if re.search(r"[A-Za-z_][\w]*\.[A-Za-z]", expr):
+            raise ValueError(f"確かめられない書き方：{line}（名前に . を使わない）")
+        try:
+            tree = ast.parse(expr, mode="eval")
+        except SyntaxError:
+            raise ValueError(f"読めない行：{line}") from None
+        v = _eval(tree, R, env, "R")
         if m:
-            env[m.group(1)] = _nums(m.group(2))
-            continue
-        digits = None
-        r = re.fullmatch(r"round\((.+),\s*(\d+)\)", s)   # 丸めはコードの中で明示する（round(関数(名前), 桁)）
-        if r:
-            s, digits = r.group(1), int(r.group(2))
-        m = re.fullmatch(r"([A-Za-z][\w.]*)\(([A-Za-z_][\w.]*)((?:\s*,\s*[-+]?\d+(?:\.\d+)?)*)\)", s)
-        if not m:
-            raise ValueError(f"確かめられる形でない行：{line}（名前 <- c(数,…)・関数(名前[, 数])・round(それ, 桁)）")
-        fn = R.get(m.group(1))
-        if not fn:
-            raise ValueError(f"確かめる表にない関数：{m.group(1)}（build/bookcode.py の R に定義から足す）")
-        if m.group(2) not in env:
-            raise ValueError(f"定義していない名前：{m.group(2)}")
-        v = fn(env[m.group(2)], *_args(m.group(3).lstrip(" ,")))
-        out.append(round(v, digits) if digits is not None else v)   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
+            env[m.group(1)] = v
+        else:
+            out.append(_scalar(v, line))
     return out
 
 

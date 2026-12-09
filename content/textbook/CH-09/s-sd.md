@@ -22,6 +22,36 @@ $$
 
 {{fig:FIG-CH09-buy-dev}}
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、例題の購入額{{val:len(buy10)}}件のデータの分散とデータの標準偏差（どちらもnで割る）を求める。どのソフトでも、データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}、データの標準偏差は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}（小数第2位に丸めた値）になることを確かめよう。
+
+ExcelのVAR.P関数とSTDEV.P関数は、nで割った分散とその平方根を返す。2行あるので、第8章8.5と同じく、下も空いているセルを選んで貼る。Rのvar() とsd() はn−1で割る（9.5）ので、ここでは「偏差の2乗の平均」をそのまま式に書く。PythonのNumPyのvarとstdは、初めの設定でnで割る。round（ExcelはROUND）は表示を小数第2位までに丸める。
+
+```excel
+=VAR.P({{{list:buy10|c}}})
+=ROUND(STDEV.P({{{list:buy10|c}}}),2)
+=> {{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+mean((buy - mean(buy))^2)
+round(sqrt(mean((buy - mean(buy))^2)), 2)
+=> {{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}
+```
+
+```python
+import numpy as np
+buy = [{{list:buy10}}]
+print(round(np.var(buy), 2))
+print(round(np.std(buy), 2))
+=> {{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}
+=> {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}
+```
+:::
+
 **単位を替えると、どう変わるか。** すべての値に同じ数cを足すと（たとえば毎日10個ずつ多く売れる）、平均もcだけ増え、偏差は変わらない。だから分散も標準偏差も変わらない。散らばりは「位置」をずらしても変わらない。
 
 すべての値をa倍すると（たとえば千円を円にすると1000倍）、平均も偏差もa倍になる。偏差の2乗はa² 倍になるので、データの分散はa² 倍、データの標準偏差は |a| 倍になる。購入額を円で表すと、データの標準偏差は約{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5 * 1000)}}円、データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10) * 1000000}}（円²）になる。
