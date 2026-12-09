@@ -37,7 +37,7 @@ Q₁ とQ₃ は、真ん中あたりの広がりを表す境目である。た�
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、購入額{{val:len(buy10)}}件の0.75分位点と0.9分位点を、上のp分位点の決め方（1＋p(n−1) 番目の補間）で求める。どのソフトでも、順に{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円と{{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}千円になることを確かめよう。この本で上半分の中央値として求めた第3四分位数は{{val:median(sorted(buy10)[len(buy10)//2:])}}千円だった。求め方が違うので値も違う。
 
-Excel・Googleスプレッドシートでは、下も空いているセルを1つ選び、セルの中に入らずに貼る。2行が1つのセルに入ったときは、式を1行ずつ別のセルへ貼る。{ }の中は購入額の一覧である（QUARTILE.INC関数は「第3四分位数」の名前で、この0.75分位点を返す）。Rではコンソールに貼る。「75%」「90%」の下に出る数が答えである。PythonではNumPy（数の計算をまとめた部品）を使い、位置を75・90のように百分率で渡す。NumPyが入っていない所では、Pythonに初めから付いているstatisticsのquantiles（method="inclusive"）でも同じ値になる。
+Excel・Googleスプレッドシートでは、下も空いているセルを1つ選び、セルの中に入らずに貼る。2行が1つのセルに入ったときは、式を1行ずつ別のセルへ貼る。{ }の中は購入額の一覧である（QUARTILE.INC関数は「第3四分位数」の名前で、この0.75分位点を返す）。Rではコンソールに貼る。「75%」「90%」の下に出る数が答えである。PythonではNumPyを使い、位置を75・90のように百分率で渡す。NumPyが入っていない所では、Pythonに初めから付いているstatisticsのquantiles（method="inclusive"）でも同じ値になる。
 
 ```excel
 =QUARTILE.INC({{{list:buy10|c}}},3)

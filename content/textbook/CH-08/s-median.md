@@ -29,6 +29,28 @@
 
 {{fig:FIG-U06-concept}}
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、例題2の購入額{{val:len(buy10)}}件の中央値を求める。並べ替えなくてよい。どのソフトでも{{val:median(buy10)}}千円になることを確かめよう。貼り方は8.2と同じで、ExcelのMEDIAN関数は中央値を返す。
+
+```excel
+=MEDIAN({{{list:buy10|c}}})
+=> {{val:median(buy10)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+median(buy)
+=> {{val:median(buy10)}}
+```
+
+```python
+import numpy as np
+buy = [{{list:buy10}}]
+print(np.median(buy))
+=> {{val:median(buy10)}}
+```
+:::
+
 ::: caution 中央値も動くことがある
 中央値が動かないのは、動かした値が並びの真ん中の2つ（{{val:len(buy10)//2}}番目・{{val:len(buy10)//2 + 1}}番目）に入れ替わらないあいだである。購入額の例で、いちばん大きい{{val:max(buy10)}}千円を下げていっても、{{val:sorted(buy10)[len(buy10)//2]}}千円以上なら中央値は{{val:median(buy10)}}千円のまま。{{val:sorted(buy10)[len(buy10)//2]}}千円より下げると真ん中の値が入れ替わり始め、中央値は少しずつ下がって、{{val:sorted(buy10)[len(buy10)//2 - 1]}}千円まで下げると{{val:median(sorted(buy10)[:-1] + [sorted(buy10)[len(buy10)//2 - 1]])}}千円になる。値が1つ増えたり減ったりして真ん中の位置がずれるときも、中央値は大きく変わりうる。「中央値は動かない」ではなく「端の値の大きさには引っ張られにくい」と覚える。
 :::

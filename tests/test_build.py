@@ -2588,33 +2588,45 @@ class TestTypography(unittest.TestCase):
 # 見つけ方：定義から手で出せる小さなデータ（1〜5）の値と、わざとずらした結果。
 # 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
 # 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_shown を桁の丸めに戻す・_q7 の
-#   範囲の確かめを外すと test_mismatch_stops で落ち、8.5 の Excel の2行目を PERCENTILE.EXC にすると test_quantile_sample で
+#   範囲の確かめを外すと test_mismatch_stops で落ち、8.5 の Excel の2行目を PERCENTILE.EXC にすると test_samples で
 #   落ちることを見た
 class TestBookCode(unittest.TestCase):
     def setUp(self):
         import bookcode
         self.B = bookcode
 
-    def test_quantile_sample(self):
-        # 8.5 の見本を、期待値と独立に決めた値で固定する（外部レビュー 2026-12-09：各塊は自分の結果の行とだけ照らすので、
+    def test_samples(self):
+        # 本文の見本を、期待値と独立に手で決めた値で固定する（外部レビュー 2026-12-09：各塊は自分の結果の行とだけ照らすので、
         # 方式の取り違えや言語欄の欠けは見えない。書き出しでは結果の行を外すので、ここで原稿から確かめる）。
-        # 購入額 1,1,2,2,2,3,3,4,5,17：0.75分位点は 7.75番目＝3＋0.75×1＝15/4、0.9分位点は 9.1番目＝5＋0.1×12＝31/5
+        # 購入額 1,1,2,2,2,3,3,4,5,17：平均＝40/10、中央値＝5番目と6番目の平均＝(2＋3)/2、
+        # 0.75分位点は 7.75番目＝3＋0.75×1＝15/4、0.9分位点は 9.1番目＝5＋0.1×12＝31/5
         import re as _re
-        from fractions import Fraction
+        from fractions import Fraction as F
         from datasets import expand_text
-        f = ROOT / "content/textbook/CH-08/s-quantile.md"
-        src = expand_text(f.read_text(encoding="utf-8"), str(f))
-        blocks = _re.findall(r"^```(\w+)\n(.*?)\n```$", src, flags=_re.M | _re.S)
-        self.assertEqual([b[0] for b in blocks], ["excel", "r", "python"])
-        want = [Fraction(15, 4), Fraction(31, 5)]
-        for lang, body in blocks:
-            item = self.B.split(lang, body.split("\n"))
-            got = {"excel": self.B.run_excel, "r": self.B.run_r, "python": self.B.run_python}[lang](item["code"])
-            self.assertEqual(len(got), 2, lang)
-            for g, w in zip(got, want):
-                self.assertAlmostEqual(float(g), float(w), places=12, msg=lang)
-            self.assertEqual(item["out"].split("\n"), ["3.75", "6.2"], lang)
-            self.assertEqual(self.B.errors(item, lang), [], lang)
+        cases = {
+            "CH-08/s-mean.md": ([F(4)], {"excel": ["4"], "r": ["4"], "python": ["4.0"]}),
+            "CH-08/s-median.md": ([F(5, 2)], {"excel": ["2.5"], "r": ["2.5"], "python": ["2.5"]}),
+            "CH-08/s-quantile.md": ([F(15, 4), F(31, 5)], {k: ["3.75", "6.2"] for k in ("excel", "r", "python")}),
+        }
+        for name, (want, outs) in cases.items():
+            f = ROOT / "content/textbook" / name
+            src = expand_text(f.read_text(encoding="utf-8"), str(f))
+            blocks = _re.findall(r"^```(\w+)\n(.*?)\n```$", src, flags=_re.M | _re.S)
+            self.assertEqual([b[0] for b in blocks], ["excel", "r", "python"], name)
+            for lang, body in blocks:
+                item = self.B.split(lang, body.split("\n"))
+                got = {"excel": self.B.run_excel, "r": self.B.run_r, "python": self.B.run_python}[lang](item["code"])
+                self.assertEqual(len(got), len(want), (name, lang))
+                for g, w in zip(got, want):
+                    self.assertAlmostEqual(float(g), float(w), places=12, msg=(name, lang))
+                self.assertEqual(item["out"].split("\n"), outs[lang], (name, lang))
+                self.assertEqual(self.B.errors(item, lang), [], (name, lang))
+
+    def test_median_table(self):
+        # 中央値の表（レビューの受入例）：並びの順に依らない、偶数個で真ん中2つが違うときはその平均
+        self.assertEqual(self.B.run_excel("=MEDIAN({9,4,2,1})"), [3])
+        self.assertEqual(self.B.run_r("x <- c(1, 2, 4, 9)\nmedian(x)"), [3])
+        self.assertEqual(self.B.run_excel("=MEDIAN({5,1,3})"), [3])
 
     def test_split(self):
         item = self.B.split("r", ["x <- c(1, 2)", "mean(x)", "=> 1.5"])
