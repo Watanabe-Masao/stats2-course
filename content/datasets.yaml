@@ -224,3 +224,12 @@ cv_w:
   name: 5人の体重（第9章の変動係数）
   unit: kg
   values: [45, 50, 55, 60, 65]
+straw3:
+  name: いちごのパックの3週の販売数（第6章の入口の例）
+  unit: パック
+  values: [80, 100, 90]
+  assumptions:
+    - {expr: 'len(straw3) == 3 and all(x > 0 for x in straw3)', why: 3時点（2期間）で、どれも正（倍率と幾何平均が定まる）, used_in: [CH-06 s-growth]}
+    - {expr: 'straw3[1] > straw3[0] > 0 and straw3[2] < straw3[1] and straw3[2] > straw3[0]', why: 「増えて、減って、全体では増えた」（6.1 の報告・6.5 の本文）, used_in: [CH-06 s-base, CH-06 s-growth]}
+    - {expr: '(Fraction(straw3[2], straw3[0]) * 10 ** 4).denominator == 1 and (Fraction(straw3[1] - straw3[0], straw3[0]) * 1000).denominator == 1 and (Fraction(straw3[2] - straw3[1], straw3[1]) * 1000).denominator == 1', why: 倍率と2つの増減率が有限の小数（本文の 1.125・25%・−10%）, used_in: [CH-06 s-growth]}
+    - {expr: '((straw3[1] / straw3[0]) * (straw3[2] / straw3[1])) ** 0.5 < 1 + ((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) / 2', why: 倍率がそろっていないので、幾何平均が算術平均より小さい（「7.5%は言い過ぎ」）, used_in: [CH-06 s-growth]}

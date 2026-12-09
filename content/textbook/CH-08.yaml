@@ -8,6 +8,7 @@ requires:
   - {concept: TERM-sigma, supplement: s-mean, why: 「式を読む」で Σ を「全部足す」印として読む}
   - {concept: TERM-freqtable, by: CH-07}
   - {concept: TERM-scale, by: CH-05}
+  - {concept: TERM-geomean, by: CH-06}
 # 本文は章の原稿（content/textbook/CH-08/<節の id>.md）。節の id は URL の bs に出るので変えない（#719 の R-01。docs/book-ids.json）
 sections:
   - {id: s-summary, number: "8.1", title: 代表値とは何か, lead: たくさんの値を1つの数で表すということ}
@@ -16,7 +17,7 @@ sections:
   - {id: s-mode, number: "8.4", title: 最頻値, lead: 出た回数で中心をとらえる, teaches: [TERM-mode]}
   - {id: s-quantile, number: "8.5", title: 分位点, lead: 分布の中の位置を表す, teaches: [TERM-quantile, TERM-quartile]}
   - {id: s-wmean, number: "8.6", title: 重み付き平均, lead: 何を1つの観測として数えるか}
-  - {id: s-kinds, number: "8.7", title: 平均にはなぜ種類があるのか, lead: 合計・積・逆数の和を保つ, teaches: [TERM-geomean]}
+  - {id: s-kinds, number: "8.7", title: 平均にはなぜ種類があるのか, lead: 合計・積・逆数の和を保つ}
   - {id: s-loss, number: "8.8", title: 代表値の数学的な意味, lead: 外れ方の測り方が代表値を決める}
   - {id: s-limits, number: "8.9", title: 代表値の性質と限界, lead: 何を変えると何が変わり、何が消えるか}
   - {id: s-choose, number: "8.10", title: 代表値を選ぶということ, lead: 目的とデータの構造から判断する}

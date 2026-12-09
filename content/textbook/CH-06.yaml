@@ -3,12 +3,75 @@ title: 比・割合・率・指数
 version: 1
 # 制作票は issue 780（章制作システム v1.0。G0 の判断は渡辺さん 2026-12-10：幾何平均（平均成長率）はこの章で教え、第8章 8.7 は by CH-06 で使う・
 # 移動平均・自己相関・トレンドは入れない（時系列の章へ）・寄与度と物価指数は「範囲外（参考）」で考え方だけ・TERM-growth と TERM-index を足す・題はこのまま）。
-# G1 の見本は s-chain（6.4）だけ。骨格（6.1〜6.7）は issue 780 の D。G2 で全節。TERM-geomean の teaches を第8章 8.7 から s-growth へ移すのは G2（8.7 を by CH-06 に直すのと同じ変更で）
+# G1 の見本は s-chain（6.4）で承認（2026-12-10「マージよろしくお願いします」）。G2 で全節（2026-12-10「一度完成させてレビューに回しましょう」）。
+# 幾何平均（TERM-geomean）はここ（s-growth）で教え、第8章 8.7 は by CH-06 で使う
 goal: 「〇% 増えた」「〇倍」を見て、何を基準（分母）に・何期間で言っているかを書き出し、別の基準に言い換えられる。増減を重ねる・戻す・平均するときに、率を足さず倍率を掛けて、全体の変化と平均成長率を求められる。系列を基準時点を100とした指数に直して動きを比べ、基準の選び方で何が変わり何が変わらないかを説明できる。
 requires:
-  - {concept: TERM-growth, supplement: s-chain, why: 見本の段階では 6.2（s-change）がまだないので、節の頭で「前の値を基準にした変化の割合・倍率−1」と一言で言う（G2 で s-change の teaches にする）}
+  - {concept: TERM-mean, supplement: s-base, why: 「足して個数で割った値」と一言で言い、割合や増減率をそのまま平均すると何がずれるかを示す（6.1・6.5）（意味と性質は第8章。作る順と読む順を分ける。⑥ の 4）}
 sections:
+  - {id: s-base, number: "6.1", title: 何に対しての割合か, lead: 同じ80人でも、分母で意味が変わる, teaches: [TERM-ratio]}
+  - {id: s-change, number: "6.2", title: 増減率と倍率, lead: 前の値を1として、今の値を言う, teaches: [TERM-growth]}
+  - {id: s-point, number: "6.3", title: パーセントとポイント, lead: 割合の差か、前の割合に対する変化か, teaches: [TERM-point]}
   - {id: s-chain, number: "6.4", title: 増減を重ねる, lead: 率は足さず、倍率を掛ける}
+  - {id: s-growth, number: "6.5", title: 平均成長率と幾何平均, lead: 毎期同じ倍率なら、何%ずつか, teaches: [TERM-geomean]}
+  - {id: s-index, number: "6.6", title: 指数で動きを比べる, lead: 基準の時点を100にそろえる, teaches: [TERM-index]}
+  - {id: s-review, number: "6.7", title: まとめと理解の確認, lead: 基準・期間・倍率を書き出す}
+figures:
+  - id: FIG-CH06-shops-amount
+    caption: 先週から今週への増えた量。B店（40パック）がA店（10パック）より多い
+    spec:
+      type: bars
+      title: 増えた量（パック）
+      bars: [[A店 10→20, 10], [B店 400→440, 40]]
+      unit: パック
+  - id: FIG-CH06-shops-rate
+    caption: 同じ2店の増減率。A店（100%）がB店（10%）より大きい。量と率で、どちらが大きいかが入れ替わる
+    spec:
+      type: bars
+      title: 増減率（%）
+      bars: [[A店 10→20, 100], [B店 400→440, 10]]
+      unit: "%"
+  - id: FIG-CH06-growth
+    caption: 実際の80→100→90パックと、毎週7.5%ずつ増やした線（3週目に92.45）、毎週同じ倍率（約1.0607倍）で80から90に届く線
+    spec:
+      type: line
+      title: 増減率をそのまま平均すると、言い過ぎる
+      series:
+        - {label: 実際の販売数, values: ["{{val:straw3[0]}}", "{{val:straw3[1]}}", "{{val:straw3[2]}}"]}
+        - {label: 毎週7.5%ずつ増やした線, values: ["{{val:straw3[0]}}", "{{val:straw3[0] * 1.075}}", "{{val:round(straw3[0] * 1.075 ** 2, 2)}}"]}
+      labels: [1週目, 2週目, 3週目]
+      geom: true
+      note: 7.5%（25%と−10%の算術平均）で増やすと92.45パックになり、実際の90パックを超える。毎週約6.1%ずつなら、ちょうど90パックに届く。
+  - id: FIG-CH06-amount
+    caption: A店とB店の月の売上（万円）。金額のまま描くと、B店の伸びは読みにくい
+    spec:
+      type: line
+      title: 売上（万円）
+      series:
+        - {label: A店, values: [400, 500, 600, 500]}
+        - {label: B店, values: [100, 125, 150, 200]}
+      labels: [1月, 2月, 3月, 4月]
+      zero: true
+  - id: FIG-CH06-index
+    caption: 同じ売上を、1月＝100の指数にした。3月までは2店が重なり、4月にA店は125、B店は200になる
+    spec:
+      type: line
+      title: 指数（1月＝100）
+      series:
+        - {label: A店, values: [100, 125, 150, 125]}
+        - {label: B店, values: [100, 125, 150, 200]}
+      labels: [1月, 2月, 3月, 4月]
+      zero: true
+  - id: FIG-CH06-rebase
+    caption: 基準を2月に替えた指数。どの月も1月基準の0.8倍になり、線の形は変わらない。100の線に重なる月が2月になる
+    spec:
+      type: line
+      title: 指数（2月＝100）
+      series:
+        - {label: A店, values: [80, 100, 120, 100]}
+        - {label: B店, values: [80, 100, 120, 160]}
+      labels: [1月, 2月, 3月, 4月]
+      zero: true
 checks:
   - 'Fraction(100 - 80, 80) == Fraction(1, 4) and Fraction(90 - 100, 100) == Fraction(-1, 10) and Fraction(90 - 80, 80) == Fraction(1, 8) and Fraction(25 - 10, 100) - Fraction(1, 8) == Fraction(25, 1000)'   # 6.4 の 80→100→90（＋25%・−10%・全体＋12.5%、15% とのずれ 2.5 ポイント）
   - 'Fraction(5, 4) * Fraction(9, 10) == Fraction(9, 8) and 80 * Fraction(5, 4) == 100 and 100 * Fraction(9, 10) == 90 and Fraction(100, 10) == 10 and Fraction(80, 10) == 8'   # 6.4 の倍率 1.25×0.9＝1.125、10 パックと 8 パック
@@ -17,3 +80,15 @@ checks:
   - '1 / Fraction(5, 4) == Fraction(4, 5) and Fraction(4, 5) - 1 == Fraction(-1, 5) and 100 * Fraction(4, 5) == 80'   # 6.4 の「元に戻すには 20% 減」
   - 'Fraction(6, 5) * Fraction(6, 5) == Fraction(36, 25) and Fraction(36, 25) - 1 == Fraction(44, 100) and Fraction(1, 2) * 2 == 1 and Fraction(1, 2) * Fraction(3, 2) == Fraction(3, 4) and Fraction(1, 5) * Fraction(1, 5) == Fraction(4, 100)'   # 6.4 の問（20% 増を2回で 44% 増・40% とのずれ 0.04、半分のあと2倍で元に戻る・1.5倍では 0.75）
   - '25 - 20 == 5 and Fraction(5, 20) == Fraction(1, 4) and 100 * Fraction(1, 10) == 10 and 110 * Fraction(1, 10) == 11'   # 6.4 の注意（購入率 20%→25%）と、10% の量（100 の 10、110 の 11）
+  - 'Fraction(80, 400) == Fraction(1, 5) and Fraction(80, 100) == Fraction(4, 5) and Fraction(450, Fraction(3, 4)) == 600 and Fraction(450, 600) == Fraction(3, 4) and Fraction(1100, 1000) == Fraction(11, 10) and (Fraction(30, 50), Fraction(20, 50)) == (Fraction(3, 5), Fraction(2, 5))'   # 6.1 の 80人（20%・80%）、例題の売価600円、前年比110%、30:20
+  - 'Fraction(5 + 9, 10 + 90) == Fraction(14, 100) and (Fraction(5, 10) + Fraction(9, 90)) / 2 == Fraction(3, 10) and 1000 * Fraction(3, 10) == 300 and 2000 * Fraction(3, 10) == 600'   # 6.1 の注意（割合を合わせる）と問の300人・600人
+  - 'Fraction(100 - 80, 80) == Fraction(1, 4) and Fraction(80 - 100, 100) == Fraction(-1, 5) and Fraction(20, 10) == 2 and Fraction(440, 400) == Fraction(11, 10) and Fraction(440 - 400, 400) == Fraction(1, 10) and Fraction(400 - 500, 500) == Fraction(-1, 5) and Fraction(400, 500) == Fraction(4, 5)'   # 6.2 の表・例題・問(1)
+  - 'Fraction(6 - 4, 4) == Fraction(1, 2) and Fraction(42 - 40, 40) == Fraction(1, 20) and Fraction(6, 4) == Fraction(3, 2) and Fraction(25, 20) == Fraction(5, 4) and Fraction(20 * 105, 100) == 21 and Fraction(15 - 10, 10) == Fraction(1, 2) and Fraction(15, 10) == Fraction(3, 2) and 1000 * Fraction(4, 100) == 40 and 1000 * Fraction(6, 100) == 60 and Fraction(Fraction(3, 2) - 1, 1) == Fraction(1, 2)'   # 6.3 の 4%→6%・40%→42%・例題（21% を含む）・問・注意の40人→60人、金利 1%→1.5%
+  - 'Fraction(660 - 600, 1000) == Fraction(6, 100) and Fraction(380 - 400, 1000) == Fraction(-2, 100) and Fraction(1040 - 1000, 1000) == Fraction(4, 100) and Fraction(60, 600) == Fraction(1, 10) and Fraction(-20, 400) == Fraction(-1, 20)'   # 6.4 の寄与度（青果・精肉）
+  - '80 * Fraction(43, 40) == 86 and 80 * Fraction(43, 40) ** 2 == Fraction(9245, 100) and abs(1.125 ** 0.5 - 1.0607) < 0.00005 and round(80 * 1.0607 ** 2, 1) == 90.0 and Fraction(100, 80) * Fraction(90, 100) == Fraction(90, 80)'   # 6.5 の 7.5% で 86・92.45、√1.125≒1.0607、途中の値が消える
+  - 'abs(1.1 * 1.3 * 0.8 - 1.144) < 1e-12 and abs((1.1 * 1.3 * 0.8) ** (1 / 3) - 1.0459) < 0.00005 and round(100 * (1 + 0.2 / 3) ** 3, 2) == 121.36 and Fraction(1331, 1000) == Fraction(11, 10) ** 3'   # 6.5 の例題（4.59%・6.67%・121.36）と問（1,331人）
+  - 'Fraction(500, 400) * 100 == 125 and Fraction(600, 400) * 100 == 150 and Fraction(125, 100) * 100 == 125 and Fraction(150, 100) * 100 == 150 and Fraction(200, 100) * 100 == 200 and Fraction(500 - 400, 1) == 100 and 125 - 100 == 25'   # 6.6 の1月＝100 の指数と、2月の増えた量
+  - 'round(25 / 150, 3) == 0.167 and [Fraction(x, 500) * 100 for x in (400, 500, 600, 500)] == [80, 100, 120, 100] and [Fraction(x, 125) * 100 for x in (100, 125, 150, 200)] == [80, 100, 120, 160] and Fraction(500, 400) == Fraction(5, 4) and Fraction(200, 100) == 2'   # 6.6 の16.7%、2月基準の指数、4月÷1月
+  - 'Fraction(300, 200) * 100 == 150 and Fraction(300, 250) * 100 == 120 and Fraction(132 - 120, 120) == Fraction(1, 10)'   # 6.6 の問と注意
+  - 'Fraction(6, 5) * Fraction(4, 5) == Fraction(24, 25) and round(1 / 1.2, 3) == 0.833 and round(1 - 1 / 1.2, 3) == 0.167 and abs(0.8 ** 0.1 - 0.978) < 0.0005 and round(0.98 ** 10, 3) == 0.817 and Fraction(8 - 5, 5) == Fraction(3, 5) and 1000 * Fraction(5, 100) == 50 and 500 * Fraction(8, 100) == 40'   # 6.7 の問2〜問4
+  - '[Fraction(x, 50) * 100 for x in (50, 60, 90)] == [100, 120, 180] and [Fraction(x, 200) * 100 for x in (200, 220, 240)] == [100, 110, 120] and 90 - 50 == 240 - 200 == 40 and round(10 / 120, 3) == 0.083'   # 6.7 の問5・問6
