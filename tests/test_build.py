@@ -2587,8 +2587,8 @@ class TestTypography(unittest.TestCase):
 #   表にない関数や読めない形を黙って通す・Python が止まっても通す・塊の行（=> の結果）が code に混ざる。
 # 見つけ方：定義から手で出せる小さなデータ（1〜5）の値と、わざとずらした結果。
 # 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
-# 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_same の許す幅を 1 にすると
-#   test_mismatch_stops で落ちることを見た
+# 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_shown を桁の丸めに戻す・_q7 の
+#   範囲の確かめを外すと test_mismatch_stops で落ちることを見た
 class TestBookCode(unittest.TestCase):
     def setUp(self):
         import bookcode
@@ -2612,7 +2612,14 @@ class TestBookCode(unittest.TestCase):
         ok = {"t": "code", "lang": "excel", "code": "=MEDIAN({1,2,3,4})", "out": "2.5"}
         self.assertEqual(self.B.errors(ok, "x"), [])
         self.assertTrue(self.B.errors({**ok, "out": "2.6"}, "x"))
-        self.assertEqual(self.B.errors({**ok, "code": "=AVERAGE({1,2,4})", "out": "2.3"}, "x"), [])   # 結果の桁で丸めて照らす
+        # 道具が画面に出す文字で照らす。丸めるなら式の中で明示する（2026-12-09 の外部レビュー：AVERAGE({2,2,3}) を 2 として通していた）
+        self.assertTrue(self.B.errors({**ok, "code": "=AVERAGE({2,2,3})", "out": "2"}, "x"))
+        self.assertEqual(self.B.errors({**ok, "code": "=ROUND(AVERAGE({2,2,3}),1)", "out": "2.3"}, "x"), [])
+        self.assertEqual(self.B.errors({"t": "code", "lang": "r", "code": "x <- c(2, 2, 3)\nmean(x)", "out": "2.333333"}, "x"), [])
+        # 範囲の外の分位は Excel・R でエラーになるので止める（同じレビュー：PERCENTILE.INC({1,2,3},1.1) を 3 として通していた）
+        self.assertTrue(self.B.errors({**ok, "code": "=PERCENTILE.INC({1,2,3},1.1)", "out": "3"}, "x"))
+        self.assertTrue(self.B.errors({**ok, "code": "=QUARTILE.INC({1,2,3},5)", "out": "3"}, "x"))
+        self.assertTrue(self.B.errors({"t": "code", "lang": "r", "code": "x <- c(1, 2, 3)\nquantile(x, 1.1)", "out": "3"}, "x"))
         self.assertTrue(self.B.errors({**ok, "code": "=FOO({1,2})"}, "x"))
         self.assertTrue(self.B.errors({**ok, "code": "=MEDIAN(A1:A4)"}, "x"))
         self.assertTrue(self.B.errors({**ok, "out": "2.5\n3"}, "x"))

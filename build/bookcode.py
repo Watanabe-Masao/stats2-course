@@ -15,8 +15,9 @@
 - 結果の行は本文と同じ {{val:…}} で書く（本文の数と同じ計算から入れる）。build が式・コードを動かして結果と照らす：
   Python は実際に走らせる（python3 -I、時間の上限つき）。Excel と R はこの環境で動かせないので、関数ごとの実装（下の表。
   教材の datasets の計算とは別に、定義から書いた）で式を評価する。表にない関数は止める（確かめられない式を載せない）
-- 照らし方：Python は印字した文字と結果の文字が同じか（読者に見える文字のまま。小数の誤差が出るなら round で丸めて印字する）。
-  Excel と R は画面が丸めて見せるので、計算した値を結果の桁で丸めて一致するか。数でなければ文字のまま
+- 照らし方：道具が画面に出す文字と、結果の文字が同じか。Python は印字した文字、R は有効数字7桁、Excel は有効数字15桁
+  （_shown）。丸めて見せたいときは、式・コードの中で ROUND・round を書く（丸めを明示する。照らす側で勝手に丸めない）
+- 分位・四分位の番号が範囲の外なら止める（Excel・R でエラーになる式を載せない）
 """
 from __future__ import annotations
 
@@ -41,7 +42,10 @@ def split(lang: str, lines: list[str]) -> dict:
 
 # ---- 関数の表（Excel・R）。定義から書く（教材の datasets の計算と同じ誤りを共有しない） ----
 def _q7(xs: list[float], p: float) -> float:
-    """1＋p(n−1) 番目を補間（Excel の .INC、R の type 7、numpy の linear）"""
+    """1＋p(n−1) 番目を補間（Excel の .INC、R の type 7、numpy の linear）。p が 0〜1 の外は止める（Excel は #NUM!、R はエラー。
+    2026-12-09 の外部レビュー：PERCENTILE.INC({1,2,3},1.1) を最大値 3 として通していた）"""
+    if not 0 <= p <= 1:
+        raise ValueError(f"分位 {p} が 0〜1 の外（Excel は #NUM!）")
     s = sorted(xs)
     h = 1 + p * (len(s) - 1)
     lo = math.floor(h)
@@ -52,6 +56,8 @@ def _q7(xs: list[float], p: float) -> float:
 
 def _q6(xs: list[float], p: float) -> float:
     """p(n＋1) 番目を補間（Excel の .EXC、R の type 6）。範囲の外は止める"""
+    if not 0 < p < 1:
+        raise ValueError(f"分位 {p} が 0〜1 の外（両端を含まない。Excel は #NUM!）")
     s = sorted(xs)
     h = p * (len(s) + 1)
     if h < 1 or h > len(s):
@@ -81,6 +87,13 @@ def _mode1(xs):
     return ms[0]
 
 
+def _quart(k: float, lo: int, hi: int) -> float:
+    """QUARTILE の k（整数 lo〜hi だけを認める。Excel は小数を切り捨てるが、本文はその書き方をしない）"""
+    if k != int(k) or not lo <= k <= hi:
+        raise ValueError(f"四分位の番号 {k:g} は {lo}〜{hi} の整数（Excel は #NUM!）")
+    return k / 4
+
+
 def _median(xs):
     s, n = sorted(xs), len(xs)
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
@@ -90,8 +103,8 @@ EXCEL = {
     "AVERAGE": lambda xs: _mean(xs),
     "MEDIAN": lambda xs: _median(xs),
     "MODE.SNGL": lambda xs: _mode1(xs),
-    "QUARTILE.INC": lambda xs, k: _q7(xs, k / 4),
-    "QUARTILE.EXC": lambda xs, k: _q6(xs, k / 4),
+    "QUARTILE.INC": lambda xs, k: _q7(xs, _quart(k, 0, 4)),
+    "QUARTILE.EXC": lambda xs, k: _q6(xs, _quart(k, 1, 3)),
     "PERCENTILE.INC": lambda xs, p: _q7(xs, p),
     "PERCENTILE.EXC": lambda xs, p: _q6(xs, p),
     "VAR.S": lambda xs: _ss(xs) / (len(xs) - 1),
@@ -132,13 +145,18 @@ def run_excel(code: str) -> list[float]:
     for line in code.splitlines():
         if not line.strip():
             continue
-        m = re.fullmatch(rf"=([A-Z.]+)\(\{{({_NUMS})\}}((?:\s*,\s*[-+]?\d+(?:\.\d+)?)*)\)", line.strip())
+        s, digits = line.strip(), None
+        r = re.fullmatch(r"=ROUND\((.+),\s*(\d+)\)", s)   # 丸めは式の中で明示する（=ROUND(関数(…),桁)）
+        if r:
+            s, digits = "=" + r.group(1), int(r.group(2))
+        m = re.fullmatch(rf"=([A-Z.]+)\(\{{({_NUMS})\}}((?:\s*,\s*[-+]?\d+(?:\.\d+)?)*)\)", s)
         if not m:
-            raise ValueError(f"確かめられる形でない式：{line}（=関数({{数,…}}) か =関数({{数,…}},数)）")
+            raise ValueError(f"確かめられる形でない式：{line}（=関数({{数,…}})・=関数({{数,…}},数)・=ROUND(それ,桁)）")
         fn = EXCEL.get(m.group(1))
         if not fn:
             raise ValueError(f"確かめる表にない関数：{m.group(1)}（build/bookcode.py の EXCEL に定義から足す）")
-        out.append(fn(_nums(m.group(2)), *_args(m.group(3).lstrip(" ,"))))
+        v = fn(_nums(m.group(2)), *_args(m.group(3).lstrip(" ,")))
+        out.append(_excel_round(v, digits) if digits is not None else v)
     return out
 
 
@@ -153,15 +171,20 @@ def run_r(code: str) -> list[float]:
         if m:
             env[m.group(1)] = _nums(m.group(2))
             continue
+        digits = None
+        r = re.fullmatch(r"round\((.+),\s*(\d+)\)", s)   # 丸めはコードの中で明示する（round(関数(名前), 桁)）
+        if r:
+            s, digits = r.group(1), int(r.group(2))
         m = re.fullmatch(r"([A-Za-z][\w.]*)\(([A-Za-z_][\w.]*)((?:\s*,\s*[-+]?\d+(?:\.\d+)?)*)\)", s)
         if not m:
-            raise ValueError(f"確かめられる形でない行：{line}（名前 <- c(数,…) か 関数(名前[, 数])）")
+            raise ValueError(f"確かめられる形でない行：{line}（名前 <- c(数,…)・関数(名前[, 数])・round(それ, 桁)）")
         fn = R.get(m.group(1))
         if not fn:
             raise ValueError(f"確かめる表にない関数：{m.group(1)}（build/bookcode.py の R に定義から足す）")
         if m.group(2) not in env:
             raise ValueError(f"定義していない名前：{m.group(2)}")
-        out.append(fn(env[m.group(2)], *_args(m.group(3).lstrip(" ,"))))
+        v = fn(env[m.group(2)], *_args(m.group(3).lstrip(" ,")))
+        out.append(round(v, digits) if digits is not None else v)   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
     return out
 
 
@@ -179,15 +202,25 @@ def _exact(got: str, want: str) -> bool:
     return got.strip() == want.strip()
 
 
-def _same(got, want: str) -> bool:
-    """結果（want）の桁で丸めて一致するか。数でなければ文字のまま"""
-    try:
-        g = float(got)
-        w = float(want.replace(",", ""))
-    except (TypeError, ValueError):
-        return str(got).strip() == want.strip()
-    dec = len(want.split(".")[1]) if "." in want else 0
-    return abs(g - w) <= 0.5 * 10 ** -dec + 1e-9 * max(1, abs(w))
+def _excel_round(v: float, d: int) -> float:
+    """Excel の ROUND（0.5 は 0 から遠い方へ）"""
+    q = 10 ** d
+    return math.copysign(math.floor(abs(v) * q + 0.5 + 1e-9) / q, v)
+
+
+def _shown(v, lang: str) -> str:
+    """その道具が画面に出す文字：R は有効数字7桁（print の初めの設定）、Excel は有効数字15桁（式の値。セルの幅で
+    短く見えることはある）。2026-12-09 の外部レビュー：前は「結果の桁で丸めて」照らしたので、AVERAGE({2,2,3})＝2.333… を
+    結果 2 として通した。丸めて見せたいなら、式・コードの中で ROUND・round を書く（丸めを明示する）"""
+    if isinstance(v, str):
+        return v.strip()
+    s = f"{v:.{7 if lang == 'r' else 15}g}"
+    return s
+
+
+def _same(got, want: str, lang: str) -> bool:
+    """道具が画面に出す文字と、結果の文字が同じか"""
+    return _shown(got, lang) == want.strip()
 
 
 def errors(item: dict, where: str) -> list[str]:
@@ -203,8 +236,9 @@ def errors(item: dict, where: str) -> list[str]:
         return [f"{where}：{item['lang']} の式・コードを確かめられない：{e}"]
     if len(got) != len(want):
         return [f"{where}：{item['lang']} の結果の行の数が違う（動かすと {len(got)}・書いたのは {len(want)}）"]
-    return [f"{where}：{item['lang']} の {i + 1} 行目の結果が違う（動かすと {g}・書いたのは {w}）"
-            for i, (g, w) in enumerate(zip(got, want)) if not (_exact(g, w) if item["lang"] == "python" else _same(g, w))]
+    lang = item["lang"]
+    return [f"{where}：{lang} の {i + 1} 行目の結果が違う（画面に出るのは {g if lang == 'python' else _shown(g, lang)}・書いたのは {w}）"
+            for i, (g, w) in enumerate(zip(got, want)) if not (_exact(g, w) if lang == "python" else _same(g, w, lang))]
 
 
 def strip_out(data: dict) -> None:
