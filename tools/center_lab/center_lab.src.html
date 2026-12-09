@@ -52,6 +52,16 @@
  <div class="card res key" id="ssum"></div>
 </div>
 
+<div id="m-means" class="mode">
+ <p class="mut" style="margin:0">2つの正の値 a・b で、算術平均・幾何平均・調和平均を半円の長さで見る。直径を a と b に分けると、半径が算術平均、分け目から立てた垂線が幾何平均、その先から半径へ下ろした長さが調和平均になる。</p>
+ <input type="range" id="na" min="0.5" max="10" step="0.5" value="2" data-name="a">
+ <input type="range" id="nb" min="0.5" max="10" step="0.5" value="8" data-name="b">
+ <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
+ <div class="res key" id="nplot"></div>
+ <div class="card res key" id="nsum"></div>
+ <div id="nform"></div>
+</div>
+
 <script>
 /*@LABCFG@*/
 /*@LABKIT_JS@*/
@@ -162,7 +172,32 @@ LK.register("shape",{name:"分布の形",
  render:sRender,
  value(key){const S=sVals();if(key==="gap"){const v=S.mean-S.median;return {v,text:f(+v.toFixed(2))};}const t=order(S);return {v:S.mean-S.median,text:t};}});
 
+// ---- 3つの平均を半円で（issue 761。図の型 means_semicircle の作図を、値を動かして見る）
+function nVals(){const a=+$("na").value,b=+$("nb").value;return {a,b,am:(a+b)/2,gm:Math.sqrt(a*b),hm:2*a*b/(a+b)};}
+function nOrder(N){const e=(x,y)=>Math.abs(x-y)<1e-9;return e(N.am,N.hm)?"3つが等しい":"調和平均＜幾何平均＜算術平均";}
+function nRender(){const N=nVals(),sc=(W-40)/(N.a+N.b),r=N.am,cx0=W/2,base=r*sc+14,H=base+26;   // 直径をいつも図の幅にする（長さの比べは比で見る。目盛りを固定すると小さな値で図が空く）
+ const P=(x,y)=>[cx0+x*sc,base-y*sc],[ox,oy]=P(0,0),cx=N.a-r,[Cx,Cy]=P(cx,0),[Dx,Dy]=P(cx,N.gm),k=cx*cx/r,[Ex,Ey]=P(cx*k/r,N.gm*k/r);
+ const [Ax]=P(-r,0),[Bx]=P(r,0);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="直径を a と b に分けた半円と、3つの平均の長さ">`;
+ s+=`<path d="M ${Ax} ${oy} A ${r*sc} ${r*sc} 0 0 1 ${Bx} ${oy}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
+ s+=`<line x1="${Ax}" y1="${oy}" x2="${Bx}" y2="${oy}" stroke="var(--fg)" stroke-opacity=".5" stroke-width="1.5"/>`;
+ s+=`<line x1="${ox}" y1="${oy}" x2="${Dx}" y2="${Dy}" stroke="var(--acc)" stroke-width="3"/>`;   // 半径＝算術平均
+ s+=`<line x1="${Cx}" y1="${Cy}" x2="${Dx}" y2="${Dy}" stroke="var(--acc2)" stroke-width="3"/>`;   // 垂線＝幾何平均
+ s+=`<line x1="${Cx}" y1="${Cy}" x2="${Ex}" y2="${Ey}" stroke="var(--fg)" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"/>`;
+ s+=`<line x1="${Ex}" y1="${Ey}" x2="${Dx}" y2="${Dy}" stroke="var(--data-2)" stroke-width="4"/>`;   // 先から半径へ下ろした長さ＝調和平均
+ [[Ax,"A"],[Cx,"C"],[Bx,"B"]].forEach(([x,t])=>{s+=`<circle cx="${x}" cy="${oy}" r="3" fill="var(--fg)"/>`;});
+ s+=`<text x="${(Ax+Cx)/2}" y="${oy+16}" font-size="12" text-anchor="middle" fill="var(--mut)">a＝${f(N.a)}</text><text x="${(Cx+Bx)/2}" y="${oy+16}" font-size="12" text-anchor="middle" fill="var(--mut)">b＝${f(N.b)}</text>`;
+ $("nplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>算術平均（半径）</span><span><i class="sw" style="background:var(--acc2)"></i>幾何平均（垂線）</span><span><i class="sw" style="background:var(--data-2)"></i>調和平均</span></div>`;
+ const g=v=>f(+v.toFixed(3));
+ $("nsum").innerHTML=`<div>算術平均 <b>${g(N.am)}</b>　幾何平均 <b>${g(N.gm)}</b>　調和平均 <b>${g(N.hm)}</b></div><div class="mut">並び：${nOrder(N)}。算術平均−調和平均＝${g(N.am-N.hm)}</div>`;
+ $("nform").innerHTML=LK.formula([`算術平均＝(a＋b)÷2＝(${f(N.a)}＋${f(N.b)})÷2＝${g(N.am)}（半径）`,`幾何平均＝√(ab)＝√${g(N.a*N.b)}＝${g(N.gm)}（垂線。直角三角形の相似で 高さ²＝a×b）`,`調和平均＝2ab÷(a＋b)＝${g(N.hm)}＝幾何平均²÷算術平均（垂線の先から半径へ下ろした長さ）`]);}
+LK.register("means",{name:"3つの平均",
+ init(){["na","nb"].forEach(id=>LK.stepper($(id),nRender));nRender();},
+ apply(s){if(s.a!==undefined)LK.setRange("na",s.a);if(s.b!==undefined)LK.setRange("nb",s.b);nRender();},
+ render:nRender,
+ value(key){const N=nVals();if(key==="order"){const t=nOrder(N);return {v:N.am-N.hm,text:t};}const v=N[key];return {v,text:f(+v.toFixed(3))};}});
+
 LK.start("mm");
-window.__LAB__={LK,mean,median,modes,quart,trim,DATA,wVals,fVals,sVals,order};
+window.__LAB__={LK,mean,median,modes,quart,trim,DATA,wVals,fVals,sVals,order,nVals,nOrder};
 </script>
 </body></html>

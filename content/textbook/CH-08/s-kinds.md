@@ -54,6 +54,10 @@ print(geometric_mean(x))
 
 {{fig:FIG-CH08-means-circle}}
 
+aとbを自分で動かすと、3つの長さの差がどう開き、どこで重なるかを確かめられる。
+
+{{lab:LAB-center@ch08-means}}
+
 ::: deep 2つの値で確かめる
 正の値a, bについて、(√a−√b)² ≧ 0を開くとa−2√(ab)＋b ≧ 0、つまり (a＋b)/2 ≧ √(ab)（算術平均 ≧ 幾何平均）。等号は √a＝√b、つまりa＝bのときだけ。調和平均は2ab/(a＋b) と書け、√(ab) ≧ 2ab/(a＋b) は上の式の両辺に2√(ab)/(a＋b) を掛けると出る。
 :::
