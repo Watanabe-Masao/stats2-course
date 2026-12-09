@@ -566,6 +566,174 @@
   }
  },
  {
+  "concept": "TERM-growth",
+  "index": 0,
+  "id": "F-growth-def",
+  "label": "増減率の定義",
+  "tex": "r=\\dfrac{A-B}{B}=\\dfrac{A}{B}-1",
+  "symbols": [
+   {
+    "symbol": "r",
+    "meaning": "増減率",
+    "key": "r",
+    "kind": "value",
+    "concept": "TERM-growth",
+    "domain": {
+     "min": -1
+    }
+   },
+   {
+    "symbol": "A",
+    "meaning": "今の値",
+    "key": "A",
+    "kind": "value",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "B",
+    "meaning": "前の値（基準。正のときだけ）",
+    "key": "B",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "r"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sub",
+       "args": [
+        {
+         "sym": "A"
+        },
+        {
+         "sym": "B"
+        }
+       ]
+      },
+      {
+       "sym": "B"
+      }
+     ]
+    },
+    {
+     "op": "sub",
+     "args": [
+      {
+       "op": "div",
+       "args": [
+        {
+         "sym": "A"
+        },
+        {
+         "sym": "B"
+        }
+       ]
+      },
+      {
+       "num": 1
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "不変",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-index",
+  "index": 0,
+  "id": "F-index-def",
+  "label": "指数の定義",
+  "tex": "I=\\dfrac{A}{B}\\times 100",
+  "symbols": [
+   {
+    "symbol": "I",
+    "meaning": "指数",
+    "key": "I",
+    "kind": "value",
+    "concept": "TERM-index",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "A",
+    "meaning": "その時点の値",
+    "key": "A",
+    "kind": "value",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "B",
+    "meaning": "基準時点の値（正のときだけ）",
+    "key": "B",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "I"
+    },
+    {
+     "op": "mul",
+     "args": [
+      {
+       "op": "div",
+       "args": [
+        {
+         "sym": "A"
+        },
+        {
+         "sym": "B"
+        }
+       ]
+      },
+      {
+       "num": 100
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "非負",
+    "不変",
+    "条件しだい"
+   ]
+  }
+ },
+ {
   "concept": "TERM-var",
   "index": 0,
   "id": "F-var-def",

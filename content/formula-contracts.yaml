@@ -270,6 +270,16 @@ contracts:
   properties: [非負, 不変, 条件しだい]
   note: 不変は A と B を同じ正の数で掛けるとき（人数を百人単位にしても割合は同じ）
   review: [B がもとにする量で B＞0 のときだけ（B＜0 は定義の外）, A≧0（この本の割合）, A が B の一部なら 0≦p≦1、前年比のように A＞B もある]
+- formula: F-growth-def
+  kinds: [定義]
+  properties: [不変, 条件しだい]
+  note: 不変は A と B を同じ正の数で掛けるとき（パック数を箱の数にしても率は同じ）
+  review: [基準が前の値 B で B＞0 のときだけ, A≧0 なので r≧−1, 2つの式 (A−B)/B と A/B−1 が同じ値]
+- formula: F-index-def
+  kinds: [定義]
+  properties: [非負, 不変, 条件しだい]
+  note: 不変は A と B を同じ正の数で掛けるとき（円を万円にしても指数は同じ）
+  review: [基準時点の値 B で割ること（B＞0）, 基準時点では I＝100]
 - formula: F-mean-def
   kinds: [定義]
   properties: [線形, 単位の整合]

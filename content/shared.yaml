@@ -43,7 +43,7 @@ concept_groups:
   - {id: GRP-math-count, category: 数学の道具, name: 並べ方・選び方を数える, summary: 区別できるものを並べる数・選ぶ数と、それを作る掛け算}
   - {id: GRP-data-whole, category: データと変数, name: 全体と一部, summary: 調べたい全体と取り出した一部、それぞれの性質を表す値}
   - {id: GRP-data-var, category: データと変数, name: 変数の種類, summary: 値がもつ情報の段階で、変数を分類と数量に分ける}
-  - {id: GRP-data-ratio, category: データと変数, name: 割合の言い方, summary: 全体に対する部分の大きさと、2つの割合の差の言い方}
+  - {id: GRP-data-ratio, category: データと変数, name: 割合の言い方, summary: 全体に対する部分の大きさ、2つの割合の差、前の値や基準の時点に対する変化の言い方}
   # 図表は「何を伝えたいか（目的）」で分ける：比較・割合・推移・分布・関係（渡辺さん 2026-12-04。#696。目的は概念にせず、まとまりにする：① の 2 の学習上のまとまり）
   - {id: GRP-chart-compare, category: 図表, name: 比較：量の大小を並べる, summary: 分類ごとの量を並べて、どれが大きいかを比べる}
   - {id: GRP-chart-share, category: 図表, name: 割合：全体の中の内訳を見る, summary: 全体を 100% として、どの分類がどれだけを占めるかを見る}

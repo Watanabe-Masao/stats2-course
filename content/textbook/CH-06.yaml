@@ -1,0 +1,19 @@
+id: CH-06
+title: 比・割合・率・指数
+version: 1
+# 制作票は issue 780（章制作システム v1.0。G0 の判断は渡辺さん 2026-12-10：幾何平均（平均成長率）はこの章で教え、第8章 8.7 は by CH-06 で使う・
+# 移動平均・自己相関・トレンドは入れない（時系列の章へ）・寄与度と物価指数は「範囲外（参考）」で考え方だけ・TERM-growth と TERM-index を足す・題はこのまま）。
+# G1 の見本は s-chain（6.4）だけ。骨格（6.1〜6.7）は issue 780 の D。G2 で全節。TERM-geomean の teaches を第8章 8.7 から s-growth へ移すのは G2（8.7 を by CH-06 に直すのと同じ変更で）
+goal: 「〇% 増えた」「〇倍」を見て、何を基準（分母）に・何期間で言っているかを書き出し、別の基準に言い換えられる。増減を重ねる・戻す・平均するときに、率を足さず倍率を掛けて、全体の変化と平均成長率を求められる。系列を基準時点を100とした指数に直して動きを比べ、基準の選び方で何が変わり何が変わらないかを説明できる。
+requires:
+  - {concept: TERM-growth, supplement: s-chain, why: 見本の段階では 6.2（s-change）がまだないので、節の頭で「前の値を基準にした変化の割合・倍率−1」と一言で言う（G2 で s-change の teaches にする）}
+sections:
+  - {id: s-chain, number: "6.4", title: 増減を重ねる, lead: 率は足さず、倍率を掛ける}
+checks:
+  - 'Fraction(100 - 80, 80) == Fraction(1, 4) and Fraction(90 - 100, 100) == Fraction(-1, 10) and Fraction(90 - 80, 80) == Fraction(1, 8) and Fraction(25 - 10, 100) - Fraction(1, 8) == Fraction(25, 1000)'   # 6.4 の 80→100→90（＋25%・−10%・全体＋12.5%、15% とのずれ 2.5 ポイント）
+  - 'Fraction(5, 4) * Fraction(9, 10) == Fraction(9, 8) and 80 * Fraction(5, 4) == 100 and 100 * Fraction(9, 10) == 90 and Fraction(100, 10) == 10 and Fraction(80, 10) == 8'   # 6.4 の倍率 1.25×0.9＝1.125、10 パックと 8 パック
+  - 'Fraction(1, 4) * Fraction(-1, 10) == Fraction(-1, 40) and Fraction(1, 4) + Fraction(-1, 10) + Fraction(1, 4) * Fraction(-1, 10) == Fraction(1, 8)'   # 6.4 の「足すと積の分ずれる」（0.25＋(−0.1)＋(−0.025)＝0.125）
+  - 'Fraction(11, 10) * Fraction(9, 10) == Fraction(99, 100) and 100 * Fraction(11, 10) == 110 and 110 * Fraction(9, 10) == 99 and Fraction(9, 10) * Fraction(11, 10) == Fraction(99, 100)'   # 6.4 の＋10%→−10%（と順を入れ替えても 0.99）
+  - '1 / Fraction(5, 4) == Fraction(4, 5) and Fraction(4, 5) - 1 == Fraction(-1, 5) and 100 * Fraction(4, 5) == 80'   # 6.4 の「元に戻すには 20% 減」
+  - 'Fraction(6, 5) * Fraction(6, 5) == Fraction(36, 25) and Fraction(36, 25) - 1 == Fraction(44, 100) and Fraction(1, 2) * 2 == 1 and Fraction(1, 2) * Fraction(3, 2) == Fraction(3, 4) and Fraction(1, 5) * Fraction(1, 5) == Fraction(4, 100)'   # 6.4 の問（20% 増を2回で 44% 増・40% とのずれ 0.04、半分のあと2倍で元に戻る・1.5倍では 0.75）
+  - '25 - 20 == 5 and Fraction(5, 20) == Fraction(1, 4) and 100 * Fraction(1, 10) == 10 and 110 * Fraction(1, 10) == 11'   # 6.4 の注意（購入率 20%→25%）と、10% の量（100 の 10、110 の 11）

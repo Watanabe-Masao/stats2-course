@@ -1060,6 +1060,25 @@ relations:
       - U07
     figures: [FIG-U05-exA]
     version: 2
+  - id: REL-ratio-growth
+    from: TERM-ratio
+    to: TERM-growth
+    type: 定める
+    description: 増減率は、前の値をもとにする量とした今の値の割合（倍率）から1を引いた値。割合が定義に直接出る。
+    basis:
+      units:
+      - U01
+      - U05T
+    version: 1
+  - id: REL-ratio-index
+    from: TERM-ratio
+    to: TERM-index
+    type: 定める
+    description: 指数は、基準時点の値をもとにする量とした各時点の値の割合を、100倍した値。割合が定義に直接出る。
+    basis:
+      units:
+      - U05T
+    version: 1
   - id: REL-ratio-pie
     from: TERM-ratio
     to: TERM-pie
