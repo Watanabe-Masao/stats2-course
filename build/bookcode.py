@@ -97,13 +97,35 @@ def _quart(k: float, lo: int, hi: int) -> float:
     return k / 4
 
 
+def _geomean(xs):
+    """幾何平均（正の値だけ。Excel は 0 以下があれば #NUM!）"""
+    if any(x <= 0 for x in xs):
+        raise ValueError("幾何平均に 0 以下の値（Excel は #NUM!）")
+    return math.prod(xs) ** (1 / len(xs))
+
+
 def _median(xs):
     s, n = sorted(xs), len(xs)
     return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
 
 
+class _Tab(dict):
+    """R の table（値 → 回数。値の小さい順）。最頻値を書くためだけに読む（issue 760。R には最頻値の関数がない）"""
+
+
+def _table(xs) -> "_Tab":
+    v = _vec(xs)
+    return _Tab((k, float(v.count(k))) for k in sorted(set(v)))
+
+
+def _rname(k: float) -> str:
+    return f"{k:.15g}"
+
+
 def _vec(v) -> list[float]:
-    """関数に渡すのは値の並び（1つの数も並びとして受ける）"""
+    """関数に渡すのは値の並び（1つの数も並びとして受ける。table は回数の並び）"""
+    if isinstance(v, _Tab):
+        return list(v.values())
     return list(v) if isinstance(v, list) else [v]
 
 
@@ -123,6 +145,7 @@ EXCEL = {
     "MIN": lambda xs: min(_vec(xs)),
     "SUM": lambda xs: sum(_vec(xs)),
     "COUNT": lambda xs: len(_vec(xs)),
+    "GEOMEAN": lambda xs: _geomean(_vec(xs)),
     "SQRT": lambda x: _sqrt(x),
     "ABS": lambda x: abs(x),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
@@ -138,14 +161,22 @@ R = {
     "min": lambda xs: min(_vec(xs)),
     "sum": lambda xs: sum(_vec(xs)),
     "length": lambda xs: len(_vec(xs)),
+    "prod": lambda xs: math.prod(_vec(xs)),
     "IQR": lambda xs: _q7(_vec(xs), 0.75) - _q7(_vec(xs), 0.25),
     "range": lambda xs: [min(_vec(xs)), max(_vec(xs))],
     "diff": lambda xs: [b - a for a, b in zip(_vec(xs), _vec(xs)[1:])],
     "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
     "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
     "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
+    "table": _table,
+    "which": lambda tb: _Tab((k, 1.0) for k, b in tb.items() if b) if isinstance(tb, _Tab) else _no("which は table の比べた結果だけ"),
+    "names": lambda tb: [_rname(k) for k in tb] if isinstance(tb, _Tab) else _no("names は table だけ"),
 }
 _R_RESERVED = {"if", "else", "repeat", "while", "function", "for", "next", "break", "TRUE", "FALSE", "NULL", "Inf", "NaN", "NA", "in"}
+
+
+def _no(msg: str):
+    raise ValueError(f"確かめられない書き方：{msg}")
 
 
 def _sqrt(x):
@@ -178,6 +209,11 @@ def _eval(node, fns: dict, env: dict, what: str):
         return _arith(ast.Mult(), v, -1.0) if isinstance(node.op, ast.USub) else v
     if isinstance(node, ast.BinOp) and isinstance(node.op, (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.Pow)):
         return _arith(node.op, _eval(node.left, fns, env, what), _eval(node.right, fns, env, what))
+    if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], ast.Eq):
+        a, b = _eval(node.left, fns, env, what), _eval(node.comparators[0], fns, env, what)
+        if isinstance(a, _Tab) and not isinstance(b, (list, _Tab)):   # table(x) == max(table(x))：回数がいちばん多い値
+            return _Tab((k, c == b) for k, c in a.items())
+        raise ValueError("確かめられない書き方：== は table と1つの数の比べだけ")
     if isinstance(node, ast.List):
         return [float(_eval(e, fns, env, what)) for e in node.elts]
     if isinstance(node, ast.Name):
@@ -194,6 +230,8 @@ def _eval(node, fns: dict, env: dict, what: str):
 
 
 def _scalar(v, line: str) -> float:
+    if isinstance(v, _Tab):
+        raise ValueError(f"1つの値を返さない行：{line}（table は値と回数の表が出る）")
     if isinstance(v, list):
         if len(v) != 1:
             raise ValueError(f"1つの値を返さない行：{line}（画面に複数の値が出る。差や平均などで1つにする）")
@@ -272,7 +310,7 @@ def _shown(v, lang: str) -> str:
     短く見えることはある）。2026-12-09 の外部レビュー：前は「結果の桁で丸めて」照らしたので、AVERAGE({2,2,3})＝2.333… を
     結果 2 として通した。丸めて見せたいなら、式・コードの中で ROUND・round を書く（丸めを明示する）"""
     if isinstance(v, str):
-        return v.strip()
+        return f'"{v}"' if lang == "r" else v.strip()   # R は文字を " で囲んで出す（names(…) の結果）
     s = f"{v:.{7 if lang == 'r' else 15}g}"
     return s
 
