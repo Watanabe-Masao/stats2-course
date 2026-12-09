@@ -2633,6 +2633,17 @@ class TestBookCode(unittest.TestCase):
                 self.assertEqual(item["out"].split("\n"), outs[lang], (name, lang))
                 self.assertEqual(self.B.errors(item, lang), [], (name, lang))
 
+    def test_real_r(self):
+        # 実際の R（webR）で動かす経路（2026-12-09）：表の評価と同じ値を R が出すか、止まる式を止めるか。
+        # 想定する故障：webR の呼び出しが壊れて何も照らさない・名前つきの値（quantile の 75%）や文字の表示を取り違える
+        import shutil
+        if not (ROOT / "node_modules" / "webr").exists() or not shutil.which("node"):
+            self.skipTest("webR が入っていない（npm ci）")
+        got = self.B.run_r_real(["x <- c(1, 2, 2, 5)\nquantile(x, 0.75)\nvar(x)\nnames(which(table(x) == max(table(x))))",
+                                 "x <- c(1)\nfoo(x)"])
+        self.assertEqual(got[0], ["2.75", "3", '"2"'])
+        self.assertIn("error", got[1])
+
     def test_spread_table(self):
         # 散らばりの表と式の読み方（レビューの受入例 x＝[1, 2, 2, 5]：偏差平方和 9、n で 2.25、n−1 で 3、範囲 4）。
         # 想定する故障：分母の取り違え（R の var は n−1）・範囲を端の2値のまま出す・同じ値だけのとき 0 にならない

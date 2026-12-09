@@ -406,18 +406,47 @@ def strip_out(data: dict) -> None:
             walk(s.get("blocks") or [])
 
 
+def run_r_real(codes: list[str]) -> list:
+    """実際の R（webR。build/webr_run.mjs）で動かし、代入でない式ごとに R が画面に出す値を返す（コードごとに並び、
+    止まったら {"error": …}）。webR が入っていなければ止める（npm ci で入る。package.json の webr）"""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    if not (root / "node_modules" / "webr").exists():
+        raise RuntimeError("実際の R（webR）が入っていない。npm ci で入れる")
+    r = subprocess.run(["node", str(root / "build" / "webr_run.mjs")], input=json.dumps(codes), capture_output=True,
+                       text=True, timeout=300, cwd=root)
+    if r.returncode:
+        raise RuntimeError(f"webR が止まった：{(r.stderr.strip().splitlines() or ['?'])[-1]}")
+    return json.loads(r.stdout)
+
+
 def walk_errors(data: dict) -> list[str]:
-    """書き出した教科書の全部のコードの塊"""
-    err = []
+    """書き出した教科書の全部のコードの塊。R は関数の表で評価したうえで、実際の R（webR）でも動かして照らす
+    （2026-12-09、渡辺さんが webr.sh を示した。外部レビューは webR に貼って8節が一致することを確かめていた）"""
+    err, rs = [], []
 
     def walk(blocks, where):
         for b in blocks:
             if b.get("t") == "code":
                 err.extend(errors(b, where))
+                if b.get("lang") == "r":
+                    rs.append((b, where))
             elif b.get("t") == "box":
                 walk(b.get("blocks") or [], f"{where}（{b.get('title', '')}）")
 
     for ch in data.get("chapters") or []:
         for s in ch.get("sections") or []:
             walk(s.get("blocks") or [], f"教科書 {ch['id']} {s.get('no', '')} {s['id']}")
+    if rs:
+        try:
+            real = run_r_real([b["code"] for b, _ in rs])
+        except Exception as e:   # noqa: BLE001
+            return err + [f"実際の R で確かめられない：{e}"]
+        for (b, where), got in zip(rs, real):
+            want = b.get("out", "").split("\n") if b.get("out") else []
+            if isinstance(got, dict):
+                err.append(f"{where}：実際の R で止まった：{got.get('error')}")
+            elif got != want:
+                err.append(f"{where}：実際の R の画面の値が違う（R は {got}・書いたのは {want}）")
     return err
