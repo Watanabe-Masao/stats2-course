@@ -2552,6 +2552,12 @@ class TestTypography(unittest.TestCase):
         self.assertIn("L = 2 個", out)                    # 別行の式は触らない
         self.assertIn("x₁ から{{val:a[0]}}万円", out)      # x₁ のあとの空白は残す
 
+    def test_code_fence_untouched(self):
+        # コードの塊（```。issue 760）の中は、和字と欧字の間の空白も検査・直しの外（コピーして動く形のまま）
+        src = "```python\nprint(1)  # 平均 x\n```"
+        self.assertEqual(self.T.fix_text(src), src)
+        self.assertEqual(self.T.lint(src, "x"), ([], []))
+
     def test_fix_agrees_with_lint(self):
         # 2026-12-09（#768 の再構築で実測）：直しが「」の中の札の空白を消し、和字どうしの空白を残していた。直しは検査と同じ判定を使う
         self.assertEqual(self.T.fix_line("帯グラフに「B店 徒歩 50%」とあった。"), "帯グラフに「B店 徒歩 50%」とあった。")
@@ -2574,3 +2580,38 @@ class TestTypography(unittest.TestCase):
         self.assertEqual(len(warn), 1)
         _, warn = self.T.lint("**要点の1文である。** 続き\n値を**階級**という。\n::: def 平均\n**算術平均**という。\n:::", "t")
         self.assertEqual(warn, [])
+
+
+# 確かめる対象：教科書のコピーして動く式・コード（build/bookcode.py。issue 760）を動かして、結果の行と照らすこと。
+# 想定する故障：Excel・R の関数の表の実装が違う（.INC と .EXC、不偏と標本の分散を取り違える）・結果がずれても通す・
+#   表にない関数や読めない形を黙って通す・Python が止まっても通す・塊の行（=> の結果）が code に混ざる。
+# 見つけ方：定義から手で出せる小さなデータ（1〜5）の値と、わざとずらした結果。
+# 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
+# 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_same の許す幅を 1 にすると
+#   test_mismatch_stops で落ちることを見た
+class TestBookCode(unittest.TestCase):
+    def setUp(self):
+        import bookcode
+        self.B = bookcode
+
+    def test_split(self):
+        item = self.B.split("r", ["x <- c(1, 2)", "mean(x)", "=> 1.5"])
+        self.assertEqual(item, {"t": "code", "lang": "r", "code": "x <- c(1, 2)\nmean(x)", "out": "1.5"})
+
+    def test_excel_r_table(self):
+        got = self.B.run_excel("=QUARTILE.INC({1,2,3,4,5},1)\n=QUARTILE.EXC({1,2,3,4,5},1)\n=VAR.S({1,2,3,4,5})\n=VAR.P({1,2,3,4,5})")
+        self.assertEqual(got, [2, 1.5, 2.5, 2])   # 位置 1＋0.25×4＝2 番目、0.25×6＝1.5 番目、10/4、10/5
+        got = self.B.run_r("x <- c(1, 2, 3, 4, 5)\nquantile(x, 0.25)\nsd(x)")
+        self.assertEqual(got[0], 2)
+        self.assertAlmostEqual(got[1], 2.5 ** 0.5)
+
+    def test_mismatch_stops(self):
+        ok = {"t": "code", "lang": "excel", "code": "=MEDIAN({1,2,3,4})", "out": "2.5"}
+        self.assertEqual(self.B.errors(ok, "x"), [])
+        self.assertTrue(self.B.errors({**ok, "out": "2.6"}, "x"))
+        self.assertEqual(self.B.errors({**ok, "code": "=AVERAGE({1,2,4})", "out": "2.3"}, "x"), [])   # 結果の桁で丸めて照らす
+        self.assertTrue(self.B.errors({**ok, "code": "=FOO({1,2})"}, "x"))
+        self.assertTrue(self.B.errors({**ok, "code": "=MEDIAN(A1:A4)"}, "x"))
+        self.assertTrue(self.B.errors({**ok, "out": "2.5\n3"}, "x"))
+        self.assertTrue(self.B.errors({"t": "code", "lang": "python", "code": "print(1/0)", "out": "0"}, "x"))
+        self.assertEqual(self.B.errors({"t": "code", "lang": "python", "code": "print(sum([1, 2]) / 2)", "out": "1.5"}, "x"), [])

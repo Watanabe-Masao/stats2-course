@@ -12,7 +12,7 @@
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
-本文は節ごとの部品（md・note・box・fig・lab・problem）の並び。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。
+本文は節ごとの部品（md・note・box・fig・lab・problem・code）の並び。code は ```excel・```r・```python の塊（build/bookcode.py が動かして結果と照らす）。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。
 節の印を固定する：python3 build/book.py --lock-ids
 """
 from __future__ import annotations
@@ -300,7 +300,24 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
             out.append({"t": "md", "md": md})
         buf.clear()
 
+    fence: list | None = None   # コードの塊（```lang … ```。issue 760。build/bookcode.py）：[種類, 行]
     for b in blocks:
+        if fence is not None:
+            if b.kind == "line" and b.text.strip() == "```":
+                from bookcode import split
+                out.append(split(fence[0], fence[1]))
+                fence = None
+            else:
+                fence[1].append(b.text)
+            continue
+        if b.kind == "line" and b.text.startswith("```"):
+            from bookcode import LANGS
+            lang = b.text[3:].strip()
+            if lang not in LANGS:
+                raise ValueError(f"コードの塊の種類 {lang!r} は {'・'.join(LANGS)} のどれか")
+            flush()
+            fence = [lang, []]
+            continue
         if b.kind == "container":
             flush()
             out.append({"t": "box", "kind": b.name, "title": _plain_inline(c, b.title),
@@ -336,6 +353,8 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 out.append(item)
             else:
                 buf.append(_plain_inline(c, b.text))
+    if fence is not None:
+        raise ValueError(f"コードの塊（```{fence[0]}）が閉じていない")
     flush()
     return out
 
