@@ -15,7 +15,8 @@
 - 結果の行は本文と同じ {{val:…}} で書く（本文の数と同じ計算から入れる）。build が式・コードを動かして結果と照らす：
   Python は実際に走らせる（python3 -I、時間の上限つき）。Excel と R はこの環境で動かせないので、関数ごとの実装（下の表。
   教材の datasets の計算とは別に、定義から書いた）で式を評価する。表にない関数は止める（確かめられない式を載せない）
-- 照らし方：結果が数なら、走らせた値を結果の桁で丸めて一致するか（丸めた値を見せる決まり）。数でなければ文字のまま
+- 照らし方：Python は印字した文字と結果の文字が同じか（読者に見える文字のまま。小数の誤差が出るなら round で丸めて印字する）。
+  Excel と R は画面が丸めて見せるので、計算した値を結果の桁で丸めて一致するか。数でなければ文字のまま
 """
 from __future__ import annotations
 
@@ -172,6 +173,12 @@ def run_python(code: str) -> list[str]:
     return r.stdout.strip("\n").splitlines()
 
 
+def _exact(got: str, want: str) -> bool:
+    """Python は印字した文字がそのまま読者に見えるので、文字で照らす（2026-12-09：np.percentile(buy, 90) が
+    6.199999999999996 と出るのに、桁で丸めて照らしたので 6.2 として通した。渡辺さんがコピーして貼った版で見つかった）"""
+    return got.strip() == want.strip()
+
+
 def _same(got, want: str) -> bool:
     """結果（want）の桁で丸めて一致するか。数でなければ文字のまま"""
     try:
@@ -197,7 +204,7 @@ def errors(item: dict, where: str) -> list[str]:
     if len(got) != len(want):
         return [f"{where}：{item['lang']} の結果の行の数が違う（動かすと {len(got)}・書いたのは {len(want)}）"]
     return [f"{where}：{item['lang']} の {i + 1} 行目の結果が違う（動かすと {g}・書いたのは {w}）"
-            for i, (g, w) in enumerate(zip(got, want)) if not _same(g, w)]
+            for i, (g, w) in enumerate(zip(got, want)) if not (_exact(g, w) if item["lang"] == "python" else _same(g, w))]
 
 
 def strip_out(data: dict) -> None:

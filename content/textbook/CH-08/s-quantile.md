@@ -57,8 +57,9 @@ quantile(buy, 0.9)
 ```python
 import numpy as np
 buy = [{{list:buy10}}]
-print(np.percentile(buy, 75))
-print(np.percentile(buy, 90))
+# round(…, 2) は小数第2位までに丸める（小数の計算の誤差で 6.1999… と出るのを防ぐ）
+print(round(np.percentile(buy, 75), 2))
+print(round(np.percentile(buy, 90), 2))
 => {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}
 => {{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}
 ```
