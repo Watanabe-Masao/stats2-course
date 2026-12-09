@@ -2529,7 +2529,8 @@ class TestTextAssumptions(unittest.TestCase):
 #   引用「> 」・和字と数字の間の空白を見逃す。「」の中の札の空白や、x₁ のあとの空白（画面の自動の空きが掛からない字）を誤って止める。
 # 見つけ方：小さな原稿を直して、壊してはいけない所がそのままか、直すべき所が直ったかを見る。判定は止める・止めないの数で見る。
 # 既存のテストとの違い：build の全体（第8章などの原稿）は「今の原稿で止まらない」しか見ない。ここは直しの壊し方と、判定の境目を見る。
-# 検出の確かめ（2026-12-09）：fix_text の囲みの行の分岐を外すと test_fix_keeps_box で落ちることを見た
+# 検出の確かめ（2026-12-09）：fix_text の囲みの行の分岐を外すと test_fix_keeps_box で落ち、直しを前の別の正規表現に戻すと
+#   test_fix_agrees_with_lint で落ちることを見た
 class TestTypography(unittest.TestCase):
     def setUp(self):
         sys.path.insert(0, str(ROOT / "build"))
@@ -2550,6 +2551,17 @@ class TestTypography(unittest.TestCase):
         self.assertIn("は{{val:mean(a)}}日。", out)        # 数の部品の前後の空白は消す
         self.assertIn("L = 2 個", out)                    # 別行の式は触らない
         self.assertIn("x₁ から{{val:a[0]}}万円", out)      # x₁ のあとの空白は残す
+
+    def test_fix_agrees_with_lint(self):
+        # 2026-12-09（#768 の再構築で実測）：直しが「」の中の札の空白を消し、和字どうしの空白を残していた。直しは検査と同じ判定を使う
+        self.assertEqual(self.T.fix_line("帯グラフに「B店 徒歩 50%」とあった。"), "帯グラフに「B店 徒歩 50%」とあった。")
+        self.assertEqual(self.T.fix_line("和字 どうし"), "和字どうし")
+        # 公開中の全部の章で：1回直せば検査の T2 が残らず、もう1回直しても変わらない
+        for f in self.T.chapter_files():
+            once = self.T.fix_text(f.read_text(encoding="utf-8"))
+            self.assertEqual(self.T.fix_text(once), once, f)
+            err, _ = self.T.lint(once, str(f))
+            self.assertFalse([e for e in err if "T2" in e], f)
 
     def test_lint_stops_and_passes(self):
         err, _ = self.T.lint("> 問い\n20 日の売上\n。（1） 答え", "t")
