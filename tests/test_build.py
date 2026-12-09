@@ -2587,12 +2587,34 @@ class TestTypography(unittest.TestCase):
 #   表にない関数や読めない形を黙って通す・Python が止まっても通す・塊の行（=> の結果）が code に混ざる。
 # 見つけ方：定義から手で出せる小さなデータ（1〜5）の値と、わざとずらした結果。
 # 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
-# 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_same の許す幅を 1 にすると
-#   test_mismatch_stops で落ちることを見た
+# 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_shown を桁の丸めに戻す・_q7 の
+#   範囲の確かめを外すと test_mismatch_stops で落ち、8.5 の Excel の2行目を PERCENTILE.EXC にすると test_quantile_sample で
+#   落ちることを見た
 class TestBookCode(unittest.TestCase):
     def setUp(self):
         import bookcode
         self.B = bookcode
+
+    def test_quantile_sample(self):
+        # 8.5 の見本を、期待値と独立に決めた値で固定する（外部レビュー 2026-12-09：各塊は自分の結果の行とだけ照らすので、
+        # 方式の取り違えや言語欄の欠けは見えない。書き出しでは結果の行を外すので、ここで原稿から確かめる）。
+        # 購入額 1,1,2,2,2,3,3,4,5,17：0.75分位点は 7.75番目＝3＋0.75×1＝15/4、0.9分位点は 9.1番目＝5＋0.1×12＝31/5
+        import re as _re
+        from fractions import Fraction
+        from datasets import expand_text
+        f = ROOT / "content/textbook/CH-08/s-quantile.md"
+        src = expand_text(f.read_text(encoding="utf-8"), str(f))
+        blocks = _re.findall(r"^```(\w+)\n(.*?)\n```$", src, flags=_re.M | _re.S)
+        self.assertEqual([b[0] for b in blocks], ["excel", "r", "python"])
+        want = [Fraction(15, 4), Fraction(31, 5)]
+        for lang, body in blocks:
+            item = self.B.split(lang, body.split("\n"))
+            got = {"excel": self.B.run_excel, "r": self.B.run_r, "python": self.B.run_python}[lang](item["code"])
+            self.assertEqual(len(got), 2, lang)
+            for g, w in zip(got, want):
+                self.assertAlmostEqual(float(g), float(w), places=12, msg=lang)
+            self.assertEqual(item["out"].split("\n"), ["3.75", "6.2"], lang)
+            self.assertEqual(self.B.errors(item, lang), [], lang)
 
     def test_split(self):
         item = self.B.split("r", ["x <- c(1, 2)", "mean(x)", "=> 1.5"])
@@ -2612,7 +2634,19 @@ class TestBookCode(unittest.TestCase):
         ok = {"t": "code", "lang": "excel", "code": "=MEDIAN({1,2,3,4})", "out": "2.5"}
         self.assertEqual(self.B.errors(ok, "x"), [])
         self.assertTrue(self.B.errors({**ok, "out": "2.6"}, "x"))
-        self.assertEqual(self.B.errors({**ok, "code": "=AVERAGE({1,2,4})", "out": "2.3"}, "x"), [])   # 結果の桁で丸めて照らす
+        # 道具が画面に出す文字で照らす。丸めるなら式の中で明示する（2026-12-09 の外部レビュー：AVERAGE({2,2,3}) を 2 として通していた）
+        self.assertTrue(self.B.errors({**ok, "code": "=AVERAGE({2,2,3})", "out": "2"}, "x"))
+        self.assertEqual(self.B.errors({**ok, "code": "=ROUND(AVERAGE({2,2,3}),1)", "out": "2.3"}, "x"), [])
+        self.assertEqual(self.B.errors({"t": "code", "lang": "r", "code": "x <- c(2, 2, 3)\nmean(x)", "out": "2.333333"}, "x"), [])
+        # 範囲の外の分位は Excel・R でエラーになるので止める（同じレビュー：PERCENTILE.INC({1,2,3},1.1) を 3 として通していた）
+        self.assertTrue(self.B.errors({**ok, "code": "=PERCENTILE.INC({1,2,3},1.1)", "out": "3"}, "x"))
+        self.assertTrue(self.B.errors({**ok, "code": "=QUARTILE.INC({1,2,3},5)", "out": "3"}, "x"))
+        self.assertTrue(self.B.errors({"t": "code", "lang": "r", "code": "x <- c(1, 2, 3)\nquantile(x, 1.1)", "out": "3"}, "x"))
+        # 同じレビューの反例：四分位の番号の小数（Excel は切り捨てる）、大きな整数の 1 の違い、R の名前の形
+        self.assertTrue(self.B.errors({**ok, "code": "=QUARTILE.INC({0,10,20,30,40},2.5)", "out": "25"}, "x"))
+        self.assertTrue(self.B.errors({**ok, "code": "=MAX({1000000000,1000000001})", "out": "1000000000"}, "x"))
+        self.assertTrue(self.B.errors({"t": "code", "lang": "r", "code": "_x <- c(1, 2)\nmean(_x)", "out": "1.5"}, "x"))
+        self.assertTrue(self.B.errors({"t": "code", "lang": "r", "code": "if <- c(1, 2)\nmean(if)", "out": "1.5"}, "x"))
         self.assertTrue(self.B.errors({**ok, "code": "=FOO({1,2})"}, "x"))
         self.assertTrue(self.B.errors({**ok, "code": "=MEDIAN(A1:A4)"}, "x"))
         self.assertTrue(self.B.errors({**ok, "out": "2.5\n3"}, "x"))

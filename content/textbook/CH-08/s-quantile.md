@@ -35,9 +35,9 @@ Q₁ とQ₃ は、真ん中あたりの広がりを表す境目である。た�
 :::
 
 ::: toggle Excel・R・Pythonで確かめる
-表計算ソフト（Excel・Googleスプレッドシート）には、四分位数を求める関数（計算をまとめて行う命令）がある。QUARTILE.INC関数は、セルに =QUARTILE.INC(データのセル, 3) と書くとQ₃ を返す（3の所を1にするとQ₁）。この関数は四分位数にも上のp分位点の決め方（「1＋p(n−1) 番目」の補間）を使うので、購入額では{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}になる。関数は「四分位数」と呼ぶが、決め方はこの本の0.75分位点と同じである。PERCENTILE.INC関数（=PERCENTILE.INC(データのセル, 0.9)）は、p分位点を同じ決め方で返す。QUARTILE.EXC関数は、0と1の端を含まない別の決め方を使うので、値が違うことがある。Rのquantile() とPythonのnumpy.percentileも、初めの設定では同じ補間を使う。
+下の式とコードは、購入額{{val:len(buy10)}}件の0.75分位点と0.9分位点を、上のp分位点の決め方（1＋p(n−1) 番目の補間）で求める。どのソフトでも、順に{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円と{{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}千円になることを確かめよう。この本で上半分の中央値として求めた第3四分位数は{{val:median(sorted(buy10)[len(buy10)//2:])}}千円だった。求め方が違うので値も違う。
 
-下の式とコードは、購入額の{{val:len(buy10)}}人分の値を中に書いてあるので、コピーして貼るとそのまま動く。Excelの式は空いたセルに貼る（データのセルの代わりに、値を { } で囲んで並べている）。どれで求めても、Q₃ が{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}、0.9分位点が{{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}になることを確かめよう（Rは「75%」のような位置の名前を添えて出す）。
+Excel・Googleスプレッドシートでは、下も空いているセルを1つ選び、セルの中に入らずに貼る。2行が1つのセルに入ったときは、式を1行ずつ別のセルへ貼る。{ }の中は購入額の一覧である（QUARTILE.INC関数は「第3四分位数」の名前で、この0.75分位点を返す）。Rではコンソールに貼る。「75%」「90%」の下に出る数が答えである。PythonではNumPy（数の計算をまとめた部品）を使い、位置を75・90のように百分率で渡す。NumPyが入っていない所では、Pythonに初めから付いているstatisticsのquantiles（method="inclusive"）でも同じ値になる。
 
 ```excel
 =QUARTILE.INC({{{list:buy10|c}}},3)
@@ -57,14 +57,14 @@ quantile(buy, 0.9)
 ```python
 import numpy as np
 buy = [{{list:buy10}}]
-# round(…, 2) は小数第2位までに丸める（小数の計算の誤差で 6.1999… と出るのを防ぐ）
+# 表示を小数第2位までに丸める
 print(round(np.percentile(buy, 75), 2))
 print(round(np.percentile(buy, 90), 2))
 => {{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}
 => {{val:statistics.quantiles(buy10, n=10, method='inclusive')[8]}}
 ```
 
-レポートには、たとえば「第3四分位数{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（ExcelのQUARTILE.INC関数で求めた）」と、値と方式を1行で書く。
+レポートには「購入額の0.75分位点は{{val:statistics.quantiles(buy10, n=4, method='inclusive')[2]}}千円（ExcelのQUARTILE.INCで算出）」のように、値と方式を添える。
 :::
 
 分位点は「下からどのくらいの位置か」を言う数なので、目的がはっきりした言い方に向く。「配達の9割は○分以内に届いた」の○分は0.9分位点の考え方である。ただし、補間（上のp分位点の決め方）で求めた値は観測された値の間をとるので、その値以下の実績が9割以上あるとは限らない。
@@ -79,4 +79,8 @@ print(round(np.percentile(buy, 90), 2))
 | 1＋p(n−1) 番目の補間 | 四分位数以外のp分位点（表計算ソフトのQUARTILE.INCが返す「四分位数」も、R・numpyもこれ） | 0.75分位点＝{{val:statistics.quantiles(buy10, n=4, method="inclusive")[2]}} |
 | 累積相対度数が初めてp以上になる観測値 | 実績の「少なくともpが収まる」 | {{val:sorted(buy10)[math.ceil(0.75 * len(buy10)) - 1]}} |
 
-3行目がこの例でQ₃ と同じ値になったのはたまたまで、決め方は別である。3行目の決め方でp＝0.5とすると、偶数個では真ん中2つの小さい方になり、中央値（真ん中2つの平均）とは違うことがある（8.8の範囲外（参考）の囲み）。この本では、Q₃ と0.75分位点は決め方が違うので、一致しないことがある。問いが「四分位数」なら1行目、「p分位点」なら2行目で求め、人に伝えるときは決め方を添える。連続な確率分布では、左側の面積（累積確率）がちょうどpになる値として決まる（第19章）。
+3行目がこの例でQ₃ と同じ値になったのはたまたまで、決め方は別である。3行目の決め方でp＝0.5とすると、偶数個では真ん中2つの小さい方になり、中央値（真ん中2つの平均）とは違うことがある（8.8の範囲外（参考）の囲み）。この本では、Q₃ と0.75分位点は決め方が違うので、一致しないことがある。問いが「四分位数」なら1行目、「p分位点」なら2行目で求め、人に伝えるときは決め方を添える。
+
+表計算ソフトのQUARTILE.EXC関数は、両端を含まないさらに別の決め方（p(n＋1) 番目の補間）を使う。購入額では0.75×{{val:len(buy10) + 1}}＝{{val:0.75 * (len(buy10) + 1)}}番目を補間するので{{val:statistics.quantiles(buy10, n=4)[2]}}千円になり、表のどの値とも違う。関数の名前だけでなく、INCかEXCかも添える。
+
+なお、連続な確率分布のp分位点は、左側の面積（累積確率）がちょうどpになる値として決まる（第19章）。
