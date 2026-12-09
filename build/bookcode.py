@@ -17,6 +17,8 @@
   教材の datasets の計算とは別に、定義から書いた）で式を評価する。表にない関数は止める（確かめられない式を載せない）
   読む書き方は、配列 {数,…}・c(…)・名前・表の関数・四則と累乗（^）・ROUND／round だけ（式の木で評価する。2026-12-09、
   範囲の MAX−MIN と R の「偏差の2乗の平均」を書くために広げた）。添字・print・名前の . などは止める。1行は1つの値を返す
+  そのうえで、式の形が SHAPES（8節で使う形）にあるものだけを通す（外部レビュー 2026-12-09。Python の構文として読めれば
+  Excel・R で動かない書き方も通るおそれがあった）
 - 照らし方：道具が画面に出す文字と、結果の文字が同じか。Python は印字した文字、R は有効数字7桁、Excel は有効数字15桁
   （_shown）。丸めて見せたいときは、式・コードの中で ROUND・round を書く（丸めを明示する。照らす側で勝手に丸めない）
 - 分位・四分位の番号が範囲の外なら止める（Excel・R でエラーになる式を載せない）
@@ -239,6 +241,55 @@ def _scalar(v, line: str) -> float:
     return v
 
 
+# ---- 載せてよい書き方（式の形）。外部レビュー 2026-12-09：Python の構文として読めれば通していたので、Excel・R に貼ると
+# 動かない書き方（Python だけの演算など）まで通るおそれがあった。全部の文法を作らず、8節で使う形だけを許し、ほかは止める。
+# 形は、数を N、配列を A、名前を X、表の集計関数（1つの値を返す）を F に置き換えた文字。新しい形が要るときは、ここに足し、
+# その形が実物の Excel・R で動くことを確かめる
+_AGG_EXCEL = {k for k in ("AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE.INC", "QUARTILE.EXC", "PERCENTILE.INC", "PERCENTILE.EXC",
+                          "VAR.S", "VAR.P", "STDEV.S", "STDEV.P", "MAX", "MIN", "SUM", "COUNT", "GEOMEAN")}
+_AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "length", "IQR"}
+SHAPES = {
+    "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)"},
+    "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
+          "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
+          "names(which(table(X) == F(table(X))))"},
+}
+
+
+def _shape(node, lang: str) -> str:
+    agg = _AGG_EXCEL if lang == "excel" else _AGG_R
+
+    class T(ast.NodeTransformer):
+        def visit_Call(self, n):
+            name = n.func.id.replace("__", ".") if isinstance(n.func, ast.Name) else "?"
+            if lang == "r" and name == "c" and all(isinstance(a, (ast.Constant, ast.UnaryOp)) for a in n.args):
+                return ast.Name(id="c(N*)", ctx=ast.Load())
+            n.args = [self.visit(x) for x in n.args]   # 関数の名前は残す（表の集計関数だけ F にする）
+            n.func = ast.Name(id="F" if name in agg else name, ctx=ast.Load())
+            return n
+
+        def visit_Constant(self, n):
+            return ast.Name(id="N", ctx=ast.Load())
+
+        def visit_UnaryOp(self, n):
+            return ast.Name(id="N", ctx=ast.Load()) if isinstance(n.operand, ast.Constant) else self.generic_visit(n)
+
+        def visit_List(self, n):
+            return ast.Name(id="A", ctx=ast.Load())
+
+        def visit_Name(self, n):
+            return n if n.id in ("N", "A", "F") else ast.Name(id="X", ctx=ast.Load())
+
+    tree = T().visit(ast.parse(ast.unparse(node), mode="eval"))
+    return ast.unparse(tree)
+
+
+def _check_shape(tree, lang: str, line: str) -> None:
+    s = _shape(tree, lang)
+    if s not in SHAPES[lang]:
+        raise ValueError(f"載せてよい形でない：{line}（形 {s}。build/bookcode.py の SHAPES にある形だけ）")
+
+
 def run_excel(code: str) -> list[float]:
     """式の行（=…）ごとの値。配列 {数,…}・表の関数・四則と累乗・ROUND だけを読む"""
     out = []
@@ -248,12 +299,15 @@ def run_excel(code: str) -> list[float]:
             continue
         if not s.startswith("="):
             raise ValueError(f"= で始まらない式：{line}")
+        if re.search(r"[\[\]]|\*\*|//", s):   # Python だけの書き方（[…]・**・//）は Excel では動かない
+            raise ValueError(f"Excel で動かない書き方：{line}")
         py = re.sub(r"\b([A-Z]+)\.([A-Z]+)\(", r"\1__\2(", s[1:])   # VAR.P → VAR__P（Python の名前にする）
         py = py.replace("{", "[").replace("}", "]").replace("^", "**")
         try:
             tree = ast.parse(py, mode="eval")
         except SyntaxError:
             raise ValueError(f"読めない式：{line}") from None
+        _check_shape(tree, "excel", line)
         out.append(_scalar(_eval(tree, EXCEL, {}, "EXCEL"), line))
     return out
 
@@ -277,6 +331,7 @@ def run_r(code: str) -> list[float]:
             tree = ast.parse(expr, mode="eval")
         except SyntaxError:
             raise ValueError(f"読めない行：{line}") from None
+        _check_shape(tree, "r", line)
         v = _eval(tree, R, env, "R")
         if m:
             env[m.group(1)] = v

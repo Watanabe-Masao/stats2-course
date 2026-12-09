@@ -2589,7 +2589,7 @@ class TestTypography(unittest.TestCase):
 # 既存のテストとの違い：build の全体は「今の原稿の塊が通る」しか見ない。ここは照らす側が誤りを見つけられるかを見る。
 # 検出の確かめ（2026-12-09）：_q6 を _q7 と同じ式にすると test_excel_r_table で落ち、_shown を桁の丸めに戻す・_q7 の
 #   範囲の確かめを外すと test_mismatch_stops で落ち、8.5 の Excel の2行目を PERCENTILE.EXC にすると test_samples で
-#   落ちることを見た
+#   落ちることを見た。形の確かめ（_check_shape）を外すと test_spread_table で落ちることを見た
 class TestBookCode(unittest.TestCase):
     def setUp(self):
         import bookcode
@@ -2638,7 +2638,14 @@ class TestBookCode(unittest.TestCase):
         # 想定する故障：分母の取り違え（R の var は n−1）・範囲を端の2値のまま出す・同じ値だけのとき 0 にならない
         x = "1,2,2,5"
         self.assertEqual(self.B.run_excel(f"=VAR.P({{{x}}})\n=VAR.S({{{x}}})\n=STDEV.P({{{x}}})\n=MAX({{{x}}})-MIN({{{x}}})"), [2.25, 3, 1.5, 4])
-        self.assertEqual(self.B.run_r(f"x <- c({x})\nmean((x - mean(x))^2)\nvar(x)\nsqrt(mean((x - mean(x))^2))\ndiff(range(x))"), [2.25, 3, 1.5, 4])
+        self.assertEqual(self.B.run_r(f"x <- c({x})\nmean((x - mean(x))^2)\nvar(x)\nround(sqrt(mean((x - mean(x))^2)), 2)\nmax(x) - min(x)"), [2.25, 3, 1.5, 4])
+        # 載せてよい形だけを通す（外部レビュー 2026-12-09：Python の構文として読めれば、Excel・R で動かない書き方も通っていた）
+        for bad in ("=AVERAGE([1,2])", "=AVERAGE({1,2})**2", "=2*AVERAGE({1,2})", "=AVERAGE({1,2})+MAX({1,2})"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.B.run_excel(bad)
+        for bad in ("diff(range(x))", "mean(x) * 2", "x <- [1, 2]", "sqrt(mean((x - mean(x))^2))"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.B.run_r(f"x <- c({x})\n{bad}")
         self.assertEqual(self.B.run_excel("=MAX({3,3,3})-MIN({3,3,3})"), [0])
         with self.assertRaises(ValueError):   # 端の2値は1つの値でない（画面に2つ出る）
             self.B.run_r(f"x <- c({x})\nrange(x)")

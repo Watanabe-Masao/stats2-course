@@ -33,7 +33,7 @@ $$
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、9.4の例題の購入額{{val:len(buy10)}}件を標本とみて、n−1で割った不偏分散とその平方根を求める。どのソフトでも、不偏分散は{{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}、平方根は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1)) ** 0.5, 2)}}（どちらも小数第2位に丸めた値）になることを確かめよう。nで割ったデータの分散{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}（9.4）より大きい。
 
-ExcelのVAR.S関数とSTDEV.S関数、Rのvar() とsd() は、n−1で割る。PythonのNumPyでは、ddof=1を付けるとn−1で割る（付けないとnで割る）。貼り方と丸め方は9.4と同じ。
+ExcelのVAR.S関数とSTDEV.S関数、Rのvar() とsd() は、偏差の2乗の和をn−1で割った分散と、その平方根を返す。PythonのNumPyのvarとstdでは、ddof=1を付けるとn−1で割る（付けないとnで割る）。貼り方と丸め方は9.4と同じ。
 
 ```excel
 =ROUND(VAR.S({{{list:buy10|c}}}),2)
