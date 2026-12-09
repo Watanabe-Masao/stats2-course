@@ -181,6 +181,9 @@ pair28:
   assumptions:
     - {expr: 'all(x > 0 for x in pair28) and pair28[0] < pair28[1]', why: 正の値で、等しくない（調和≦幾何≦算術が等号なしで並ぶ）。小さい順（半円の図で左が小さい方 a）, used_in: [CH-08 s-kinds]}
     - {expr: 'all(all(m[k] < m[k + 1] for k in range(6)) and min(pair28) < m[0] and m[-1] < max(pair28) for m in [[((pair28[0] ** r + pair28[1] ** r) / 2) ** (1 / r) if r else (pair28[0] * pair28[1]) ** 0.5 for r in range(-3, 4)]])', why: 図の一般化平均が r＝−3〜3 で増え続け、2つの値の間にある（本文「r を大きくすると大きくなる」「最大値・最小値に近づく」と図の点の並び）, used_in: [CH-08 s-kinds, FIG-CH08-genmean]}
+    - {expr: 'round((pair28[0] * pair28[1]) ** 0.5) ** 2 == pair28[0] * pair28[1]', why: 積が平方数で、幾何平均が整数（本文・コードの「どのソフトでも4になる」「Python は4.0」。外部レビュー 2026-12-09 F-05）, used_in: [CH-08 s-kinds]}
+    - {expr: 'all((x * 10 ** 6).denominator == 1 for x in [Fraction(2 * pair28[0] * pair28[1], pair28[0] + pair28[1]), Fraction(1, pair28[0]) + Fraction(1, pair28[1])])', why: 調和平均と逆数の和が有限の小数（本文の0.625時間・時速3.2km。外部レビュー 2026-12-09 F-05）, used_in: [CH-08 s-kinds]}
+
 four:
   name: 中央値の最小化解が一つに決まらない4つの値
   values: [1, 2, 9, 10]

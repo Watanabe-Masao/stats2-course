@@ -139,3 +139,6 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 .lk-in{animation:lk-in var(--dur) var(--ease)}
 @keyframes lk-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:0s!important;transition-duration:0s!important}}
+
+/* 動く数は字の幅をそろえる（値が変わっても横にずれない。issue 761） */
+.res, .lk-formula, svg text{font-variant-numeric:tabular-nums}

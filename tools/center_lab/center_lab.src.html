@@ -53,7 +53,7 @@
 </div>
 
 <div id="m-means" class="mode">
- <p class="mut" style="margin:0">2つの正の値 a・b で、算術平均・幾何平均・調和平均を半円の長さで見る。直径を a と b に分けると、半径が算術平均、分け目から立てた垂線が幾何平均、その先から半径へ下ろした長さが調和平均になる。</p>
+ <p class="mut" style="margin:0">2つの正の値 a・b で、算術平均・幾何平均・調和平均（調和平均は範囲外（参考））を半円の長さで見る。直径を a と b に分けると、半径が算術平均、分け目から立てた垂線が幾何平均になる。分け目から、垂線の先を通る半径へ垂線（点線）を下ろすと、その足から垂線の先までの長さが調和平均になる。</p>
  <input type="range" id="na" min="0.5" max="10" step="0.5" value="2" data-name="a">
  <input type="range" id="nb" min="0.5" max="10" step="0.5" value="8" data-name="b">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
@@ -68,6 +68,7 @@
 const $=LK.$,esc=LK.esc,f=LK.fmtNum;
 const W=340;
 const yen=v=>Math.round(v).toLocaleString("ja-JP");
+const wy=v=>LK.approx(v,0,true);   // 重み付き平均は円の整数にそろえ、割り切れないときは ≈
 // ---- 計算（本文の値はこの関数で検算する）
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 function median(a){const s=[...a].sort((x,y)=>x-y),n=s.length;return n%2?s[(n-1)/2]:(s[n/2-1]+s[n/2])/2;}
@@ -99,13 +100,14 @@ function mRender(){const M=mVals(),s=M.v,lo=Math.min(0,s[0]),hi=Math.max(...s)*1
  svg+=`<line x1="14" y1="${base}" x2="${W-10}" y2="${base}" stroke="var(--line)"/>`;
  const cnt={};s.forEach(x=>{const k=cnt[x]=(cnt[x]||0)+1;svg+=`<circle cx="${X(x)}" cy="${base-8-(k-1)*13}" r="5.5" fill="var(--fg)" fill-opacity=".75"/>`;});
  const mk=(x,c,t,y,dash)=>`<line x1="${X(x)}" y1="${base-72}" x2="${X(x)}" y2="${base+4}" stroke="${c}" stroke-width="2.5" ${dash?`stroke-dasharray="${dash}"`:""}/><text x="${Math.min(W-24,Math.max(24,X(x)))}" y="${y}" font-size="11" text-anchor="middle" fill="${c}" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${t}</text>`;
- svg+=mk(M.median,"var(--acc2)","中央値 "+f(M.median),base-76,"5 3")+mk(M.mean,"var(--acc)","平均 "+f(+M.mean.toFixed(2)),base+18);
+ svg+=mk(M.median,"var(--acc2)","中央値 "+LK.approx(M.median,2),base-76,"5 3")+mk(M.mean,"var(--acc)","平均 "+LK.approx(M.mean,2),base+18);
  const ticks=[s[0],s[s.length-1]];ticks.forEach(t=>{svg+=`<text x="${X(t)}" y="${H-2}" font-size="10" text-anchor="middle" fill="var(--mut)">${f(t)}</text>`;});
  $("mplot").innerHTML=svg+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>平均</span><span><i class="sw" style="background:var(--acc2)"></i>中央値</span><span>薄い帯＝Q₁〜Q₃（真ん中の半分）</span></div>`;
  const u=M.D.unit,md=M.modes.length?M.modes.map(f).join("・"):"なし（どの値も1回ずつ）";
  const dm=M.mean-mBase.mean,dd=M.median-mBase.median;
- $("msum").innerHTML=`<div>平均 <b>${f(+M.mean.toFixed(2))}</b>${u}　中央値 <b>${f(M.median)}</b>${u}　最頻値 <b>${md}</b></div><div class="mut">最初のデータから：平均は ${dm>=0?"＋":"−"}${f(Math.abs(+dm.toFixed(2)))}、中央値は ${dd>=0?"＋":"−"}${f(Math.abs(+dd.toFixed(2)))}。Q₁＝${f(M.q1)}、Q₃＝${f(M.q3)}（中央値を除いた下半分・上半分の中央値）。</div>`;
- const n=s.length;$("mform").innerHTML=LK.formula([`並べる：${s.map(f).join(", ")}`,`平均＝合計${f(M.sum)}÷${n}＝${f(+M.mean.toFixed(3))}`,n%2?`中央値＝${(n+1)/2}番目＝${f(M.median)}`:`中央値＝${n/2}番目と${n/2+1}番目の平均＝(${f(s[n/2-1])}＋${f(s[n/2])})÷2＝${f(M.median)}`,`10%トリム平均（両端の${Math.floor(n*0.1)}個ずつ除く）＝${f(+M.trim.toFixed(3))}`]);}
+ const a2=v=>LK.approx(v,2);   // 平均・中央値は小数第2位にそろえる（最大の値を1動かしたときの平均の動き 1/n を、20個まで見分ける）
+ $("msum").innerHTML=`<div>平均 <b>${a2(M.mean)}</b>${u}　中央値 <b>${a2(M.median)}</b>${u}　最頻値 <b>${md}</b></div><div class="mut">最初のデータから：平均は ${dm>=0?"＋":"−"}${a2(Math.abs(dm))}、中央値は ${dd>=0?"＋":"−"}${a2(Math.abs(dd))}。Q₁＝${a2(M.q1)}、Q₃＝${a2(M.q3)}（中央値を除いた下半分・上半分の中央値）。</div>`;
+ const n=s.length;$("mform").innerHTML=LK.formula([`並べる：${s.map(f).join(", ")}`,`平均＝合計${f(M.sum)}÷${n}${LK.approx(M.mean,2).startsWith("≈")?"":"＝"}${LK.approx(M.mean,2)}`,n%2?`中央値＝${(n+1)/2}番目＝${LK.approx(M.median,2)}`:`中央値＝${n/2}番目と${n/2+1}番目の平均＝(${f(s[n/2-1])}＋${f(s[n/2])})÷2＝${LK.approx(M.median,2)}`,`10%トリム平均（両端の${Math.floor(n*0.1)}個ずつ除く）${LK.approx(M.trim,2).startsWith("≈")?"":"＝"}${LK.approx(M.trim,2)}`]);}
 LK.register("mm",{name:"平均・中央値・最頻値",
  init(){$("mdata").innerHTML=Object.entries(DATA).map(([k,d])=>`<option value="${k}">${d.name}</option>`).join("");
   $("mdata").onchange=()=>{mRange();const s=[...DATA[$("mdata").value].v].sort((x,y)=>x-y);LK.setRange("mtop",s[s.length-1]);mRender();};
@@ -125,9 +127,9 @@ function wRender(){const R=wVals(),H=150,mx=Math.max(R.xa,R.xb)*1.15,Y=v=>H-24-v
  s+=`<line x1="14" y1="${Y(R.w)}" x2="${W-10}" y2="${Y(R.w)}" stroke="var(--fg)" stroke-width="2.5"/><line x1="14" y1="${Y(R.s)}" x2="${W-10}" y2="${Y(R.s)}" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
  s+=`<line x1="14" y1="${H-24}" x2="${W-10}" y2="${H-24}" stroke="var(--line)"/>`;
  s+=`<text x="${20+wa/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)">A ${R.na}人</text><text x="${20+wa+wb/2}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--mut)">B ${R.nb}人</text>`;
- $("wplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--fg)"></i>重み付き平均 ${yen(R.w)}</span><span><i class="sw" style="background:var(--mut)"></i>2つの平均の単純平均 ${yen(R.s)}</span></div><div class="mut">棒の幅＝人数、高さ＝平均。面積の合計が全員の合計になる。</div>`;
- $("wsum").innerHTML=`<div>全員の平均（重み付き平均）＝<b>${yen(R.w)}</b>　単純平均＝${yen(R.s)}</div><div class="mut">人数の多いグループの平均に近づく。人数が同じときだけ両者が一致する。</div>`;
- $("wform").innerHTML=LK.formula([`合計＝${R.na}×${yen(R.xa)}＋${R.nb}×${yen(R.xb)}＝${yen(R.tot)}`,`重み付き平均＝${yen(R.tot)}÷${R.na+R.nb}＝${f(+R.w.toFixed(3))}`,`単純平均＝(${yen(R.xa)}＋${yen(R.xb)})÷2＝${f(R.s)}`]);}
+ $("wplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--fg)"></i>重み付き平均 ${wy(R.w)}</span><span><i class="sw" style="background:var(--mut)"></i>2つの平均の単純平均 ${yen(R.s)}</span></div><div class="mut">棒の幅＝人数、高さ＝平均。面積の合計が全員の合計になる。</div>`;
+ $("wsum").innerHTML=`<div>全員の平均（重み付き平均）${wy(R.w).startsWith("≈")?"":"＝"}<b>${wy(R.w)}</b>　単純平均＝${yen(R.s)}</div><div class="mut">人数の多いグループの平均に近づく。人数が同じときだけ両者が一致する。</div>`;
+ $("wform").innerHTML=LK.formula([`合計＝${R.na}×${yen(R.xa)}＋${R.nb}×${yen(R.xb)}＝${yen(R.tot)}`,`重み付き平均＝${yen(R.tot)}÷${R.na+R.nb}${wy(R.w).startsWith("≈")?"":"＝"}${wy(R.w)}`,`単純平均＝(${yen(R.xa)}＋${yen(R.xb)})÷2＝${f(R.s)}`]);}
 LK.register("wmean",{name:"重み付き平均",
  init(){["wna","wxa","wnb","wxb"].forEach(id=>LK.stepper($(id),wRender));wRender();},
  apply(s){[["nA","wna"],["xA","wxa"],["nB","wnb"],["xB","wxb"]].forEach(([k,id])=>{if(s[k]!==undefined)LK.setRange(id,s[k]);});wRender();},
@@ -140,9 +142,9 @@ function fRender(){const F=fVals(),H=140,mx=Math.max(...F.fr,1),bw=(W-40)/3,X=v=
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="ヒストグラムと近似平均"><line x1="16" y1="${H-24}" x2="${W-12}" y2="${H-24}" stroke="var(--line)"/>`;
  F.fr.forEach((c,i)=>{const h=c/mx*(H-50);s+=`<rect x="${20+i*bw+1}" y="${H-24-h}" width="${bw-2}" height="${h}" fill="var(--acc)" fill-opacity=".45"/><text x="${20+i*bw+bw/2}" y="${H-28-h}" font-size="12" text-anchor="middle" fill="var(--fg)">${c}</text>`;});
  [0,10,20,30].forEach(t=>{s+=`<text x="${X(t)}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mut)">${t}</text>`;});
- if(F.n)s+=`<line x1="${X(F.m)}" y1="10" x2="${X(F.m)}" y2="${H-24}" stroke="var(--acc2)" stroke-width="2.5"/><text x="${Math.min(W-30,Math.max(30,X(F.m)))}" y="12" font-size="11" text-anchor="middle" fill="var(--acc2)" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke">近似平均 ${f(+F.m.toFixed(2))}</text>`;
+ if(F.n)s+=`<line x1="${X(F.m)}" y1="10" x2="${X(F.m)}" y2="${H-24}" stroke="var(--acc2)" stroke-width="2.5"/><text x="${Math.min(W-30,Math.max(30,X(F.m)))}" y="12" font-size="11" text-anchor="middle" fill="var(--acc2)" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke">近似平均 ${LK.approx(F.m,2)}</text>`;
  $("fplot").innerHTML=s+"</svg>";
- $("fsum").innerHTML=F.n?`<div>近似平均＝(${F.fr.map((c,i)=>F.mid[i]+"×"+c).join("＋")})÷${F.n}＝<b>${f(+F.m.toFixed(3))}</b></div><div class="mut">各階級の値を階級値（5・15・25）に置いた近似。元のデータの平均とは少しずれることがある。</div>`:`<div>度数が全部0なので平均を出せない。</div>`;
+ $("fsum").innerHTML=F.n?`<div>近似平均＝(${F.fr.map((c,i)=>F.mid[i]+"×"+c).join("＋")})÷${F.n}${LK.approx(F.m,2).startsWith("≈")?"":"＝"}<b>${LK.approx(F.m,2)}</b></div><div class="mut">各階級の値を階級値（5・15・25）に置いた近似。元のデータの平均とは少しずれることがある。</div>`:`<div>度数が全部0なので平均を出せない。</div>`;
  $("ftab").innerHTML="<tr><th>階級</th><th>階級値</th><th>度数</th><th>階級値×度数</th></tr>"+F.fr.map((c,i)=>`<tr><td>${i*10}〜${i*10+10}</td><td>${F.mid[i]}</td><td>${c}</td><td>${F.mid[i]*c}</td></tr>`).join("")+`<tr><td>合計</td><td></td><td>${F.n}</td><td>${F.s}</td></tr>`;}
 LK.register("freq",{name:"度数表の平均",
  init(){[1,2,3].forEach(i=>LK.stepper($("f"+i),fRender));fRender();},
@@ -165,7 +167,7 @@ function sRender(){const S=sVals(),H=150,mx=Math.max(...S.c),bw=(W-30)/21,X=v=>1
  const mk=(x,col,t,y,d)=>`<line x1="${X(x)}" y1="${y+4}" x2="${X(x)}" y2="${H-20}" stroke="${col}" stroke-width="2.5" ${d?`stroke-dasharray="${d}"`:""}/><text x="${Math.min(W-28,Math.max(28,X(x)))}" y="${y}" font-size="11" text-anchor="middle" fill="${col}" font-weight="700" stroke="var(--bg)" stroke-width="3" paint-order="stroke">${t}</text>`;
  s+=mk(S.mode,"var(--fg)","最頻値",14)+mk(S.median,"var(--acc2)","中央値",28,"5 3")+mk(S.mean,"var(--acc)","平均",42);
  $("splot").innerHTML=s+"</svg>";
- $("ssum").innerHTML=`<div>並び：<b>${order(S)}</b></div><div class="mut">平均 ${S.mean.toFixed(1)}、中央値 ${S.median.toFixed(1)}、最頻値 ${S.mode.toFixed(1)}（0〜20 の目盛り）。平均は長い裾の側に引っ張られる。</div>`;}
+ $("ssum").innerHTML=`<div>並び：<b>${order(S)}</b></div><div class="mut">平均 ${LK.approx(S.mean,1)}、中央値 ${LK.approx(S.median,1)}、最頻値 ${LK.approx(S.mode,1)}（0〜20 の目盛り）。平均は長い裾の側に引っ張られる。</div>`;}
 LK.register("shape",{name:"分布の形",
  init(){LK.stepper($("ssk"),sRender);sRender();},
  apply(s){if(s.skew!==undefined)LK.setRange("ssk",s.skew);sRender();},
@@ -176,21 +178,29 @@ LK.register("shape",{name:"分布の形",
 function nVals(){const a=+$("na").value,b=+$("nb").value;return {a,b,am:(a+b)/2,gm:Math.sqrt(a*b),hm:2*a*b/(a+b)};}
 function nOrder(N){const e=(x,y)=>Math.abs(x-y)<1e-9;return e(N.am,N.hm)?"3つが等しい":"調和平均＜幾何平均＜算術平均";}
 function nRender(){const N=nVals(),sc=(W-40)/(N.a+N.b),r=N.am,cx0=W/2,base=r*sc+14,H=base+26;   // 直径をいつも図の幅にする（長さの比べは比で見る。目盛りを固定すると小さな値で図が空く）
+ // 描き方は静止図 FIG-CH08-means-circle（図の型 means_semicircle）と同じ：算術平均＝中心の真上の半径（琥珀）、幾何平均＝分け目の垂線（青）、
+ // 調和平均＝分け目から半径 OD へ下ろした垂線の足 E から D まで（赤）。同じ系列は静止図と同じ色。
+ // 3本が重なる所（a＝b、a と b が近いとき）も全部見えるように、太さを入れ子にする（算術平均がいちばん太く下、調和平均がいちばん細く上。
+ // 外部レビュー 2026-12-09 F-01：前は算術平均の線を OD の上に描き、調和平均の線に隠れて、見える長さが逆の並びになった）
  const P=(x,y)=>[cx0+x*sc,base-y*sc],[ox,oy]=P(0,0),cx=N.a-r,[Cx,Cy]=P(cx,0),[Dx,Dy]=P(cx,N.gm),k=cx*cx/r,[Ex,Ey]=P(cx*k/r,N.gm*k/r);
- const [Ax]=P(-r,0),[Bx]=P(r,0);
+ const [Ax]=P(-r,0),[Bx]=P(r,0),[Tx,Ty]=P(0,r);
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="直径を a と b に分けた半円と、3つの平均の長さ">`;
  s+=`<path d="M ${Ax} ${oy} A ${r*sc} ${r*sc} 0 0 1 ${Bx} ${oy}" fill="none" stroke="var(--line)" stroke-width="1.5"/>`;
  s+=`<line x1="${Ax}" y1="${oy}" x2="${Bx}" y2="${oy}" stroke="var(--fg)" stroke-opacity=".5" stroke-width="1.5"/>`;
- s+=`<line x1="${ox}" y1="${oy}" x2="${Dx}" y2="${Dy}" stroke="var(--acc)" stroke-width="3"/>`;   // 半径＝算術平均
- s+=`<line x1="${Cx}" y1="${Cy}" x2="${Dx}" y2="${Dy}" stroke="var(--acc2)" stroke-width="3"/>`;   // 垂線＝幾何平均
- s+=`<line x1="${Cx}" y1="${Cy}" x2="${Ex}" y2="${Ey}" stroke="var(--fg)" stroke-opacity=".35" stroke-width="1" stroke-dasharray="3 3"/>`;
- s+=`<line x1="${Ex}" y1="${Ey}" x2="${Dx}" y2="${Dy}" stroke="var(--data-2)" stroke-width="4"/>`;   // 先から半径へ下ろした長さ＝調和平均
- [[Ax,"A"],[Cx,"C"],[Bx,"B"]].forEach(([x,t])=>{s+=`<circle cx="${x}" cy="${oy}" r="3" fill="var(--fg)"/>`;});
+ s+=`<line x1="${Dx}" y1="${Dy}" x2="${ox}" y2="${oy}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 3"/>`;   // D から中心への半径（点線）
+ s+=`<line x1="${Cx}" y1="${Cy}" x2="${Ex}" y2="${Ey}" stroke="var(--mut)" stroke-width="1" stroke-dasharray="4 3"/>`;   // 分け目から半径への垂線（点線）
+ s+=`<line x1="${ox}" y1="${oy}" x2="${Tx}" y2="${Ty}" stroke="var(--acc2)" stroke-width="9" stroke-linecap="butt"/>`;   // 算術平均＝半径
+ s+=`<line x1="${Cx}" y1="${Cy}" x2="${Dx}" y2="${Dy}" stroke="var(--acc)" stroke-width="5" stroke-linecap="butt"/>`;   // 幾何平均＝垂線
+ s+=`<line x1="${Ex}" y1="${Ey}" x2="${Dx}" y2="${Dy}" stroke="var(--ng)" stroke-width="2.2" stroke-linecap="butt"/>`;   // 調和平均＝足 E から D
+ [[Ax,oy],[Cx,Cy],[Bx,oy],[ox,oy],[Dx,Dy],[Ex,Ey]].forEach(([x,y])=>{s+=`<circle cx="${x}" cy="${y}" r="2.4" fill="var(--fg)"/>`;});
  s+=`<text x="${(Ax+Cx)/2}" y="${oy+16}" font-size="12" text-anchor="middle" fill="var(--mut)">a＝${f(N.a)}</text><text x="${(Cx+Bx)/2}" y="${oy+16}" font-size="12" text-anchor="middle" fill="var(--mut)">b＝${f(N.b)}</text>`;
- $("nplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>算術平均（半径）</span><span><i class="sw" style="background:var(--acc2)"></i>幾何平均（垂線）</span><span><i class="sw" style="background:var(--data-2)"></i>調和平均</span></div>`;
- const g=v=>f(+v.toFixed(3));
- $("nsum").innerHTML=`<div>算術平均 <b>${g(N.am)}</b>　幾何平均 <b>${g(N.gm)}</b>　調和平均 <b>${g(N.hm)}</b></div><div class="mut">並び：${nOrder(N)}。算術平均−調和平均＝${g(N.am-N.hm)}</div>`;
- $("nform").innerHTML=LK.formula([`算術平均＝(a＋b)÷2＝(${f(N.a)}＋${f(N.b)})÷2＝${g(N.am)}（半径）`,`幾何平均＝√(ab)＝√${g(N.a*N.b)}＝${g(N.gm)}（垂線。直角三角形の相似で 高さ²＝a×b）`,`調和平均＝2ab÷(a＋b)＝${g(N.hm)}＝幾何平均²÷算術平均（垂線の先から半径へ下ろした長さ）`]);}
+ $("nplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc2);height:7px"></i>算術平均（半径の全体）</span><span><i class="sw" style="background:var(--acc);height:5px"></i>幾何平均（分け目の垂線）</span><span><i class="sw" style="background:var(--ng)"></i>調和平均（点線の足から先）</span></div><div class="mut">図は直径がいつも同じ幅になるように描く。長さは a＋b に対する割合で見る。</div>`;
+ const g=v=>LK.approx(v,3);   // 小数第3位にそろえる：つまみで作れる380組のどれでも、並びが丸めで同じに見えない最小の桁（第2位では24組が同じに見える。2026-12-09 に数えた）
+ const A2=Math.round(N.a*2),B2=Math.round(N.b*2),gcd=(x,y)=>y?gcd(y,x%y):x,hp=A2*B2,hq=A2+B2,hd=gcd(hp,hq);   // 調和平均＝2ab÷(a＋b)＝(2a)(2b)÷(2a＋2b)
+ const eq=v=>g(v).startsWith("≈")?g(v):"＝"+g(v),ab=N.a*N.b,root=Math.sqrt(ab);
+ const nw=s=>`<span style="white-space:nowrap">${s}</span>`;
+ $("nsum").innerHTML=`<div>${nw(`算術平均 <b>${g(N.am)}</b>`)}　${nw(`幾何平均 <b>${g(N.gm)}</b>`)}　${nw(`調和平均 <b>${g(N.hm)}</b>`)}</div><div class="mut">並び：${nOrder(N)}。算術平均−調和平均${eq(N.am-N.hm)}</div>`;
+ $("nform").innerHTML=LK.formula([`算術平均＝(a＋b)÷2＝(${f(N.a)}＋${f(N.b)})÷2${eq(N.am)}（半径）`,`幾何平均＝√(ab)＝√${f(ab)}${Number.isInteger(root*1000)&&Math.abs(root*root-ab)<1e-12?"":""}${eq(N.gm)}（垂線。直角三角形の相似で 高さ²＝a×b）`,`調和平均＝2ab÷(a＋b)${hq/hd===1?"":`＝${hp/hd}/${hq/hd}`}${eq(N.hm)}（＝幾何平均²÷算術平均。半径の上で、点線の足から垂線の先まで）`]);}
 LK.register("means",{name:"3つの平均",
  init(){["na","nb"].forEach(id=>LK.stepper($(id),nRender));nRender();},
  apply(s){if(s.a!==undefined)LK.setRange("na",s.a);if(s.b!==undefined)LK.setRange("nb",s.b);nRender();},
