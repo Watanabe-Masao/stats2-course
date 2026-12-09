@@ -2618,3 +2618,5 @@ class TestBookCode(unittest.TestCase):
         self.assertTrue(self.B.errors({**ok, "out": "2.5\n3"}, "x"))
         self.assertTrue(self.B.errors({"t": "code", "lang": "python", "code": "print(1/0)", "out": "0"}, "x"))
         self.assertEqual(self.B.errors({"t": "code", "lang": "python", "code": "print(sum([1, 2]) / 2)", "out": "1.5"}, "x"), [])
+        # Python は印字した文字で照らす（6.199999999999996 を 6.2 として通さない。2026-12-09）
+        self.assertTrue(self.B.errors({"t": "code", "lang": "python", "code": "print(0.1 + 0.2)", "out": "0.3"}, "x"))
