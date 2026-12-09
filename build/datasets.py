@@ -128,9 +128,11 @@ def expand_text(s: str, where: str = "") -> str:
             return ", ".join(_fmt(x, None) for x in vals)
         from model import _guard
         v = eval(_guard(arg), _env())  # noqa: S307
-        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）
+        if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）、|c は空白なしの「,」（Excel の配列。issue 760）
             if spec == "sp":
                 return " ".join(_fmt(x, None) for x in v)
+            if spec == "c":   # 空白なしの「,」でつなぐ（Excel の配列 {1,2,3} に入れる。issue 760）
+                return ",".join(_fmt(x, None) for x in v)
             return ", ".join(_fmt(x, spec) for x in v)
         _round_guard(v, spec, m, where)
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）

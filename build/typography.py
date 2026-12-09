@@ -81,11 +81,16 @@ def fix_line(line: str) -> str:
     return "".join(s if prot else SUBQ_FULL.sub(r"(\1)", s) for prot, s in _segments(line))
 
 
+def _verbatim(line: str) -> bool:
+    """そのまま写す塊の境目：別行の式（$$）とコードの塊（```。issue 760）。中は検査も直しもしない"""
+    return line.strip() == "$$" or line.lstrip().startswith("```")
+
+
 def _blocks(md: str):
     """(行の番号, 行, 囲みの種類 or None, 折りたたみの題)"""
     kind, title, in_math = None, "", False
     for n, line in enumerate(md.splitlines(), 1):
-        if line.strip() == "$$":
+        if _verbatim(line):
             in_math = not in_math
             continue
         if in_math:
@@ -138,11 +143,11 @@ def lint(md: str, where: str) -> tuple[list[str], list[str]]:
 
 
 def fix_text(src: str) -> str:
-    """原稿全体の T2・T3 を直す。別行の式（$$…$$）は触らない。囲みの行は種類の語を触らず、題の文だけ直す
+    """原稿全体の T2・T3 を直す。別行の式（$$…$$）とコードの塊（```…```）は触らない。囲みの行は種類の語を触らず、題の文だけ直す
     （2026-12-09 に「::: def 算術平均」を「::: def算術平均」にして囲みを壊した）"""
     lines, in_math = [], False
     for line in src.split("\n"):
-        if line.strip() == "$$":
+        if _verbatim(line):
             in_math = not in_math
             lines.append(line)
             continue
