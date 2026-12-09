@@ -6,6 +6,30 @@
 
 客{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）では、{{val:mode(buy10)}}千円が{{val:buy10.count(mode(buy10))}}人で最も多いので、最頻値は**{{val:mode(buy10)}}千円**である。平均{{val:mean(buy10)}}千円・中央値{{val:median(buy10)}}千円とは、また違う値になる。
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、購入額{{val:len(buy10)}}件の最頻値を求める。最頻値が1つのデータなので、どのソフトでも{{val:mode(buy10)}}千円になることを確かめよう（Pythonは[{{val:mode(buy10)}}]、Rは"{{val:mode(buy10)}}"のように出す）。貼り方は8.2と同じ。
+
+ExcelのMODE.SNGL関数は最頻値を返す。ただし、最頻値が2つ以上あっても1つしか返さない（下の注意）。Rには最頻値を返す関数がないので、table() で値ごとの回数を数え、回数がいちばん多い値の名前を取り出す（Rのmode() は最頻値ではなく、データの型を返す）。PythonはNumPyを使わず、初めから付いているstatisticsのmultimodeを使う。最頻値が2つ以上なら、全部が並んで出る。
+
+```excel
+=MODE.SNGL({{{list:buy10|c}}})
+=> {{val:mode(buy10)}}
+```
+
+```r
+buy <- c({{list:buy10}})
+names(which(table(buy) == max(table(buy))))
+=> "{{val:mode(buy10)}}"
+```
+
+```python
+from statistics import multimode
+buy = [{{list:buy10}}]
+print(multimode(buy))
+=> [{{val:mode(buy10)}}]
+```
+:::
+
 最頻値には、平均や中央値にない強みがある。数でないデータにも使えることである。ある日に売れたシャツの色が、赤12枚・青30枚・白18枚だったとする。色は名前で区別するだけのデータで、尺度でいえば名義尺度にあたり（第5章）、足すことも並べることもできないので、平均も中央値も求められない。それでも「最もよく売れた色は青」とは言える。売れ筋・人気のサイズ・最も多い回答のように、いちばん多いものを知りたいときの代表値が最頻値である。
 
 ::: caution 最頻値の注意

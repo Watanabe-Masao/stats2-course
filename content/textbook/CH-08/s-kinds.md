@@ -26,6 +26,30 @@ $$
 
 ⁿ√ は「n回掛けるとその数になる正の数」（n乗根）で、2つなら √ と同じである。表計算ソフトではGEOMEAN関数で求められ、n乗根は「^(1/n)」でも計算できる。
 
+::: toggle Excel・R・Pythonで確かめる
+下の式とコードは、{{data:pair28}}の幾何平均を求める。どのソフトでも{{val:(pair28[0] * pair28[1]) ** 0.5}}になることを確かめよう（Pythonは{{val:(pair28[0] * pair28[1]) ** 0.5|.1f}}のように小数で出す）。貼り方は8.2と同じ。
+
+ExcelのGEOMEAN関数は幾何平均を返す。Rには幾何平均の関数がないので、積（prod）のn乗根を「^(1/n)」で式に書く。PythonはNumPyを使わず、初めから付いているstatisticsのgeometric_meanを使う。
+
+```excel
+=GEOMEAN({{{list:pair28|c}}})
+=> {{val:(pair28[0] * pair28[1]) ** 0.5}}
+```
+
+```r
+x <- c({{list:pair28}})
+prod(x)^(1/length(x))
+=> {{val:(pair28[0] * pair28[1]) ** 0.5}}
+```
+
+```python
+from statistics import geometric_mean
+x = [{{list:pair28}}]
+print(geometric_mean(x))
+=> {{val:(pair28[0] * pair28[1]) ** 0.5|.1f}}
+```
+:::
+
 正の値については、いつもH ≦ G ≦ x̄ が成り立ち、等号はすべての値が等しいときだけである。{{data:pair28}}でも{{val:2 / (1/pair28[0] + 1/pair28[1])}} ≦ {{val:(pair28[0] * pair28[1]) ** 0.5}} ≦ {{val:mean(pair28)}}になっている。
 
 {{fig:FIG-CH08-means-circle}}

@@ -2609,11 +2609,17 @@ class TestBookCode(unittest.TestCase):
             "CH-08/s-quantile.md": ([F(15, 4), F(31, 5)], {k: ["3.75", "6.2"] for k in ("excel", "r", "python")}),
             # 範囲＝17−1。偏差平方和＝9×2＋4×3＋1×2＋0＋1＋169＝202。データの分散 202/10、標準偏差 √20.2＝4.494…→4.49、
             # 不偏分散 202/9＝22.44…→22.44、その平方根 4.737…→4.74（丸めは式・コードの中の ROUND・round）
+            # 幾何平均：2 と 8 の積 16 の平方根
+            "CH-08/s-kinds.md": ([F(4)], {"excel": ["4"], "r": ["4"], "python": ["4.0"]}),
+            # 最頻値：2 が3回でいちばん多い（ほかは2回以下）。R は文字 "2"、Python は並び [2] で出る
+            "CH-08/s-mode.md": ([F(2)], {"excel": ["2"], "r": ['"2"'], "python": ["[2]"]}),
             "CH-09/s-range.md": ([F(16)], {k: ["16"] for k in ("excel", "r", "python")}),
             "CH-09/s-sd.md": ([F(202, 10), F(449, 100)], {k: ["20.2", "4.49"] for k in ("excel", "r", "python")}),
             "CH-09/s-unbiased.md": ([F(2244, 100), F(474, 100)], {k: ["22.44", "4.74"] for k in ("excel", "r", "python")}),
         }
         for name, (want, outs) in cases.items():
+            num = lambda g: float(str(g).strip("[]\"'"))   # 最頻値の並び・文字も数として比べる
+
             f = ROOT / "content/textbook" / name
             src = expand_text(f.read_text(encoding="utf-8"), str(f))
             blocks = _re.findall(r"^```(\w+)\n(.*?)\n```$", src, flags=_re.M | _re.S)
@@ -2623,7 +2629,7 @@ class TestBookCode(unittest.TestCase):
                 got = {"excel": self.B.run_excel, "r": self.B.run_r, "python": self.B.run_python}[lang](item["code"])
                 self.assertEqual(len(got), len(want), (name, lang))
                 for g, w in zip(got, want):
-                    self.assertAlmostEqual(float(g), float(w), places=12, msg=(name, lang))
+                    self.assertAlmostEqual(num(g), float(w), places=12, msg=(name, lang))
                 self.assertEqual(item["out"].split("\n"), outs[lang], (name, lang))
                 self.assertEqual(self.B.errors(item, lang), [], (name, lang))
 
@@ -2638,6 +2644,22 @@ class TestBookCode(unittest.TestCase):
             self.B.run_r(f"x <- c({x})\nrange(x)")
         with self.assertRaises(ValueError):   # 表にない書き方（添字・print）は止める
             self.B.run_r(f"x <- c({x})\nx[1]")
+
+    def test_mode_table(self):
+        # 最頻値（レビューの受入例）：同率なら R は全部を返す（1つの値でないので止める＝同率の例は載せない）、Excel の表も止める。
+        # 全部が1回ずつ（[1,2,3]）は Excel では #N/A なので止める
+        r = "names(which(table(x) == max(table(x))))"
+        self.assertEqual(self.B.run_r(f"x <- c(2, 3, 3, 1)\n{r}"), ["3"])
+        for bad in ("x <- c(3, 2, 3, 2)", "x <- c(2, 3, 2, 3)"):
+            with self.assertRaises(ValueError):
+                self.B.run_r(f"{bad}\n{r}")
+        for bad in ("=MODE.SNGL({3,2,3,2})", "=MODE.SNGL({1,2,3})"):
+            with self.assertRaises(ValueError):
+                self.B.run_excel(bad)
+        with self.assertRaises(ValueError):   # 幾何平均は正の値だけ（0 があれば Excel は #NUM!）
+            self.B.run_excel("=GEOMEAN({0,4})")
+        with self.assertRaises(ValueError):   # table そのものは値と回数の表が出る
+            self.B.run_r("x <- c(1, 1, 2)\ntable(x)")
 
     def test_median_table(self):
         # 中央値の表（レビューの受入例）：並びの順に依らない、偶数個で真ん中2つが違うときはその平均
