@@ -37,6 +37,10 @@ sales20:
     - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図（と幅 5 の図）で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
     - {expr: '20 <= median(sales20) < 30 and sum(1 for x in sales20 if x < 20) < len(sales20) / 2 < sum(1 for x in sales20 if x < 30)', why: 累積相対度数が 0.5 をまたぐのは 20〜30 の階級で、中央値もそこにある（7.2）, used_in: [CH-07 s-freq]}
     - {expr: 'sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) != sum(sales20)', why: 階級値で求めた平均が、元の値の平均と一致しない（7.2「一致しない」）, used_in: [CH-07 s-freq]}
+    - {expr: 'sum(1 for x in sales20 if 30 <= x < 60) > sum(1 for x in sales20 if 10 <= x < 20) and 3 * sum(1 for x in sales20 if 10 <= x < 20) > sum(1 for x in sales20 if 30 <= x < 60)', why: 30〜60 にまとめた度数が 10〜20 より多く、10万円あたりでは少ない（度数・度数密度の反例）, used_in: [TERM-freq, TERM-freqdens]}
+    - {expr: '30 in sales20', why: 30万円ちょうどの日があり、以上・未満で 30〜40 に入る（階級の例）, used_in: [TERM-class]}
+    - {expr: '10 * sum(1 for x in sales20 if x >= 40) == len(sales20) and median(sales20) != 25', why: 40万円以上は全体の1割で、中央値は 20〜30 の真ん中の 25 ではない（累積相対度数の例・反例）, used_in: [TERM-cumrelfreq]}
+    - {expr: 'sum(1 for x in sales20 if 40 <= x < 60) <= 2', why: 40〜60 の日は少なく、累積度数グラフの線がゆるい（累積度数グラフの例）, used_in: [TERM-cumgraph]}
     - {expr: 'any(x % 10 == 0 and 10 < x < 60 for x in sales20)', why: 境目ちょうどの値（10万円ごとの区切りに乗る日）がある。以上・未満の決め方で表が変わる例（7.2）と、TERM-freqtable の反例, used_in: [CH-07 s-freq, TERM-freqtable]}
     - {expr: 'sum(1 for x in sales20 if 30 <= x < 60) < sum(1 for x in sales20 if 20 <= x < 30) < 1.5 * sum(1 for x in sales20 if 30 <= x < 60)', why: 30〜60 にまとめた度数は 20〜30 より少ないのに、そのまま高さにすると面積（3倍）が 20〜30 の2倍を超える（7.3 と TERM-hist の反例）, used_in: [CH-07 s-hist, TERM-hist]}
     - {expr: 'any(20 <= x < 25 for x in sales20) and any(25 <= x < 30 for x in sales20)', why: 幹葉図の幹 2 の葉が、前半（0〜4）にも後半（5〜9）にもある（7.6）, used_in: [CH-07 s-stem]}
