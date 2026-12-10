@@ -176,12 +176,26 @@ learning:
     version: 1
     reason: 階級は、量的なデータの値の範囲を区間に分けたもの。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから、その値を区切る階級を学ぶ。
     units: [U05]
-  - id: LRN-quant-stem   # issue 790 の2つ目の組
+  - id: LRN-relfreq-cumrelfreq   # issue 790 の2つ目の組（独立な確かめ V-13）
     op: add
-    from: TERM-quant
+    from: TERM-relfreq
+    to: TERM-cumrelfreq
+    version: 1
+    reason: 累積相対度数は、小さい側から相対度数を足していった値としても説明する（基準の定義は累積度数÷全体の個数）。相対度数を先に学ぶ。
+    units: [U05]
+  - id: LRN-hist-freqdens   # issue 790 の2つ目の組（独立な確かめ V-13）
+    op: add
+    from: TERM-hist
+    to: TERM-freqdens
+    version: 1
+    reason: 度数密度は、幅の違う階級が混ざるヒストグラムの柱の高さとして説明する。ヒストグラムを先に学ぶ（ヒストグラムの基準の定義は相対度数の密度で書き、度数密度の名前は出ないので線にしない）。
+    units: [U05]
+  - id: LRN-hist-stem   # issue 790 の2つ目の組（独立な確かめ V-13）
+    op: add
+    from: TERM-hist
     to: TERM-stem
     version: 1
-    reason: 幹葉図は、量的なデータの値を位で分けて並べる表。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから学ぶ。
+    reason: 幹葉図は、横に倒すとヒストグラムと同じ形になり、値を残す点でヒストグラムと比べて説明する。ヒストグラムを先に学ぶ。
     units: [U05]
   - id: LRN-classmark-mode   # issue 790（独立な確かめ C-12）
     op: add

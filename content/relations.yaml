@@ -1237,14 +1237,6 @@ relations:
     description: 累積度数グラフは、各階級の上の端に累積相対度数を打って結んだ折れ線。累積相対度数が定義に直接出る。
     basis: {units: [U05]}
     version: 1   # issue 790 の2つ目の組
-  - id: REL-cumfreq-cumgraph
-    from: TERM-cumfreq
-    to: TERM-cumgraph
-    to_form: function
-    type: 定める
-    description: 縦軸を累積度数にとる累積度数グラフでは、累積度数が定義に直接出る。
-    basis: {units: [U05]}
-    version: 1   # issue 790 の2つ目の組
   - id: REL-class-classmark
     from: TERM-class
     to: TERM-classmark
