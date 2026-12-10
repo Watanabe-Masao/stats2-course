@@ -1687,7 +1687,7 @@ const CATALOG = [
 	P("P-CEIL", "ceil", ["a"], "a 以上の最小の整数"),
 	P("P-FLOOR-DIV", "floorDiv", ["a", "b"], "⌊a÷b⌋"),
 	P("P-MOD", "mod", ["a", "b"], "a−b·⌊a÷b⌋"),
-	P("P-ROUND-HALF-AWAY-FROM-ZERO", "round", ["a", "digits"], "小数第 digits 位への四捨五入（ちょうど半分は 0 から遠い方へ）"),
+	P("P-ROUND-HALF-AWAY-FROM-ZERO", "round", ["a", "digits"], "小数第 digits 位への四捨五入（ちょうど半分は 0 から遠い方へ。digits は 0〜20 の整数）"),
 	P("P-EQ", "eq", ["a", "b"], "a＝b なら 1、でなければ 0"),
 	P("P-LT", "lt", ["a", "b"], "a＜b なら 1、でなければ 0"),
 	P("P-LE", "le", ["a", "b"], "a≦b なら 1、でなければ 0"),
