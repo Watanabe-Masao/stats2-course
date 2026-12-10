@@ -21,25 +21,20 @@ jobs:
   base:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Playwright の公式の実行環境：ブラウザと OS の依存が入っている（apt の取り込みをしない。包括レビュー ST-01：
+    # 2026-12-09 に新しい runner image で apt が置き場を取れず、ここだけ落ちた）。版は package-lock の @playwright/test と同じにし、
+    # Playwright の版を上げたら一緒に上げる（knowledge-net と同じ）
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v5
+      # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - uses: actions/setup-node@v5
         with: {node-version: "22", cache: npm}
       - run: npm ci
-      - id: pw
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      # ブラウザの依存（フォントなど）は Ubuntu のパッケージの置き場から取る。置き場の名前が引けない時間があった
-      # （2026-11-11 の夜、1時間半ほど全部の段がここで落ちた）ので、失敗したら 60 秒おいて 3 回までやり直す
-      - if: steps.pw.outputs.cache-hit != 'true'
-        run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
-      - if: steps.pw.outputs.cache-hit == 'true'
-        run: for i in 1 2 3; do npx playwright install-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
       - run: build/check_all.sh
         env: {PART: base}
       # 公開の前の止め（代表の式のレビューの版）は公開（deploy_site.sh）でだけ止める（CLAUDE.md「止めるか知らせるか」。#315）。
@@ -55,6 +50,10 @@ jobs:
   labs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # Playwright の公式の実行環境：ブラウザと OS の依存が入っている（apt の取り込みをしない。包括レビュー ST-01：
+    # 2026-12-09 に新しい runner image で apt が置き場を取れず、ここだけ落ちた）。版は package-lock の @playwright/test と同じにし、
+    # Playwright の版を上げたら一緒に上げる（knowledge-net と同じ）
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     strategy:
       fail-fast: false
       matrix:
@@ -62,31 +61,28 @@ jobs:
         shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v5
+      # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
       - uses: actions/setup-node@v5
         with: {node-version: "22", cache: npm}
       - run: npm ci
-      - id: pw
-        uses: actions/cache@v5
-        with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
-      # ブラウザの依存（フォントなど）は Ubuntu のパッケージの置き場から取る。置き場の名前が引けない時間があった
-      # （2026-11-11 の夜、1時間半ほど全部の段がここで落ちた）ので、失敗したら 60 秒おいて 3 回までやり直す
-      - if: steps.pw.outputs.cache-hit != 'true'
-        run: for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
-      - if: steps.pw.outputs.cache-hit == 'true'
-        run: for i in 1 2 3; do npx playwright install-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
       - run: build/check_all.sh
         env: {PART: labs, SHARD: "${{ matrix.shard }}/8"}
   # 教材の生成物で知識ネットワークの画面のテストを走らせる（#483 の C）。教材の概念・構造の変更で画面が崩れるのを、マージの前に見つける
   screen:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    # Playwright の公式の実行環境：ブラウザと OS の依存が入っている（apt の取り込みをしない。包括レビュー ST-01：
+    # 2026-12-09 に新しい runner image で apt が置き場を取れず、ここだけ落ちた）。版は package-lock の @playwright/test と同じにし、
+    # Playwright の版を上げたら一緒に上げる（knowledge-net と同じ）
+    container: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
       - uses: actions/checkout@v5
+      # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - uses: actions/setup-python@v6
         with: {python-version: "3.12", cache: pip}
       - run: pip install -r requirements.txt
@@ -95,6 +91,4 @@ jobs:
       - run: npm ci
       - run: python3 build/build.py
       - run: git clone --quiet --depth 1 https://github.com/Watanabe-Masao/knowledge-net .kn && (cd .kn && npm ci)
-      # ブラウザの依存（フォントなど）は失敗したら 60 秒おいて 3 回までやり直す（base と同じ理由）
-      - run: cd .kn && for i in 1 2 3; do npx playwright install --with-deps chromium && exit 0; echo "ブラウザの依存の取得に失敗（$i 回目）"; sleep 60; done; exit 1
       - run: build/screen_tests.sh
