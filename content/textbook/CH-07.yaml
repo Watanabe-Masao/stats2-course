@@ -9,12 +9,13 @@ requires:
   - {concept: TERM-quant, by: CH-05}
   - {concept: TERM-qual, by: CH-05}
   - {concept: TERM-scale, by: CH-05}
+  - {concept: TERM-freq, by: CH-05}
   - {concept: TERM-ratio, supplement: s-choose, why: 内訳（割合）を図で見る問いと、相対度数（度数÷総数）を一言で使う（くわしくは第6章）}
   - {concept: TERM-mean, supplement: s-freq, why: 階級値で平均を近似する所と、描き方で変わらない数として一言で使う（くわしくは第8章 8.2）}
   - {concept: TERM-median, supplement: s-freq, why: 「並べた真ん中の値」として、累積相対度数の 0.5 の位置で一言で使う（くわしくは第8章 8.3）}
 sections:
   - {id: s-choose, number: "7.1", title: 何を知りたいかで図を選ぶ, lead: 形・比べる・内訳・変化・関係}
-  - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-freqtable]}
+  - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-class, TERM-freqtable, TERM-relfreq, TERM-classmark]}
   - {id: s-hist, number: "7.3", title: ヒストグラム, lead: 度数を柱の面積で表す, teaches: [TERM-hist]}
   - {id: s-bins, number: "7.4", title: 階級の決め方で見え方が変わる, lead: 幅と始まりを変えて、くり返し現れる特徴を読む}
   - {id: s-shape, number: "7.5", title: 分布の形を読む, lead: 山の数・山の位置・対称性と裾・飛び離れた値}

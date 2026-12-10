@@ -131,6 +131,10 @@ add("TERM-range", NL + "".join(D(x, 34, 2) for x in (16, 21, 26, 31)) + C(8, 34,
 
 # ── 図表：図そのもの
 add("TERM-freqtable", R(8, 8, 32, 32, 2) + P("M8 16h32 M8 24h32 M8 32h32 M22 8v32") + R(24, 18.5, 6, 3, .5, fill=True) + R(24, 26.5, 12, 3, .5, fill=True) + R(24, 34.5, 8, 3, .5, fill=True))
+add("TERM-freq", P("M13 12v24 M19 12v24 M25 12v24 M31 12v24 M9 31L36 17"))   # 数えた個数（4本と斜めの1本。issue 790）
+add("TERM-relfreq", R(7, 18, 34, 12, 1.5) + R(7, 18, 15, 12, 1.5, fill=True, op=".45") + P("M22 14v20"))   # 全体のうちの割合（issue 790）
+add("TERM-class", AX() + P("M15 30v10 M33 30v10") + R(15, 32, 18, 6, 0, fill=True, op=".35"))   # 数直線の上の区間（issue 790）
+add("TERM-classmark", AX() + P("M12 30v10 M36 30v10 M12 35h24") + D(24, 35, 3) + P("M24 14v13", stroke_dasharray="2 2.5"))   # 区間の真ん中（issue 790）
 add("TERM-hist", AX() + "".join(R(7+i*6, 40-h, 6, h, 0, op=".3") for i, h in enumerate([8, 18, 28, 20, 10, 5])))
 add("TERM-boxplot", P("M6 24h8 M34 24h8 M6 19v10 M42 19v10") + R(14, 16, 20, 16, 1.5) + P("M22 16v16", stroke_width="3"))
 add("TERM-crosstab", R(7, 8, 34, 32, 2) + P("M7 18h34 M19 8v32 M7 29h34 M30 8v32") + R(20.5, 19.5, 8, 8, 1, op=".45") + R(31.5, 30.5, 8, 8, 1, op=".45"))
