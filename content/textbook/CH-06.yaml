@@ -53,7 +53,7 @@ figures:
       labels: [1月, 2月, 3月, 4月]
       zero: true
   - id: FIG-CH06-index
-    caption: 同じ売上を、1月＝100の指数にした。3月までは2店が重なり、4月にA店は{{val:storeA[3] * 100 / storeA[0]}}、B店は{{val:storeB[3] * 100 / storeB[0]}}になる。点線は基準の100。縦の目盛りは次の図とそろえた
+    caption: 同じ売上を、1月＝100の指数にした。3月までは2店が重なり、4月にA店は{{val:storeA[3] * 100 / storeA[0]}}、B店は{{val:storeB[3] * 100 / storeB[0]}}になる。点線は基準の100。縦の目盛りは次の図とそろえた（2つの図の指数の最大値の1.1倍を上端にする）
     spec:
       type: line
       title: 指数（1月＝100）
@@ -63,7 +63,7 @@ figures:
       labels: [1月, 2月, 3月, 4月]
       zero: true
       ref: 100
-      max: 220
+      max: '{{val:round(1.1 * max(x * 100 / s[b] for s in (storeA, storeB) for b in (0, 1) for x in s))}}'
   - id: FIG-CH06-rebase
     caption: 基準を2月に替えた指数。それぞれの店の中の比は変わらず、100の点線に重なる月が2月になる。縦の目盛りは前の図とそろえた
     spec:
@@ -75,7 +75,7 @@ figures:
       labels: [1月, 2月, 3月, 4月]
       zero: true
       ref: 100
-      max: 220
+      max: '{{val:round(1.1 * max(x * 100 / s[b] for s in (storeA, storeB) for b in (0, 1) for x in s))}}'
 # 数の出し方（第6章の外部レビュー R6-13。2026-12-10）：例題・図・ラボ・コードに出る例の数は datasets（straw3・buy_base・price_ex・pt46・
 # shopA2・shopB2・storeA・storeB・rates3）から {{val:}} で出し、手で書き写さない。成り立つ条件は datasets の assumptions。
 # 説明の中だけに出る小さな例（前年比 1,100万円、2店の割合、20%→25%、寄与度、客単価×客数、反例、問）は手で書き、ここで検算する

@@ -2723,3 +2723,54 @@ class TestBookCode(unittest.TestCase):
         self.assertEqual(self.B.errors({"t": "code", "lang": "python", "code": "print(sum([1, 2]) / 2)", "out": "1.5"}, "x"), [])
         # Python は印字した文字で照らす（6.199999999999996 を 6.2 として通さない。2026-12-09）
         self.assertTrue(self.B.errors({"t": "code", "lang": "python", "code": "print(0.1 + 0.2)", "out": "0.3"}, "x"))
+
+
+class TestGrowthMath(unittest.TestCase):
+    """確かめる対象：第6章 6.5 の本文に出る幾何平均・平均成長率の数が、データから正しく計算されていること（数学的な性質と独立に照らす）。
+    想定する故障：{{val}} の式の書き間違い（第6章の外部レビュー第2回 R6-R2-01：3乗根の括弧が抜け、最後の倍率だけが3乗根になって
+      平均成長率 32.75% と出た。データの成立条件・式の実行・build・CI はどれも通った）。
+    見つけ方：データを替えた写しで 6.5 を展開し、本文の「その3乗根は約G」「平均成長率は約r%」「g≈…」「毎週約…%」を読み取って、
+      statistics.geometric_mean（本文の式と別の計算）と、G^n＝倍率の積・G≦倍率の算術平均の性質に照らす。
+    既存との違い：checks と assumptions はデータの性質を見る。ここは生成した本文の数が、意図した統計量かを見る（第3段階）。
+    検出能力：括弧を外すと落ちることを確かめた（R6-R2 の T08）"""
+
+    def _expand(self, **data):
+        import datasets
+        src = load_yaml(datasets.PATH)
+        for k, v in data.items():
+            src[k]["values"] = v
+        tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
+        tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
+        old = datasets.PATH
+        datasets.PATH = tmp
+        datasets.datasets.cache_clear()
+        try:
+            text = (ROOT / "content" / "textbook" / "CH-06" / "s-growth.md").read_text(encoding="utf-8")
+            return datasets.expand_text(text, "test").replace("−", "-")
+        finally:
+            datasets.PATH = old
+            datasets.datasets.cache_clear()
+
+    def test_three_year_example(self):
+        import statistics
+        for rates in ([10, 30, -20], [10, 10, 10], [100, -50, 0], [30, -20, 10]):   # T01・T02・T03（0%）・T04（順を入れ替えても同じ）
+            with self.subTest(rates=rates):
+                t = self._expand(rates3=rates)
+                m = [1 + r / 100 for r in rates]
+                g = statistics.geometric_mean(m)
+                G = float(re.search(r"その3乗根は約([\d.]+)", t).group(1))
+                rate = float(re.search(r"平均成長率は約(-?[\d.]+)%", t).group(1))
+                total = float(re.search(r"3年の全体の倍率は[^＝]*＝([\d.]+)", t).group(1))
+                self.assertAlmostEqual(G, g, places=4)
+                self.assertAlmostEqual(rate, (g - 1) * 100, places=2)
+                self.assertAlmostEqual(G ** 3, total, delta=3e-4)          # T05：G の n 乗が倍率の積
+                self.assertLessEqual(G, sum(m) / 3 + 5e-5)                 # 幾何平均は算術平均以下
+
+    def test_two_week_story(self):
+        import statistics
+        for s in ([80, 100, 90], [400, 500, 440], [50, 100, 60]):
+            with self.subTest(straw3=s):
+                t = self._expand(straw3=s)
+                g = statistics.geometric_mean([s[1] / s[0], s[2] / s[1]])
+                self.assertAlmostEqual(float(re.search(r"\\approx([\d.]+)", t).group(1)), g, places=4)
+                self.assertAlmostEqual(float(re.search(r"毎週約([\d.]+)%ずつ伸びた", t).group(1)), (g - 1) * 100, places=2)

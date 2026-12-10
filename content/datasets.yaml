@@ -250,6 +250,7 @@ pt46:
   name: 購入率の前後（%）（第6章 6.3）
   values: [4, 6]
   assumptions:
+    - {expr: 'len(pt46) == 2 and pt46[1] <= 100 and 40 + pt46[1] - pt46[0] <= 100', why: 購入率なので100%以下。6.3 の比べる例（40%→40＋差%）も100%以下, used_in: [CH-06 s-point]}
     - {expr: '0 < pt46[0] < pt46[1] and (Fraction(pt46[1] - pt46[0], pt46[0]) * 100).denominator == 1', why: 前の割合が正で上がった（増減率が定まる）。増減率が整数の%, used_in: [CH-06 s-point, LAB-ratio ch06-point]}
 shopA2:
   name: A店のいちごの販売数（先週・今週。第6章 6.2 の例題）

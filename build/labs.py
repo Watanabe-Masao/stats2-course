@@ -308,6 +308,11 @@ def _check_spec(where: str, p: dict, tool: dict | None) -> list[str]:
     mode = modes.get(p.get("mode")) if p.get("mode") else None
     if p.get("mode") and not mode:
         err.append(f"{where}: mode {p.get('mode')} はラボにない（{', '.join(modes)}）")
+    # ラボに渡す値に、本文の書式（負の数の「−」U+2212・全角の数字）が入ると、JS の数に読めず NaN になる（第6章の自己チェック 2026-12-10：
+    # rates に '{{list:rates3|c}}' と書き、"10,30,−20" が渡って −20 が読めなかった。build もラボのテストも通った）。値だけの {{val}}・{{list}} にする
+    for k, v in (p.get("set") or {}).items():
+        if isinstance(v, str) and re.search(r"[−０-９]", v):
+            err.append(f"{where}: set の {k}＝{v!r} に本文の書式（「−」か全角の数字）が入っている。ラボには数で渡す（'{{{{val:…}}}}' だけ・'{{{{list:…}}}}' だけの値にする）")
     if mode:
         extra = set(p.get("set") or {}) - set(mode.get("set", []))
         if extra:
