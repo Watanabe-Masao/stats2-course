@@ -2300,13 +2300,15 @@ class TestBookTerms(unittest.TestCase):
         #   同じ語が2つの組に出る・章の別が落ちる。
         pend = next(t["name"] for t in COURSE.terms.values() if not (t.get("short") or t.get("definition")))
         skip = COURSE.terms[(COURSE.shared.get("book_link_skip") or [])[0]]["name"]
-        md = f"**{pend}**と**{skip}**と**平均**と**架空の語**と**架空の語**"
+        md = f"これは**{pend}**と**{skip}**と**平均**と**架空の語**と**架空の語**\n- **項目の頭**：説明\n2. **番号の頭**。説明"
         data = {"chapters": [{"id": "CH-X", "sections": [{"blocks": [{"t": "md", "md": md}]}]},
-                             {"id": "CH-Y", "sections": [{"blocks": [{"t": "md", "md": "**架空の語**と**別の語**"}]}]}]}
+                             {"id": "CH-Y", "sections": [{"blocks": [{"t": "md", "md": "これも**架空の語**と**別の語**"},
+                                                         {"t": "box", "kind": "toggle", "title": "答え", "blocks": [{"t": "md", "md": "よって**答えの結論**"}]}]}]}]}
         g = self.bt.unlinked_groups(COURSE, data)
         self.assertEqual(g["pending"], [pend])
         self.assertEqual(g["skip"], [skip])
         self.assertEqual(g["missing"], {"CH-X": ["架空の語"], "CH-Y": ["別の語"]})   # 平均は辞書にある・同じ語は最初の章だけ
+        self.assertEqual(g["heads"], {"CH-X": ["項目の頭", "番号の頭"]})   # 項目の頭の太字は別の組（語か見出しかを人が見分ける）
 
     def test_unregistered_compounds(self):
         # 辞書にない複合語の一部を結ばない（レビュー v0.5 の V05-02：調和平均の「平均」から算術平均が開いた）

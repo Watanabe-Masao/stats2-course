@@ -98,6 +98,23 @@ def _bold_terms(blocks: list[dict]) -> list[str]:
     return out
 
 
+def _placed_bold_terms(blocks: list[dict]) -> list[tuple[str, bool]]:
+    """太字の語と、行頭・項目の頭にあるか。項目の頭の太字は、語の定義（「- **名義尺度**：…」）のことも、
+    見方の見出し（「- **山の数**：…」）のこともあり、機械では見分けられない（docs/production/03 の 4.1。
+    build/typography.py の T4 と同じ置き場所の見分け方。包括レビュー 12/10 の ST-03）"""
+    out = []
+    for b in blocks:
+        if b.get("t") == "md":
+            for line in b["md"].split("\n"):
+                for m in _BOLD.finditer(line):
+                    pre = line[:m.start()].strip()
+                    head = pre in ("", "-", "・") or bool(re.fullmatch(r"\d+\.", pre))
+                    out.append((re.sub(r"\[\[[^|\]]*\|([^\]]*)\]\]", r"\1", m.group(1)), head))
+        if not (b.get("kind") == "toggle" and str(b.get("title", "")).startswith("答え")):   # 答えの中の太字は結論・値（03 の 4.1。T4 と同じ）
+            out += _placed_bold_terms(b.get("blocks") or [])
+    return out
+
+
 def link_blocks(blocks: list[dict], words: list[tuple[str, str]], cid: str, skip: set[str] = frozenset()) -> None:
     by_word = dict(words)
     for b in blocks:
@@ -214,7 +231,8 @@ def unlinked_groups(c, data: dict) -> dict:
     句やふだんの言葉が混ざり、先頭の 30 件しか出ていなかった）。
     - "pending"：同じ名前の概念はあるが、定義1文も説明もまだ（概念を書けば結ばれる）
     - "skip"：意図して結ばない語（shared.yaml の book_link_skip の概念の名前・book_link_compounds）
-    - "missing"：{章の id: [語]}。どの概念にもない（概念にするか、太字をやめるか、辞書だけの語にするか。#726）"""
+    - "missing"：{章の id: [語]}。文中の太字で、どの概念にもない（概念にするか、辞書だけの語にするか。#726）
+    - "heads"：{章の id: [語]}。行頭・項目の頭の太字で、どの概念にもない（語の定義なら上と同じ。見方の見出しなら語ではない）"""
     names: dict[str, str] = {}
     for tid, t in c.terms.items():
         for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
@@ -222,11 +240,11 @@ def unlinked_groups(c, data: dict) -> dict:
     skip_ids = set(c.shared.get("book_link_skip") or [])
     compounds = set(c.shared.get("book_link_compounds") or []) | set(_COMPOUNDS)
     known = {w for w, _ in dictionary(c)[0]}
-    out: dict = {"pending": [], "skip": [], "missing": {}}
+    out: dict = {"pending": [], "skip": [], "missing": {}, "heads": {}}
     seen: set[str] = set()
     for ch in data["chapters"]:
         for sec in ch.get("sections") or []:
-            for w in _bold_terms(sec["blocks"]):
+            for w, head in _placed_bold_terms(sec["blocks"]):
                 raw = w.strip()
                 if raw in seen or raw in known or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
                     continue
@@ -239,5 +257,5 @@ def unlinked_groups(c, data: dict) -> dict:
                 elif tid:
                     out["pending"].append(raw)
                 else:
-                    out["missing"].setdefault(ch["id"], []).append(raw)
+                    out["heads" if head else "missing"].setdefault(ch["id"], []).append(raw)
     return out
