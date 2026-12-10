@@ -290,4 +290,5 @@ trap2:
     - {expr: 'len(trap2) == 3 and all(x > 0 for x in trap2) and trap2[1] > trap2[0] > trap2[2]', why: 増えてから、最初より下まで減った（全体は減少）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) > 0 and trap2[2] < trap2[0]', why: 「増減率の算術平均では伸びて見えるが、実際は減っている」（向きが逆）, used_in: [CH-06 s-growth, LAB-ts ch06-plan]}
     - {expr: 'all((Fraction(trap2[i + 1] - trap2[i], trap2[i]) * 100).denominator == 1 for i in range(2)) and ((Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) * 50).denominator == 1', why: 2つの増減率と、その算術平均が整数の%, used_in: [CH-06 s-growth]}
+    - {expr: '(Fraction(trap2[2] * trap2[2], trap2[0]) * 100).denominator == 1 and (Fraction(trap2[1], trap2[0]) * 100).denominator == 1 and (Fraction(trap2[2], trap2[1]) * 100).denominator == 1', why: 同じ2年の動きがもう一度来たときの値と2つの倍率が有限の小数（6.5 の本文で「＝」で書く）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[0] - trap2[2], trap2[0]) * 100).denominator == 1', why: 2年前と比べて何%少ないかが整数の%（6.5 の本文）, used_in: [CH-06 s-growth]}
