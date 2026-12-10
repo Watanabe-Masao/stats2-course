@@ -35,5 +35,14 @@
   "s-review",
   "s-scale",
   "s-unit"
+ ],
+ "CH-06": [
+  "s-base",
+  "s-chain",
+  "s-change",
+  "s-growth",
+  "s-index",
+  "s-point",
+  "s-review"
  ]
 }
