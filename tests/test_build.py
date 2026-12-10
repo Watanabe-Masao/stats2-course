@@ -2339,8 +2339,8 @@ class TestBookTerms(unittest.TestCase):
         # 辞書にない複合語の一部を結ばない（レビュー v0.5 の V05-02：調和平均の「平均」から算術平均が開いた）
         self.bt._COMPOUNDS = ("重み付き平均",)
         self.addCleanup(setattr, self.bt, "_COMPOUNDS", ())
-        out = self.link("調和平均・母平均・加重平均・重み付き平均・名義尺度。全体の平均と幾何平均と尺度")
-        for w in ("調和平均", "母平均", "加重平均", "重み付き平均", "名義尺度"):
+        out = self.link("調和平均・母平均・加重平均・重み付き平均・評定尺度。全体の平均と幾何平均と尺度")
+        for w in ("調和平均", "母平均", "加重平均", "重み付き平均", "評定尺度"):   # 名義尺度は case_names で尺度に結ぶ（#726）
             self.assertIn(w, out)
             self.assertNotIn(f"|{w[-2:]}]]{w}", out)
         self.assertEqual(out.count("TERM-mean|"), 1)                 # 「全体の平均」だけ
