@@ -221,7 +221,7 @@ def _list_fig(x: dict, state: dict, tour: dict) -> dict:
 
 
 def _bayes(state: dict, tour: dict) -> dict:
-    """ベイズ（確率ラボの bayes。#45 の U12）：1000 個で数える。旧版のラボの bVals と同じ（total は1回の検査の全確率）"""
+    """ベイズ（確率ラボの bayes。#45 の U12）：1000 個で数える。HTML のラボの bVals と同じ（total は1回の検査の全確率）"""
     p, se, fp = state["prior"] / 100, state["sens"] / 100, state["fpr"] / 100
     t = 2 if state.get("times") == 2 else 1
     tp, fpn = 1000 * p * se ** t, 1000 * (1 - p) * fp ** t
