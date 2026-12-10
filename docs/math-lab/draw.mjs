@@ -920,21 +920,23 @@ function drawLine(sp, theme = "file") {
 	const above = (k, i) => {
 		const v = all[k].values[i], py = Y(v);
 		if (py + 19 > base - 6) return true;
+		if (sp.ref !== void 0 && Math.abs(py - 13 - Y(sp.ref)) < 8) return false;
 		return !all.some((o, j) => {
 			const u = o.values[i];
 			return j !== k && u !== void 0 && Number.isFinite(u) && u > v && py - Y(u) < 18;
 		});
 	};
+	const solid = series.length, widthOf = (k) => k < solid && solid > 1 ? 2.5 + 2 * (solid - 1 - k) : 2.5;
 	all.forEach((s, k) => {
-		const col = colors[k % 3];
+		const col = colors[k % 3], w = widthOf(k);
 		const pts = s.values.map((v, i) => [
 			X(i),
 			Y(v),
 			i
 		]).filter(([, , i]) => Number.isFinite(s.values[i]));
-		c.add(`<polyline points="${pts.map(([px, py]) => `${f1(px)},${f1(py)}`).join(" ")}" fill="none"${c.paint({ stroke: col })} stroke-width="2.5"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`);
+		c.add(`<polyline points="${pts.map(([px, py]) => `${f1(px)},${f1(py)}`).join(" ")}" fill="none"${c.paint({ stroke: col })} stroke-width="${w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`);
 		pts.forEach(([px, py, i]) => {
-			c.circle(px, py, 4, col);
+			c.circle(px, py, 4 + (w - 2.5) / 2, col);
 			if (k === 0 || (s.show_values ?? true)) c.add(`<text x="${f1(px)}" y="${f1(above(k, i) ? py - 9 : py + 19)}" font-size="${c.fs(12)}"${c.paint({
 				fill: "ink",
 				stroke: c.halo
@@ -950,7 +952,7 @@ function drawLine(sp, theme = "file") {
 	});
 	y = base + 32;
 	all.forEach((s, k) => {
-		c.line(10, y - 4, 30, y - 4, colors[k % 3], 2.5, s.dash);
+		c.line(10, y - 4, 30, y - 4, colors[k % 3], widthOf(k), s.dash);
 		y = c.para(36, y, s.label ?? "", 316, 12, "ink-2");
 	});
 	if (sp.ref !== void 0) {
