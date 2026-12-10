@@ -1194,6 +1194,57 @@ relations:
     description: 相対度数は、度数（全体の一部の個数）を全体の個数で割った値で、割合の定義（もとにする量が正、比べる量が0以上）を満たす。区切りごとの集まり方を見るという目的で区別した割合。
     basis: {units: [U05]}
     version: 1   # issue 790（独立な確かめ C-10）
+  - id: REL-freq-cumfreq
+    from: TERM-freq
+    to: TERM-cumfreq
+    type: 定める
+    description: 累積度数は、小さい側の階級から度数を足した値。度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-class-cumfreq
+    from: TERM-class
+    to: TERM-cumfreq
+    type: 定める
+    description: 累積度数は、小さい順に並べた階級の、最初から c_j までの度数の和。階級（とその順）が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-cumfreq-cumrelfreq
+    from: TERM-cumfreq
+    to: TERM-cumrelfreq
+    type: 定める
+    description: 累積相対度数は、累積度数をデータ全体の個数で割った値。累積度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-freq-freqdens
+    from: TERM-freq
+    to: TERM-freqdens
+    type: 定める
+    description: 度数密度は、階級の度数を階級の幅で割った値。度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-class-freqdens
+    from: TERM-class
+    to: TERM-freqdens
+    type: 定める
+    description: 度数密度は、度数を階級の幅で割った値。階級（の幅）が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-cumrelfreq-cumgraph
+    from: TERM-cumrelfreq
+    to: TERM-cumgraph
+    to_form: function
+    type: 定める
+    description: 累積度数グラフは、各階級の上の端に累積相対度数を打って結んだ折れ線。累積相対度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
+  - id: REL-cumfreq-cumgraph
+    from: TERM-cumfreq
+    to: TERM-cumgraph
+    to_form: function
+    type: 定める
+    description: 縦軸を累積度数にとる累積度数グラフでは、累積度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790 の2つ目の組
   - id: REL-class-classmark
     from: TERM-class
     to: TERM-classmark

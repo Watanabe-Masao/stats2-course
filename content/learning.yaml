@@ -176,6 +176,13 @@ learning:
     version: 1
     reason: 階級は、量的なデータの値の範囲を区間に分けたもの。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから、その値を区切る階級を学ぶ。
     units: [U05]
+  - id: LRN-quant-stem   # issue 790 の2つ目の組
+    op: add
+    from: TERM-quant
+    to: TERM-stem
+    version: 1
+    reason: 幹葉図は、量的なデータの値を位で分けて並べる表。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから学ぶ。
+    units: [U05]
   - id: LRN-classmark-mode   # issue 790（独立な確かめ C-12）
     op: add
     from: TERM-classmark
