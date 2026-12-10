@@ -515,3 +515,51 @@ reviews:
   by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
   date: '2026-12-04'
   fingerprint: da4f4c3b5ffe23a2
+- formula: F-ratio-def
+  points: [B がもとにする量で B＞0 のときだけ（B＜0 は定義の外）]
+  judgement: B の domain は下限0を含まない B＞0、conditions.math の1行目も「B＞0（要件）」。outside は、B＝0 は 0 で割るので定まらないこと、B＜0 はこの本の定義の外であることを言い分けている。反例（来店客0人の購入率）も B＝0 の場合で、条件と合う
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 68a5c89ace5bd6a1
+- formula: F-ratio-def
+  points: [A≧0（この本の割合）]
+  judgement: A の domain は下限0、conditions.math の2行目は「A≧0（要件）」で、outside は負の量（増減額など）を差か増減率で言うと書き分けている。p の domain の下限0は A≧0・B＞0 から出る p＝A/B≧0 と一致し、契約の非負とも合う
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 68a5c89ace5bd6a1
+- formula: F-ratio-def
+  points: [A が B の一部なら 0≦p≦1、前年比のように A＞B もある]
+  judgement: p の domain に上限はなく、A＞B で p＞1 になる場合を型の上で閉じていない。basis.text・definition・conditions.data は、一部なら 0〜1、前年比なら 1 を超えると書き分けている。0≦A≦B なら 0≦p≦1 になることと、A・B を同じ正の数倍しても p が変わらないこと（契約の note の不変）は、ランダムな分数2万組で確かめた
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 68a5c89ace5bd6a1
+- formula: F-growth-def
+  points: [基準が前の値 B で B＞0 のときだけ]
+  judgement: B の意味は「前の値（基準。正のときだけ）」で domain は B＞0、conditions.math の1行目も「B＞0（要件）」。outside の「負の基準では、増えたのに率が負になる」は B＝−100・A＝−50 で r＝−0.5 になり正しい。conditions.data は後の値で割らないこと（100→80 は 20%）を書いている
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 19fccd21952fa1b3
+- formula: F-growth-def
+  points: [A≧0 なので r≧−1]
+  judgement: A≧0・B＞0 なら r＝A/B−1≧−1 で、A＝0 のとき等号。r の domain は閉じた下限 −1 で、A＝0 のときの r＝−1 を含むので正しい。basis.text と outside も「−1（−100%）より小さくならない」と言っている
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 19fccd21952fa1b3
+- formula: F-growth-def
+  points: [2つの式 (A−B)/B と A/B−1 が同じ値]
+  judgement: 式の木は r＝(A−B)/B＝A/B−1 の3つの項。(A−B)/B＝A/B−B/B は B≠0 で成り立ち、B＞0 の要件で守られる。分数で2万組を当てて一致を確かめ、生成された TeX も木と一致する。principle の「率を足すと積の分だけずれる」も合う（0.25＋(−0.1)−(1.25×0.9−1)＝0.025）
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: 19fccd21952fa1b3
+- formula: F-index-def
+  points: [基準時点の値 B で割ること（B＞0）]
+  judgement: 木は I＝(A/B)×100、生成された TeX は I＝A/B×100 の分数の形で、B が基準時点（または基準期間の平均）の値として分母にある。B の domain は B＞0、conditions.math の1行目も B＞0（要件）。principle の3つの主張（系列の中の2時点の比は変わらない・B×I÷100 で戻る・基準を替えると系列ごとに違う倍率で変わり上下が入れ替わりうる）は、同じ正の数で割るので成り立つことを確かめた
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: ed60b2a0c4239cf1
+- formula: F-index-def
+  points: [基準時点では I＝100]
+  judgement: A＝B なら I＝(B/B)×100＝100（分数で確かめた）。例の1月＝100とも合う。conditions.data の複数の時点の平均を基準にする場合は、基準期間の指数の平均が100になる（総務省統計局の消費者物価指数の年平均基準と同じ形）ことも分数で確かめた
+  by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
+  date: '2026-12-10'
+  fingerprint: ed60b2a0c4239cf1
