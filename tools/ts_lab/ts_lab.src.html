@@ -28,7 +28,7 @@
 
 <div id="m-growth" class="mode">
  <p class="mut" style="margin:0">毎期の増減率から「平均して毎期何%ずつ」を求める。同じ率を期間の数だけ掛けて、実際の最後の値を再現できるのはどちらか。</p>
- <div class="row ctl"><label>期間の数 <select id="gm" data-key="m"><option value="2">2期間</option><option value="3">3期間</option><option value="4" selected>4期間</option></select></label></div>
+ <div class="row ctl"><label>期間の数 <select id="gm" data-key="m"><option value="2">2期間</option><option value="3">3期間</option><option value="4" selected>4期間</option></select></label><label>この先を見込む <select id="gk" data-key="ahead"><option value="0" selected>見込まない</option><option value="1">1期</option><option value="2">2期</option><option value="3">3期</option></select></label></div>
  <input type="range" id="g1" min="-40" max="60" step="1" value="25" data-name="1期目" data-unit="%">
  <input type="range" id="g2" min="-40" max="60" step="1" value="-10" data-name="2期目" data-unit="%">
  <input type="range" id="g3" min="-40" max="60" step="1" value="20" data-name="3期目" data-unit="%">
@@ -106,18 +106,22 @@ LK.register("ratio",{name:"増減を重ねる",
 function gVals(){const m=+$("gm").value,rs=[1,2,3,4].slice(0,m).map(i=>+$("g"+i).value/100),x0=100;
  const prod=rs.reduce((p,r)=>p*(1+r),1),g=Math.pow(prod,1/m)-1,a=rs.reduce((s,r)=>s+r,0)/m;
  const actual=[x0],gp=[x0],ap=[x0];rs.forEach((r,i)=>{actual.push(actual[i]*(1+r));gp.push(gp[i]*(1+g));ap.push(ap[i]*(1+a));});
- return {m,rs,prod,g:g*100,a:a*100,actual,gp,ap};}
+ // この先を見込む（第6章 6.5。issue 780）：最後の実際の値から、それぞれの率で k 期先まで延ばす。算術平均の率で計画すると、どれだけ見込みがずれるか
+ const k=+$("gk").value,last=actual[actual.length-1],gF=[],aF=[];for(let j=1;j<=k;j++){gF.push(last*Math.pow(1+g,j));aF.push(last*Math.pow(1+a,j));}
+ return {m,rs,prod,g:g*100,a:a*100,actual,gp,ap,k,gF,aF,gap:k?aF[k-1]-gF[k-1]:0};}
 function gRender(){const G=gVals();[3,4].forEach(i=>{const w=$("g"+i).closest(".lk-step");if(w)w.style.display=i<=G.m?"":"none";});
- $("gplot").innerHTML=lineSvg([{v:G.actual,color:"var(--fg)",dots:true,w:2},{v:G.gp,color:"var(--acc)",dash:"6 4"},{v:G.ap,color:"var(--acc2)",dash:"2 3"}],
-  {labels:G.actual.map((_,i)=>i===0?"最初":i+"期後"),aria:"実際と平均の線",legend:[["var(--fg)","実際"],["var(--acc)","幾何平均の率で毎期"],["var(--acc2)","算術平均の率で毎期"]]});
- const last=G.actual.length-1;
- $("gsum").innerHTML=`<div>幾何平均：(${G.rs.map(r=>f(1+r)).join("×")})^(1/${G.m})−1＝<b>${pct(G.g)}</b> → ${G.m}期後 ${f(+G.gp[last].toFixed(2))}（実際 ${f(+G.actual[last].toFixed(2))}）</div><div>算術平均：(${G.rs.map(r=>pct(r*100)).join("＋")})÷${G.m}＝<b>${pct(G.a)}</b> → ${G.m}期後 ${f(+G.ap[last].toFixed(2))}</div><div class="mut">実際の最後の値を再現するのは幾何平均の線だけ。</div>`;
- $("gform").innerHTML=LK.formula([`累計倍率＝${G.rs.map(r=>f(1+r)).join("×")}＝${f(+G.prod.toFixed(4))}`,`平均倍率＝${f(+G.prod.toFixed(4))}^(1/${G.m})＝${f(+(1+G.g/100).toFixed(4))}`]);}
+ const last=G.actual.length-1,nul=Array(G.k).fill(null),pre=Array(last).fill(null);
+ const ser=[{v:[...G.actual,...nul],color:"var(--fg)",dots:true,w:2},{v:[...G.gp,...G.gF],color:"var(--acc)",dash:"6 4"},{v:[...G.ap,...nul],color:"var(--acc2)",dash:"2 3"}];
+ if(G.k)ser.push({v:[...pre,G.actual[last],...G.aF],color:"var(--acc2)",dots:true,w:2});
+ $("gplot").innerHTML=lineSvg(ser,{labels:[...G.actual.map((_,i)=>i===0?"最初":i+"期後"),...G.gF.map((_,j)=>(j+1)+"期先")],aria:"実際と平均の線",
+  legend:[["var(--fg)","実際"],["var(--acc)","幾何平均の率で毎期"],["var(--acc2)","算術平均の率で毎期"]].concat(G.k?[["var(--acc2)","算術平均の率で見込んだ先（点）"]]:[])});
+ $("gsum").innerHTML=`<div>幾何平均：(${G.rs.map(r=>f(1+r)).join("×")})^(1/${G.m})−1＝<b>${pct(G.g)}</b> → ${G.m}期後 ${f(+G.gp[last].toFixed(2))}（実際 ${f(+G.actual[last].toFixed(2))}）</div><div>算術平均：(${G.rs.map(r=>pct(r*100)).join("")})÷${G.m}＝<b>${pct(G.a)}</b> → ${G.m}期後 ${f(+G.ap[last].toFixed(2))}</div><div class="mut">実際の最後の値を再現するのは幾何平均の線だけ。</div>`+(G.k?`<div>この先${G.k}期を、最後の実際の値 ${f(+G.actual[last].toFixed(2))} から見込むと：幾何平均の率なら <b>${f(+G.gF[G.k-1].toFixed(2))}</b>、算術平均の率なら <b>${f(+G.aF[G.k-1].toFixed(2))}</b>。差は <b>${f(+G.gap.toFixed(2))}</b>。</div>`+(G.a>0&&G.g<0?`<div class="mut">算術平均では伸びているように見えるが、最初から通して見ると減っている（向きが逆）。途中で増えた期があっても、毎期同じ率なら毎期減ったのと同じになる。</div>`:""):"");
+ $("gform").innerHTML=LK.formula([`累計倍率＝${G.rs.map(r=>f(1+r)).join("×")}${Math.abs(G.prod*1e4-Math.round(G.prod*1e4))<1e-7?"＝":"≒"}${f(+G.prod.toFixed(4))}`,`平均倍率＝${f(+G.prod.toFixed(4))}^(1/${G.m})≒${(1+G.g/100).toFixed(4)}`]);}
 LK.register("growth",{name:"平均成長率",
- init(){$("gm").onchange=gRender;[1,2,3,4].forEach(i=>LK.stepper($("g"+i),gRender));gRender();},
- apply(s){if(s.m)$("gm").value=String(s.m);if(s.rates!==undefined)String(s.rates).split(",").forEach((r,i)=>LK.setRange("g"+(i+1),+r));gRender();},
+ init(){$("gm").onchange=gRender;$("gk").onchange=gRender;[1,2,3,4].forEach(i=>LK.stepper($("g"+i),gRender));gRender();},
+ apply(s){if(s.m)$("gm").value=String(s.m);$("gk").value=String(s.ahead||0);if(s.rates!==undefined)String(s.rates).split(",").forEach((r,i)=>LK.setRange("g"+(i+1),+r));gRender();},
  render:gRender,
- value(key){const G=gVals(),last=G.actual.length-1;if(key==="amean")return {v:G.a,text:pct(G.a)};if(key==="final")return {v:G.actual[last],text:f(+G.actual[last].toFixed(2))};
+ value(key){const G=gVals(),last=G.actual.length-1;if(key==="amean")return {v:G.a,text:pct(G.a)};if(key==="final")return {v:G.actual[last],text:f(+G.actual[last].toFixed(2))};if(key==="gap")return {v:G.gap,text:f(+G.gap.toFixed(2))};
   return {v:G.g,text:pct(G.g)};}});
 
 // ---- 移動平均

@@ -249,10 +249,12 @@ _AGG_EXCEL = {k for k in ("AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE.INC", "QUA
                           "VAR.S", "VAR.P", "STDEV.S", "STDEV.P", "MAX", "MIN", "SUM", "COUNT", "GEOMEAN")}
 _AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "length", "IQR"}
 SHAPES = {
-    "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)"},
+    "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)",
+              "ROUND(F(A) - N, N)"},   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
-          "names(which(table(X) == F(table(X))))"},
+          "names(which(table(X) == F(table(X))))",
+          "round(prod(X) ** (N / F(X)) - N, N)"},   # 平均成長率（第6章 6.5。issue 780）
 }
 
 

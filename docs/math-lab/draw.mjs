@@ -874,7 +874,7 @@ function drawLine(sp, theme = "file") {
 		const r = Number(((g - 1) * 100).toFixed(2));
 		const rate = (r > 0 ? "＋" : r < 0 ? "−" : "") + num(Math.abs(r));
 		extra.push({
-			label: `毎期 ${num(Number(g.toFixed(4)))}倍（${rate}%）の線（倍率の幾何平均）`,
+			label: `毎期 ${g.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}倍（${rate}%）の線（倍率の幾何平均）`,
 			values: Array.from({ length: m + 1 }, (_, i) => first[0] * g ** i),
 			dash: "6 4"
 		});
@@ -899,17 +899,19 @@ function drawLine(sp, theme = "file") {
 	}
 	const all = [...series, ...extra];
 	const allv = all.flatMap((s) => s.values).filter(Number.isFinite);
+	if (sp.ref !== void 0) allv.push(sp.ref);
 	let lo = Math.min(...allv), hi = Math.max(...allv);
 	if (sp.zero) lo = 0;
 	const pad = (hi - lo) * .15 || 1;
 	lo -= sp.zero ? 0 : pad;
-	hi += pad;
+	hi = sp.max !== void 0 && sp.max >= hi ? sp.max : hi + pad;
 	let y = 8;
 	if (sp.title) y = c.para(8, 22, sp.title, 344, 13.5, "ink", "bold") - 8;
 	const top = y + 22, base = y + 170, n = labels.length;
 	const X = (i) => 30 + i * 300 / Math.max(1, n - 1);
 	const Y = (v) => base - (v - lo) / (hi - lo) * (base - top);
 	c.line(16, base, 344, base, "ink-2", 1);
+	if (sp.ref !== void 0) c.line(16, Y(sp.ref), 344, Y(sp.ref), "ink-2", 1, "3 3");
 	const colors = [
 		"data-1",
 		"data-hi",
@@ -918,21 +920,23 @@ function drawLine(sp, theme = "file") {
 	const above = (k, i) => {
 		const v = all[k].values[i], py = Y(v);
 		if (py + 19 > base - 6) return true;
+		if (sp.ref !== void 0 && Math.abs(py - 13 - Y(sp.ref)) < 8) return false;
 		return !all.some((o, j) => {
 			const u = o.values[i];
 			return j !== k && u !== void 0 && Number.isFinite(u) && u > v && py - Y(u) < 18;
 		});
 	};
+	const solid = series.length, same = (a, b) => a.some((v, i) => i + 1 < a.length && v === b[i] && a[i + 1] === b[i + 1] && Number.isFinite(v)), widthOf = (k) => k < solid ? 2.5 + 2 * series.slice(k + 1).filter((o) => !o.dash && same(series[k].values, o.values)).length : 2.5;
 	all.forEach((s, k) => {
-		const col = colors[k % 3];
+		const col = colors[k % 3], w = widthOf(k);
 		const pts = s.values.map((v, i) => [
 			X(i),
 			Y(v),
 			i
 		]).filter(([, , i]) => Number.isFinite(s.values[i]));
-		c.add(`<polyline points="${pts.map(([px, py]) => `${f1(px)},${f1(py)}`).join(" ")}" fill="none"${c.paint({ stroke: col })} stroke-width="2.5"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`);
+		c.add(`<polyline points="${pts.map(([px, py]) => `${f1(px)},${f1(py)}`).join(" ")}" fill="none"${c.paint({ stroke: col })} stroke-width="${w}"${s.dash ? ` stroke-dasharray="${s.dash}"` : ""} stroke-linejoin="round"/>`);
 		pts.forEach(([px, py, i]) => {
-			c.circle(px, py, 4, col);
+			c.circle(px, py, 4 + (w - 2.5) / 2, col);
 			if (k === 0 || (s.show_values ?? true)) c.add(`<text x="${f1(px)}" y="${f1(above(k, i) ? py - 9 : py + 19)}" font-size="${c.fs(12)}"${c.paint({
 				fill: "ink",
 				stroke: c.halo
@@ -948,9 +952,13 @@ function drawLine(sp, theme = "file") {
 	});
 	y = base + 32;
 	all.forEach((s, k) => {
-		c.line(10, y - 4, 30, y - 4, colors[k % 3], 2.5, s.dash);
+		c.line(10, y - 4, 30, y - 4, colors[k % 3], widthOf(k), s.dash);
 		y = c.para(36, y, s.label ?? "", 316, 12, "ink-2");
 	});
+	if (sp.ref !== void 0) {
+		c.line(10, y - 4, 30, y - 4, "ink-2", 1, "3 3");
+		y = c.para(36, y, `基準の値（${num(sp.ref)}）`, 316, 12, "ink-2");
+	}
 	if (sp.note) y = c.para(8, y + 4, sp.note, 344, 12.5, "ink-2");
 	return c.done(y + 6, `折れ線（${labels.join("・")}）`);
 }
