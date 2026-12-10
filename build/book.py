@@ -350,6 +350,12 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 item = {"t": "lab", "id": lid, "name": c.labs[lid].get("name", lid), "url": lab_url(base, c, m.group(2))}
                 if p.get("task"):
                     item["task"] = _plain_inline(c, p["task"])
+                # 動く図の形（知識ネットワークのラボへの参照と同じ play。kn-book 改訂6。#792）。画面は部品で描けるモードなら「触る」で開き、
+                # 描けなければ url の HTML のラボを開く
+                from network import play_of
+                play = play_of(lid, pre or None, p) if pre else None
+                if play:
+                    item["play"] = play
                 out.append(item)
             else:
                 buf.append(_plain_inline(c, b.text))
