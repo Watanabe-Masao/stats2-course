@@ -286,6 +286,7 @@ rates3:
   name: 3年の売上の増減率（%）（第6章 6.5 の例題）
   values: [10, 30, -20]
   assumptions:
+    - {expr: 'abs(round(((1 + rates3[0] / 100) * (1 + rates3[1] / 100) * (1 + rates3[2] / 100)) ** (1 / 3), 4) ** 3 - (1 + rates3[0] / 100) * (1 + rates3[1] / 100) * (1 + rates3[2] / 100)) > 1e-9', why: 3年の倍率の3乗根が割り切れない（本文の「約」。第4回の確かめ直しの総当たりで、20・60・−10 の組が「約1.2000」になった）, used_in: [CH-06 s-growth]}
     - {expr: 'sum(rates3) % 3 != 0', why: 増減率の算術平均（合計÷3）が割り切れない（本文の「≒」。R6-R4-03）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(100 + rates3[0], 100) * Fraction(100 + rates3[1], 100) * Fraction(100 + rates3[2], 100) * 10 ** 4).denominator == 1 and sum(rates3) > 0', why: 3年の全体の倍率が小数第4位で割り切れる（本文で「＝」）。率の算術平均が正（「増やす」の言い方。R6-R3-04）, used_in: [CH-06 s-growth]}
     - {expr: 'all(r == round(r) and -40 <= r <= 60 for r in rates3)', why: 時系列ラボのつまみ（−40〜60%、1刻み）が受けられる値（R6-R3-05）, used_in: [LAB-ts ch06-growth]}
