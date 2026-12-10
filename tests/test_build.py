@@ -2294,6 +2294,20 @@ class TestBookTerms(unittest.TestCase):
         self.assertIn("[[s:TERM-mean|平均]]", inner)              # ほかの語は結ぶ
         self.assertEqual(blocks[1]["md"], "この範囲に入る[[s:TERM-median|中央値]]")   # 範囲はふだんの言葉（shared.yaml の book_link_skip）
 
+    def test_unlinked_groups(self):
+        # 確かめる対象：太字なのに結ばれない語を直し方で分けること（包括レビュー ST-03）。
+        # 想定する故障：説明のまだない概念や、意図して結ばない語が「どの概念にもない」に混ざり、#726 の判断の材料が濁る。
+        #   同じ語が2つの組に出る・章の別が落ちる。
+        pend = next(t["name"] for t in COURSE.terms.values() if not (t.get("short") or t.get("definition")))
+        skip = COURSE.terms[(COURSE.shared.get("book_link_skip") or [])[0]]["name"]
+        md = f"**{pend}**と**{skip}**と**平均**と**架空の語**と**架空の語**"
+        data = {"chapters": [{"id": "CH-X", "sections": [{"blocks": [{"t": "md", "md": md}]}]},
+                             {"id": "CH-Y", "sections": [{"blocks": [{"t": "md", "md": "**架空の語**と**別の語**"}]}]}]}
+        g = self.bt.unlinked_groups(COURSE, data)
+        self.assertEqual(g["pending"], [pend])
+        self.assertEqual(g["skip"], [skip])
+        self.assertEqual(g["missing"], {"CH-X": ["架空の語"], "CH-Y": ["別の語"]})   # 平均は辞書にある・同じ語は最初の章だけ
+
     def test_unregistered_compounds(self):
         # 辞書にない複合語の一部を結ばない（レビュー v0.5 の V05-02：調和平均の「平均」から算術平均が開いた）
         self.bt._COMPOUNDS = ("重み付き平均",)

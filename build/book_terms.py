@@ -209,18 +209,35 @@ _NOT_TERM = re.compile(r"[0-9０-９=＝≦≧<>＜＞、。：:！？!?「」()
 _KANA = re.compile(r"[ぁ-ん]")
 
 
-def unlinked(c, data: dict) -> list[str]:
-    """本文で太字にしたのに、辞書にない語（辞書にない本文の用語の候補）。ひらがなの多い句（「何を代表させたいか」）は語でないとみなす。"""
+def unlinked_groups(c, data: dict) -> dict:
+    """辞書にない本文の用語を、直し方の違いで分ける（包括レビュー 12/10 の ST-03：52 件に、まだ説明のない概念・意図して結ばない語・
+    句やふだんの言葉が混ざり、先頭の 30 件しか出ていなかった）。
+    - "pending"：同じ名前の概念はあるが、定義1文も説明もまだ（概念を書けば結ばれる）
+    - "skip"：意図して結ばない語（shared.yaml の book_link_skip の概念の名前・book_link_compounds）
+    - "missing"：{章の id: [語]}。どの概念にもない（概念にするか、太字をやめるか、辞書だけの語にするか。#726）"""
+    names: dict[str, str] = {}
+    for tid, t in c.terms.items():
+        for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
+            names.setdefault(str(w).strip(), tid)
+    skip_ids = set(c.shared.get("book_link_skip") or [])
+    compounds = set(c.shared.get("book_link_compounds") or []) | set(_COMPOUNDS)
     known = {w for w, _ in dictionary(c)[0]}
-    found: list[str] = []
+    out: dict = {"pending": [], "skip": [], "missing": {}}
+    seen: set[str] = set()
     for ch in data["chapters"]:
         for sec in ch.get("sections") or []:
             for w in _bold_terms(sec["blocks"]):
                 raw = w.strip()
-                if raw in known or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
+                if raw in seen or raw in known or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
                     continue
                 if len(_KANA.findall(raw)) >= 3:
                     continue
-                if raw not in found:
-                    found.append(raw)
-    return found
+                seen.add(raw)
+                tid = names.get(raw)
+                if raw in compounds or (tid in skip_ids):
+                    out["skip"].append(raw)
+                elif tid:
+                    out["pending"].append(raw)
+                else:
+                    out["missing"].setdefault(ch["id"], []).append(raw)
+    return out
