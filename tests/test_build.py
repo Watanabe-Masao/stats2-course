@@ -2256,6 +2256,25 @@ class TestDatasets(unittest.TestCase):
         self.assertTrue(any("U06" in e and "buy10" in e for e in errs), errs)
 
 
+class TestGistOverlaps(unittest.TestCase):
+    # 確かめる対象：つまりと、同じ概念の例・反例・誤解が同じ値を使う所の知らせ（issue 790。渡辺さん 2026-12-11）。
+    # 想定する故障：つまりの数を例・反例と同じデータの式で出す・同じ小数を手で書く（issue 790 の2つの組で続けて出た）を見逃す。
+    #   反対に、場面の数（20日の 20）のような整数を拾って、知らせが多すぎて読まれなくなる。
+    # 見つけ方：小さな概念の組で、同じ式・同じ小数・違う式と整数だけ、の3つを当てる。
+    def test_overlaps(self):
+        from types import SimpleNamespace
+        import network
+        c = SimpleNamespace(terms={
+            "A": {"gist": "割合は {{val:9 / 20|.2f}} になる", "example": "例では {{val: 9 / 20 |.2f}}。"},
+            "B": {"gist": "手で書くと 0.45 で比べがち", "counterexample": "データでは {{val:sum(1 for x in sales20 if 20 <= x < 30) / len(sales20)|.2f}}"},
+            "C": {"gist": "20日のうち9日", "example": "20日の売上で {{val:len(sales20)}} 日", "misconceptions": [{"misconception": "3.5", "correction": "x"}]},
+        })
+        got = network.gist_overlaps(c)
+        self.assertTrue(any(x.startswith("A：つまりと例") for x in got), got)      # 同じ式（空白の違いは同じとみる）
+        self.assertTrue(any(x.startswith("B：つまりと反例") and "0.45" in x for x in got), got)   # 手で書いた値とデータの値
+        self.assertFalse(any(x.startswith("C") for x in got), got)               # 整数の場面の数は拾わない
+
+
 class TestBookTerms(unittest.TestCase):
     """教科書の本文の語を概念につなぐ（#723）。
     確かめる対象：辞書の当て方（長い言い方が先・式とリンクの中は結ばない・定義の箱の中で定める語は結ばない・ふだんの言葉の語は結ばない）と、

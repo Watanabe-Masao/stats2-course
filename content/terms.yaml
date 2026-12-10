@@ -990,7 +990,7 @@
     terms: [TERM-freq, TERM-class]
   short: 小さい側の階級から順に、度数を足していった値
   question: 「この値より小さいものは何個あるか」を、度数分布表から一度に読むには？
-  gist: 累積度数の列を度数と取り違えて、「30〜40 万円の日は{{val:sum(1 for x in sales20 if x < 40)}}日」と読みがち。{{val:sum(1 for x in sales20 if x < 40)}}日は40万円未満の全部の日で、30〜40 の日数は、30万円未満の{{val:sum(1 for x in sales20 if x < 30)}}日との差の{{val:sum(1 for x in sales20 if 30 <= x < 40)}}日。
+  gist: 累積度数の列を度数と取り違えて、「40〜50 万円の日は{{val:sum(1 for x in sales20 if x < 50)}}日」と読みがち。{{val:sum(1 for x in sales20 if x < 50)}}日は50万円未満の全部の日で、40〜50 の日数は、40万円未満の{{val:sum(1 for x in sales20 if x < 40)}}日との差の{{val:sum(1 for x in sales20 if 40 <= x < 50)}}日しかない。
   definition: 度数分布表で、小さい側の階級から順に度数を足していった値。以上・未満で分けたときは、ある階級の累積度数は、その階級の上の端より小さい値の個数になる。最後の階級ではデータの個数になる。
   no_checks: 例・反例の数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions）
   version: 1   # #726 の進め方 2（issue 790 の2つ目の組）。説明の正本は第7章 7.2
@@ -1003,8 +1003,8 @@
     data:
     - 境目の値をどちらの階級に入れたか（以上・未満）で、「未満」か「以下」かが決まる。表に書く
     - 階級の途中の値（35万円未満など）の個数は、表からは決まらない。元の値があれば元の値で数える
-  example: 20日の売上の度数分布表（10万円から幅10万円）で、累積度数は 20万円未満が{{val:sum(1 for x in sales20 if x < 20)}}日、30万円未満が{{val:sum(1 for x in sales20 if x < 30)}}日、40万円未満が{{val:sum(1 for x in sales20 if x < 40)}}日、50万円未満が{{val:sum(1 for x in sales20 if x < 50)}}日、60万円未満が{{val:len(sales20)}}日。
-  counterexample: 「どんな2つの値の間の個数も、累積度数の差で読める」とは言えない。読めるのは階級の境目どうしの間（20万円以上40万円未満なら {{val:sum(1 for x in sales20 if x < 40)}}−{{val:sum(1 for x in sales20 if x < 20)}}＝{{val:sum(1 for x in sales20 if 20 <= x < 40)}}日）だけで、25万円以上35万円未満の日数は、度数分布表からは決まらない。
+  example: 20日の売上の度数分布表（10万円から幅10万円）で、累積度数は 20万円未満が{{val:sum(1 for x in sales20 if x < 20)}}日、30万円未満が{{val:sum(1 for x in sales20 if x < 30)}}日と増えていき、最後の 60万円未満で全部の{{val:len(sales20)}}日になる。
+  counterexample: 「どんな2つの値の間の個数も、累積度数の差で読める」とは言えない。読めるのは階級の境目どうしの間だけで、25万円以上35万円未満の日数は、度数分布表からは決まらない。
   sources:
   - source: 公式2級範囲表
     locator: データの記述（度数分布とヒストグラム）
@@ -1019,7 +1019,7 @@
     terms: [TERM-cumfreq]
   short: 累積度数を、データ全体の個数で割った割合（小さい側から相対度数を足していった値）
   question: 「この値より小さいものは全体の何割か」を、個数の違うデータどうしで比べるには？
-  gist: 先月（20日）は30万円未満の日が13日、今月（30日）は15日だったので「今月は売上の低い日が増えた」と言いがち。累積相対度数では 0.65 から 0.5 に下がっていて、低い日の割合はむしろ減っている。
+  gist: 先月（20日）は30万円未満の日が12日、今月（30日）は14日だったので「今月は売上の低い日が増えた」と言いがち。累積相対度数では 0.6 から約 0.47 に下がっていて、低い日の割合はむしろ減っている。
   definition: 累積度数を、データ全体の個数で割った値。小さい側から相対度数を足していった値と同じで、0 から 1 の間を増えていき、最後の階級で 1 になる。
   no_checks: 例・反例の数は content/datasets.yaml の sales20 から {{val}} で出す（成り立つ条件は sales20 の assumptions。0.5 をまたぐ階級が 20〜30 の1つ）
   version: 1   # #726 の進め方 2（issue 790 の2つ目の組）。累積度数とは分けた（度数と相対度数の組と同じ形）。説明の正本は第7章 7.2。つまりの数は手で書いた数で checks、例・反例は sales20
@@ -1034,6 +1034,8 @@
     - 2つのデータを比べるときは、階級の区切りをそろえる
   example: 20日の売上で、40万円未満の累積相対度数は {{val:sum(1 for x in sales20 if x < 40)}}÷{{val:len(sales20)}}＝{{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}。40万円以上の日は、残りの {{val:1 - sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}（全体の1割）。
   counterexample: 「累積相対度数が 0.5 を超えた階級の真ん中の値が中央値」とは言えない。20日の売上では、20万円未満が {{val:sum(1 for x in sales20 if x < 20) / len(sales20)|.2f}}、30万円未満が {{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}} で、0.5 をまたぐ 20〜30 の階級に中央値があるところまでは言える。けれども真ん中の 25 万円ではなく、元の値の中央値は{{val:median(sales20)}}万円。階級のどの値かは、表からは決まらない。
+  checks:
+  - Fraction(12, 20) == Fraction(6, 10) and abs(Fraction(14, 30) - Fraction(47, 100)) < Fraction(1, 200) and 14 > 12 and Fraction(14, 30) < Fraction(12, 20)   # つまり（手で書いた数）
   sources:
   - source: 公式2級範囲表
     locator: データの記述（度数分布とヒストグラム）

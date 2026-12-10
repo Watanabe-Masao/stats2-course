@@ -64,6 +64,12 @@ def main(argv: list[str]) -> int:
     if noov:
         print(f"⚠ 概要の問い・つまりがない説明ありの概念 {len(noov)}語（terms.yaml の question・gist。#577。"
               f"docs/rollout.md の 1-5。全部そろったら止める形にする）")
+    from network import gist_overlaps
+    ov = gist_overlaps(course)
+    if ov:   # 知らせるだけ（場面の重なりは独立な確かめで見る。issue 790）
+        print(f"⚠ つまりと、同じ概念の例・反例・誤解が同じ値を使っている {len(ov)}（docs/authoring.md：場面・答えになる値を重ねない）")
+        for x in ov:
+            print(f"    {x}")
     from network import basis_gaps, load_network
     gaps = basis_gaps(course, load_network()[0])
     if gaps:
