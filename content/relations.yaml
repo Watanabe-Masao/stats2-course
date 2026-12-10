@@ -1165,6 +1165,35 @@ relations:
     description: 相対度数は、度数をデータ全体の個数で割った値。度数が定義に直接出る。
     basis: {units: [U05]}
     version: 1   # issue 790
+  - id: REL-relfreq-hist
+    from: TERM-relfreq
+    to: TERM-hist
+    to_form: function
+    type: 定める
+    description: ヒストグラムは、各階級の上に、面積がその階級の相対度数に等しい柱を並べた図。相対度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790（独立な確かめ C-02）
+  - id: REL-freq-mode
+    from: TERM-freq
+    to: TERM-mode
+    type: 定める
+    description: 最頻値は、データに現れる値のうち、現れる回数（度数）がいちばん多い値。度数が定義に直接出る。
+    basis: {units: [U06]}
+    version: 1   # issue 790（独立な確かめ C-03）
+  - id: REL-freq-crosstab
+    from: TERM-freq
+    to: TERM-crosstab
+    type: 定める
+    description: クロス集計表は、2つの変数のカテゴリの組ごとに、その組の値をもつ個体の個数（度数）を数えて並べた表。度数が定義に直接出る。
+    basis: {units: [U27]}
+    version: 1   # issue 790（独立な確かめ C-04）
+  - id: REL-relfreq-ratio
+    from: TERM-relfreq
+    to: TERM-ratio
+    type: 一種
+    description: 相対度数は、度数（全体の一部の個数）を全体の個数で割った値で、割合の定義（もとにする量が正、比べる量が0以上）を満たす。区切りごとの集まり方を見るという目的で区別した割合。
+    basis: {units: [U05]}
+    version: 1   # issue 790（独立な確かめ C-10）
   - id: REL-class-classmark
     from: TERM-class
     to: TERM-classmark
