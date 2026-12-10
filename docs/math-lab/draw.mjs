@@ -911,10 +911,7 @@ function drawLine(sp, theme = "file") {
 	const X = (i) => 30 + i * 300 / Math.max(1, n - 1);
 	const Y = (v) => base - (v - lo) / (hi - lo) * (base - top);
 	c.line(16, base, 344, base, "ink-2", 1);
-	if (sp.ref !== void 0) {
-		c.line(16, Y(sp.ref), 344, Y(sp.ref), "ink-2", 1, "3 3");
-		c.text(16, Y(sp.ref) - 4, num(sp.ref), 11, "ink-2", "start");
-	}
+	if (sp.ref !== void 0) c.line(16, Y(sp.ref), 344, Y(sp.ref), "ink-2", 1, "3 3");
 	const colors = [
 		"data-1",
 		"data-hi",
@@ -956,6 +953,10 @@ function drawLine(sp, theme = "file") {
 		c.line(10, y - 4, 30, y - 4, colors[k % 3], 2.5, s.dash);
 		y = c.para(36, y, s.label ?? "", 316, 12, "ink-2");
 	});
+	if (sp.ref !== void 0) {
+		c.line(10, y - 4, 30, y - 4, "ink-2", 1, "3 3");
+		y = c.para(36, y, `基準の値（${num(sp.ref)}）`, 316, 12, "ink-2");
+	}
 	if (sp.note) y = c.para(8, y + 4, sp.note, 344, 12.5, "ink-2");
 	return c.done(y + 6, `折れ線（${labels.join("・")}）`);
 }
