@@ -135,6 +135,11 @@ add("TERM-freq", P("M13 12v24 M19 12v24 M25 12v24 M31 12v24 M9 31L36 17"))   # �
 add("TERM-relfreq", R(7, 18, 34, 12, 1.5) + R(7, 18, 15, 12, 1.5, fill=True, op=".45") + P("M22 14v20"))   # 全体のうちの割合（issue 790）
 add("TERM-class", AX() + P("M15 30v10 M33 30v10") + R(15, 32, 18, 6, 0, fill=True, op=".35"))   # 数直線の上の区間（issue 790）
 add("TERM-classmark", AX() + P("M12 30v10 M36 30v10 M12 35h24") + D(24, 35, 3) + P("M24 14v13", stroke_dasharray="2 2.5"))   # 区間の真ん中（issue 790）
+add("TERM-cumfreq", AX() + "".join(R(8+i*8, 40-h, 6, h, 0, op=".3") for i, h in enumerate([6, 14, 22, 28])) + P("M9 34L17 26L25 18L33 12"))   # 足し上げていく柱（issue 790）
+add("TERM-cumrelfreq", AX() + P("M8 10h32", stroke_dasharray="2 3", stroke_opacity=".55") + "".join(R(8+i*8, 40-h, 6, h, 0, op=".3") for i, h in enumerate([8, 17, 25, 30])) + T("1", 42, 13, 8, 600))   # 最後に1に着く（issue 790）
+add("TERM-freqdens", AX() + R(8, 22, 8, 18, 0, op=".3") + R(16, 30, 24, 10, 0, op=".3") + P("M16 16h24", stroke_dasharray="2 2.5"))   # 幅の広い柱を低く（面積が度数。issue 790）
+add("TERM-cumgraph", AXES() + P("M8 38L16 33L24 20L32 12L40 10") + scatter([(16, 33), (24, 20), (32, 12), (40, 10)], 2))   # 下がらない折れ線（issue 790）
+add("TERM-stem", P("M18 8v32") + T("1", 12, 16, 9, 600) + T("2", 12, 27, 9, 600) + T("3", 12, 38, 9, 600) + "".join(D(24+i*5, y, 1.8) for y, n in ((13, 3), (24, 6), (35, 2)) for i in range(n)))   # 幹と葉（issue 790）
 add("TERM-hist", AX() + "".join(R(7+i*6, 40-h, 6, h, 0, op=".3") for i, h in enumerate([8, 18, 28, 20, 10, 5])))
 add("TERM-boxplot", P("M6 24h8 M34 24h8 M6 19v10 M42 19v10") + R(14, 16, 20, 16, 1.5) + P("M22 16v16", stroke_width="3"))
 add("TERM-crosstab", R(7, 8, 34, 32, 2) + P("M7 18h34 M19 8v32 M7 29h34 M30 8v32") + R(20.5, 19.5, 8, 8, 1, op=".45") + R(31.5, 30.5, 8, 8, 1, op=".45"))

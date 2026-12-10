@@ -15,11 +15,11 @@ requires:
   - {concept: TERM-median, supplement: s-freq, why: 「並べた真ん中の値」として、累積相対度数の 0.5 の位置で一言で使う（くわしくは第8章 8.3）}
 sections:
   - {id: s-choose, number: "7.1", title: 何を知りたいかで図を選ぶ, lead: 形・比べる・内訳・変化・関係}
-  - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-class, TERM-freqtable, TERM-relfreq, TERM-classmark]}
-  - {id: s-hist, number: "7.3", title: ヒストグラム, lead: 度数を柱の面積で表す, teaches: [TERM-hist]}
+  - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-class, TERM-freqtable, TERM-relfreq, TERM-cumfreq, TERM-cumrelfreq, TERM-cumgraph, TERM-classmark]}
+  - {id: s-hist, number: "7.3", title: ヒストグラム, lead: 度数を柱の面積で表す, teaches: [TERM-hist, TERM-freqdens]}
   - {id: s-bins, number: "7.4", title: 階級の決め方で見え方が変わる, lead: 幅と始まりを変えて、くり返し現れる特徴を読む}
   - {id: s-shape, number: "7.5", title: 分布の形を読む, lead: 山の数・山の位置・対称性と裾・飛び離れた値}
-  - {id: s-stem, number: "7.6", title: 幹葉図, lead: 1つ1つの値を残して形を見る}
+  - {id: s-stem, number: "7.6", title: 幹葉図, lead: 1つ1つの値を残して形を見る, teaches: [TERM-stem]}
   - {id: s-qual, number: "7.7", title: 質的変数の図, lead: 量を比べるか、内訳を比べるか, teaches: [TERM-bar, TERM-pie, TERM-band]}
   - {id: s-review, number: "7.8", title: まとめと理解の確認, lead: 選ぶ・まとめる・読む・反例・転移}
 figures:
