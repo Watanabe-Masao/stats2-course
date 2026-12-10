@@ -52,8 +52,9 @@ figures:
         - {label: B店, values: {dataset: storeB}}
       labels: [1月, 2月, 3月, 4月]
       zero: true
+  # 指数の2つの図の上端（max）は、両図の指数の最大値の1.1倍（同じ高さの取り方で、基準の付け替えを見比べる。R6-R2-05）
   - id: FIG-CH06-index
-    caption: 同じ売上を、1月＝100の指数にした。3月までは2店が重なり、4月にA店は{{val:storeA[3] * 100 / storeA[0]}}、B店は{{val:storeB[3] * 100 / storeB[0]}}になる。点線は基準の100。縦の目盛りは次の図とそろえた（2つの図の指数の最大値の1.1倍を上端にする）
+    caption: 同じ売上を、1月＝100の指数にした。3月までは2店が重なり、4月にA店は{{val:storeA[3] * 100 / storeA[0]}}、B店は{{val:storeB[3] * 100 / storeB[0]}}になる。点線は基準の100。縦の高さの取り方を、次の図とそろえた
     spec:
       type: line
       title: 指数（1月＝100）
@@ -65,7 +66,7 @@ figures:
       ref: 100
       max: '{{val:round(1.1 * max(x * 100 / s[b] for s in (storeA, storeB) for b in (0, 1) for x in s))}}'
   - id: FIG-CH06-rebase
-    caption: 基準を2月に替えた指数。それぞれの店の中の比は変わらず、100の点線に重なる月が2月になる。縦の目盛りは前の図とそろえた
+    caption: 基準を2月に替えた指数。それぞれの店の中の比は変わらず、100の点線に重なる月が2月になる。縦の高さの取り方を、前の図とそろえた
     spec:
       type: line
       title: 指数（2月＝100）

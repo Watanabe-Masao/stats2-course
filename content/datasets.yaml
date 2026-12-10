@@ -229,6 +229,8 @@ straw3:
   unit: パック
   values: [80, 100, 90]
   assumptions:
+    - {expr: 'straw3[0] % 10 == 0 and 10 <= straw3[0] <= 2000 and all(r == round(r) and -50 <= r <= 50 for r in [(straw3[1] - straw3[0]) * 100 / straw3[0], (straw3[2] - straw3[1]) * 100 / straw3[1]])', why: 割合ラボ（増減を重ねる）のつまみ（最初は10〜2000の10刻み、率は−50〜50%の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-chain]}
+    - {expr: 'abs(round((straw3[2] / straw3[0]) ** 0.5, 4) ** 2 - straw3[2] / straw3[0]) > 1e-12', why: 平均の倍率（平方根）が割り切れない（本文の「≒」「約」。R6-R3-12）, used_in: [CH-06 s-growth]}
     - {expr: 'len(straw3) == 3 and all(x > 0 for x in straw3)', why: 3時点（2期間）で、どれも正（倍率と幾何平均が定まる）, used_in: [CH-06 s-growth]}
     - {expr: 'straw3[1] > straw3[0] > 0 and straw3[2] < straw3[1] and straw3[2] > straw3[0]', why: 「増えて、減って、全体では増えた」（6.1 の報告・6.5 の本文）, used_in: [CH-06 s-base, CH-06 s-growth]}
     - {expr: '(Fraction(straw3[2], straw3[0]) * 10 ** 4).denominator == 1 and (Fraction(straw3[1] - straw3[0], straw3[0]) * 1000).denominator == 1 and (Fraction(straw3[2] - straw3[1], straw3[1]) * 1000).denominator == 1', why: 倍率と2つの増減率が有限の小数（本文の 1.125・25%・−10%）, used_in: [CH-06 s-growth]}
@@ -240,16 +242,19 @@ buy_base:
   unit: 人
   values: [80, 400, 100]
   assumptions:
+    - {expr: '0 <= buy_base[0] <= 2000 and all(1 <= b <= 3000 for b in buy_base[1:])', why: 割合ラボ（割合と基準量）のつまみが受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-base]}
     - {expr: 'buy_base[0] < buy_base[2] < buy_base[1] and all((Fraction(buy_base[0], b) * 100).denominator == 1 for b in buy_base[1:])', why: 買った人は2つの分母より少なく、来店客の方が多い（同じ人数でも割合が小さい・大きい）。割合が整数の%, used_in: [CH-06 s-base]}
 price_ex:
   name: 6.1 の例題の原価（円）と、原価が売価に占める割合（%）
   values: [450, 75]
   assumptions:
+    - {expr: '0 <= price_ex[0] <= 2000 and price_ex[1] == round(price_ex[1]) and 1 <= price_ex[1] <= 200', why: 割合ラボ（割合と基準量）のつまみが受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-base]}
     - {expr: '0 < price_ex[1] < 100 and (Fraction(price_ex[0] * 100, price_ex[1])).denominator == 1', why: 割合が0より大きく1より小さい（売価は原価より高い）。売価が整数の円, used_in: [CH-06 s-base, LAB-ratio ch06-base]}
 pt46:
   name: 購入率の前後（%）（第6章 6.3）
   values: [4, 6]
   assumptions:
+    - {expr: 'all(p == round(p) for p in pt46) and 1 <= pt46[0]', why: 割合ラボ（%とポイント）のつまみ（前は1〜100、後は0〜100の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-point]}
     - {expr: 'len(pt46) == 2 and pt46[1] <= 100 and 40 + pt46[1] - pt46[0] <= 100', why: 購入率なので100%以下。6.3 の比べる例（40%→40＋差%）も100%以下, used_in: [CH-06 s-point]}
     - {expr: '0 < pt46[0] < pt46[1] and (Fraction(pt46[1] - pt46[0], pt46[0]) * 100).denominator == 1', why: 前の割合が正で上がった（増減率が定まる）。増減率が整数の%, used_in: [CH-06 s-point, LAB-ratio ch06-point]}
 shopA2:
@@ -272,6 +277,7 @@ storeB:
   unit: 万円
   values: [100, 125, 150, 200]
   assumptions:
+    - {expr: '(Fraction(storeA[2] - storeA[3], storeA[2]) * 1000).denominator != 1', why: 3月→4月の減り方が割り切れない（本文の「≒」「約」。R6-R3-12）, used_in: [CH-06 s-index]}
     - {expr: 'len(storeA) == len(storeB) == 4 and all(x > 0 for x in storeA + storeB)', why: 4か月、どれも正（指数が定まる）, used_in: [CH-06 s-index]}
     - {expr: 'all(Fraction(storeA[i], storeA[0]) == Fraction(storeB[i], storeB[0]) for i in range(3)) and Fraction(storeA[3], storeA[0]) < Fraction(storeB[3], storeB[0])', why: 「3月までは2店の指数が重なり、4月にB店が上」, used_in: [CH-06 s-index, FIG-CH06-index]}
     - {expr: 'storeA[3] - storeA[0] == storeB[3] - storeB[0] and storeA[3] < storeA[2]', why: 「1月から4月に増えた額はどちらも同じ」「A店は4月に下がった」, used_in: [CH-06 s-index, FIG-CH06-amount]}
@@ -280,6 +286,8 @@ rates3:
   name: 3年の売上の増減率（%）（第6章 6.5 の例題）
   values: [10, 30, -20]
   assumptions:
+    - {expr: '(Fraction(100 + rates3[0], 100) * Fraction(100 + rates3[1], 100) * Fraction(100 + rates3[2], 100) * 10 ** 4).denominator == 1 and sum(rates3) > 0', why: 3年の全体の倍率が小数第4位で割り切れる（本文で「＝」）。率の算術平均が正（「増やす」の言い方。R6-R3-04）, used_in: [CH-06 s-growth]}
+    - {expr: 'all(r == round(r) and -40 <= r <= 60 for r in rates3)', why: 時系列ラボのつまみ（−40〜60%、1刻み）が受けられる値（R6-R3-05）, used_in: [LAB-ts ch06-growth]}
     - {expr: 'len(rates3) == 3 and all(r > -100 for r in rates3) and len(set(rates3)) > 1', why: 3期、どの倍率も正、率がそろっていない（算術平均が幾何平均より大きい）, used_in: [CH-06 s-growth, LAB-ts ch06-growth]}
     - {expr: 'rates3[0] > 0 and rates3[1] > 0 and rates3[2] < 0', why: 本文の符号の書き方（＋・＋・−）, used_in: [CH-06 s-growth]}
 trap2:
@@ -287,6 +295,8 @@ trap2:
   unit: 万円
   values: [100, 150, 90]
   assumptions:
+    - {expr: 'trap2[0] == 100 and all(r == round(r) and -40 <= r <= 60 for r in [(trap2[1] - trap2[0]) * 100 / trap2[0], (trap2[2] - trap2[1]) * 100 / trap2[1]])', why: 時系列ラボは最初の値が100で、率は−40〜60%の整数だけ受けられる（本文とラボで同じ数。R6-R3-05）, used_in: [LAB-ts ch06-plan]}
+    - {expr: 'abs(round((trap2[2] / trap2[0]) ** 0.5, 4) ** 2 - trap2[2] / trap2[0]) > 1e-12', why: 平均の倍率（平方根）が割り切れない（本文の「≒」「約」。R6-R3-12）, used_in: [CH-06 s-growth]}
     - {expr: 'len(trap2) == 3 and all(x > 0 for x in trap2) and trap2[1] > trap2[0] > trap2[2]', why: 増えてから、最初より下まで減った（全体は減少）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) > 0 and trap2[2] < trap2[0]', why: 「増減率の算術平均では伸びて見えるが、実際は減っている」（向きが逆）, used_in: [CH-06 s-growth, LAB-ts ch06-plan]}
     - {expr: 'all((Fraction(trap2[i + 1] - trap2[i], trap2[i]) * 100).denominator == 1 for i in range(2)) and ((Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) * 50).denominator == 1', why: 2つの増減率と、その算術平均が整数の%, used_in: [CH-06 s-growth]}
