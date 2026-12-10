@@ -2784,7 +2784,7 @@ class TestGrowthMath(unittest.TestCase):
                 a = ((v[1] - v[0]) / v[0] + (v[2] - v[1]) / v[1]) / 2
                 g = (v[2] / v[0]) ** 0.5
                 self.assertAlmostEqual(float(re.search(r"平均成長率は√[\d.]+-1≒(-?[\d.]+)%", t).group(1)), (g - 1) * 100, places=2)
-                fa = float(re.search(r"算術平均の率では[^≒]*≒([\d.]+)万円", t).group(1))
+                fa = float(re.search(r"算術平均の率では[^万]*[＝≒]([\d.]+)万円", t).group(1))
                 fg = float(re.search(r"平均成長率の倍率を2回掛けると[^＝]*＝([\d.]+)万円", t).group(1))
                 again = float(re.search(r"もう一度来たときの[^＝]*＝([\d.]+)万円", t).group(1))
                 self.assertAlmostEqual(fa, v[2] * (1 + a) ** 2, places=2)
