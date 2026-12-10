@@ -1434,6 +1434,41 @@ def concepts_without_overview(course) -> list[str]:
             if t.get("definition") and not (t.get("question") and t.get("gist"))]
 
 
+_TPL = re.compile(r"\{\{(?:val|list):(.+?)(?:\|[^}]*)?\}\}")
+_DEC = re.compile(r"(?<![\d.])\d+\.\d+(?![\d.])")
+
+
+def gist_overlaps(course) -> list[str]:
+    """つまり（gist）と、同じ概念のページの例・反例・誤解が、同じ値を使っている所（docs/authoring.md「場面を、同じページの
+    例・反例・誤解と同じにしない（答えになる値も比べる）」。issue 790 の2つの組で続けて独立な確かめに指摘された。渡辺さん 2026-12-11）。
+    確かめる対象：同じ {{val}}・{{list}} の式（同じ値をデータから出している）と、展開したあとの同じ小数（手で書いた値とデータの値の一致も拾う）。
+    場面（論点）の重なりは数では見つからないので、独立な確かめに残す。知らせるだけで止めない。"""
+    from datasets import expand_text
+    out = []
+    terms = course.terms
+    if type(course).__name__ == "Course":   # build の Course は {{val}} を展開済みのことがあるので、式を比べるために原本を読み直す
+        import yaml
+        terms = {t["id"]: t for t in yaml.safe_load((CONTENT / "terms.yaml").read_text(encoding="utf-8"))}
+    for tid, t in terms.items():
+        g = t.get("gist")
+        if not g:
+            continue
+        others = [("例", t.get("example") or ""), ("反例", t.get("counterexample") or "")]
+        for m in t.get("misconceptions") or []:
+            others.append(("誤解", f"{m.get('misconception', '')} {m.get('correction', '')}"))
+        g_tpl = {" ".join(x.split()) for x in _TPL.findall(g)}
+        g_dec = set(_DEC.findall(expand_text(g, tid)))
+        for name, txt in others:
+            if not txt:
+                continue
+            same = sorted(g_tpl & {" ".join(x.split()) for x in _TPL.findall(txt)})
+            dec = sorted(g_dec & set(_DEC.findall(expand_text(txt, tid))))
+            if same or dec:
+                what = "・".join([f"式 {x}" for x in same] + [f"値 {x}" for x in dec])
+                out.append(f"{tid}：つまりと{name}が同じ（{what}）")
+    return out
+
+
 def relations_without_figures() -> list[str]:
     rels, _ = load_network()
     return [r["id"] for r in rels if r.get("type") in VISUAL_TYPES and not r.get("figures")]
