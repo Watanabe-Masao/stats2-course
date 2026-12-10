@@ -2292,6 +2292,12 @@ class TestBookTerms(unittest.TestCase):
     def link(self, md, skip=frozenset()):
         return self.bt.link_md(md, self.words, "s", set(skip))
 
+    def test_case_names(self):
+        # 場合の名前（case_names。#726）：名義尺度はその概念（尺度）へ結ぶ。後ろの「尺度」だけを結んだり、結ばずに残したりしない
+        out = self.link("名義尺度の値と比例尺度の値")
+        self.assertIn("[[s:TERM-scale|名義尺度]]", out)
+        self.assertIn("[[s:TERM-scale|比例尺度]]", out)
+
     def test_longest_first_and_protect(self):
         out = self.link("幾何平均と平均。式 $\\bar{x}$ の平均。[平均](https://x) 標準偏差 標本平均")
         self.assertIn("[[s:TERM-geomean|幾何平均]]", out)
@@ -2333,8 +2339,8 @@ class TestBookTerms(unittest.TestCase):
         # 辞書にない複合語の一部を結ばない（レビュー v0.5 の V05-02：調和平均の「平均」から算術平均が開いた）
         self.bt._COMPOUNDS = ("重み付き平均",)
         self.addCleanup(setattr, self.bt, "_COMPOUNDS", ())
-        out = self.link("調和平均・母平均・加重平均・重み付き平均・名義尺度。全体の平均と幾何平均と尺度")
-        for w in ("調和平均", "母平均", "加重平均", "重み付き平均", "名義尺度"):
+        out = self.link("調和平均・母平均・加重平均・重み付き平均・評定尺度。全体の平均と幾何平均と尺度")
+        for w in ("調和平均", "母平均", "加重平均", "重み付き平均", "評定尺度"):   # 名義尺度は case_names で尺度に結ぶ（#726）
             self.assertIn(w, out)
             self.assertNotIn(f"|{w[-2:]}]]{w}", out)
         self.assertEqual(out.count("TERM-mean|"), 1)                 # 「全体の平均」だけ
