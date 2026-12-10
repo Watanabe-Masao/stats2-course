@@ -13,9 +13,9 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     values: [total, x2, naive]     # total＝全体の増減率（%）
   - key: growth
     name: 平均成長率
-    purpose: 倍率の幾何平均だけが実際の最後の値を再現する。算術平均の線と比べる
-    set: [m, rates]
-    values: [gmean, amean, final]  # gmean＝幾何平均による平均成長率（%）
+    purpose: 倍率の幾何平均だけが実際の最後の値を再現する。算術平均の線と比べる。この先を見込むと、算術平均の率の計画がどれだけずれるか（ahead。第6章 6.5）
+    set: [m, rates, ahead]
+    values: [gmean, amean, final, gap]  # gmean＝幾何平均による平均成長率（%）。gap＝ahead 期先の見込みの差（算術−幾何）
   - key: ma
     name: 移動平均
     purpose: 中央・後方の移動平均、窓の幅、計算できる時点
@@ -51,6 +51,10 @@ presets:
     mode: growth
     set: {m: 3, rates: '{{list:rates3}}'}
     task: 例題の3年の率で、幾何平均の線が実際の最後の値に届き、算術平均の線が上に外れることを確かめる。次に、3つの率を全部同じにすると、2つの平均の差はどうなるか。
+  ch06-plan:   # 教科書 第6章 6.5「この判断ミスが生むもの」（issue 780）。本文で見込みの差を出すので、予測は置かず、率と期間を動かして差の広がり方を見る
+    mode: growth
+    set: {m: 2, rates: '{{list:[(trap2[1] - trap2[0]) * 100 / trap2[0], (trap2[2] - trap2[1]) * 100 / trap2[1]]}}', ahead: 3}
+    task: 例題の2年の率で、この先3期を見込む。算術平均の率の見込み（点）と、幾何平均の率の見込みの差を読む。次に、見込む期間を1期・2期と短くすると差はどうなるか。2つの率を近づける（たとえば＋10%と0%）と、差はどうなるか。
   s2-ma:
     mode: ma
     set: {series: day, k: 3, type: center}

@@ -2774,3 +2774,17 @@ class TestGrowthMath(unittest.TestCase):
                 g = statistics.geometric_mean([s[1] / s[0], s[2] / s[1]])
                 self.assertAlmostEqual(float(re.search(r"\\approx([\d.]+)", t).group(1)), g, places=4)
                 self.assertAlmostEqual(float(re.search(r"毎週約([\d.]+)%ずつ伸びた", t).group(1)), (g - 1) * 100, places=2)
+
+    def test_plan_example(self):
+        # 6.5「この判断ミスが生むもの」：増減率の算術平均・平均成長率・3年先の見込みと、その差（別の計算で照らす）
+        for v in ([100, 150, 90], [200, 300, 180], [100, 140, 98]):
+            with self.subTest(trap2=v):
+                t = self._expand(trap2=v)
+                a = ((v[1] - v[0]) / v[0] + (v[2] - v[1]) / v[1]) / 2
+                g = (v[2] / v[0]) ** 0.5
+                self.assertAlmostEqual(float(re.search(r"平均成長率は√[\d.]+-1≒(-?[\d.]+)%", t).group(1)), (g - 1) * 100, places=2)
+                fa, fg = re.search(r"算術平均の率では[^≒]*≒([\d.]+)万円、平均成長率では[^≒]*≒([\d.]+)万円", t).groups()
+                self.assertAlmostEqual(float(fa), v[2] * (1 + a) ** 3, places=2)
+                self.assertAlmostEqual(float(fg), v[2] * g ** 3, places=2)
+                self.assertEqual(int(re.search(r"約(\d+)万円の差", t).group(1)), round(v[2] * (1 + a) ** 3 - v[2] * g ** 3))
+

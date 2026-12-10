@@ -874,7 +874,7 @@ function drawLine(sp, theme = "file") {
 		const r = Number(((g - 1) * 100).toFixed(2));
 		const rate = (r > 0 ? "＋" : r < 0 ? "−" : "") + num(Math.abs(r));
 		extra.push({
-			label: `毎期 ${num(Number(g.toFixed(4)))}倍（${rate}%）の線（倍率の幾何平均）`,
+			label: `毎期 ${g.toFixed(4).replace(/0+$/, "").replace(/\.$/, "")}倍（${rate}%）の線（倍率の幾何平均）`,
 			values: Array.from({ length: m + 1 }, (_, i) => first[0] * g ** i),
 			dash: "6 4"
 		});
@@ -899,17 +899,22 @@ function drawLine(sp, theme = "file") {
 	}
 	const all = [...series, ...extra];
 	const allv = all.flatMap((s) => s.values).filter(Number.isFinite);
+	if (sp.ref !== void 0) allv.push(sp.ref);
 	let lo = Math.min(...allv), hi = Math.max(...allv);
 	if (sp.zero) lo = 0;
 	const pad = (hi - lo) * .15 || 1;
 	lo -= sp.zero ? 0 : pad;
-	hi += pad;
+	hi = sp.max !== void 0 && sp.max >= hi ? sp.max : hi + pad;
 	let y = 8;
 	if (sp.title) y = c.para(8, 22, sp.title, 344, 13.5, "ink", "bold") - 8;
 	const top = y + 22, base = y + 170, n = labels.length;
 	const X = (i) => 30 + i * 300 / Math.max(1, n - 1);
 	const Y = (v) => base - (v - lo) / (hi - lo) * (base - top);
 	c.line(16, base, 344, base, "ink-2", 1);
+	if (sp.ref !== void 0) {
+		c.line(16, Y(sp.ref), 344, Y(sp.ref), "ink-2", 1, "3 3");
+		c.text(16, Y(sp.ref) - 4, num(sp.ref), 11, "ink-2", "start");
+	}
 	const colors = [
 		"data-1",
 		"data-hi",

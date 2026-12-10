@@ -282,3 +282,11 @@ rates3:
   assumptions:
     - {expr: 'len(rates3) == 3 and all(r > -100 for r in rates3) and len(set(rates3)) > 1', why: 3期、どの倍率も正、率がそろっていない（算術平均が幾何平均より大きい）, used_in: [CH-06 s-growth, LAB-ts ch06-growth]}
     - {expr: 'rates3[0] > 0 and rates3[1] > 0 and rates3[2] < 0', why: 本文の符号の書き方（＋・＋・−）, used_in: [CH-06 s-growth]}
+trap2:
+  name: 2年の売上（万円。第6章 6.5「この判断ミスが生むもの」）
+  unit: 万円
+  values: [100, 150, 90]
+  assumptions:
+    - {expr: 'len(trap2) == 3 and all(x > 0 for x in trap2) and trap2[1] > trap2[0] > trap2[2]', why: 増えてから、最初より下まで減った（全体は減少）, used_in: [CH-06 s-growth]}
+    - {expr: '(Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) > 0 and trap2[2] < trap2[0]', why: 「増減率の算術平均では伸びて見えるが、実際は減っている」（向きが逆）, used_in: [CH-06 s-growth, LAB-ts ch06-plan]}
+    - {expr: 'all((Fraction(trap2[i + 1] - trap2[i], trap2[i]) * 100).denominator == 1 for i in range(2)) and ((Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) * 50).denominator == 1', why: 2つの増減率と、その算術平均が整数の%, used_in: [CH-06 s-growth]}
