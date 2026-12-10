@@ -154,9 +154,14 @@ def main(argv: list[str]) -> int:
         # 太字なのに概念に結ばれない語（#723）。直し方で分けて、全部を出す（包括レビュー ST-03）。止めない
         if miss["missing"]:
             n = sum(len(v) for v in miss["missing"].values())
-            print(f"⚠ 教科書：どの概念にもない太字の語 {n}（概念にする・太字をやめる・辞書だけの語にする。#726）")
+            print(f"⚠ 教科書：文中の太字で、どの概念にもない語 {n}（概念にする・辞書だけの語にする。#726）")
             for cid, ws in miss["missing"].items():
-                print(f"    {cid}（{len(ws)}）：{'・'.join(ws)}")
+                print(f"    {cid}（{len(ws)}）：{'／'.join(ws)}")
+        if miss["heads"]:
+            n = sum(len(v) for v in miss["heads"].values())
+            print(f"⚠ 教科書：項目の頭の太字で、どの概念にもない語 {n}（語の定義なら上と同じ。見方の見出しなら語ではない）")
+            for cid, ws in miss["heads"].items():
+                print(f"    {cid}（{len(ws)}）：{'／'.join(ws)}")
         if miss["pending"]:
             print(f"⚠ 教科書：概念はあるが説明がまだの太字の語 {len(miss['pending'])}：{'・'.join(miss['pending'])}（定義1文を書けば結ばれる）")
         if miss["skip"]:
