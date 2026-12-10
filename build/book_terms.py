@@ -30,7 +30,9 @@ def dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
     for tid, t in c.terms.items():
         if not (t.get("short") or t.get("definition")) or tid in skip:
             continue
-        words = {t["name"], _core(t["name"]), *(t.get("aliases") or [])}
+        # case_names：概念の基準の定義の中の場合の名前（尺度の名義尺度など）。① の 2 で互いの別名ではないが、教科書では
+        # その概念へ結ぶ（#726 の進め方 2。画面の別名には出さない）
+        words = {t["name"], _core(t["name"]), *(t.get("aliases") or []), *(t.get("case_names") or [])}
         for w in words:
             w = str(w).strip()
             if len(w) < 2:

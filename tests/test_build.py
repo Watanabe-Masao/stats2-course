@@ -2292,6 +2292,12 @@ class TestBookTerms(unittest.TestCase):
     def link(self, md, skip=frozenset()):
         return self.bt.link_md(md, self.words, "s", set(skip))
 
+    def test_case_names(self):
+        # 場合の名前（case_names。#726）：名義尺度はその概念（尺度）へ結ぶ。後ろの「尺度」だけを結んだり、結ばずに残したりしない
+        out = self.link("名義尺度の値と比例尺度の値")
+        self.assertIn("[[s:TERM-scale|名義尺度]]", out)
+        self.assertIn("[[s:TERM-scale|比例尺度]]", out)
+
     def test_longest_first_and_protect(self):
         out = self.link("幾何平均と平均。式 $\\bar{x}$ の平均。[平均](https://x) 標準偏差 標本平均")
         self.assertIn("[[s:TERM-geomean|幾何平均]]", out)
