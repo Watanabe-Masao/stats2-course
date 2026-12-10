@@ -234,7 +234,9 @@ def unlinked_groups(c, data: dict) -> dict:
     - "pending"：同じ名前の概念はあるが、定義1文も説明もまだ（概念を書けば結ばれる）
     - "skip"：意図して結ばない語（shared.yaml の book_link_skip の概念の名前・book_link_compounds）
     - "missing"：{章の id: [語]}。文中の太字で、どの概念にもない（概念にするか、辞書だけの語にするか。#726）
-    - "heads"：{章の id: [語]}。行頭・項目の頭の太字で、どの概念にもない（語の定義なら上と同じ。見方の見出しなら語ではない）"""
+    - "heads"：{章の id: [語]}。行頭・項目の頭の太字で、どの概念にもない（語の定義なら上と同じ。見方の見出しなら語ではない）
+    - "keep"：{組: [語]}。太字のまま結ばないと決めた語（shared.yaml の book_bold_keep。範囲外（参考）・説明の言葉・見方の見出し。#726）。
+      同じ名前の概念ができたら、そちらに結ぶ（ここには数えない）"""
     names: dict[str, str] = {}
     for tid, t in c.terms.items():
         for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
@@ -242,19 +244,26 @@ def unlinked_groups(c, data: dict) -> dict:
     skip_ids = set(c.shared.get("book_link_skip") or [])
     compounds = set(c.shared.get("book_link_compounds") or []) | set(_COMPOUNDS)
     known = {w for w, _ in dictionary(c)[0]}
-    out: dict = {"pending": [], "skip": [], "missing": {}, "heads": {}}
+    keep = {str(w): k for k, ws in (c.shared.get("book_bold_keep") or {}).items() for w in ws or []}
+    out: dict = {"pending": [], "skip": [], "missing": {}, "heads": {}, "keep": {}}
     seen: set[str] = set()
+    from book import load_book
+    src = {ch["id"]: ch for ch in (load_book() or {}).get("chapters", [])}
     for ch in data["chapters"]:
+        # その章の読み替え（link_as）で概念に結んだ言い方は、結ばれている（第5章の「中央の段階」→ 中央値。#726）
+        local = {str(w) for w, t in (src.get(ch["id"], {}).get("link_as") or {}).items() if t}
         for sec in ch.get("sections") or []:
             for w, head in _placed_bold_terms(sec["blocks"]):
                 raw = w.strip()
-                if raw in seen or raw in known or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
+                if raw in seen or raw in known or raw in local or not (2 <= len(raw) <= 10) or _NOT_TERM.search(raw) or " " in raw or "　" in raw:
                     continue
                 if len(_KANA.findall(raw)) >= 3:
                     continue
                 seen.add(raw)
                 tid = names.get(raw)
-                if raw in compounds or (tid in skip_ids):
+                if raw in keep and not tid:
+                    out["keep"].setdefault(keep[raw], []).append(raw)
+                elif raw in compounds or (tid in skip_ids):
                     out["skip"].append(raw)
                 elif tid:
                     out["pending"].append(raw)

@@ -170,6 +170,8 @@ def main(argv: list[str]) -> int:
                 print(f"    {cid}（{len(ws)}）：{'／'.join(ws)}")
         if miss["pending"]:
             print(f"⚠ 教科書：概念はあるが説明がまだの太字の語 {len(miss['pending'])}：{'・'.join(miss['pending'])}（定義1文を書けば結ばれる）")
+        if miss["keep"]:
+            print(f"  教科書：太字のまま結ばないと決めた語 {sum(len(v) for v in miss['keep'].values())}（shared.yaml の book_bold_keep：" + "・".join(f"{k} {len(v)}" for k, v in miss["keep"].items()) + "）")
         if miss["skip"]:
             print(f"  教科書：意図して結ばない太字の語 {len(miss['skip'])}：{'・'.join(miss['skip'])}（shared.yaml の book_link_skip・book_link_compounds）")
     filled = sum(1 for x in net["concepts"] if x["status"] == "filled")
