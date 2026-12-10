@@ -1144,6 +1144,34 @@ relations:
     checks:   # 4つの売場 65・52・40・25（最大÷最小 2.6）。20日の売上の階級は 10 万円ごと
       - 65 * 10 == 26 * 25 and sorted([40, 65, 25, 52], reverse=True) == [65, 52, 40, 25]
     basis: {units: [U04, U05]}
+  - id: REL-class-freqtable
+    from: TERM-class
+    to: TERM-freqtable
+    type: 定める
+    description: 度数分布表は、値を階級に分け、階級ごとの度数を並べた表。階級が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790
+  - id: REL-freq-freqtable
+    from: TERM-freq
+    to: TERM-freqtable
+    type: 定める
+    description: 度数分布表は、各階級に入る値の個数（度数）を階級の順に並べた表。度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790
+  - id: REL-freq-relfreq
+    from: TERM-freq
+    to: TERM-relfreq
+    type: 定める
+    description: 相対度数は、度数をデータ全体の個数で割った値。度数が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790
+  - id: REL-class-classmark
+    from: TERM-class
+    to: TERM-classmark
+    type: 定める
+    description: 階級値は、階級の両端の真ん中の値。階級が定義に直接出る。
+    basis: {units: [U05]}
+    version: 1   # issue 790
   - id: REL-freqtable-hist
     from: TERM-freqtable
     to: TERM-hist

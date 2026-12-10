@@ -13,7 +13,7 @@ requires:
 sections:
   - {id: s-data, number: "5.1", title: データの表と変数, lead: 1行が個体、1列が変数, teaches: [TERM-variable]}
   - {id: s-scale, number: "5.2", title: 4つの尺度, lead: 同じか・順番・差・何倍, teaches: [TERM-scale]}
-  - {id: s-qualquant, number: "5.3", title: 質的変数と量的変数, lead: 分類か数量か・数えるか測るか, teaches: [TERM-qual, TERM-quant]}
+  - {id: s-qualquant, number: "5.3", title: 質的変数と量的変数, lead: 分類か数量か・数えるか測るか, teaches: [TERM-freq, TERM-qual, TERM-quant]}
   - {id: s-unit, number: "5.4", title: 付け替えても変わらないもの, lead: 単位や点の付け方で結論が変わるか}
   - {id: s-coding, number: "5.5", title: 記録の仕方と尺度, lead: 区切る・点を付ける・0 と 1}
   - {id: s-choose, number: "5.6", title: 尺度で使える要約, lead: 使ってよいものと選ぶもの}

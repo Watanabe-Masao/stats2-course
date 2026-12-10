@@ -168,6 +168,12 @@ learning:
     to: TERM-line
     version: 1
     reason: 折れ線グラフは、時点ごとの量的な値の変わり方を見る図。まず量的変数とは何かを知ってから、その値を時点の順に結ぶ図を学ぶ。
+  - id: LRN-quant-class   # issue 790
+    op: add
+    from: TERM-quant
+    to: TERM-class
+    version: 1
+    reason: 階級は、量的なデータの値の範囲を区間に分けたもの。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから、その値を区切る階級を学ぶ。
     units: [U05, U05T]
   - id: LRN-scatter-corr   # 元：REL-scatter-corr
     op: add
