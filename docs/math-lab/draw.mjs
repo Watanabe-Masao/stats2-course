@@ -926,7 +926,7 @@ function drawLine(sp, theme = "file") {
 			return j !== k && u !== void 0 && Number.isFinite(u) && u > v && py - Y(u) < 18;
 		});
 	};
-	const solid = series.length, widthOf = (k) => k < solid && solid > 1 ? 2.5 + 2 * (solid - 1 - k) : 2.5;
+	const solid = series.length, same = (a, b) => a.some((v, i) => i + 1 < a.length && v === b[i] && a[i + 1] === b[i + 1] && Number.isFinite(v)), widthOf = (k) => k < solid ? 2.5 + 2 * series.slice(k + 1).filter((o) => !o.dash && same(series[k].values, o.values)).length : 2.5;
 	all.forEach((s, k) => {
 		const col = colors[k % 3], w = widthOf(k);
 		const pts = s.values.map((v, i) => [
