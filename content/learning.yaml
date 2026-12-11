@@ -4,12 +4,6 @@
 # 直接の1段だけ（たどれば着く足すは書かない）。合わせた学ぶ順に輪を作らない（build が止める）。書き方は docs/authoring.md「学ぶ順」。
 learning:
   # ---- 外す：合わせると輪になる候補（渡辺さん 2026-11-10：⑥ の 3 の決まりはそのまま、組ごとに外す）
-  - id: LRN-remove-center-geomean   # 候補の元：REL-center-geomean（一種）。#726
-    op: remove
-    from: TERM-center
-    to: TERM-geomean
-    version: 1
-    reason: 幾何平均は第6章で倍率の平均として先に学ぶ。代表値という呼び名（第8章）を知らなくても読め、第8章で代表値の1つとしてまとめ直す。
   - id: LRN-remove-t-normal   # 候補の元：REL-t-normal（移る・極限）
     op: remove
     from: TERM-t
@@ -34,6 +28,13 @@ learning:
     to: TERM-fact
     version: 1
     reason: 階乗は順列の数を書く式に使うので先に学ぶ（足す LRN-fact-perm）。k＝n の順列の数が n! になることは、順列を学んだあとに読む。
+  # ---- 外す：先の章で、親の名前を使わずに教える一種（#726）
+  - id: LRN-remove-center-geomean   # 候補の元：REL-center-geomean（一種）。#726
+    op: remove
+    from: TERM-center
+    to: TERM-geomean
+    version: 1
+    reason: 幾何平均の基準の定義（正の値の積の n 乗根）は代表値の名前を使わずに読め、第6章は倍率の平均として代表値の名前を出さずに教える。平均・中央値・最頻値は第8章で代表値（8.1）のあとに教えるので外さない。
   # ---- 足す：外した組の代わりに先に置くもの（⑥ の 5 の 7）
   - id: LRN-hist-pdf
     op: add
