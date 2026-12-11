@@ -109,8 +109,6 @@ def _env() -> dict:
 
 
 def expand_text(s: str, where: str = "") -> str:
-    if "{{def:" in s:   # 本文の数の印は教科書の章の原稿だけ（book._source が先に assure_marks.expand で展開する。#799）
-        raise ValueError(f"{where}：{{{{def:…}}}} は教科書の章の原稿だけで使える")
     if "{{data:" not in s and "{{val:" not in s and "{{list:" not in s:
         return s
     ds = datasets()

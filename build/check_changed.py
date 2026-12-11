@@ -104,7 +104,6 @@ def main() -> None:
         return
     run("単体テスト", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"])
     run("生成（検証・検算・生成物の検査）", [sys.executable, "build/build.py"])
-    run("本文の数の照合（Assure。#799）", [sys.executable, "build/assure_marks.py"])
     run("式の見本（#118 C5）", [sys.executable, "build/formula_fixture.py", "--check"])
     run("独立な見本（#118）", [sys.executable, "build/oracle.py", "--check"])
     # 公開の前の止め（代表の式のレビューの版）を、マージの前に知らせる（2026-11-11：#357 で実験室の反例の文を直し、

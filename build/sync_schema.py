@@ -38,8 +38,6 @@ FILES = (
     # 計算の結び付けの束（Assure。中に Tally の束が入る。定義の id で式を引き、Tally で計算して返す。Tally を直接 import しない。#799）
     ("assure", "dist/assure-bind.mjs", ROOT / "docs" / "assure" / "assure-bind.mjs"),
     ("assure", "dist/assure-bind.d.mts", ROOT / "docs" / "assure" / "assure-bind.d.mts"),
-    # 照合の束（Assure。結び付けのコードを含まない。build が書いた定義の本・データ・本文の印を計算し直して比べ、印の無い数を数える。公開の前に CI で走らせる。#799 の案A）
-    ("assure", "dist/assure-check.mjs", ROOT / "docs" / "assure" / "assure-check.mjs"),
 )
 SHA = ROOT / "docs" / "assure" / "assure-bind.sha256"   # 写した束の sha256（Assure の docs/using.md：版と sha256 を固定する）
 
@@ -64,7 +62,7 @@ def head(repo: str) -> str:
 
 def _sha() -> str:
     import hashlib
-    return "".join(hashlib.sha256((ROOT / "docs" / "assure" / f).read_bytes()).hexdigest() + f"  {f}\n" for f in ("assure-bind.mjs", "assure-check.mjs"))
+    return hashlib.sha256((ROOT / "docs" / "assure" / "assure-bind.mjs").read_bytes()).hexdigest() + "  assure-bind.mjs\n"
 
 
 def main(argv: list[str]) -> int:

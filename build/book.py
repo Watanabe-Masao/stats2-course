@@ -70,8 +70,7 @@ def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
         hits = [(h, b) for h, b in _sections_of(body) if h.startswith(sec["heading"])]
         return hits[0] if len(hits) == 1 else None
     f = BOOK / ch["id"] / f"{sec['id']}.md"
-    from assure_marks import expand as expand_marks   # 本文の数の印（{{def}}・{{data:名前@番号}}。#799）。教科書の章の原稿だけ
-    return (sec.get("title", ""), expand_text(expand_marks(f.read_text(encoding="utf-8"), str(f)), str(f))) if f.exists() else None
+    return (sec.get("title", ""), expand_text(f.read_text(encoding="utf-8"), str(f))) if f.exists() else None
 
 
 def _names(c: Course, cid: str) -> list[str]:
@@ -439,8 +438,6 @@ def write(data: dict) -> str:
     OUT.mkdir(parents=True, exist_ok=True)
     path = OUT / f"{data['course']}.json"
     path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    from assure_marks import write_check_inputs   # 照合（Assure）に渡す定義の本・データ・本文（#799）
-    write_check_inputs(data)
     return str(path.relative_to(ROOT))
 
 
