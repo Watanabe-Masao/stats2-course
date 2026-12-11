@@ -41,7 +41,7 @@ concept_groups:
   # ほかの11分類（関係図への一本化。#587・#588。2026-11-23。学ぶ順に並べる）
   - {id: GRP-math-expr, category: 数学の道具, name: 式を読む・動かす, summary: 足し合わせる記号、入れた値に出る値を決める約束、等式を解く操作}
   - {id: GRP-math-count, category: 数学の道具, name: 並べ方・選び方を数える, summary: 区別できるものを並べる数・選ぶ数と、それを作る掛け算}
-  - {id: GRP-data-whole, category: データと変数, name: 全体と一部, summary: 調べたい全体と取り出した一部、それぞれの性質を表す値}
+  - {id: GRP-data-whole, category: データと変数, name: 全体と一部, summary: 調べたい全体と取り出した一部、その1つ1つ（個体）と、それぞれの性質を表す値}
   - {id: GRP-data-var, category: データと変数, name: 変数の種類, summary: 値がもつ情報の段階で、変数を分類と数量に分ける}
   - {id: GRP-data-ratio, category: データと変数, name: 割合の言い方, summary: 全体に対する部分の大きさ、2つの割合の差、前の値や基準の時点に対する変化の言い方}
   # 図表は「何を伝えたいか（目的）」で分ける：比較・割合・推移・分布・関係（渡辺さん 2026-12-04。#696。目的は概念にせず、まとまりにする：① の 2 の学習上のまとまり）

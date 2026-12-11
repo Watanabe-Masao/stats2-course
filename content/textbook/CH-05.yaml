@@ -11,7 +11,7 @@ requires:
   - {concept: TERM-median, supplement: s-qualquant, why: 「並べた真ん中の値」と一言で言う（くわしくは第8章 8.3）}
   - {concept: TERM-ratio, supplement: s-qualquant, why: 「全体に対する割合」を度数のまとめ方として一言で使う（くわしくは第6章）}
 sections:
-  - {id: s-data, number: "5.1", title: データの表と変数, lead: 1行が個体、1列が変数, teaches: [TERM-variable]}
+  - {id: s-data, number: "5.1", title: データの表と変数, lead: 1行が個体、1列が変数, teaches: [TERM-variable, TERM-individual]}
   - {id: s-scale, number: "5.2", title: 4つの尺度, lead: 同じか・順番・差・何倍, teaches: [TERM-scale]}
   - {id: s-qualquant, number: "5.3", title: 質的変数と量的変数, lead: 分類か数量か・数えるか測るか, teaches: [TERM-freq, TERM-qual, TERM-quant]}
   - {id: s-unit, number: "5.4", title: 付け替えても変わらないもの, lead: 単位や点の付け方で結論が変わるか}
