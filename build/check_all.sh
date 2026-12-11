@@ -31,6 +31,7 @@ if [ "$PART" != labs ]; then
 fi
 lap "2. 生成"; python3 build/build.py
 if [ "$PART" != labs ]; then
+  lap "2b. 本文の数の照合（Assure。公開の前。#799）"; python3 build/assure_marks.py
   lap "3. 旧版との突き合わせ"
   for f in migration/old/*.md; do python3 build/audit.py "$(basename "$f" .md)"; done
 fi

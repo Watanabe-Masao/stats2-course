@@ -13,6 +13,8 @@ python3 build/site_stamp.py --check
 python3 build/formulas.py --publish-check
 # 公開中の画面（knowledge-net）の型の改訂が、データの改訂以上か（#207）。画面の公開が遅れた日に教材だけを進めない
 python3 build/screen_check.py
+# 本文の数の照合（Assure。#799 の案A）：印の付いた数は計算し直して一致、印の無い数は節ごとの上限以下でなければ止める
+python3 build/assure_marks.py
 find "$dest" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 cp -a out/site/. "$dest/"
 cd "$dest"

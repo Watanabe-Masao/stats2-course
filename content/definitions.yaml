@@ -1,0 +1,9 @@
+# 定義の本（#799。渡辺さん 2026-12-11：定義の本は教材の原本に置く）。形は Assure の docs/using.md の「定義の本」のまま。
+# 式は Tally の ID（docs/assure/assure-bind.mjs の TALLY_CATALOG）の組み合わせ。節は call・data（content/datasets.yaml の名前）・def・num（数は文字）。
+# 本文からは {{def:id|書式}}（書式は num:d・pct:d・pctabs:d）。build が束の show で文字にし、照合（assure-check.mjs）が計算し直して比べる。
+# id は「stats2:章:名前」。公開の前（最初の照合）までは仮で、変えるときは Assure の側に知らせる。
+definitions:
+  - id: stats2:ch06:week2-change
+    meaning: いちごのパックの販売数の、1週目から2週目への増減率
+    source: {where: 教科書 第6章 6.4, what: 増減率＝(後−前)÷前}
+    expr: {call: C-RELATIVE-CHANGE, args: [{call: P-AT, args: [{data: straw3}, {num: "0"}]}, {call: P-AT, args: [{data: straw3}, {num: "1"}]}]}

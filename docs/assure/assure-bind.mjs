@@ -1217,6 +1217,10 @@ function divEach(xs, k) {
 	const kk = q(k);
 	return all(xs).map((x) => div(x, kk));
 }
+/** 小さい順に並べ直した並び（同じ値はそのまま並べる） */
+function sortAsc(xs) {
+	return sorted(all(xs));
+}
 /** 累積和（前から足していった並び） */
 function cumsum(xs) {
 	let s = ZERO;
@@ -1373,6 +1377,7 @@ var core_exports = /* @__PURE__ */ __exportAll({
 	roundHalfUp: () => roundHalfUp,
 	sampleSd: () => sampleSd,
 	sign: () => sign,
+	sortAsc: () => sortAsc,
 	sqrt: () => sqrt,
 	sub: () => sub,
 	subV: () => subV,
@@ -1593,6 +1598,10 @@ const BASE = {
 		promise: "core.countBelow",
 		apply: (a) => (arity(a, 2, "countBelow"), E(countBelow(list(a[0], "countBelow"), q1(a[1], "countBelow の端"))))
 	},
+	sort: {
+		promise: "core.sortAsc",
+		apply: (a) => (arity(a, 1, "sort"), sortAsc(list(a[0], "sort")).map(E))
+	},
 	cumsum: {
 		promise: "core.cumsum",
 		apply: (a) => (arity(a, 1, "cumsum"), cumsum(list(a[0], "cumsum")).map(E))
@@ -1706,6 +1715,7 @@ const CATALOG = [
 		"b"
 	], "a 以上 b 未満の個数"),
 	P("P-COUNT-BELOW", "countBelow", ["xs", "b"], "b 未満の個数"),
+	P("P-SORT-ASC", "sort", ["xs"], "小さい順に並べ直した並び（順位の何番目かは P-AT で取り出す）"),
 	P("P-CUMSUM", "cumsum", ["xs"], "累積和の並び"),
 	P("P-COUNT-BINS-LEFT-CLOSED", "countBins", [
 		"xs",
@@ -1813,6 +1823,12 @@ function bind(book, id, data) {
 			return Array.isArray(v) ? v.map((s) => core_exports.exact(core_exports.q(s))) : core_exports.exact(core_exports.q(v));
 		}
 		if ("def" in e) return evalDef(e.def);
+		if ("if" in e) {
+			const c = ev(e.if);
+			const t = !Array.isArray(c) && c.kind === "exact" ? core_exports.toFraction(c.value) : void 0;
+			if (t !== "0" && t !== "1") throw new Refused(`場合分けの条件は 0 か 1 になる式で書く（${t ?? "数でない"}）`);
+			return ev(t === "1" ? e.then : e.else);
+		}
 		const r = call(e.call, e.args.map(ev));
 		if (!r.ok) throw new Refused(`${e.call}：${r.reason}`);
 		for (const x of r.via) if (!via.includes(x)) via.push(x);
