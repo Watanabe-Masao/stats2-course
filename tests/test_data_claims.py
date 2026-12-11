@@ -1,0 +1,59 @@
+"""段 3 の試し（Tally 設計レビュー。渡辺さん 2026-12-11）：型 C（このデータでたまたま成り立つ文）を build/data_claims.py が止めるか。
+
+確かめる対象と想定する故障：レビューで見つかった C の型の誤り3件を、直す前の文・条件に戻して入れたときに止まるか
+（終わりの条件）。止まらなければ、その型は機械では見つけられない（レビューの観点に残す）。
+見つけ方：直す前の文（git の履歴から写した）と、直す前の datasets の条件を errors() に渡す。対照として、今の原本では止まらないこと。
+既存のテストとの違い：datasets の assumptions の検査は、書いた条件が崩れたかだけを見る。ここは、条件を書き忘れた文を見る。
+"""
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "build"))
+
+import data_claims  # noqa: E402
+from datasets import datasets  # noqa: E402
+
+# V-01（9語の公開前の確かめ。#798）：直す前の階級値のつまり（6cc91eb の前の terms.yaml から写した）
+V01_GIST = '前月の平均は度数分布表の階級値から、今月の平均は元の値から出して並べると、出し方のずれを増減と取り違える。20日の売上でも、2つの出し方で{{val:(sum((a + 5) * sum(1 for x in sales20 if a <= x < a + 10) for a in range(10, 60, 10)) - sum(sales20)) / len(sales20)}}万円違う。差がそれより小さいときは、増えたか減ったかを言えない。'
+
+# R7-04（第7章 G1。3ead4b4）：直す前の sales20 の条件（最大が 55 以上、とだけ）
+R704_OLD = "sum(1 for x in sales20 if 45 <= x < 55) == 0 and max(sales20) >= 55"
+R704_NEW = "sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55"
+
+
+def _chapter(ch, sec):
+    p = ROOT / "content" / "textbook" / ch / f"{sec}.md"
+    return (f"{ch} {sec}", "本文", p.read_text(encoding="utf-8"))
+
+
+class TestDataClaims(unittest.TestCase):
+    def test_v01_gist_with_data(self):
+        e = data_claims.errors(texts=[("TERM-classmark", "gist", V01_GIST)])
+        self.assertTrue(any("つまりにデータの数" in x for x in e), e)
+
+    def test_r7g411_rounded_means(self):
+        where, field, text = _chapter("CH-07", "s-freq")
+        # 直す前（bf5011f の前）：表から求めた平均と元の平均を小数第1位で出し、「一致しない」と書いていた
+        old = text.replace("for a in range(10, 60, 10)) / len(sales20)|.2f}}**（万円）", "for a in range(10, 60, 10)) / len(sales20)|.1f}}**（万円）")
+        i = old.index("元の20個の値の平均は")
+        j = old.index("。", i)
+        old = old[:i] + "元の20個の値の平均は {{val:mean(sales20)|.1f}}万円で、一致しない" + old[j:]
+        self.assertNotEqual(old, text)
+        e = data_claims.errors(texts=[(where, field, old)])
+        self.assertTrue(any("一致しない" in x and "R7-G4-11" in x for x in e), e)
+
+    def test_r704_weak_assumption(self):
+        ds = {k: dict(v) for k, v in datasets().items()}
+        ds["sales20"]["assumptions"] = [dict(a, expr=R704_OLD) if a["expr"] == R704_NEW else a for a in ds["sales20"]["assumptions"]]
+        self.assertNotEqual(ds["sales20"]["assumptions"], datasets()["sales20"]["assumptions"], "直した条件が原本に見つからない")
+        e = data_claims.errors(texts=[_chapter("CH-07", "s-bins")], ds=ds)
+        self.assertTrue(any("55万円" in x and "R7-04" in x for x in e), e)
+
+    def test_now_clean(self):
+        self.assertEqual(data_claims.errors(), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

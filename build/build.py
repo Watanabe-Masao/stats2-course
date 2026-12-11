@@ -48,6 +48,8 @@ def main(argv: list[str]) -> int:
     errors += exp_number_errors(load_experiments())   # 実験室の原本の文に手で書いた数（#714）
     from datasets import assumption_errors
     errors += assumption_errors()   # 例題のデータを替えたときに、文章が成り立つ条件（#719 の R-03）
+    from data_claims import errors as data_claim_errors   # 条件を書き忘れた文（型 C。Tally 設計レビューの段 3 の試し。2026-12-11）
+    errors += data_claim_errors(course.shared)
     print(f"単元 {len(course.units)}・問題 {sum(len(u['problems']) for u in course.units.values())}・検算 {n} 件")
     if errors:
         return fail("エラー", errors)
