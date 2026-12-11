@@ -4,6 +4,12 @@
 # 直接の1段だけ（たどれば着く足すは書かない）。合わせた学ぶ順に輪を作らない（build が止める）。書き方は docs/authoring.md「学ぶ順」。
 learning:
   # ---- 外す：合わせると輪になる候補（渡辺さん 2026-11-10：⑥ の 3 の決まりはそのまま、組ごとに外す）
+  - id: LRN-remove-center-geomean   # 候補の元：REL-center-geomean（一種）。#726
+    op: remove
+    from: TERM-center
+    to: TERM-geomean
+    version: 1
+    reason: 幾何平均は第6章で倍率の平均として先に学ぶ。代表値という呼び名（第8章）を知らなくても読め、第8章で代表値の1つとしてまとめ直す。
   - id: LRN-remove-t-normal   # 候補の元：REL-t-normal（移る・極限）
     op: remove
     from: TERM-t

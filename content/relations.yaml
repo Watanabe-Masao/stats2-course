@@ -914,6 +914,13 @@ relations:
       units:
       - U04
     version: 2
+  - id: REL-individual-variable
+    from: TERM-individual
+    to: TERM-variable
+    type: 定める
+    description: 変数は、個体ごとに値を1つ対応させるもの。個体が定義に直接出る（何を個体にするかで、変数の値の意味が変わる）。
+    basis: {units: [U04]}
+    version: 1
   - id: REL-variable-qual
     from: TERM-qual
     to: TERM-variable
@@ -942,6 +949,34 @@ relations:
       - U04
     figures: [FIG-U04-scale]
     version: 2
+  - id: REL-center-mean
+    from: TERM-mean
+    to: TERM-center
+    type: 一種
+    description: 平均は、すべての値の和を個数で割って、合計を均等に分けた値で中心を表す代表値。
+    basis: {units: [U06]}
+    version: 1
+  - id: REL-center-median
+    from: TERM-median
+    to: TERM-center
+    type: 一種
+    description: 中央値は、値を小さい順に並べた真ん中の位置の値で中心を表す代表値。
+    basis: {units: [U06]}
+    version: 1
+  - id: REL-center-mode
+    from: TERM-mode
+    to: TERM-center
+    type: 一種
+    description: 最頻値は、いちばん多く現れる値で中心（典型的な値）を表す代表値。
+    basis: {units: [U06]}
+    version: 1
+  - id: REL-center-geomean
+    from: TERM-geomean
+    to: TERM-center
+    type: 一種
+    description: 幾何平均は、正の値の積を保つように均した値で、倍率の中心を表す代表値。
+    basis: {units: [U06]}
+    version: 1
   - id: REL-median-mean-contrast
     from: TERM-median
     to: TERM-mean

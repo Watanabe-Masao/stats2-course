@@ -68,6 +68,7 @@ add("TERM-sample", C(24, 24, 17) + "".join(C(x, y, 1.8) for x, y in [(14, 17), (
 add("TERM-parameter", C(24, 24, 17) + T("μ", 24, 31, 18) + T("?", 37, 14, 10), "記号")
 add("TERM-statistic", P("M15 14h18") + T("x", 24, 35, 22), "記号")
 add("TERM-frame", R(10, 7, 28, 34, 3) + P("M16 15h16 M16 21h16 M16 27h16 M16 33h10") + D(13.5, 15, 1.2) + D(13.5, 21, 1.2) + D(13.5, 27, 1.2) + D(13.5, 33, 1.2))
+add("TERM-individual", R(8, 10, 32, 28, 3) + f'<rect x="8" y="19" width="32" height="10" fill="currentColor" fill-opacity=".35" stroke="none"/>' + P("M8 19h32 M8 29h32 M19 10v28"))   # 表の1行（第5章。#726）
 add("TERM-variable", R(8, 10, 32, 28, 3) + f'<rect x="19" y="10" width="10" height="28" fill="currentColor" fill-opacity=".35" stroke="none"/>' + P("M19 10v28 M29 10v28 M8 19h32"))   # 表の1列（第5章。#751）
 add("TERM-qual", R(7, 12, 15, 10, 2) + R(26, 12, 15, 10, 2) + R(16, 27, 15, 10, 2) + T("A", 14.5, 20.5, 8) + T("B", 33.5, 20.5, 8) + T("O", 23.5, 35.5, 8))
 add("TERM-quant", R(6, 18, 36, 12, 2) + P("M12 18v5 M18 18v3 M24 18v5 M30 18v3 M36 18v5"))
@@ -122,6 +123,7 @@ add("TERM-skew", AX() + P("M6 40 C10 40 12 12 17 12 S30 34 42 38"))
 add("TERM-kurt", AX() + P(bell(24, 13, 22, 40), stroke_opacity=".45") + P(bell(24, 6, 8, 40)))
 add("TERM-expect", P("M6 32h36") + bars([8, 14, 20, 14, 8, 4], 7, 6, 4, 32) + f'<path d="M24 34l-4 7h8z" fill="currentColor"/>')
 add("TERM-geomean", P("M6 27l4-2 5 11 6-22h21") + T("×", 32, 32, 13) + T("n", 9, 18, 8, 600), "記号")
+add("TERM-center", AX() + "".join(D(x, 34, 2.2) for x in (8, 14, 19, 29, 34, 40)) + P("M24 12v26", stroke_dasharray="2 2.5") + D(24, 12, 3.2))   # 散らばる値の中心を1つの値で（第8章。#726）
 add("TERM-mean", NL + "".join(D(x, 34, 2.2) for x in (8, 15, 20, 30, 39)) + f'<path d="M22.4 37l-4 6h8z" fill="currentColor" stroke="none"/>' + T("x̄", 22.4, 24, 11))
 add("TERM-data-var", NL + "".join(D(x, 34, 2.2) for x in (8, 14, 30, 38)) + P("M23 10v28", stroke_dasharray="2 3") + arrow(23, 18, 8, 18) + arrow(23, 18, 38, 18) + T("²", 40, 14, 10))
 add("TERM-data-sd", NL + "".join(D(x, 34, 2.2) for x in (8, 14, 30, 38)) + P("M23 10v28", stroke_dasharray="2 3") + arrow(23, 20, 14, 20) + arrow(23, 20, 32, 20) + T("s", 23, 15, 10))
