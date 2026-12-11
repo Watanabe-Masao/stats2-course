@@ -2391,6 +2391,16 @@ class TestBook(unittest.TestCase):
     想定する故障：章の並びを読む筋道で決めた結果、まだ学べない概念を本文が必須として使う。
     既存との違い：⑥ の輪の検査は学ぶ順の中だけを見る。ここは章の並びと ⑥ の食い違いを見る"""
 
+    def test_lab_block_carries_play(self):
+        """確かめる対象：教科書の動く図の欄が、知識ネットワークと同じ play を書き出す（kn-book 改訂6。#792）。
+        想定する故障：欄に play を書き忘れる・別の版の play を書く（画面は play がないと HTML のラボを開くので、見た目では気づけない）。
+        見つけ方：本文の欄の印1つから欄を作り、network.play_of が同じ版から作る形と比べる"""
+        from network import play_of
+        out = self.book._blocks(self.c, {}, "{{lab:LAB-scale@ch05-unit}}")
+        lab = [b for b in out if b["t"] == "lab"][0]
+        pre = self.c.labs["LAB-scale"]["presets"]["ch05-unit"]
+        self.assertEqual(lab["play"], play_of("LAB-scale", "ch05-unit", pre))
+
     def setUp(self):
         import book
         self.book = book
