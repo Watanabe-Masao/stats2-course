@@ -1,4 +1,4 @@
-"""写しを確かめる・取り込む：計算の結び付けの束（Assure の dist。#799）と、知識ネットワークの型（元は knowledge-net の schema/）と、見た目と手触りの値（元は knowledge-net の math-lab/packages/ui/tokens.json。#107）、式の計算の束（math-lab/packages/engine/dist/formula.mjs。#118）。
+"""写しを確かめる・取り込む：知識ネットワークの型（元は knowledge-net の schema/）と、見た目と手触りの値（元は knowledge-net の math-lab/packages/ui/tokens.json。#107）、式の計算の束（math-lab/packages/engine/dist/formula.mjs。#118）。
 math-lab は knowledge-net の中にある（2026-11-04 に別のリポジトリから移した。#210）。
 
 写しは「取り込んだときの元の版（コミット）」を docs/sync-lock.json に固定して照らす（#129）。
@@ -7,7 +7,6 @@ math-lab は knowledge-net の中にある（2026-11-04 に別のリポジトリ
 使い方:
     python3 build/sync_schema.py           # 写しが固定した版の元と同じか確かめる（違えば止まる）。main が先に進んでいれば知らせる（止めない）
     python3 build/sync_schema.py --update  # 元の main を写しに取り込み、版を固定し直す（取り込んだら build とテストを通す）
-    python3 build/sync_schema.py --update assure@<コミット> knowledge-net@<コミット>  # 元の版を指定して取り込む
 """
 from __future__ import annotations
 
@@ -35,11 +34,7 @@ FILES = (
     ("knowledge-net", "math-lab/packages/engine/dist/contracts.json", ROOT / "docs" / "math-lab" / "contracts.json"),
     # 図を SVG の文字列で描く関数の束（画面と同じ関数で静止図を作る。build/draw_svg.mjs が読む。#582 の D0）
     ("knowledge-net", "math-lab/packages/ui/dist/draw.mjs", ROOT / "docs" / "math-lab" / "draw.mjs"),
-    # 計算の結び付けの束（Assure。中に Tally の束が入る。定義の id で式を引き、Tally で計算して返す。Tally を直接 import しない。#799）
-    ("assure", "dist/assure-bind.mjs", ROOT / "docs" / "assure" / "assure-bind.mjs"),
-    ("assure", "dist/assure-bind.d.mts", ROOT / "docs" / "assure" / "assure-bind.d.mts"),
 )
-SHA = ROOT / "docs" / "assure" / "assure-bind.sha256"   # 写した束の sha256（Assure の docs/using.md：版と sha256 を固定する）
 
 
 def fetch(url: str) -> str:
@@ -60,18 +55,12 @@ def head(repo: str) -> str:
     return json.loads(fetch(f"https://api.github.com/repos/{OWNER}/{repo}/commits/main"))["sha"]
 
 
-def _sha() -> str:
-    import hashlib
-    return hashlib.sha256((ROOT / "docs" / "assure" / "assure-bind.mjs").read_bytes()).hexdigest() + "  assure-bind.mjs\n"
-
-
 def main(argv: list[str]) -> int:
     lock = json.loads(LOCK.read_text(encoding="utf-8")) if LOCK.exists() else {}
     repos = sorted({r for r, _, _ in FILES})
     if "--update" in argv:
-        given = dict(a.split("@", 1) for a in argv if "@" in a)   # 元の版を指定する（例：assure@1058ee4…。API で main を読めないとき・決まった版を写すとき）
         try:
-            pins = {r: given.get(r) or head(r) for r in repos}
+            pins = {r: head(r) for r in repos}
         except Exception as e:  # noqa: BLE001
             print(f"❌ 元の版を読めない（{e}）")
             return 1
@@ -83,7 +72,6 @@ def main(argv: list[str]) -> int:
                 copy.write_text(src, encoding="utf-8")
                 print(f"取り込んだ：{copy.relative_to(ROOT)}（{repo}@{pins[repo][:7]}）")
         LOCK.write_text(json.dumps(pins, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        SHA.write_text(_sha(), encoding="utf-8")
         print(f"版を固定した：" + "・".join(f"{r}@{s[:7]}" for r, s in pins.items()))
         return 0
     missing = [r for r in repos if r not in lock]
@@ -100,8 +88,6 @@ def main(argv: list[str]) -> int:
         mine = copy.read_text(encoding="utf-8") if copy.exists() else None
         if src != mine:
             bad.append(f"{copy.relative_to(ROOT)}（{repo}@{lock[repo][:7]}）")
-    if SHA.read_text(encoding="utf-8") != _sha():
-        bad.append(f"{SHA.relative_to(ROOT)}（写した束の sha256 が違う）")
     if bad:
         print("❌ 写しが固定した版の元と違う：" + "・".join(bad) + "（写しを手で直さない。python3 build/sync_schema.py --update で取り込む）")
         return 1
@@ -114,7 +100,7 @@ def main(argv: list[str]) -> int:
             continue
         if ahead:
             print(f"ℹ️ {repo} の main は固定した版より先に進み、写しの元が変わっている：{'・'.join(ahead)}（取り込むときは --update）")
-    print("✅ 型と見た目の値・式と乱数の束（knowledge-net）と計算の結び付けの束（assure）の写しは固定した版の元と同じ（" + "・".join(f"{r}@{lock[r][:7]}" for r in repos) + "）")
+    print("✅ 型と見た目の値・式と乱数の束（knowledge-net）の写しは固定した版の元と同じ（" + "・".join(f"{r}@{lock[r][:7]}" for r in repos) + "）")
     return 0
 
 
