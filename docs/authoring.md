@@ -34,6 +34,7 @@ buy10_top: {name: いちばん大きい値を替える先, unit: 千円, value: 
 
 - 本文・yaml の文：`{{data:buy10}}`（値の並び）、`{{val:mean(buy10)}}`（計算した数。式は検算の式と同じ関数と mean・median・mode。書式は `{{val:式|.1f}}`。小数第3位で割り切れない数は書式が要る。丸めは四捨五入で、丸めて値が変わる数のすぐ前に「＝」を書くと build が止まるので「≒」か「約」にする）、`{{list:sorted(buy10)[:5]}}`（計算した数の並び。「, 」でつなぐ。`{{list:式|sp}}` で空白でつなぐ：幹葉図の葉）。yaml の値そのものを `{{val:式}}` にすると数のまま、`{{list:式}}` にすると数の並びのまま入る（図のデータ：値を1つ変えたデータなど）
 - 文章が成り立つ条件：データに `assumptions: [{expr, why, used_in}]`（偶数個・最頻値が1つ・右に裾など）。データを替えて崩れたら build が止める（#719 の R-03）
+- **本文の数の印**（教科書の章の原稿だけ。#799）：計算した数は `{{def:定義の id|書式}}`（定義は content/definitions.yaml。式は Tally の ID の組み合わせ。書式は Assure の `num:d`・`pct:d`・`pctabs:d`。同じ定義を別のデータに当てるときは `{{def:id|書式|定義の中の名前=データの名前; …}}`）、元のデータの1つは `{{data:名前@番号}}`（0 から。1つの数のデータは `{{data:名前@}}`）。build が Assure の束で文字にし、印を残す。照合（`python3 build/assure_marks.py`。CI と公開の前）が計算し直して比べ、印の無い数を節ごとに数える。上限は content/assure-limits.json で、移したら `python3 build/assure_marks.py --limits-now` で下げる（上げる向きには書けない）。新しく書く数は `{{def}}` で書き、`{{val}}` は移すまでの書き方
 - yaml の値：`data: {dataset: buy10}`（図の spec・作業台の values）、`ticks: {dataset: buy10, distinct: true}`。値が `'{{val:式}}'` だけの文字列は数になる（ラボの expect）。`{{` で始まる値は引用符で囲む
 - ラボの HTML：`v:{{data:buy10|json}}`（build/labs.py が展開する）
 - 検算の式からもデータの id が使える。データの性質を固定する検算（`buy10 == [...] and statistics.median(buy10) == 2.5`）を単元の checks に置くと、データを替えたときに落ち、説明が成り立つかを確かめ直せる

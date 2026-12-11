@@ -4,8 +4,8 @@
 
 | 週 | 販売数と、前の週からの増減率 |
 | --- | --- |
-| 1週目 | {{val:straw3[0]}}パック |
-| 2週目 | {{val:straw3[1]}}パック。({{val:straw3[1]}}−{{val:straw3[0]}})÷{{val:straw3[0]}}＝{{val:(straw3[1] - straw3[0]) / straw3[0]}}で{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増 |
+| 1週目 | {{data:straw3@0}}パック |
+| 2週目 | {{data:straw3@1}}パック。({{data:straw3@1}}−{{data:straw3@0}})÷{{data:straw3@0}}＝{{def:stats2:ch06:week2-change|num:2}}で{{def:stats2:ch06:week2-change|pct:0}}%増 |
 | 3週目 | {{val:straw3[2]}}パック。({{val:straw3[2]}}−{{val:straw3[1]}})÷{{val:straw3[1]}}＝{{val:(straw3[2] - straw3[1]) / straw3[1]}}で{{val:-(straw3[2] - straw3[1]) / straw3[1] * 100}}%減 |
 
 1週目から3週目までで、何%増えたか。「{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増えて{{val:-(straw3[2] - straw3[1]) / straw3[1] * 100}}%減ったから、{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}−{{val:-(straw3[2] - straw3[1]) / straw3[1] * 100}}＝{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 100}}%増」と考えたくなる。しかし、3週目の{{val:straw3[2]}}パックを1週目の{{val:straw3[0]}}パックと比べると、({{val:straw3[2]}}−{{val:straw3[0]}})÷{{val:straw3[0]}}＝{{val:(straw3[2] - straw3[0]) / straw3[0]}}で、{{val:(straw3[2] - straw3[0]) * 100 / straw3[0]}}%増である。{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 100}}%とは{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1] - (straw3[2] - straw3[0]) / straw3[0]) * 100}}ポイント違う。
