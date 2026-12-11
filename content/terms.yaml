@@ -55,7 +55,7 @@
       correction: 割るのは、取り出さずに残す 5−2＝3 個の並べ替え 3!。5!÷3!＝20 で、5!÷2!＝60 は 5人のうち3人を並べる数 ₅P₃
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - math.perm(5,2)==20==5*4 and math.factorial(5)//math.factorial(3)==20
     - math.perm(10,4)==5040 and 10**4==10000
@@ -129,7 +129,7 @@
     correction: 選ぶ3人を決めることは、残す7人を決めることと同じ。ₙCᵣ＝ₙCₙ₋ᵣ で、どちらも120
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
   - math.comb(5,2)==10 and math.factorial(5)==120 and math.factorial(2)*math.factorial(3)==12 and 120//12==10
   - math.perm(5,2)==20 and 5*4==20
@@ -170,7 +170,7 @@
     correction: 項が0 に近づくことは、和が有限の値に近づくための必要な条件だが、それだけでは足りない。1＋1/2＋1/3＋… は項が0 に近づくのに、いくらでも大きくなる。1＋1/2＋1/4＋… は2 に近づく
   sources:
   - source: 公式2級範囲表
-    locator: 数学的な準備（総和記号）
+    locator: 1変数データ（中心傾向の指標。用語の明記なし）
   checks:
   - 2+4+6 == 12 and 4+16+36 == 56 and 12**2 == 144 and 1*3+2*4 == 11 and (1+2)*(3+4) == 21
   - abs(sum((-1)**(k+1)/k for k in range(1, 200001)) - math.log(2)) < 1e-5 and abs(sum(1/(4*k-3)+1/(4*k-1)-1/(2*k) for k in range(1, 200001)) - 1.5*math.log(2)) < 1e-5 and abs(1.5*math.log(2) - 1.040) < 0.0005
@@ -221,7 +221,7 @@
     correction: 0! は 1。何も並べない並べ方は1通りで、ₙCₙ＝n!÷(n!×0!)＝1 とも合う
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
   - math.factorial(3)==6==3*2*1 and math.factorial(10)==3628800
   - math.factorial(3)//math.factorial(2)==3 and math.factorial(0)==1 and math.comb(4,4)==1
@@ -254,7 +254,7 @@
     correction: 調べる対象の全部なら、物や出来事も母集団になる。1日のレシート全部・今月作った製品全部・10月の来店1回ずつ、など
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 推測のためのデータ収集法（観察研究と実験研究）
   checks:
   - 100 + 5 == 105
 - id: TERM-sample
@@ -287,7 +287,7 @@
     correction: n は1つの標本に入る要素の数。10店を選ぶ調査を3回くり返したら、大きさ10の標本が3つで、n＝30 ではない
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 推測のためのデータ収集法（観察研究と実験研究）
   checks:
   - comb(5, 2) == 10 and (3 + 5) / 2 == 4 and (9 + 11) / 2 == 10
 - id: TERM-parameter
@@ -321,7 +321,7 @@
     correction: 母数は母平均・母分散・母比率など、母集団の分布を決める値。母集団の大きさは N と書いて区別する。母数は μ・σ・p のように書き、標本から計算する統計量は x̄・s・p̂ のように記号を付けて区別する
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 確率モデルの導入（標本分布：母数（母平均、母分散））
   checks:
   - 100/10000 == 0.01
 - id: TERM-statistic
@@ -356,7 +356,7 @@
     correction: 手元のデータから出た値は、統計量がとった1つの値。統計量そのものは「どの標本を取ったか」で値が変わる確率変数で、その変わり方が推定や検定の土台になる
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（統計量と標本分布）
+    locator: 確率モデルの導入（標本分布。用語の明記なし）
   checks:
   - (10 + 12 + 14) / 3 == 12 and 14 - 10 == 4
 - id: TERM-sample-space
@@ -388,7 +388,7 @@
       correction: 標本空間は「起こりうる結果の全体」を決めるだけ。同じ確率で起きるかは別の仮定（ゆがんださいころでも Ω は {1, …, 6}）
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - len({1,2,3,4,5,6}) == 6 and len([(a,b) for a in range(1,7) for b in range(1,7)]) == 36
 - id: TERM-event
@@ -420,7 +420,7 @@
       correction: 事象は結果の集まり。1つの結果だけの事象 {6} もあるが、「偶数」{2, 4, 6} のように複数の結果を含む事象もある
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率：事象と確率）
   checks:
     - '{2,4,6} & {1,2,3} == {2}'
 - id: TERM-frame
@@ -452,7 +452,7 @@
     correction: 名簿（抽出枠）と母集団はずれることがある。名簿に載らない人（新しい会員・名簿の更新の漏れ）は選ばれず、その分は結論に入らない
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出。用語の明記なし）
   checks:
   - abs(100 / 105 - 0.95) < 0.005
 - id: TERM-random-sampling
@@ -528,7 +528,7 @@
     correction: 無作為は「選ばれる確率が決まっている」こと。気をつけて選んでも、各要素の選ばれる確率は決まらず、選ぶ人の好み（声をかけやすさ・目立つ店）が入りうる
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 推測のためのデータ収集法（観察研究と実験研究）
   checks:
   - math.isclose(10 / 100, 0.1)
   - all(math.isclose(comb(N - 1, n - 1) / comb(N, n), n / N) for N in range(1, 12) for n in range(1, N + 1))
@@ -606,7 +606,7 @@
     correction: 標本を大きくして小さくなるのは偶然のばらつき。台帳に載らない店や答えない人の分のずれ（取り方から来る偏り）は、何店・何人選んでも残る
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出：偏りの源）
   checks:
   - (3 + 5 + 7 + 9) / 4 == 6 and (3 + 5 + 7 + 9 + 11) / 5 == 7
   - math.isclose(sum((a + b) / 2 for a, b in [(3, 5), (3, 7), (3, 9), (5, 7), (5, 9), (7, 9)]) / 6, 6)
@@ -698,7 +698,7 @@
     correction: 値が分類を表すなら、数字で書いても質的変数。店番・郵便番号・部門コードの合計や平均には意味がない
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（データの種類）
+    locator: 1変数データ（データの分布の記述）
   checks:
   - Fraction(10+20+30, 3) == 20 and Fraction(1+2+3, 3) == 2
 - id: TERM-quant
@@ -733,7 +733,7 @@
     correction: 何倍と言えるのは比例尺度だけ。間隔尺度（気温℃・西暦）は差だけに意味がある
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（データの種類）
+    locator: 1変数データ（データの分布の記述）
   checks:
   - '(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 4.1 * sat_b[4]) / sum(sat_b) < (1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) / sum(sat_a) < (1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4]) / sum(sat_b)'   # 反例の数は datasets の sat_a・sat_b から（第5章の第2回独立審査 R5-08a）
   - abs((20+273.15)/(10+273.15) - 1.035) < 0.001
@@ -770,7 +770,9 @@
     correction: 上の段階は下の段階の比べ方を全部含む。比例尺度のデータでも、同じか違うか・大小・差を使ってよい。下の段階のデータに上の段階の計算（順序のデータの差・間隔のデータの比）を使うと、意味がなくなる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（データの種類）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの種類（データの基礎知識：名義尺度・順序尺度・間隔尺度・比例尺度）
   checks:
   - abs((20+273.15)/(10+273.15) - 1.035) < 0.001 and abs((20*1.8+32)/(10*1.8+32) - 1.36) < 1e-9 and Fraction(20*1000, 10*1000) == 2
 - id: TERM-mode
@@ -882,7 +884,7 @@
     correction: 階級の真ん中の値（階級値）で計算した平均は近似。同じ階級の中の値の違いが消えているので、元の値の平均とずれうる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述）
 - id: TERM-freq
   name: 度数
   en: frequency
@@ -915,7 +917,7 @@
   - 12 // 2 == 6   # つまり（手で書いた数）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述：度数分布表）
 - id: TERM-relfreq
   name: 相対度数
   en: relative frequency
@@ -947,7 +949,9 @@
     correction: 全体の個数が違えば度数は違う。20日のうち5日と40日のうち10日は、どちらも 0.25
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの集計（1変数データ）
   checks:
   - Fraction(6, 8) == Fraction(75, 100) and Fraction(8, 16) == Fraction(1, 2) and 8 > 6   # つまり
   - Fraction(3, 5) == Fraction(6, 10) and Fraction(2, 5) == Fraction(4, 10) and Fraction(4, 5) == Fraction(8, 10) and Fraction(8, 20) == Fraction(40, 100) and Fraction(10, 20) == Fraction(50, 100)   # 反例
@@ -984,7 +988,7 @@
   counterexample: 同じ20日の売上でも、幅を20万円（10〜30・30〜50・50〜70）にすると、度数は{{list:[sum(1 for x in sales20 if a <= x < a + 20) for a in range(10, 70, 20)]}}で、いちばん多い階級は 10〜30 になる。幅10万円では 20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）だった。「いちばん多い階級」は、データだけでは決まらない。
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述：度数分布表）
 - id: TERM-classmark
   name: 階級値
   en: class mark
@@ -1013,7 +1017,9 @@
   counterexample: 10〜20 の階級に入った4日が、どれも19万円だったとする。階級値で計算すると、この4日の合計は 15×4＝60 万円だが、元の値では 19×4＝76 万円で、16万円ずれる。階級の中で値が上の端に寄っていると、階級値で出した平均は、その分だけ小さく出る。
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの集計（1変数データ）
   checks:
   - (10 + 20) / 2 == 15 and 15 * 4 == 60 and 19 * 4 == 76 and 76 - 60 == 16
   - 1000 / 2 == 500   # つまり
@@ -1047,7 +1053,9 @@
   - 45 - 38 == 7   # つまり（手で書いた数）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの集計（1変数データ）
 - id: TERM-cumrelfreq
   name: 累積相対度数
   en: cumulative relative frequency
@@ -1078,7 +1086,9 @@
   - Fraction(12, 20) == Fraction(6, 10) and abs(Fraction(14, 30) - Fraction(47, 100)) < Fraction(1, 200) and 14 > 12 and Fraction(14, 30) < Fraction(12, 20)   # つまり（手で書いた数）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの集計（1変数データ）
 - id: TERM-freqdens
   name: 度数密度
   en: frequency density
@@ -1107,7 +1117,7 @@
   counterexample: 「度数密度が大きい階級ほど、日数が多い」とは言えない。10〜20 の度数密度は {{val:sum(1 for x in sales20 if 10 <= x < 20)}}÷10＝{{val:sum(1 for x in sales20 if 10 <= x < 20) / 10}} で、まとめた 30〜60 の ≒{{val:sum(1 for x in sales20 if 30 <= x < 60) / 30|.3f}} より大きいが、日数は 10〜20 が{{val:sum(1 for x in sales20 if 10 <= x < 20)}}日、30〜60 が{{val:sum(1 for x in sales20 if 30 <= x < 60)}}日で、30〜60 のほうが多い。
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
 - id: TERM-cumgraph
   name: 累積度数グラフ
   en: cumulative frequency graph
@@ -1136,7 +1146,7 @@
   counterexample: 「線の高さが 0.5 になる値が中央値」とは言えない。20日の売上で、線の高さが 0.5 になるのは 20〜30 の階級の途中で、値が均等に散らばるとみなすと約{{val:20 + 10 * (0.5 - sum(1 for x in sales20 if x < 20) / len(sales20)) / (sum(1 for x in sales20 if 20 <= x < 30) / len(sales20))|.1f}}万円だが、元の値の中央値は{{val:median(sales20)}}万円。
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述）
 - id: TERM-stem
   name: 幹葉図
   en: stem-and-leaf plot
@@ -1165,7 +1175,7 @@
   counterexample: 「値が全部残るので、幹の取り方を変えても形は変わらない」とは言えない。20日の売上で、1つの幹を前半（葉0〜4）と後半（葉5〜9）の2行に分けると、幅5万円で区切ったことになり、葉の数は{{list:[sum(1 for x in sales20 if a <= x < a + 5) for a in range(10, 60, 5)]}}になる。幅10万円のときの山（20万円台の1つの行）が、2つの行に分かれて見える。
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（幹葉図）
+    locator: 1変数データ（データの分布の記述）
 - id: TERM-bar
   name: 棒グラフ
   en: bar chart
@@ -1202,7 +1212,7 @@
     correction: 棒グラフは分類ごとの量を高さで比べ、棒を離して並べる。ヒストグラムは量的変数の階級ごとの度数を、すき間のない柱の面積で表す
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（グラフの種類と使い分け）
+    locator: 1変数データ（データの分布の記述）
   checks:
   - abs(65/25 - 2.6) < 1e-9 and max([40, 65, 25, 52]) == 65
   - (102-100, 106-100) == (2, 6) and 6/2 == 3 and abs(106/102 - 1.04) < 0.005
@@ -1242,7 +1252,7 @@
     correction: 立体にすると手前の扇形が大きく見え、角度で割合が読めなくなる。円グラフは平らに描き、表題・全体の大きさ・出典を書く
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（グラフの種類と使い分け）
+    locator: 1変数データ（データの分布の記述）
   checks:
   - 360*40/100 == 144 and 360*25/100 == 90 and 360*35/100 == 126 and 144 + 90 + 126 == 360
   - 70 + 55 + 40 == 165 and 165 > 100
@@ -1281,7 +1291,9 @@
     correction: 帯からは何の内訳か・全体がどれだけか・どこのデータかが読めない。図には表題・全体の大きさ（単位）・出典を書く
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（グラフの種類と使い分け）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: 統計グラフ（1変数の基本的なグラフの見方・読み方）
   checks:
   - 40 + 30 + 30 == 100 and 55 + 20 + 25 == 100
   - 200*40/100 == 80 and 100*55/100 == 55 and 80 > 55
@@ -1320,7 +1332,9 @@
     correction: 何の値か・単位・期間・出典がないと、上がり下がりの意味が読めない。図には表題・単位・出典を書く
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（グラフの種類と使い分け・時系列データ）
+    locator: データの活用（時系列データの処理。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: 統計グラフ（1変数の基本的なグラフの見方・読み方）
   checks:
   - 160 - 150 == 10 and 150 - 135 == 15 and max([b - a for a, b in zip([120, 118, 130, 135, 150, 160], [118, 130, 135, 150, 160])]) == 15
 - id: TERM-hist
@@ -1355,7 +1369,7 @@
     correction: 棒グラフは分類ごとの量を、棒を離して並べた図で、並べる順は分類の性質で決める（順序のない分類なら自由）。ヒストグラムは量を区切った階級の柱を、すき間なく並べた図で、柱の面積が度数を表す
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（度数分布とヒストグラム）
+    locator: 1変数データ（データの分布の記述）
 - id: TERM-boxplot
   name: 箱ひげ図
   en: box plot
@@ -1388,7 +1402,7 @@
     correction: 中央値で分けた箱の左右には、どちらも値のおよそ4分の1ずつが入る。長いほうは、値がまばらに散らばっているだけ
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（箱ひげ図）
+    locator: 1変数データ（散らばりなどの指標）
   checks:
   - sorted([10, 11, 11, 12, 28, 29, 29, 30])[1:3] == [11, 11] and (12+28)/2 == 20 and (19+21)/2 == 20 and sorted([10, 11, 11, 19, 21, 29, 29, 30])[5:7] == [29, 29]
 - id: TERM-quartile
@@ -1420,7 +1434,7 @@
     correction: およそ半分で、ちょうどとは限らない。同じ値が多いときや個数が少ないときは、半分からずれる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（箱ひげ図）
+    locator: 1変数データ（散らばりなどの指標：四分位範囲・箱ひげ図）
   chart: {kind: boxplot, rows: [{label: 客10人の購入額（千円）・上下半分の中央値で求めた例, data: {dataset: buy10}}], step: 2, note: この本の決め方（下半分・上半分の中央値）で区切ると Q₁＝2・中央値 2.5・Q₃＝4。表計算ソフトの QUARTILE.INC 関数では Q₃＝3.75 になり、決め方で値が変わる（8.5）。}
   checks:
   - (2+3)/2 == 2.5
@@ -1456,7 +1470,7 @@
     correction: IQR が表すのは真ん中のおよそ半分の広がりだけ。外側の値の散らばりは IQR に出ないので、範囲や箱ひげ図のひげもあわせて見る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（散らばりなどの指標）
   checks:
   - (20+21)/2 == 20.5 and (24+25)/2 == 24.5 and 40 - 10 == 30 and 26 - 19 == 7
   - statistics.median([6, 7, 8, 9]) == 7.5 and statistics.median([6, 7, 100, 100]) == 53.5 and statistics.median([1, 2, 3, 4]) == 2.5 and 53.5 - 2.5 == 51 and 7.5 - 2.5 == 5 and 2 / 9 < 1 / 4 and 2 >= (9 // 2) / 2   # R9-06 の反例
@@ -1492,7 +1506,9 @@
     correction: 外れ値は確かめる候補で、本当の値のこともある。理由を確かめずに消すと、セールの日のような大事な情報を捨てることになる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（箱ひげ図）
+    locator: 1変数データ（散らばりなどの指標。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: データの散らばり（散らばりのグラフ表現：はずれ値）
   checks:
   - (49+51)/2 == 50 and (58+60)/2 == 59 and 59 + 1.5*9 == 72.5 and (58+120)/2 == 89 and 89 - 50 == 39 and 89 + 1.5*39 == 147.5
 - id: TERM-ratio
@@ -1537,7 +1553,7 @@
     correction: 店A が10人中5人（0.5）、店B が90人中9人（0.1）なら、割合の平均は0.3 だが、全体は 14÷100＝0.14。人数の違う店の割合は、人数で重みをつけて合わせる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（割合）
+    locator: 1変数データ（データの分布の記述。用語の明記なし）
   checks:
   - 80 * 5 == 400 and Fraction(80, 400) == Fraction(1, 5) and Fraction(80, 100) == Fraction(4, 5)   # つまり（R6-R3-06）
   - 80/400 == 0.2 and 5/10 == 0.5 and 9/90 == 0.1 and (0.5+0.1)/2 == 0.3 and (5+9)/(10+90) == 0.14
@@ -1572,7 +1588,7 @@
     correction: 差は 2 ポイント。% で言うなら、前の10%を基準にして 2÷10＝20% 増
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（割合）
+    locator: データの活用（時系列データの処理。用語の明記なし）
   checks:
   - 6 - 4 == 2 and Fraction(6 - 4, 4) == Fraction(1, 2)   # つまり（R6-R3-06）
   - 25-20 == 5 and 5/20 == 0.25 and 12-10 == 2 and 2/10 == 0.2 and (2-1)/1 == 1 and abs((51-50)/50 - 0.02) < 1e-12
@@ -1621,7 +1637,9 @@
     correction: 基準は前の値の100。20÷100＝20% 減。80→100 の増加は 20÷80＝25% 増で、上がるときと下がるときで率が違う
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（時系列データ：成長率）
+    locator: データの活用（時系列データの処理：成長率）
+  - source: 公式4級範囲表
+    locator: 時間的・空間的データ（時間的・空間的データの基本的な見方・読み方）
   checks:
   - 25 - 10 == 15 and Fraction(5, 4) * Fraction(9, 10) == Fraction(9, 8)   # つまり（R6-R3-06）
   - Fraction(100-80, 80) == Fraction(1, 4) and Fraction(90-100, 100) == Fraction(-1, 10) and Fraction(5, 4) * Fraction(9, 10) == Fraction(9, 8) and Fraction(90-80, 80) == Fraction(1, 8)
@@ -1668,7 +1686,7 @@
     correction: 指数の差は 12 ポイント。% で言うなら、前の120を基準にして 12÷120＝10% 上昇
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（時系列データ：指数化）
+    locator: データの活用（時系列データの処理：指数化）
   checks:
   - Fraction(500, 400) * 100 == 125 and Fraction(600, 400) * 100 == 150 and 400 * Fraction(125, 100) == 500 and Fraction(440, 400) * 100 == 110 and Fraction(110, 100) * 100 == 110 and 440 - 400 == 40 and 110 - 100 == 10
   - 132 - 120 == 12 and Fraction(12, 120) == Fraction(1, 10)
@@ -1701,7 +1719,7 @@
     correction: 偏差の平均はいつも0。ばらつきは偏差を2乗して平均する（分散）か、絶対値を平均して測る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（中心と散らばりの活用）
   checks:
   - (2+4+6)/3 == 4 and (2-4)+(4-4)+(6-4) == 0 and 4+0+4 == 8
 - id: TERM-var
@@ -1808,7 +1826,7 @@
     correction: 分散は元の単位の2乗。元の単位で言うなら平方根の標準偏差
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率変数：確率変数の期待値・分散・標準偏差）
   checks:
   - Fraction(sum(i*i for i in range(1,7)),6)-Fraction(7,2)**2==Fraction(35,12)
   - abs(35/12-2.92)<0.005
@@ -1857,7 +1875,7 @@
     correction: 不偏なのは s² だけ。√ は曲がっているので、s² の平均が σ² でも、s の平均は σ より小さい側にずれる（s がばらつくとき）
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（統計量と標本分布）
+    locator: 1変数データ（散らばりなどの指標：分散（n-1で割る））
   checks:
   - (1 - 3) ** 2 + (5 - 3) ** 2 == 8 and 8 / 2 == 4 and 8 / 1 == 8
   - math.isclose(sum(((a - (a + b) / 2) ** 2 + (b - (a + b) / 2) ** 2) for a in [1, 3, 5] for b in [1, 3, 5]) / 9, 8 / 3)
@@ -1909,7 +1927,7 @@
     correction: 標準偏差は1つ1つの値のばらつき、標準誤差は推定値（標本平均など）のぶれ。n を増やすと標準誤差は小さくなるが、標準偏差はほぼ変わらない
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率変数：確率変数の期待値・分散・標準偏差）
   checks:
   - abs(math.sqrt(35/12)-1.71)<0.005
   - abs(2*statistics.NormalDist().cdf(1)-1-0.683)<0.0005
@@ -1961,7 +1979,7 @@
     correction: CV が表すのは平均に対する割合。高額商品の CV 0.1 は低額商品の 0.2 より小さいが、1日の売上は5,000円ほどぶれ、低額商品の40円よりずっと大きい。在庫や資金の手当ては、標準偏差そのものでも見る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（中心と散らばりの活用）
   checks:
   - Fraction(5000, 50000) == Fraction(1, 10) and Fraction(40, 200) == Fraction(1, 5)
   - statistics.stdev([10, 15, 20]) == 5 and statistics.stdev([50, 59, 68]) == 9 and abs(5/15 - 0.33) < 0.005 and abs(9/59 - 0.15) < 0.005 and 10*1.8+32 == 50 and 20*1.8+32 == 68
@@ -1997,7 +2015,7 @@
     correction: 不偏は平均としてずれないことだけ。ばらつきが大きければ、1回の推定値は母数から遠いことがある（最初の1個 X₁ は不偏だが、標準誤差は σ のまま）
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定）
   checks:
   - 50 - 60 == -10
 - id: TERM-std
@@ -2076,7 +2094,7 @@
     correction: s は標本ごとに偶然で変わるので、(X̄−μ)÷(s÷√n) は N(0, 1) ではなく t 分布に従う（正規母集団のとき。U20）。N(0, 1) に従うのは、X̄ 自身の標準偏差 σ÷√n（σ は分かっている）で割ったとき
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（標本分布。用語の明記なし）
   checks:
   - abs(statistics.NormalDist().cdf(-1) - 0.159) < 0.0005
   - (80-60)/10==2
@@ -2114,7 +2132,7 @@
     correction: 多くの場合はそうだが、いつもではない。歪度は3乗で遠い値を強く数え、平均と中央値の大小は別の数え方で決まるので、食い違うことがある
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（分布の形）
+    locator: 1変数データ（散らばりなどの指標）
   checks:
   - Fraction(2+3+3+4+13, 5) == 5 and Fraction(9+4+4+1+64, 5) == Fraction(82, 5) and Fraction(-27-8-8-1+512, 5) == Fraction(468, 5) and abs(93.6/16.4**1.5 - 1.41) < 0.005
   - sum([4,7,8,11,15,15]) == 60 and sum((x-10)**3 for x in [4,7,8,11,15,15]) == 0
@@ -2152,7 +2170,7 @@
     correction: 尖度は4乗で遠い値を強く数えるので、主に裾の重さを表す。真ん中の山の形が同じでも、裾に遠い値が1つ加わるだけで大きくなる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（分布の形）
+    locator: 1変数データ（散らばりなどの指標）
   checks:
   - Fraction(16+1+0+1+16, 5) == Fraction(34, 5) and Fraction(34, 5) / 4 == Fraction(17, 10)
   - Fraction(2, 8) / Fraction(2, 8)**2 == 4 and Fraction(81*2, 6) / Fraction(9*2, 6)**2 == 3
@@ -2282,7 +2300,7 @@
     correction: 正規分布に近づくのは、独立な要因が足し合わさるときなど。売上・所得など右に裾の長いデータは多い
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率分布）
   checks:
   - abs(math.erf(1/math.sqrt(2))-0.68)<0.005
   - abs(math.erf(2/math.sqrt(2))-0.95)<0.005
@@ -2390,7 +2408,7 @@
     correction: いちばん出やすい値は最頻値。右に裾が長い分布では、期待値は最頻値より大きくなることが多い（いつもではない）
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率変数：確率変数の期待値・分散・標準偏差）
   checks:
   - sum(range(1,7))/6==3.5
   - abs(0*0.6+10*0.3+100*0.1-13)<1e-12   # 概念から開くラボの目的の文の数（2026-11-25）
@@ -2425,7 +2443,7 @@
     correction: ＋100% のあと −50% なら、100 → 200 → 100 で元に戻っている。率の算術平均は＋25%だが、倍率 2×0.5＝1 の幾何平均は1で、平均成長率は0%
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（時系列データ）
+    locator: データの活用（時系列データの処理）
   checks:
   - Fraction(50 - 40, 2) == 5 and Fraction(150, 100) * Fraction(60, 100) == Fraction(9, 10)   # つまり（R6-R3-06）
   - abs(1.1*1.3*0.8 - 1.144) < 1e-12 and abs((1.1*1.3*0.8)**(1/3) - 1.0459) < 0.0001 and abs(100*(1 + 0.2/3)**3 - 121.36) < 0.01 and Fraction(10+30-20, 3) == Fraction(20, 3)
@@ -2467,7 +2485,7 @@
     correction: 季節の周期（月次なら12か月、日次の曜日なら7日）かその整数倍の長さで平均しないと、季節の影響が残る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（時系列データ）
+    locator: データの活用（時系列データの処理：平滑化（移動平均））
   checks:
   - Fraction(30+36+33, 3) == 33 and Fraction(36+33+39, 3) == 36 and Fraction(33+39+42, 3) == 38
   - abs((10+10+20)/3 - 13.33) < 0.01 and abs((10+20+20)/3 - 16.67) < 0.01 and abs((5*10+2*20)/7 - 12.86) < 0.01 and (7-1)/2 == 3
@@ -2509,7 +2527,7 @@
     correction: 自己相関があると観測どうしが独立でないので、独立を前提にした標準誤差や検定はそのまま使えない（似た値が続く正の自己相関なら、ばらつきを小さく見積もる。上下が交互に出る負の自己相関なら、逆に大きく見積もる）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（時系列データ）
+    locator: データの活用（時系列データの処理：系列相関・コレログラム）
   checks:
   - 5*(-0.25) == -1.25 and 6*0.25 == 1.5 and abs(-1.25/1.5 + 0.833) < 0.001 and abs(4*0.25/1.5 - 0.667) < 0.001
   - (-2.5)*(-1.5)+(-1.5)*(-0.5)+(-0.5)*0.5+0.5*1.5+1.5*2.5 == 8.75 and sum((x-3.5)**2 for x in range(1, 7)) == 17.5 and 8.75/17.5 == 0.5
@@ -2544,7 +2562,7 @@
     correction: 相関係数が表すのは、点が直線のまわりにどれだけまとまっているか。y＝0.1x の点は傾きが小さくても、すべて直線に乗るので相関係数は 1
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（相関係数）
+    locator: 2変数以上のデータ（散布図と相関）
   checks:
   - sum((a-24)*(b-36) for a, b in zip([20,22,24,26,28], [30,34,35,40,41])) == 56 and sum((a-24)**2 for a in [20,22,24,26,28]) == 40 and sum((b-36)**2 for b in [30,34,35,40,41]) == 82 and abs(56/(40*82)**0.5 - 0.98) < 0.005
   - sum(x*(x*x - 2) for x in [-2, -1, 0, 1, 2]) == 0
@@ -2577,7 +2595,7 @@
       correction: 「少なくとも1回」に入らないのは「1回も起きない」だけ。ちょうど1回は「少なくとも1回」の中に入る
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - Fraction(5,6)**3 == Fraction(125,216) and 1 - Fraction(125,216) == Fraction(91,216)
     - 'len([(a,b) for a in range(1,7) for b in range(1,7) if a != 6 and b != 6]) == 25'
@@ -2610,7 +2628,7 @@
       correction: 1になるのは、排反で、しかも合わせると Ω 全体になるとき（A と余事象）だけ。2以下 {1, 2} と5以上 {5, 6} は排反だが、足すと 2/3
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - 'len({1,2} & {5,6}) == 0 and Fraction(2,6)+Fraction(2,6) == Fraction(2,3)'
     - 'len({2,4,6} | {1,2,3}) == 5 and Fraction(3,6)+Fraction(3,6) == 1'
@@ -2662,7 +2680,9 @@
     correction: 排反は「同時に起きない」。一方が起きたらもう一方は起きないので、どちらの確率も0でなければ、むしろ強く関係している
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  - source: 公式3級範囲表
+    locator: 確率（確率の基礎：独立な試行）
   checks:
   - Fraction(1,6)*Fraction(1,6)==Fraction(1,36)
 - id: TERM-cond
@@ -2712,7 +2732,7 @@
       correction: 分母が違う。会員 40 人のうち買った 20 人なら P(買う|会員)＝0.5、買った人が 50 人なら P(会員|買う)＝20÷50＝0.4
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率）
   checks:
     - 'Fraction(20,100)/Fraction(40,100) == Fraction(1,2) and Fraction(20,50) == Fraction(2,5)'
 - id: TERM-bayes
@@ -2767,7 +2787,7 @@
       correction: 感度 0.9・偽陽性率 0.05 の検査で、同じ陽性でも、有病率 1% の集団なら病気である確率は約 0.154、30% の集団なら約 0.885。結果の読み方は事前確率で大きく変わる
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率）
   checks:
     - abs(0.01*0.9/(0.01*0.9 + 0.99*0.05) - 0.154) < 0.001 and abs(0.3*0.9/(0.3*0.9 + 0.7*0.05) - 0.885) < 0.001
     - abs(0.05*0.9-0.045)<1e-12 and abs(0.05*0.9+0.95*0.1-0.14)<1e-12 and round(0.045/0.14,2)==0.32   # 概念から開くラボの目的の文の数（2026-11-25）
@@ -2802,7 +2822,7 @@
       correction: 1/2 も1つの決め方で、結果を大きく動かす。有病率 1%・感度 0.9・偽陽性率 0.05 の検査で事前確率を 1/2 にすると、陽性のときの事後確率は約 0.947 になり、0.154 とまったく違う
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - abs(0.5*0.9/(0.5*0.9 + 0.5*0.05) - 0.947) < 0.001
     - round(0.01*0.9/(0.01*0.9+0.99*0.05),2)==0.15   # 概念から開くラボの目的の文の数（2026-11-25）
@@ -2837,7 +2857,7 @@
       correction: 足して1になるのは、同じ原因のもとで結果を替えたとき（陽性 0.9＋陰性 0.1）。原因を替えた 0.9＋0.05＝0.95 は1にならない
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - abs(0.9 + 0.05 - 0.95) < 1e-12 and abs(0.9 + 0.1 - 1) < 1e-12
     - round(0.01*0.9/(0.01*0.9+0.99*0.05),2)==0.15   # 概念から開くラボの目的の文の数（2026-11-25）
@@ -2895,7 +2915,7 @@
     correction: 大文字 X は取り直すたびに値が変わる確率変数、小文字 x はその実際に出た値。P(X＝x) は「X が値 x をとる確率」
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率変数）
   checks:
   - 6*Fraction(1,6)==1
 - id: TERM-dist
@@ -2947,7 +2967,7 @@
     correction: P(X＝k) も事象 {X＝k} の確率で、P(A) と同じ確率 P を使う。値ごとの確率を並べると確率分布になるので、この教材では P(X＝k) の式を確率分布の側で説明する（事象の式は確率の側）。分け方は説明のためで、数学として別のものではない
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率分布。用語の明記なし）
   checks:
   - Fraction(2,10)+Fraction(5,10)+Fraction(3,10)==1
   - Fraction(2,10)+Fraction(5,10)+Fraction(4,10)==Fraction(11,10)
@@ -3035,6 +3055,7 @@
     correction: V(X−Y)＝V(X)＋V(Y)−2Cov(X, Y)。独立なら共分散は0なので、差でも分散は足し算になる
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率変数：2変数の共分散・相関）
   checks:
   - Fraction(1,2)-Fraction(1,2)**2==Fraction(1,4)
   - Fraction(-1,3)+0+Fraction(1,3)==0
@@ -3179,7 +3200,7 @@
     correction: np が整数でなければ、ちょうど np 回は起きない。整数なら np はいちばん起きやすい値だが、その確率自体は小さいことが多い（n が大きいほど小さい）
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率分布）
   - source: NIST統計ハンドブック   # 公式テキストの代わりに照らした（定義・式・平均・分散・最頻値。食い違いなし。#188 01c）
     locator: 1.3.6.6.18 Binomial Distribution
   checks:
@@ -3270,7 +3291,7 @@
     correction: 起きる割合が一定で、互いに独立に起きることが要る。連鎖して起きる出来事（クレームが続くなど）は当てはまらない
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率分布）
   checks:
   - abs(math.exp(-2)-0.135)<0.0005
   - abs(math.exp(-3)*3**2/2-0.224)<0.0005 and abs(math.exp(-3)*3**3/6-math.exp(-3)*3**2/2)<1e-12
@@ -3367,6 +3388,7 @@
     correction: 失敗の回数で数えると (1−p)/p。何を数えるかで式が変わる
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率分布）
   checks:
   - Fraction(1,1)/Fraction(1,6)==6
   - abs((5/6)**5*(1/6)-0.067)<0.0005
@@ -3527,6 +3549,7 @@
     correction: 戻さないので本当は超幾何分布。集団が大きいときだけ二項分布で近似できる
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率分布）
   checks:
   - Fraction(math.comb(3,2),math.comb(10,2))==Fraction(1,15)
   - abs(0.3**2-0.09)<1e-12
@@ -3693,6 +3716,7 @@
     correction: 密度は0分がいちばん高く、待つほど下がる。平均より早く来る確率は 1−e^(−1)≒63%
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率分布）
   checks:
   - Fraction(60,4)==15
   - math.isclose(math.exp(-4*(15/60))/math.exp(-4*(10/60)), math.exp(-4*(5/60)))
@@ -3769,6 +3793,7 @@
     correction: 連続では1点の確率は0。f(x) は面積を作る高さで、確率は区間の面積
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率変数：連続型確率変数）
   checks:
   - Fraction(2,10)==Fraction(1,5)
   - 1/0.5==2
@@ -3914,6 +3939,7 @@
     correction: 連続なので1点の確率は0。同じなのは「同じ長さの区間に入る確率」
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率分布）
   checks:
   - Fraction(0+10,2)==5
   - abs(100/12-8.33)<0.005
@@ -3951,7 +3977,7 @@
     correction: 手元のデータの分布は標本の分布。標本分布は、標本をくり返し取ったときの統計量（標本平均など）の分布で、1つの標本からは直接は見えない
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（母集団と標本）
+    locator: 確率モデルの導入（標本分布）
   checks:
   - sorted((a + b) / 2 for a in [3, 5, 7, 9, 11] for b in [3, 5, 7, 9, 11] if a < b) == [4, 5, 6, 6, 7, 7, 8, 8, 9, 10]
   - sum([4, 5, 6, 6, 7, 7, 8, 8, 9, 10]) / 10 == 7
@@ -4038,7 +4064,7 @@
     correction: 母集団の大きさ N に対して n が無視できないときは、σ÷√n に有限母集団修正 √((N−n)÷(N−1)) を掛けて小さくなる。全部を調べれば（n＝N）0
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（統計量と標本分布）
+    locator: 確率モデルの導入（標本分布。用語の明記なし）
   checks:
   - 2000 / math.sqrt(16) == 500 and 2000 / math.sqrt(64) == 250 and 1200 / math.sqrt(400) == 60
 - id: TERM-lln
@@ -4069,7 +4095,7 @@
       correction: 独立なら、次の1回の確率は前の結果で変わらない。平均が母平均に近づくのは、あとに続く多くの回が前のずれを薄めるからで、前のずれを打ち消す回が来るからではない
   sources:
     - source: 公式2級範囲表
-      locator: 標本分布（大数の法則・中心極限定理）
+      locator: 確率モデルの導入（標本分布）
   checks:
     - round(2*(35/12/1000)**0.5, 2) == 0.11
     - all(2**k*Fraction(1,2**k)==1 for k in range(1,30))
@@ -4103,7 +4129,7 @@
     correction: 正規分布に近づくのは、平均 X̄ の分布。待ち時間1人分の分布は、何人調べても右に長い裾のまま
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（大数の法則・中心極限定理）
+    locator: 確率モデルの導入（標本分布）
   checks:
   - abs(5/math.sqrt(20) - 1.12) < 0.005 and abs(2/math.sqrt(20) - 0.45) < 0.005
 - id: TERM-cc
@@ -4135,7 +4161,7 @@
     correction: 向きは確率の向きで決まる。「k 以下」は k＋0.5、「k 以上」は k−0.5。「k 未満」は「k−1 以下」なので k−0.5
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（大数の法則・中心極限定理）
+    locator: 確率モデルの導入（標本分布）
   checks:
   - (57.5-50)/5 == 1.5 and abs(1-0.5*(1+math.erf(1.5/math.sqrt(2))) - 0.0668) < 0.00005 and abs(sum(comb(100,k) for k in range(58,101))/2**100 - 0.0666) < 0.00005 and abs(1-0.5*(1+math.erf(1.6/math.sqrt(2))) - 0.0548) < 0.00005
 - id: TERM-t
@@ -4171,7 +4197,7 @@
     correction: t と z を分けるのは、σ が分かっているか（s で置き換えたか）。正規母集団で σ を s で置き換えた統計量は、n の大小によらず t 分布に従う。n が大きいときに z の点を使うのは近似
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（t 分布・カイ二乗分布・F 分布）
+    locator: 確率モデルの導入（標本分布：ｔ分布）
   checks:
   - abs(sum((math.gamma(2.5)/(math.sqrt(4*math.pi)*math.gamma(2)))*(1+((i+.5)*2.776/20000)**2/4)**(-2.5) for i in range(20000))*2.776/20000 - 0.475) < 0.0005
   - abs(sum(math.gamma(8.0)/(math.sqrt(15*math.pi)*math.gamma(7.5))*(1+((i+.5)*2.131/20000)**2/15)**(-8.0) for i in range(20000))*2.131/20000 - 0.475) < 0.0005
@@ -4212,7 +4238,7 @@
     correction: 右に長い裾があり、左右対称ではない。χ²(9) の下側2.5%点は 2.700、上側2.5%点は 19.023 で、平均9からの距離は 6.3 と約10。下側と上側の点は別々に引く
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（t 分布・カイ二乗分布・F 分布）
+    locator: 確率モデルの導入（標本分布）
   checks:
   - abs(sum(0.25*((i+.5)*(9.49/20000))*math.exp(-((i+.5)*9.49/20000)/2) for i in range(20000))*9.49/20000 - 0.95) < 0.0005
   - abs(2*(1-0.5*(1+math.erf(math.sqrt(5.991/2)/math.sqrt(2)))) - 0.083) < 0.0005
@@ -4252,7 +4278,7 @@
     correction: 自由度の順番は分子・分母の順で、入れ替えると別の分布。F(m, n) の点の逆数が F(n, m) の反対側の点になる
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（t 分布・カイ二乗分布・F 分布）
+    locator: 確率モデルの導入（標本分布：F分布）
   checks:
   - 4/2 == 2 and abs(sum(math.gamma(10)/math.gamma(5)**2*((i+.5)*2.98/20000)**4/(1+(i+.5)*2.98/20000)**10 for i in range(20000))*2.98/20000 - 0.95) < 0.0005
   - 10-1 == 9 and abs(9/7-1.29)<0.005
@@ -4285,7 +4311,7 @@
     correction: 推定に使った量の数で決まる。2群の平均を使えば n₁＋n₂−2、回帰の直線（切片と傾き）を使えば n−2
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（t 分布・カイ二乗分布・F 分布）
+    locator: 確率モデルの導入（標本分布。用語の明記なし）
   checks:
   - '[x-7 for x in [3,5,7,9,11]] == [-4,-2,0,2,4] and sum(x-7 for x in [3,5,7,9,11]) == 0'
 - id: TERM-estimator
@@ -4317,7 +4343,7 @@
     correction: 推定量は計算の式（取り直すと値が変わる確率変数）、推定値はその式に1回分の標本を入れて得た1つの値
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定：推定量と推定値）
   checks:
   - sum([48,52,47,55,50])/5 == 50.4 and sorted([48,52,47,55,50])[2] == 50
 - id: TERM-pop-mean
@@ -4375,7 +4401,7 @@
     correction: 点推定値は、取り直すと変わる値の1つ。母数とはふつうずれていて、そのずれの大きさの目安が標準誤差
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定）
   checks:
   - 5/math.sqrt(25) == 1
 - id: TERM-consistency
@@ -4408,7 +4434,7 @@
     correction: 一致は n を増やしたときの性質。n で割る標本分散 v は一致するが、n＝5 では平均して σ² の 4/5 に小さく出る
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定）
   checks:
   - abs(10/math.sqrt(5) - 4.47) < 0.005 and abs(10/math.sqrt(50) - 1.41) < 0.005 and (5-1)/5 == 0.8
 - id: TERM-efficiency
@@ -4443,7 +4469,7 @@
     correction: 不偏な推定量どうしの比べでだけ、そう言える。偏りがあるものも含めて比べるなら、偏りの2乗も足した平均二乗誤差で比べる
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定。用語の明記なし）
   checks:
   - 10/math.sqrt(25) == 2 and abs(2*math.sqrt(math.pi/2) - 2.51) < 0.005 and abs(math.pi/2 - 1.57) < 0.005
 - id: TERM-mse
@@ -4525,7 +4551,7 @@
     correction: 推定量の MSE は、推定値と真の値のずれの2乗の期待値（分散＋偏り²）。回帰の残差の平均平方（残差の2乗の和÷自由度）は、誤差の分散を推し量る別の量
   sources:
   - source: 公式2級範囲表
-    locator: 推定（点推定・推定量の性質）
+    locator: 推測（推定。用語の明記なし）
   checks:
   - 2*16/4 == 8 and math.isclose(2*4*16/25, 5.12) and math.isclose(5.12 + 0.8**2, 5.76) and math.isclose(5.76/16, 0.36)
 - id: TERM-ci
@@ -4559,7 +4585,7 @@
     correction: 信頼区間は母数（母平均）についての幅。n を増やすと狭くなる（σ が分かっていれば √n に反比例。s で置き換えた t の区間も、n が大きければほぼ √n に反比例）。個々の値の範囲は n を増やしても狭くならない
   sources:
   - source: 公式2級範囲表
-    locator: 推定（区間推定）
+    locator: 推測（推定）
   checks:
   - abs(50-1.96*10/math.sqrt(100) - 48.04) < 1e-9 and abs(50+1.96*10/math.sqrt(100) - 51.96) < 1e-9
 - id: TERM-conf-level
@@ -4592,7 +4618,7 @@
     correction: 信頼係数は作り方の性質。手元の1本は母数を含むか含まないかのどちらかで、どちらかは分からない
   sources:
   - source: 公式2級範囲表
-    locator: 推定（区間推定・信頼係数）
+    locator: 推測（推定）
   checks:
   - abs(2.576/1.96 - 1.31) < 0.005 and 1000*0.95 == 950
   - 'abs(2*(lambda x,k: 0.5+sum(math.exp(math.lgamma((k+1)/2)-math.lgamma(k/2)-0.5*math.log(k*math.pi)-(k+1)/2*math.log(1+(x*(i+0.5)/4000)**2/k)) for i in range(4000))*x/4000)(1.96,4)-1 - 0.88) < 0.005 and abs((lambda x,k: 0.5+sum(math.exp(math.lgamma((k+1)/2)-math.lgamma(k/2)-0.5*math.log(k*math.pi)-(k+1)/2*math.log(1+(x*(i+0.5)/4000)**2/k)) for i in range(4000))*x/4000)(2.776,4) - 0.975) < 5e-4'
@@ -4626,7 +4652,7 @@
     correction: 有利なのは、対の2つの値に正の相関があるとき。相関が0に近いか負のときは差のばらつきが減らず、自由度が n−1 に減る分、かえって見分けにくいことがある
   sources:
   - source: 公式2級範囲表
-    locator: 推定・検定（対応のある2標本）
+    locator: 推測（仮説検定。用語の明記なし）
   checks:
   - 2.5/(2/math.sqrt(9)) == 3.75 and 9-1 == 8 and 3.75 > 2.306
 - id: TERM-welch
@@ -4660,7 +4686,7 @@
     correction: 分散が等しくても使える。人数が同じなら t は等分散の方法と同じで、自由度が小さくなるだけ（分散が等しければほとんど変わらない）。分散が等しいかを先に検定して方法を選ぶと、全体として棄却する割合が有意水準からずれる
   sources:
   - source: 公式2級範囲表
-    locator: 推定・検定（2標本の平均の差）
+    locator: 推測（仮説検定：母平均の差の検定（分散未知で等しいとは限らない場合））
   checks:
   - 40-36 == 4 and 9/12 == 0.75 and 36/8 == 4.5 and abs(math.sqrt(5.25) - 2.29) < 0.005 and abs(4/math.sqrt(5.25) - 1.75) < 0.005 and abs(5.25**2/(0.75**2/11+4.5**2/7) - 9.4) < 0.05 and 12+8-2 == 18
 - id: TERM-h0
@@ -4692,7 +4718,7 @@
     correction: 棄却されないのは「データと食い違うとは言えない」だけ。n が小さく検出力が低ければ、差があっても棄却されにくい
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：帰無仮説(Ｈ0)と対立仮説(H1)）
   no_checks: 数は仮説に置く値（100）と例の日数で、計算した数ではない
 - id: TERM-h1
   name: 対立仮説
@@ -4723,7 +4749,7 @@
     correction: 棄却は「帰無仮説のもとでは珍しいデータ」ということ。帰無仮説が正しくても α 以下の確率で棄却するので、誤りの可能性は残る
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：帰無仮説(Ｈ0)と対立仮説(H1)）
   no_checks: 数は仮説に置く値（100）で、計算した数ではない
 - id: TERM-test-stat
   name: 検定統計量
@@ -4754,7 +4780,7 @@
     correction: z は差÷標準誤差で、同じ差でも n が大きいほど大きくなる。z は珍しさを表し、差の大きさは表さない
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定。用語の明記なし）
   checks:
   - (103-100)/(12/math.sqrt(36)) == 1.5
 - id: TERM-pvalue
@@ -4786,7 +4812,7 @@
     correction: p 値は、帰無仮説が正しいと仮定したときのデータの珍しさ。帰無仮説が正しい確率は、検定の手順からは出てこない
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定）
   checks:
   - 'abs(2*(1-(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(1.5)) - 0.134) < 0.0005 and abs(1-(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(1.5) - 0.067) < 0.0005'
 - id: TERM-alpha
@@ -4818,7 +4844,7 @@
     correction: α は「帰無仮説が正しいときに棄却する確率」。棄却した結論のうち誤りがどれだけかは、もともと帰無仮説が正しい場合の多さと検出力で変わる
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定。用語の明記なし）
   checks:
   - 1.5 < 1.96 and abs(1-0.95**20 - 0.64) < 0.005
 - id: TERM-reject
@@ -4850,7 +4876,7 @@
     correction: 同じ有意水準 α なら、「p値≦α」と「検定統計量が棄却域に入る」は同じことで、結論は変わらない
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定。用語の明記なし）
   checks:
   - 1.5 < 1.96 and 1.5 > 1.4
   - 'abs(0.5*(1+math.erf(2.326/math.sqrt(2))) - 0.99) < 1e-4 and abs(0.5*(1+math.erf(1.645/math.sqrt(2))) - 0.95) < 1e-4'
@@ -4883,7 +4909,7 @@
     correction: 逆の向きのずれは見つけられない。向きをデータを見てから選ぶと、誤って棄却する確率が有意水準を超える
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：両側検定と片側検定）
   checks:
   - 1.645 < 1.8 < 1.96
 - id: TERM-type1
@@ -4912,7 +4938,7 @@
   counterexample: 帰無仮説が誤っている（母平均が本当に変わった）ときに棄却したのは、正しい判定で、第1種の過誤ではない。同じ「棄却した」でも、帰無仮説が正しいかどうかで誤りかどうかが決まる。
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：第１種の過誤と第２種の過誤）
   checks:
   - 1/20 == 0.05 and abs(1-0.95**20 - 0.64) < 0.005
 - id: TERM-type2
@@ -4944,7 +4970,7 @@
     correction: 帰無仮説が誤っていれば、棄却しないことそのものが第2種の過誤。棄却しなかった結果から、誤りがなかったとは言えない
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：第１種の過誤と第２種の過誤）
   checks:
   - 'abs((lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(1.5-1.96)+(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(-1.5-1.96) - 0.323) < 0.0005 and abs(1-((lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(1.5-1.96)+(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(-1.5-1.96)) - 0.68) < 0.005'
 - id: TERM-power
@@ -4976,7 +5002,7 @@
     correction: 検出力は、母数の値（見つけたい差）ごとに違う。「この調査の検出力」と言うときは、どの差についての値かを一緒に言う
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定）
   checks:
   - 'abs((lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(1.5-1.96)+(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(-1.5-1.96) - 0.32) < 0.005 and abs((lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(3-1.96)+(lambda x: 0.5*(1+math.erf(x/math.sqrt(2))))(-3-1.96) - 0.85) < 0.005 and 12/math.sqrt(144) == 1'
 - id: TERM-pool
@@ -5009,7 +5035,7 @@
     correction: 区間推定は「差がない」と仮定しないので、各群の p̂ で √(p̂₁(1−p̂₁)÷n₁＋p̂₂(1−p̂₂)÷n₂) を作る。プールした比率は、差がないと仮定する検定でだけ使う
   sources:
   - source: 公式2級範囲表
-    locator: 検定（2標本の比率の差）
+    locator: 推測（仮説検定：母比率の差の検定）
   checks:
   - (20+30)/(100+100) == 0.25 and abs(math.sqrt(0.25*0.75*(1/100+1/100)) - 0.0612) < 0.00005 and abs(-0.1/math.sqrt(0.25*0.75*0.02) + 1.63) < 0.005
   - (0.2+0.5)/2 == 0.35 and (20+200)/(100+400) == 0.44
@@ -5043,7 +5069,7 @@
     correction: 帰無仮説のもとでの度数の期待値。仮説が違えば、同じ表でも期待度数は変わる
   sources:
   - source: 公式2級範囲表
-    locator: 検定（適合度検定・独立性の検定）
+    locator: 推測（仮説検定。用語の明記なし）
   checks:
   - 120*(1/6) == 20
 - id: TERM-indep-test
@@ -5084,7 +5110,7 @@
     correction: 言えるのは「関連がある」まで。ほかの変数が両方に効いていても関連は出る
   sources:
   - source: 公式2級範囲表
-    locator: 検定（独立性の検定）
+    locator: 推測（仮説検定：独立性の検定）
   checks:
   - 100*100/200 == 50 and 4*(10**2/50) == 8 and 8 > 3.841 and 2*200 == 400
 - id: TERM-indep-ctx
@@ -5184,7 +5210,7 @@
     correction: 割合を決める母数を区分の度数から推定したら、その母数の数も引く（ポアソン分布の平均を推定すれば k−2）
   sources:
   - source: 公式2級範囲表
-    locator: 検定（適合度検定）
+    locator: 推測（仮説検定）
   checks:
   - 120/6 == 20 and 14+18+20+22+24+22 == 120 and (36+4+0+4+16+4)/20 == 3.2 and 3.2 < 11.07
 - id: TERM-crosstab
@@ -5217,7 +5243,7 @@
     correction: 行や列の合計が大きいと度数も大きくなる。関連は、行ごとの割合のそろい方で見る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（クロス集計表）
+    locator: 2変数以上のデータ（カテゴリカルデータ：2元クロス表）
   checks:
   - 60/100 == 0.6 and 40/100 == 0.4
 - id: TERM-scatter
@@ -5254,7 +5280,7 @@
     correction: 入れ替えると図は対角線で折り返した形になるが、点の組は同じで、相関係数も変わらない。変わるのは、どちらからどちらを見込むか（回帰の直線は、どちらを横軸にするかで別の直線になる）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（散布図・相関）
+    locator: 2変数以上のデータ（散布図と相関）
   checks:
   - sum((a-25)*(b-35) for a, b in zip([20,25,30],[40,30,35])) == -25 and sum((a-25)**2 for a in [20,25,30]) == 50 and sum((b-35)**2 for b in [40,30,35]) == 50 and Fraction(-25, 50) == Fraction(-1, 2)
   - sum((a-25)*(b-35) for a, b in zip([20,25,30],[30,35,40])) == 50
@@ -5289,7 +5315,7 @@
     correction: 取り除けるのは、式に入れた z の直線で見込める分だけ。測っていない変数や、曲がった影響は残る
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（相関係数）
+    locator: 2変数以上のデータ（散布図と相関）
   checks:
   - abs((0.8 - 0.9*0.9)/((1-0.81)*(1-0.81))**0.5 - (-0.0526)) < 0.0005
 - id: TERM-spurious
@@ -5324,7 +5350,7 @@
     correction: 共通の原因（交絡）のほか、y が x の原因（逆の因果）や偶然でも相関は出る。どれかはデータの取り方と見立てで確かめる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（相関係数）
+    locator: 2変数以上のデータ（散布図と相関：みかけの相関（擬相関））
   checks:
   - sum((a-12)*(b-2) for a, b in zip([10,12,12,14],[2,1,3,2])) == 0 and sum((a-22)*(b-5) for a, b in zip([20,22,22,24],[5,4,6,5])) == 0
   - abs(sum((a-17)*(b-3.5) for a, b in zip([10,12,12,14,20,22,22,24],[2,1,3,2,5,4,6,5]))/(sum((a-17)**2 for a in [10,12,12,14,20,22,22,24])*sum((b-3.5)**2 for b in [2,1,3,2,5,4,6,5]))**0.5 - 0.87) < 0.005
@@ -5360,7 +5386,7 @@
     correction: 最小二乗法は y の方向（縦）の残差の2乗の和を小さくするので、x と y を入れ替えると別の直線になる。2本が重なるのは相関係数が ±1 のときだけ
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（最小二乗法）
+    locator: データの活用（単回帰と予測）
   checks:
   - sum((x-3)*(y-5) for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]) == 9 and sum((x-3)**2 for x in [1,2,3,4,5]) == 10 and 5 - Fraction(9,10)*3 == Fraction(23, 10) and abs(sum((y-(2.3+0.9*x))**2 for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]) - 1.9) < 1e-9 and sum((y-(2+x))**2 for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]) == 2
   - all(sum((y-(4+c*(x-3)))**2 for x, y in [(3,2),(3,4),(3,6)]) == 8 for c in [-1, 0, 1, 2])
@@ -5419,7 +5445,7 @@
     correction: 係数が言うのは、データの中で「広告が1回多い週は、来店者数が平均して180人多い」という見込みまで。広告を増やしたら来店が増えるかは、季節などほかの要因が一緒に動いていないか（データの取り方）で決まる
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（回帰係数）
+    locator: データの活用（単回帰と予測）
   checks:
   - sum((x-3)*(y-5) for x, y in [(1,1),(2,5),(3,3),(4,7),(5,9)]) == 18 and Fraction(18, 10) == Fraction(9, 5) and sum((y-5)**2 for y in [1,5,3,7,9]) == 40 and abs(0.9*(40/10)**0.5 - 1.8) < 1e-9
   - sum((x-3)**2 for x in [3,3,3,3,3]) == 0
@@ -5468,7 +5494,7 @@
     correction: 残差は直線で表しきれなかった分の全部で、測り間違いのほか、x 以外の要因の効き目や、直線でない形も含む
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（残差）
+    locator: データの活用（単回帰と予測：残差プロット）
   checks:
   - '[round(y-(2.3+0.9*x), 10) for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]] == [-0.2, 0.9, -1.0, 0.1, 0.2] and abs(sum(y-(2.3+0.9*x) for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)])) < 1e-9'
   - Fraction(1*3+2*5+3*4+4*6+5*7, 1+4+9+16+25) == Fraction(84, 55) and abs(sum(y-84/55*x for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]) - 2.09) < 0.005
@@ -5504,7 +5530,7 @@
     correction: R² は当てはめたデータの上での説明の割合。同じデータに説明変数を足して最小二乗で当て直すと、役に立たない変数でも下がらないので、高さだけで予測の良さは決められない。新しいデータでの当たり方は、別のデータで確かめる
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（決定係数）
+    locator: データの活用（単回帰と予測）
   checks:
   - abs(1 - 1.9/10 - 0.81) < 1e-9 and abs(0.9**2 - 0.81) < 1e-9
   - abs(sum((y-84/55*x)**2 for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]) - 6.71) < 0.005 and abs(sum((84/55*x-5)**2 for x in [1,2,3,4,5]) - 24.2) < 0.005 and abs(1 - sum((y-65/55*x)**2 for x, y in zip([1,2,3,4,5],[7,6,5,4,3]))/10 + 4.82) < 0.005
@@ -5563,7 +5589,7 @@
     correction: 決定係数が言うのは、観測した範囲の中で直線がどれだけ合うかまで。範囲の外で同じ直線が続くかは言わない
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（予測）
+    locator: データの活用（単回帰と予測。用語の明記なし）
   checks:
   - abs(2.3 + 0.9*20 - 20.3) < 1e-9
   - '[min(2*x+1, 12) for x in [1,2,3,4,5]] == [3,5,7,9,11] and 1+2*9 == 19 and min(2*9+1, 12) == 12'
@@ -5594,7 +5620,7 @@
     correction: そろえている条件が違う。単回帰の傾きは、ほかの変数と一緒に動く分も含んだ傾き、重回帰の係数は、式に入れたほかの変数と一緒に動く分を除いた傾き
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（重回帰）
+    locator: 線形モデル（回帰分析：重回帰モデル）
   checks:
   - 40 - 10 + 3*4 == 42 and 44 - 42 == 2
   - abs(sum((a-10.625)*(c-45.125) for a, c in [(8,39),(9,43),(10,44),(10,49),(11,45),(12,45),(12,49),(13,47)])/sum((a-10.625)**2 for a in [8,9,10,10,11,12,12,13]) - 1.38) < 0.005
@@ -5629,7 +5655,7 @@
     correction: ほかの説明変数（客数）を式に入れていれば、係数は同じ客数での差。週末に客数も多いなら、平均の差10 とダミーの係数6 は違う
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（ダミー変数）
+    locator: 線形モデル（回帰分析：ダミー変数を用いた回帰）
   checks:
   - 2*2 == 4 and 10 - 4 == 6
 - id: TERM-adjr2
@@ -5661,7 +5687,7 @@
     correction: 変数の数のわりに当てはまりがよい式を選ぶ目安にすぎない。因果の向きや、入れていない要因は分からない
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（決定係数）
+    locator: 線形モデル（回帰分析：自由度調整（修正）済み決定係数）
   checks:
   - abs(1 - (12/5)/(76.875/7) - 0.781) < 0.0005 and abs(1 - 12/76.875 - 0.844) < 0.0005 and 3 - 2 - 1 == 0
 - id: TERM-ms
@@ -5693,7 +5719,7 @@
     correction: ばらつきの程度が同じなら、平方和は項の数（自由度）が多いほど大きくなりやすい。ばらつきの大きさを比べるのは、自由度で割った平均平方
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析・分散分析（平均平方）
+    locator: データの活用（単回帰と予測。用語の明記なし）
   checks:
   - 180/2 == 90 and abs(120/17 - 7.06) < 0.005 and abs(90/(120/17) - 12.75) < 0.005 and 2 - 1 - 1 == 0
 - id: TERM-multicol
@@ -5726,7 +5752,7 @@
     correction: 説明変数が多いときは、2つずつの相関が弱くても、ある変数がほかのいくつかの変数の1次式でほぼ表せることがある（x₁ から x₁₀ が独立で x₁₁＝x₁＋…＋x₁₀ なら、どの2つの相関も 0.32 以下）。VIF で見る
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（多重共線性）
+    locator: 線形モデル（回帰分析：多重共線性）
   checks:
   - abs(1/(1-0.81)**0.5 - 2.29) < 0.005 and abs(1/(1-0.81) - 5.26) < 0.005
 - id: TERM-strat-sampling
@@ -5758,7 +5784,7 @@
     correction: 選んだ数の比が母集団の比と違うので、そのまま平均すると (200＋50)÷2＝125万円と、数の少ない大規模店を重く見すぎる。層の割合（0.2・0.8）で重みを付け直す
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（層化抽出）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出：層化抽出法）
   checks:
   - 0.2*200 + 0.8*50 == 80 and (200+50)/2 == 125
 - id: TERM-cluster-sampling
@@ -5791,7 +5817,7 @@
     correction: 同じ集落の店が似ていると、10店を調べても情報は1店分に近い。精度は、集落の中がどれだけ似ているかで大きく変わる
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（集落抽出）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出：クラスター抽出法）
   checks:
   - 'abs((lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(1,0,1)[2] / (lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(1,0,1)[0] - 2.99) < 0.01 and abs((lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(2,0,1)[2] / (lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(2,0,1)[0] - 3.22) < 0.01 and 0.9 < (lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(0,0,1)[2] / (lambda d,p,s: (lambda Y: (lambda M,am,mk: (math.sqrt(0.9*sum((v-M)**2 for r in Y for v in r)/99/10), math.sqrt(sum(0.009*sum((v-sum(r)/10)**2 for v in r)/9 for r in Y)), math.sqrt(0.9*sum((a-M)**2 for a in am)/9), math.sqrt(sum((m-M)**2 for m in mk)/10)))(sum(v for r in Y for v in r)/100, [sum(r)/10 for r in Y], [sum(Y[j][k] for j in range(10))/10 for k in range(10)]))([[50+d*[3,-7,9,-1,-9,5,1,-5,7,-3][j]+p*(k-4.5)+s*(((3*j*j+4*k*k+7*j*k+2*j+4*k)%11)-5) for k in range(10)] for j in range(10)]))(0,0,1)[0] < 1.1'
 - id: TERM-systematic-sampling
@@ -5823,7 +5849,7 @@
     correction: 名簿に間隔と合う周期があると、1つの集落を引くのと同じになり、推定値は開始点しだいで大きくばらつく。たとえば日付の名簿から7日おきに選ぶと、1回の標本は1つの曜日だけになる
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（系統抽出）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出：系統抽出法）
   checks:
   - 100 // 10 == 10 and [3 + 10*i for i in range(10)][-1] == 93 and all(sum(1 for st in range(1, 11) if u in [st + 10*i for i in range(10)]) == 1 for u in range(1, 101))
 - id: TERM-multistage-sampling
@@ -5857,7 +5883,7 @@
     correction: 同じ地域・同じ店の中のデータは似やすいので、単純無作為抽出の式では標準誤差を小さく見積もる
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（多段抽出）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出：多段抽出法）
   checks:
   - abs((2/10)*(3/10)*(20/100) - 0.012) < 1e-12 and abs(1/0.012 - 83.3) < 0.05
 - id: TERM-sampling-error
@@ -5889,7 +5915,7 @@
     correction: 標本誤差は、誤りなく測っても、一部だけを選んだことで生じるずれ。測り間違い・無回答は非標本誤差の側
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（標本誤差）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出）
   checks:
   - abs((0.6*0.4/100)**0.5 - 0.049) < 0.0005 and abs((0.6*0.4/1000)**0.5 - 0.015) < 0.0005 and abs((0.6*0.4/10000)**0.5 - 0.005) < 0.0005
 - id: TERM-nonsampling-error
@@ -5924,7 +5950,7 @@
     correction: 非標本誤差は名簿の漏れ・無回答・記入の誤りなどから来るので、n を増やしても、全数調査でも起こる
   sources:
   - source: 公式2級範囲表
-    locator: 標本調査（非標本誤差）
+    locator: 推測のためのデータ収集法（標本調査と無作為抽出。用語の明記なし）
   checks:
   - abs(0.6*0.7 + 0.4*0.4 - 0.58) < 1e-12 and abs(0.7 - 0.58 - 0.12) < 1e-12
 - id: TERM-randomize
@@ -5957,7 +5983,7 @@
     correction: 1回のくじでは偶然の差が残る。そろうのは、くじを引き直した平均。差が心配な性質は、局所管理（規模の近い店を組にしてから、組の中でくじを引く）で抑える
   sources:
   - source: 公式2級範囲表
-    locator: 実験計画（フィッシャーの3原則）
+    locator: 推測のためのデータ収集法（実験：フィッシャーの3原則）
   checks:
   - comb(20, 10) == 184756 and comb(19, 9) / comb(20, 10) == 10 / 20 == 0.5
 - id: TERM-confound
@@ -5996,7 +6022,7 @@
     correction: 処理の結果として変わる要因（キャンペーンで増えた客数など）は交絡ではなく、効果の通り道。それをそろえると、処理の効果の一部まで除いてしまう。そろえるのは処理の前から決まっている要因（U30 重回帰）
   sources:
   - source: 公式2級範囲表
-    locator: 実験計画（交絡）
+    locator: 推測のためのデータ収集法（実験。用語の明記なし）
   checks:
   - 3 + 20 == 23
 - id: TERM-anova
@@ -6031,7 +6057,7 @@
     correction: 言えるのは「少なくとも1組の母平均が違う」まで。どの組かは、多重比較で比べた組の数を考えて調べる
   sources:
   - source: 公式2級範囲表
-    locator: 分散分析（一元配置）
+    locator: 線形モデル（実験計画の概念の理解：３群以上の平均値の差（分散分析））
   checks:
   - (2+3+4)/3 == 3 and (5+6+7)/3 == 6 and (2+3+4+5+6+7+5+6+7)/9 == 5 and 3*((3-5)**2+(6-5)**2+(6-5)**2) == 18 and 3*((-1)**2+0+1**2) == 6 and (18/2)/(6/6) == 9 and 9-3 == 6
   - 'abs((lambda x,a,b: sum(math.exp(0.5*(a*math.log(a*x*(i+0.5)/4000)+b*math.log(b)-(a+b)*math.log(a*x*(i+0.5)/4000+b))-math.log(x*(i+0.5)/4000)-math.lgamma(a/2)-math.lgamma(b/2)+math.lgamma((a+b)/2)) for i in range(4000))*x/4000)(5.14,2,6) - 0.95) < 0.0005 and 9 > 5.14'
@@ -6065,7 +6091,7 @@
     correction: どれか1つでも誤る確率は、組が増えるほど大きくなる（6つの検定が独立なら約 1−0.95⁶≒0.26。組の比較は同じ群を共有するので実際は独立でないが、5% より大きくなることは変わらない）
   sources:
   - source: 公式2級範囲表
-    locator: 分散分析（多重比較）
+    locator: 線形モデル（実験計画の概念の理解。用語の明記なし）
   checks:
   - comb(4, 2) == 6 and abs(0.05/6 - 0.0083) < 0.00005 and abs(1 - 0.95**6 - 0.26) < 0.005 and abs(6*0.05 - 0.3) < 1e-12
 - id: TERM-posterior
@@ -6099,7 +6125,7 @@
       correction: 次の結果を見るたびに更新される。1回陽性で 0.154 でも、病気かどうかを決めたもとで独立なもう1回の検査でも陽性なら、約 0.766 になる
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - abs(0.1538*0.9/(0.1538*0.9 + 0.8462*0.05) - 0.766) < 0.001 and abs(0.1538*0.1/(0.1538*0.1 + 0.8462*0.95) - 0.019) < 0.001
     - round(0.01*0.9/(0.01*0.9+0.99*0.05),2)==0.15 and 0.01*0.81/(0.01*0.81+0.99*0.0025)>0.15   # 概念から開くラボの目的の文の数（2026-11-25）
@@ -6133,7 +6159,7 @@
     correction: 平均は代表値の1つ。中央値・最頻値も代表値で、外れ値があるときや、いちばん多い値を知りたいときは、平均より目的に合うことがある
   sources:
   - source: 公式2級範囲表
-    locator: 1変数データ（中心傾向の指標）
+    locator: 1変数データ（中心傾向の指標。用語の明記なし）
   - source: 公式3級範囲表
     locator: データの代表値（代表値とその利用法）
   checks:
@@ -6187,7 +6213,7 @@
     correction: 6人の購入額（千円）が 1, 1, 1, 9, 9, 9 なら、平均は5千円だが、5千円前後を買った客は1人もいない。平均は合計を均した値で、データの中にある値とも、多くの人の値とも限らない
   sources:
   - source: 公式2級範囲表
-    locator: 1変数データ（中心傾向の指標）
+    locator: 1変数データ（中心傾向の指標：平均値）
   checks:
   - Fraction(20+22+25+28+30, 5) == 25 and -5-3+0+3+5 == 0 and 25*5 == 125
   - Fraction(1+1+1+9+9+9, 6) == 5 and abs((2*100+8*10)/110 - 2.55) < 0.005 and Fraction(2+8, 2) == 5
@@ -6239,7 +6265,7 @@
       correction: 確率は1回ごとの起こりやすさ。6回で1回も出ないことも (5/6)⁶≒0.33 の確率で起きる。回数を増やすと割合が 1/6 に近づく（大数の法則）
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率：事象と確率）
   checks:
     - Fraction(3,6) == Fraction(1,2) and round((5/6)**6, 2) == 0.33 and 0.6+0.5+0 > 1
 - id: TERM-addition
@@ -6292,7 +6318,7 @@
       correction: 足すだけでよいのは排反のときだけ。重なりがあるときは、重なりの確率を引く
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率）
   checks:
     - Fraction(3,6)+Fraction(3,6)-Fraction(1,6) == Fraction(5,6) and len({2,4,6}|{1,2,3}) == 5
 - id: TERM-multiplication
@@ -6341,7 +6367,7 @@
       correction: 1回目に赤を引くと、袋は赤 2 個・白 2 個になる。2回目の赤は 2/4 で、3/5×2/4＝3/10（戻すときの 9/25 とは違う）。戻さずに引いた数の分布は超幾何分布になる
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率）
   checks:
     - 'Fraction(3,5)*Fraction(2,4) == Fraction(3,10) and Fraction(3,5)**2 == Fraction(9,25) and abs(0.4*0.8 - 0.32) < 1e-12'
 - id: TERM-total-prob
@@ -6398,7 +6424,7 @@
       correction: 場合の起こりやすさで重みを付ける。病気の人は 1% しかいないので、0.475 ではなく 0.01×0.9＋0.99×0.05＝0.0585
   sources:
     - source: 公式2級範囲表
-      locator: 確率モデルの導入（確率変数・確率分布）
+      locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
     - abs(0.01*0.9 + 0.99*0.05 - 0.0585) < 1e-12 and 20+18-8+10 == 40 and abs(0.4*0.5 + 0.3*0.6 - 0.38) < 1e-12 and abs((0.9+0.05)/2 - 0.475) < 1e-12
 - id: TERM-bernoulli
@@ -6449,6 +6475,7 @@
   counterexample: さいころを1回投げた目そのもの（1〜6）は、値が2つでないのでベルヌーイ分布ではない。「6が出たら1、それ以外は0」と数え直せば、p＝1/6 のベルヌーイ分布になる。
   sources:
   - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率分布：ベルヌーイ試行）
   checks:
   - 0.5**1*(1-0.5)**0 == 0.5 and 0.5**0*(1-0.5)**1 == 0.5
   - Fraction(1,6)**1*(1-Fraction(1,6))**0 == Fraction(1,6)
@@ -6562,7 +6589,7 @@
     correction: 小さくなるのは平均 X̄ のばらつきだけ。1個の重さのばらつき 12g は、何個集めても 12g のまま
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（統計量と標本分布）
+    locator: 確率モデルの導入（標本分布：標本平均の期待値・分散）
   checks:
   - 144 / 36 == 4 and math.sqrt(4) == 2 and 12 ** 2 == 144
 - id: TERM-sample-prop
@@ -6595,7 +6622,7 @@
     correction: p(1−p) は p＝0.5 で最大、0 や 1 に近いほど小さい。同じ 400 人でも、p＝0.5 なら標準誤差 0.025、p＝0.1 なら 0.015
   sources:
   - source: 公式2級範囲表
-    locator: 標本分布（統計量と標本分布）
+    locator: 確率モデルの導入（標本分布。用語の明記なし）
   checks:
   - math.isclose(0.2*0.8/100, 0.0016) and math.isclose(math.sqrt(0.0016), 0.04)
   - math.isclose(math.sqrt(0.25/400), 0.025) and math.isclose(math.sqrt(0.09/400), 0.015)
@@ -6627,7 +6654,7 @@
   counterexample: 満足の人の6割、不満の人の2割しか答えないアンケートでは、客全体の満足率が0.5でも、回答者の満足率は0.75に近づく。2000人の回答で区間を作ると約 0.731〜0.769 と狭いが、0.5 を含まない。n を増やして狭くしても、取り方の偏りは消えない。
   sources:
   - source: 公式2級範囲表
-    locator: 推定（区間推定）
+    locator: 推測（推定：正規母集団の母平均・母分散の区間推定 ほか）
   checks:
   - abs(math.sqrt(0.2*0.8/400) - 0.02) < 1e-12 and abs(0.2-1.96*0.02 - 0.161) < 0.0005 and abs(0.2+1.96*0.02 - 0.239) < 0.0005 and abs((1.96*10/1)**2 - 384.2) < 0.05 and math.ceil((1.96*10/1)**2) == 385
   - abs(0.5*0.6/(0.5*0.6+0.5*0.2) - 0.75) < 1e-12 and abs(0.75-1.96*math.sqrt(0.75*0.25/2000) - 0.731) < 0.0005 and abs(0.75+1.96*math.sqrt(0.75*0.25/2000) - 0.769) < 0.0005
@@ -6658,7 +6685,7 @@
   counterexample: 10の売場のデータを見て、差の大きかった売場だけを選んでそこで検定する。何を検定するかをデータを見てから決めていて、要件を外している。
   sources:
   - source: 公式2級範囲表
-    locator: 検定（仮説検定の考え方）
+    locator: 推測（仮説検定：仮説検定の理論）
   checks:
   - (103-100)/(12/math.sqrt(36)) == 1.5 and 1.5 < 1.96
 - id: TERM-quantile
@@ -6730,7 +6757,7 @@
     correction: 日数が増えると、それまでより大きい値・小さい値が出るたびに範囲は広がり、縮むことはない。日数の違う範囲は、そのままでは比べにくい
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（散らばりなどの指標）
   checks:
   - 30 - 9 == 21 and 12 - 8 == 4 and abs(statistics.pstdev([8,9,10,11,12]) - 1.41) < 0.005 and abs(statistics.pstdev([8,10,10,10,12]) - 1.26) < 0.005
 - id: TERM-slr
@@ -6760,7 +6787,7 @@
     correction: '|r|＜1 なら別の直線。例題Aでは、y を x で見込む直線は ŷ＝2.3＋0.9x、x を y で見込む直線は x̂＝−1.5＋0.9y（y について解くと傾きは約1.11）。どちらも縦か横の一方のずれだけを小さくするから'
   sources:
   - source: 公式2級範囲表
-    locator: 回帰分析（単回帰）
+    locator: データの活用（単回帰と予測）
   checks:
   - Fraction(sum((x-3)*(y-5) for x, y in [(1,3),(2,5),(3,4),(4,6),(5,7)]), sum((y-5)**2 for y in [3,5,4,6,7])) == Fraction(9, 10) and 3 - Fraction(9,10)*5 == Fraction(-3, 2) and abs(1/0.9 - 1.11) < 0.005
   - '[y-(7+4*x) for x, y in zip([1,2,3,4,5],[9,16,21,24,25])] == [-2,1,2,1,-2]'
@@ -6876,7 +6903,7 @@
     correction: 平均を引いて標準偏差で割るだけなので、ヒストグラムの形は元のまま（右に裾が長ければ、z も右に裾が長い）
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（中心と散らばりの活用：標準化（z得点））
   checks:
   - Fraction(80 - 60, 10) == 2 and 50 + 10*2 == 70 and Fraction(80 - 70, 5) == 2
   - statistics.pstdev([5, 5, 5]) == 0
@@ -6992,7 +7019,7 @@
     correction: N(μ, σ²) の2つ目は分散 σ²。割るのは標準偏差 σ＝√100＝10 で、Z＝(X−60)÷10。100 で割ると、Z の標準偏差は 0.1 になり、標準正規分布表で読めない
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（標本分布）
   checks:
   - abs(2*statistics.NormalDist().cdf(1)-1-0.683)<0.0005 and abs(2*statistics.NormalDist().cdf(1.96)-1-0.95)<0.0005
   - round(1-statistics.NormalDist(60, 10).cdf(80), 4) == 0.0228 and round(1-statistics.NormalDist().cdf(2), 4) == 0.0228
@@ -7030,7 +7057,7 @@
     correction: V(X＋Y)＝V(X)＋V(Y)＋2Cov(X, Y) なので、要るのは無相関（共分散0）だけ。独立はその十分条件の1つ
   sources:
   - source: 公式2級範囲表
-    locator: 確率モデルの導入（確率変数・確率分布）
+    locator: 確率モデルの導入（確率変数。用語の明記なし）
   checks:
   - sum(Fraction(1,4)*x*y for x in (0,1) for y in (0,1)) == Fraction(1,4) and sum(Fraction(1,4)*x for x in (0,1) for y in (0,1))*sum(Fraction(1,4)*y for x in (0,1) for y in (0,1)) == Fraction(1,4)
   - sum(Fraction(1,4)*x*x*x for x in [-2,-1,1,2]) == 0 and sum(Fraction(1,4)*x for x in [-2,-1,1,2]) == 0 and sum(Fraction(1,4)*x*(x*x) for x in [-2,-1,1,2]) - sum(Fraction(1,4)*x for x in [-2,-1,1,2])*sum(Fraction(1,4)*x*x for x in [-2,-1,1,2]) == 0
@@ -7081,7 +7108,7 @@
     correction: 分散はずれの「2乗」の平均で、単位も2乗（個²）になる。ずれの大きさを元の単位で言うなら、平方根をとった標準偏差を使う
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（散らばりなどの指標：分散）
   checks:
   - sum((x-10)**2 for x in [8,9,10,11,12]) == 10 and Fraction(10, 5) == 2
   - abs(0.2*2.8**2 + 0.1*1.8**2 + 0.1*0.2**2 + 0.6*1.2**2 - 2.76) < 1e-9 and abs(0.2*1 + 0.1*2 + 0.1*4 + 0.6*4.1 - 3.26) < 1e-9 and abs(0.2*(1-3.26)**2 + 0.1*(2-3.26)**2 + 0.1*(4-3.26)**2 + 0.6*(4.1-3.26)**2 - 1.66) < 0.005
@@ -7129,7 +7156,7 @@
     correction: 標準偏差は、ずれの2乗の平均の平方根。8, 9, 10, 11, 12 では、ずれの大きさの平均は (2＋1＋0＋1＋2)÷5＝1.2個だが、標準偏差は約1.41個で、同じではない
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（ばらつき）
+    locator: 1変数データ（散らばりなどの指標：標準偏差）
   checks:
   - abs(2**0.5 - 1.41) < 0.005 and sum((x-14)**2 for x in [8,9,10,11,32]) == 410 and Fraction(410, 5) == 82 and abs(82**0.5 - 9.06) < 0.005 and Fraction(2+1+0+1+2, 5) == Fraction(6, 5)
 - id: TERM-data-cov
@@ -7165,7 +7192,7 @@
     correction: 共分散は単位とそれぞれの散らばりの大きさで変わる（x を千円から円にすると1000倍）。関係の強さは、それぞれの標準偏差で割った相関係数で比べる
   sources:
   - source: 公式2級範囲表
-    locator: データの記述（共分散）
+    locator: 2変数以上のデータ（散布図と相関：共分散）
   checks:
   - sum((a-10)*(b-20) for a, b in zip([8,9,10,11,12],[18,19,20,21,22])) == 10 and Fraction(10, 5) == 2
   - sum((a-10)*(b-20) for a, b in zip([8,9,10,11,12],[22,21,20,19,18])) == -10 and Fraction(-10, 5) == -2
