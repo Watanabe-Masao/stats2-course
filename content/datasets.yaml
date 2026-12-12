@@ -309,3 +309,11 @@ trap2:
     - {expr: 'all((Fraction(trap2[i + 1] - trap2[i], trap2[i]) * 100).denominator == 1 for i in range(2)) and ((Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) * 50).denominator == 1', why: 2つの増減率と、その算術平均が整数の%, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[2] * trap2[2], trap2[0]) * 100).denominator == 1 and (Fraction(trap2[1], trap2[0]) * 100).denominator == 1 and (Fraction(trap2[2], trap2[1]) * 100).denominator == 1', why: 同じ2年の動きがもう一度来たときの値と2つの倍率が有限の小数（6.5 の本文で「＝」で書く）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[0] - trap2[2], trap2[0]) * 100).denominator == 1', why: 2年前と比べて何%少ないかが整数の%（6.5 の本文）, used_in: [CH-06 s-growth]}
+visits30:
+  name: ある店の先月30日間の1日の来店客数
+  unit: 人
+  values: [182, 159, 190, 223, 146, 189, 248, 152, 186, 214, 147, 204, 207, 184, 151, 195, 193, 148, 170, 191, 250, 194, 147, 212, 155, 168, 260, 260, 214, 147]
+  assumptions:
+    - {expr: 'len(visits30) == 30', why: 「30日間」「30個の数」と書く, used_in: [CH-01 s-describe]}
+    - {expr: 'min(visits30) < max(visits30)', why: 「いちばん少ない日は…人、いちばん多い日は…人」と、別の数として並べて書く, used_in: [CH-01 s-describe]}
+    - {expr: 'sum(visits30) % 3 != 0', why: 1日あたりの数を小数第1位に丸めて「約」を付ける（割り切れると「約」が合わない）, used_in: [CH-01 s-describe]}
