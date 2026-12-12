@@ -54,6 +54,10 @@ def main(argv: list[str]) -> int:
     if errors:
         return fail("エラー", errors)
     print("✅ 検証・検算 OK")
+    from data_claims import notices as data_claim_notices   # 表示の丸めの見張り（試し。知らせるだけ。issue 819。2026-12-19 まで）
+    rn = data_claim_notices()
+    if rn:
+        print(f"⚠ 表示の丸め（試し。止めない）{len(rn)}：" + " ／ ".join(rn[:3]) + ("（ほかは python3 build/data_claims.py）" if len(rn) > 3 else ""))
     pending = [uid for uid, u in course.units.items() if u.get("visuals_pending")]
     if pending:
         print(f"⚠ 例題・問題のラボか図がまだの単元：{', '.join(pending)}（unit.yaml の visuals_pending）")
