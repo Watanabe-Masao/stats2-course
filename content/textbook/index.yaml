@@ -8,5 +8,5 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   - {id: CH-05, title: データの種類と測定尺度, status: published, file: CH-05.yaml}
   - {id: CH-06, title: 比・割合・率・指数, status: published, file: CH-06.yaml}
   - {id: CH-07, title: 分布と可視化, status: published, file: CH-07.yaml}
-  - {id: CH-08, title: 代表値, status: draft, file: CH-08.yaml}
+  - {id: CH-08, title: 代表値, status: published, file: CH-08.yaml}
   - {id: CH-09, title: ばらつき, status: draft, file: CH-09.yaml}
