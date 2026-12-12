@@ -116,6 +116,8 @@ def main(argv: list[str]) -> int:
         return fail("知識ネットワークのデータ（docs/knowledge-net/schema/kn-schema-v2.json）", net_errors)
     import book   # 教科書の入口（#717）：章の前提（製本 ⑥ の 4）と節の原稿を確かめてから書き出す
     book_errors = book.errors(course, net["learning_order"])
+    import range_table   # 範囲表の写し（content/range/）が指す概念・章・節があるか（issue 821。planned_sections の節も数える）
+    book_errors += range_table.errors(set(course.terms))
     if book_errors:
         return fail("教科書（content/textbook/）", book_errors)
     import typography   # 組版の決まり（#762。正本は docs/production/03 の 4.1）。T1〜T3 は止め、T4（強調の太字）は知らせる
