@@ -44,5 +44,15 @@
   "s-index",
   "s-point",
   "s-review"
+ ],
+ "CH-07": [
+  "s-bins",
+  "s-choose",
+  "s-freq",
+  "s-hist",
+  "s-qual",
+  "s-review",
+  "s-shape",
+  "s-stem"
  ]
 }
