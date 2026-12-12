@@ -51,6 +51,25 @@ class TestDataClaims(unittest.TestCase):
         e = data_claims.errors(texts=[_chapter("CH-07", "s-bins")], ds=ds)
         self.assertTrue(any("55万円" in x and "R7-04" in x for x in e), e)
 
+    # 表示の丸めの見張り（4つ目の形。知らせるだけ。issue 819）。確かめる対象：「約・≒」の数が替えたデータでちょうどの値になる所と、
+    # 今のデータで丸めの境目ちょうどの所を知らせるか。想定する故障：見張りが何も拾わない／ちょうどでない所まで拾う。
+    # 見つけ方：作った小さなデータで、拾うべき形と拾ってはいけない形を1つずつ当てる（原本の文は使わない。原本は直すと変わるため）
+    def test_round_notice_exact_under_variant(self):
+        ds = {"xs": {"values": [1, 2, 4], "assumptions": []}}
+        w = data_claims.notices(texts=[("試し", "本文", "平均は約{{val:mean(xs)|.1f}}点")], ds=ds)
+        self.assertTrue(any("ちょうどの値" in x for x in w), w)
+
+    def test_round_notice_tie(self):
+        ds = {"xs": {"values": [1, 2], "assumptions": []}}
+        w = data_claims.notices(texts=[("試し", "本文", "平均は{{val:mean(xs)|.0f}}点")], ds=ds)
+        self.assertTrue(any("境目ちょうど" in x for x in w), w)
+
+    def test_round_notice_quiet(self):
+        # 「約」がなく、境目でもない数は拾わない。条件で替えたデータを止めた（ちょうどにならない）ときも拾わない
+        ds = {"xs": {"values": [1, 2, 4], "assumptions": [{"expr": "xs == [1, 2, 4]"}]}}
+        w = data_claims.notices(texts=[("試し", "本文", "平均は{{val:mean(xs)|.1f}}点、約{{val:mean(xs)|.1f}}点")], ds=ds)
+        self.assertEqual(w, [])
+
     def test_now_clean(self):
         self.assertEqual(data_claims.errors(), [])
 

@@ -9,6 +9,9 @@ assumptions を満たしたまま値を1つずつ替えた「替えたデータ�
 3. 手で書いた数が、同じ段落の計算した数（同じ単位）と今は同じで、替えたデータでは違う：手で書いた数を守る条件がない
    （R7-04：「55万円の1日だけ」。条件が max≥55 だけなら、最大を 56 にしても通る）
 
+4. （試し。止めずに知らせる。issue 819、2026-12-19 まで）表示の丸め：「約・≒」の書式つきの数が、今のデータか替えたデータでちょうどの値に
+   なる所と、今のデータで丸めの境目ちょうど（3.755 を小数第2位に）の所（R7Z-05・13）。notices() が返し、build は ⚠ で出す
+
 見るのは、教科書の章の原稿（content/textbook/CH-*/）と概念の文（terms.yaml）。替えたデータは、値を1つだけ近くの数・
 元の値の中の数・倍・半分に替えたもの（全部の組み合わせは見ない。見つけられるのは、1つの値で崩れる文だけ）。
 止めたくない文は、shared.yaml の data_claims_ok に「場所: 理由」で書く（誤って止めた数として数える）。
@@ -181,9 +184,74 @@ def errors(shared: dict | None = None, texts: list | None = None, ds: dict | Non
     return err
 
 
+# 4. 表示の丸めの見張り（試し。知らせるだけで止めない。issue 819：渡辺さん 2026-12-12「1つだけ試す。最初は止めずに知らせる」。
+#    終わりの条件と期限は issue 819 のコメントに書いた〔2026-12-19 まで〕）
+#    a. 「約」「≒」のすぐ後ろの書式つきの数が、今のデータか替えたデータで、丸めても値が変わらない（ちょうどの値）
+#    b. 書式つきの数が、今のデータで丸めの境目ちょうど（3.755 を小数第2位に）になる：四捨五入と道具の丸め（R・Python の書式）で表示が分かれる
+APPROX = re.compile(r"(約|≒|およそ)[\s*]*$")
+
+
+def _exact(v: float, n: int) -> bool:
+    return abs(v * 10 ** n - round(v * 10 ** n)) < 1e-9
+
+
+def _tie(v: float, n: int) -> bool:
+    x = v * 10 ** n
+    return abs(abs(x - int(x)) - 0.5) < 1e-9
+
+
+def notices(texts: list | None = None, ds: dict | None = None) -> list[str]:
+    """表示の丸めの知らせ（止めない）。texts・ds を渡すと、それで確かめる（試験のため）"""
+    from datasets import data_env, datasets
+    from model import _guard
+    ds = ds or datasets()
+    base = {**data_env(), **{k: (v["value"] if "value" in v else list(v["values"])) for k, v in ds.items()}}
+    env0 = _env(base)
+    out = []
+    cache: dict[str, list] = {}
+    for where, field, text in (texts if texts is not None else _texts()):
+        names = _names(text, ds)
+        if not names:
+            continue
+        for m in TOKEN.finditer(text):
+            mm = re.fullmatch(r"\.(\d)f", (m.group(3) or "").strip())
+            if m.group(1) != "val" or not mm:
+                continue
+            n = int(mm.group(1))
+
+            def val(env):
+                try:
+                    v = eval(_guard(m.group(2).strip()), env)  # noqa: S307
+                    return None if isinstance(v, bool) else float(v)
+                except Exception:  # noqa: BLE001
+                    return None
+            v0 = val(env0)
+            if v0 is None:
+                continue
+            if APPROX.search(text[max(0, m.start() - 4):m.start()]):
+                if _exact(v0, n):
+                    out.append(f"{where} {field}：「約・≒」の {m.group(0)} が今のデータでちょうどの値（{v0:g}）")
+                else:
+                    used = sorted({x for x in re.findall(r"[A-Za-z_][A-Za-z0-9_]*", m.group(2)) if x in ds})
+                    for k in used:
+                        if k not in cache:
+                            cache[k] = [(desc, _env(d)) for desc, d in variants(k, ds, base)]
+                    hit = next(((desc, v) for k in used for desc, env in cache[k]
+                                if (v := val(env)) is not None and _exact(v, n)), None)
+                    if hit:
+                        out.append(f"{where} {field}：「約・≒」の {m.group(0)} が、{hit[0]} でちょうどの値（{hit[1]:g}）になる"
+                                   f"（ちょうどにならない条件を assumptions に書くか、計算から記号を選ぶ）")
+            if _tie(v0, n):
+                out.append(f"{where} {field}：{m.group(0)} の値 {v0:g} が丸めの境目ちょうど（四捨五入と道具の書式で表示が分かれる）")
+    return out
+
+
 if __name__ == "__main__":
     import sys
     sys.path.insert(0, str(ROOT / "build"))
     e = errors(yaml.safe_load(open(ROOT / "content" / "shared.yaml", encoding="utf-8")))
     print("\n".join(e) or "なし")
     print(f"{len(e)} 件")
+    w = notices()
+    print("\n".join(w) or "知らせ なし")
+    print(f"知らせ {len(w)} 件")
