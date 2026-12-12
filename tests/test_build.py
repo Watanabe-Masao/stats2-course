@@ -2458,7 +2458,10 @@ class TestBook(unittest.TestCase):
     # R-02（#719）：公開の審査では、まだ公開していない前の章に前提を頼れない
     def test_published_cannot_rely_on_planned(self):
         self.assertEqual(self.book.errors(self.c, self.lo), [])   # 下書きなら通る（設計の審査）
-        errs = self._with(lambda d: self._ch8(d).update(status="published"))
+        def edit(d):   # 第7章（度数分布表を教える前の章）を下書きに戻して、第8章だけを公開する（第7章は 2026-12-12 に公開した）
+            next(x for x in d["chapters"] if x["id"] == "CH-07")["status"] = "draft"
+            self._ch8(d).update(status="published")
+        errs = self._with(edit)
         self.assertTrue(any("TERM-freqtable" in e and "R-02" in e for e in errs), errs)
 
     # R-02：同じ章で補う概念は、最初に使う節より前（か同じ節）で補う
