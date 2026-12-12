@@ -314,6 +314,6 @@ visits30:
   unit: 人
   values: [182, 159, 190, 223, 146, 189, 248, 152, 186, 214, 147, 204, 207, 184, 151, 195, 193, 148, 170, 191, 250, 194, 147, 212, 155, 168, 260, 260, 214, 147]
   assumptions:
-    - {expr: 'len(visits30) == 30', why: 「30日間」「30個の数」と書く, used_in: [CH-01]}
-    - {expr: 'min(visits30) < max(visits30)', why: 「日によって違う」と書く, used_in: [CH-01]}
-    - {expr: 'sum(visits30) % 3 != 0', why: 1日あたりの数を小数第1位に丸めて「約」を付ける（割り切れると「約」が合わない）, used_in: [CH-01]}
+    - {expr: 'len(visits30) == 30', why: 「30日間」「30個の数」と書く, used_in: [CH-01 s-describe]}
+    - {expr: 'min(visits30) < max(visits30)', why: 「いちばん少ない日は…人、いちばん多い日は…人」と、別の数として並べて書く, used_in: [CH-01 s-describe]}
+    - {expr: 'sum(visits30) % 3 != 0', why: 1日あたりの数を小数第1位に丸めて「約」を付ける（割り切れると「約」が合わない）, used_in: [CH-01 s-describe]}
