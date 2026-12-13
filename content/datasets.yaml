@@ -202,6 +202,7 @@ q5:
   values: [3, 5, 5, 7, 10]
   assumptions:
     - {expr: 'len(q5) == 5 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 5個（文の「5つの値」「3番目」）で最頻値が1つ（レビュー v0.5 の V05-11：7個にしても止まらなかった）, used_in: [CH-08 s-review 問2, CH-09 s-review 問2・問3]}
+    - {expr: 'round((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2) != (sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5', why: データの標準偏差が小数第2位で割り切れない（第9章の問2で「≒」を付ける。R9B-07：0・3・5・5・11 では正確に3.6なのに「≒」）, used_in: [CH-09 s-review 問2]}
     - {expr: 'all(x == round(x) and x >= 0 for x in q5)', why: 第9章の問3(2)で「1日ごとの販売数」として使う（0以上の整数。R9A-18：−1 や 3.5 でも条件を通った）, used_in: [CH-09 s-review 問3]}
 class_n:
   name: 2クラスの人数（人）
@@ -230,7 +231,7 @@ cv_h:
   assumptions:
     - {expr: 'statistics.stdev(cv_h) == statistics.stdev(cv_w)', why: 身長と体重で標準偏差がちょうど同じ（同じ標準偏差でも変動係数が違う例）, used_in: [CH-09 s-cv]}
     - {expr: 'min(cv_h) > 0 and min(cv_w) > 0 and round(statistics.stdev(cv_h) / mean(cv_h), 3) < round(statistics.stdev(cv_w) / mean(cv_w), 3)', why: どちらも正の量で、変動係数は表示の桁（小数第3位）でも身長＜体重（9.6 の「体重の方が大きい」と図。R9A-03：平均が0のデータで展開が0で割り、表示が同じになるデータでも通った）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
-    - {expr: 'round(statistics.stdev(cv_h), 2) != statistics.stdev(cv_h) and round(statistics.stdev(cv_h) / mean(cv_h), 3) != statistics.stdev(cv_h) / mean(cv_h) and round(statistics.stdev(cv_w) / mean(cv_w), 3) != statistics.stdev(cv_w) / mean(cv_w)', why: s と変動係数が割り切れない（9.6 で「≒」「約」を付ける。R9A-08）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
+    - {expr: 'min(cv_h) > 0 and min(cv_w) > 0 and round(statistics.stdev(cv_h), 2) != statistics.stdev(cv_h) and round(statistics.stdev(cv_h) / mean(cv_h), 3) != statistics.stdev(cv_h) / mean(cv_h) and round(statistics.stdev(cv_w) / mean(cv_w), 3) != statistics.stdev(cv_w) / mean(cv_w)', why: s と変動係数が割り切れない（9.6 で「≒」「約」を付ける。R9A-08）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
     - {expr: 'len(cv_h) == len(cv_w) == 5', why: どちらも5人（「5人の身長と体重」「偏差平方和はどちらも」。R9Z-02：体重を9人にしても止まらなかった）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
 cv_w:
   name: 5人の体重（第9章の変動係数）
@@ -332,7 +333,7 @@ q7a:
   values: [18, 20, 22]
   assumptions:
     - {expr: 'len(q7a) == len(q7b) == 3 and all(x == round(x) and x > 0 for x in q7a + q7b)', why: どちらも3日の販売数（正の整数。「3日」「個数で、0に意味がある正の量」）, used_in: [CH-09 s-review 問7]}
-    - {expr: 'statistics.stdev(q7a) == round(statistics.stdev(q7a)) and statistics.stdev(q7b) == round(statistics.stdev(q7b)) and round(statistics.stdev(q7a) / mean(q7a), 4) == statistics.stdev(q7a) / mean(q7a) and round(statistics.stdev(q7b) / mean(q7b), 4) == statistics.stdev(q7b) / mean(q7b)', why: s が整数で、変動係数も割り切れる（答えを「＝」で書く）, used_in: [CH-09 s-review 問7]}
+    - {expr: 'statistics.stdev(q7a) == round(statistics.stdev(q7a)) and statistics.stdev(q7b) == round(statistics.stdev(q7b)) and round(statistics.stdev(q7a) / mean(q7a), 3) == statistics.stdev(q7a) / mean(q7a) and round(statistics.stdev(q7b) / mean(q7b), 3) == statistics.stdev(q7b) / mean(q7b)', why: s が整数で、変動係数も小数第3位までで割り切れる（答えを「＝」で書き、書式なしの数の表示は第3位まで。R9B-06：第4位を許すと展開が止まった）, used_in: [CH-09 s-review 問7]}
     - {expr: 'statistics.stdev(q7b) > statistics.stdev(q7a) and statistics.stdev(q7a) / mean(q7a) > statistics.stdev(q7b) / mean(q7b)', why: 標準偏差は商品Bの方が大きいが、変動係数は商品Aの方が大きい（答えの結論。R9A-14：本文の数だけ変えても止まらなかった）, used_in: [CH-09 s-review 問7]}
 q7b:
   name: 商品Bの3日の販売数（第9章 問7）
