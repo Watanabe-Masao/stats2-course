@@ -14,6 +14,7 @@
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
 - 例のデータから決まる数（最大・最小・データの名前の個数）を手で書く（data_label_errors。issue 846 の A3。例外は shared.yaml の data_label_ok）
+- 「第8章8.8」「（9.6）」の節がない・「推定の章で」「後の章（相関）」の話題を受ける単元・語がない（ref_errors。試験の照らし表の K12）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
@@ -180,6 +181,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     err += _id_errors(book)
     err += text_errors(c, book)
     err += data_label_errors(book)   # 例のデータから決まる数を手で書かない（issue 846 の A3）
+    err += ref_errors(c, book)   # 節の番号・予告の行き先（試験の照らし表の K12）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -287,6 +289,50 @@ def answer_new_numbers(q: str, a: str) -> set[str]:
     載せることを求める（issue 846 の B1。前は build の知らせだった）"""
     from model import numbers
     return {n for n in numbers(_SEC_REF.sub("", a)) - numbers(_SEC_REF.sub("", q)) if n not in {"0", "1"}}
+
+
+_SECNUM = re.compile(r"第(\d+)章\s?(\d+\.\d+)|(?<![\d.第])(\d+)\.(\d+)(?![\d.])(?=[の・、）〜まで節で（]|$)")
+_FWDTOPIC = re.compile(r"([一-龥ァ-ヴー・や]+?)の章で|(?:後|あと)の章（([^）]+)）")
+
+
+def ref_errors(c: Course, book: dict) -> list[str]:
+    """本文の参照の行き先（試験の照らし表の K12。外部の表の I2・I3）：
+    - 「第8章8.8」「（9.6）」の節の番号が、その章にある（章の番号で始まる番号だけ。小数は見ない）
+    - 「推定の章で」「後の章（相関・回帰）」の予告の話題が、単元の題か語にある（教材の計画のどこかが受ける）
+    受ける文が予告の中身を本当に扱うかは見ない（目）"""
+    nums = {int(re.sub(r"\D", "", ch["id"]) or 0): {str(x.get("number")) for x in ch.get("sections") or []} for ch in book["chapters"]}
+    topics = [str(u.get("title", "")) for u in getattr(c, "units", {}).values()] if isinstance(getattr(c, "units", None), dict) else []
+    for t in c.terms.values():
+        topics += [t.get("name", "")] + list(t.get("aliases") or [])
+    titles = [str(ch.get("title", "")) for ch in book["chapters"]]
+    skip = {"次", "前", "後", "この", "あと", "その", "同じ", "別"}
+    err = []
+    for ch in book["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        no = int(re.sub(r"\D", "", ch["id"]) or 0)
+        for sec in ch.get("sections") or []:
+            raw = read_section(BOOK / ch["id"] / f"{sec.get('id')}.md")
+            if raw is None:
+                continue
+            t = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "", raw), flags=re.S)
+            where = f"教科書 {ch['id']} {sec.get('id')}"
+            for m in _SECNUM.finditer(t):
+                cn, sn = (int(m.group(1)), m.group(2)) if m.group(1) else (int(m.group(3)), f"{m.group(3)}.{m.group(4)}")
+                if not m.group(1) and cn != no:
+                    continue
+                if not sn.startswith(f"{cn}."):
+                    err.append(f"{where}：「{m.group(0)}」の節の番号が第{cn}章の番号でない")
+                elif cn in nums and sn not in nums[cn]:
+                    err.append(f"{where}：「{m.group(0)}」の節が第{cn}章にない（節の番号を確かめる）")
+            for m in _FWDTOPIC.finditer(t):
+                words = re.split(r"[・、や]", m.group(1) or m.group(2))
+                for w in (x.strip() for x in words):
+                    if not w or w in skip or any(w in x for x in titles):
+                        continue
+                    if not any(w in x for x in topics):
+                        err.append(f"{where}：予告「{m.group(0)}」の「{w}」を受ける単元・語がない（教材の計画にある話題で書く）")
+    return err
 
 
 def read_section(f: Path) -> str | None:
