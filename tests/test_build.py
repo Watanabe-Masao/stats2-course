@@ -2601,16 +2601,12 @@ class TestBookCommonStops(unittest.TestCase):
         # 部品の書式（{{val:…|.1f}}）・式・結んだ語の中の | を列に数えない（今の第7章の表で誤って当たった）
         self.assertEqual(self.book._cols("| a | {{val:x|.1f}} | $|x|$ |"), 3)
 
-    def test_answer_numbers_are_noticed_not_stopped(self):
-        # 答えに問いにない手書きの数は知らせ（issue 846 で書き方を決めるまで）。章・節の番号（第8章8.2・（9.6））は数えない
-        md = "\n::: check 問X\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。\n:::\n"
-        errs = self._errs(None, lambda t: t + md)
-        self.assertEqual(errs, [])
-        _, note = self.book.text_errors(self.c, self.book.load_book())
-        hit = [n for n in note if "問X" in n]
-        self.assertEqual(len(hit), 1, note[-3:])
-        self.assertTrue(hit[0].endswith("：7"), hit)
-
+    def test_answer_new_numbers(self):
+        # 答えに問いにない手書きの数を拾う（tests/test_answers.py が、この数のある問いを計算し直しの一覧に求める。issue 846）。
+        # 章・節の番号（第8章8.2・（9.6））と 0・1 は数えない。止めはしない（章の道は通る）
+        md = "\n::: check 問X\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。1つ。\n:::\n"
+        self.assertEqual(self._errs(None, lambda t: t + md), [])
+        self.assertEqual(self.book.answer_new_numbers("問X\n2つの値。", "7になる（9.6）。第8章8.2も見る。1つ。"), {"7"})
 
 class TestRounding(unittest.TestCase):
     """丸めて書く数（第7章の G4 の R7-G4-01 と自己レビュー。2026-12-08）。
