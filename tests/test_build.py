@@ -2497,6 +2497,92 @@ class TestBook(unittest.TestCase):
         self.assertTrue(any("印" in e for e in self._with(lambda d: self._ch8(d)["sections"][0].update(id="S1"))))
 
 
+class TestBookCommonStops(unittest.TestCase):
+    """教科書の章の道を、単元の共通の止めに通す（issue 851。試験の照らし表の順1）。
+    確かめる対象：章の原本を1か所だけ壊すと、狙った止めの文で止まること（止めだけで試験のなかった所も含める。照らし表の L1）。
+    想定する故障：章の道だけが止めを通らない（book.py が parse_blocks の誤りを捨てていた・本文の部品の行き先を見なかった）。
+      止めを直したときに、狙いと違う理由で止まる・止まらなくなる。
+    見つけ方：「壊し方 → 期待する止めの文」の表を1つずつ当て、今の原本は通ることも見る。止めを足したら表に1行足す。
+    既存との違い：TestBook は前提（⑥）と節の印の固定、TestParseBlocks は単元の原稿の枠。ここは章の道の形の止めをまとめて見る。
+    検出の確かめ（2026-12-13）：text_errors の parse_blocks の誤りを捨てる形に戻すと「閉じていない」「未知の枠」の2行で落ちる"""
+
+    SEC = ("CH-09", "s-sd")
+
+    def setUp(self):
+        import book
+        self.book = book
+        self.c = COURSE
+        from learning import learning_order, load_learning
+        from network import load_network
+        rels, ders = load_network()
+        edges, _ = learning_order(rels, ders, load_learning(), set(self.c.terms))
+        self.lo = [{"from": a, "to": b} for a, b, *_ in edges]
+        self.orig_load, self.orig_read = book.load_book, book.read_section
+
+    def _errs(self, edit_book=None, edit_md=None):
+        data = copy.deepcopy(self.orig_load())
+        if edit_book:
+            edit_book(data)
+        target = self.book.BOOK / self.SEC[0] / f"{self.SEC[1]}.md"
+
+        def read(f):
+            t = self.orig_read(f)
+            return edit_md(t) if edit_md and f == target and t is not None else t
+        self.book.load_book, self.book.read_section = (lambda: data), read
+        self.addCleanup(lambda: (setattr(self.book, "load_book", self.orig_load), setattr(self.book, "read_section", self.orig_read)))
+        return self.book.errors(self.c, self.lo)
+
+    def _ch(self, d, cid="CH-09"):
+        return next(x for x in d["chapters"] if x["id"] == cid)
+
+    def test_now_ok(self):
+        self.assertEqual(self._errs(), [])
+
+    def test_each_break_stops_for_its_reason(self):
+        first_close = lambda t: t.replace("\n:::\n", "\n", 1)   # noqa: E731
+        cases = [
+            # 原稿（単元と同じ止め）
+            ("枠の閉じ忘れ", None, first_close, "閉じていない"),
+            ("未知の枠", None, lambda t: t.replace("::: example", "::: exampel", 1), "未知の枠"),
+            ("用語の行き先", None, lambda t: t + "\n{{term:TERM-nope}}\n", "用語 TERM-nope がない"),
+            ("節の行き先", None, lambda t: t + "\n{{book:CH-08#s-nope}}\n", "教科書の節 CH-08#s-nope がない"),
+            ("動く図の版", None, lambda t: t + "\n{{lab:LAB-scale@s1-nope}}\n", "場面 s1-nope がない"),
+            ("図の行き先", None, lambda t: t + "\n{{fig:FIG-nope}}\n", "図 FIG-nope"),
+            ("問いの後ろに答え", None, lambda t: t + "\n::: check 問\nいくつか。\n:::\n", "すぐ後ろに答え"),
+            ("表の列", None, lambda t: t + "\n| a | b | c | d |\n| --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 |\n", "列（3列まで"),
+            # 章の YAML
+            ("節の number", lambda d: self._ch(d)["sections"][1].update(number="9.9"), None, "並びの順の「9.2」"),
+            ("practice の単元", lambda d: self._ch(d).update(practice="U99"), None, "practice の単元 U99"),
+            ("公開した章の節が台帳にない", lambda d: self._ch(d, "CH-08")["sections"].append({"id": "s-new", "number": f"8.{len(self._ch(d, 'CH-08')['sections']) + 1}", "title": "x"}), None, "台帳 docs/book-ids.json にない"),
+            # 止めだけだった所（照らし表の L1）
+            ("章の id の重なり", lambda d: d["chapters"].append(copy.deepcopy(self._ch(d))), None, "章の id が重なる"),
+            ("節の id の重なり", lambda d: self._ch(d)["sections"].append(copy.deepcopy(self._ch(d)["sections"][0])), None, "節の id が重なる"),
+            ("teaches が用語にない", lambda d: self._ch(d)["sections"][1].update(teaches=["TERM-nope"]), None, "teaches の TERM-nope が用語にない"),
+            ("by の章の teaches にない", lambda d: self._ch(d)["requires"].append({"concept": "TERM-cv", "by": "CH-08"}), None, "その章の teaches にない"),
+            ("補いに why がない", lambda d: self._ch(d)["requires"].append({"concept": "TERM-cv", "supplement": "s-cv"}), None, "why（どう補うかの1文）がない"),
+            ("by も補いもない", lambda d: self._ch(d)["requires"].append({"concept": "TERM-cv"}), None, "by（前の章）も supplement"),
+            ("章の checks が合わない", lambda d: self._ch(d).setdefault("checks", []).append("1 == 2"), None, "検算が合わない"),
+        ]
+        for name, eb, em, want in cases:
+            with self.subTest(name):
+                errs = self._errs(eb, em)
+                self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
+
+    def test_table_cells_with_tokens_and_math_are_not_columns(self):
+        # 部品の書式（{{val:…|.1f}}）・式・結んだ語の中の | を列に数えない（今の第7章の表で誤って当たった）
+        self.assertEqual(self.book._cols("| a | {{val:x|.1f}} | $|x|$ |"), 3)
+
+    def test_answer_numbers_are_noticed_not_stopped(self):
+        # 答えに問いにない手書きの数は知らせ（issue 846 で書き方を決めるまで）。章・節の番号（第8章8.2・（9.6））は数えない
+        md = "\n::: check 問X\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。\n:::\n"
+        errs = self._errs(None, lambda t: t + md)
+        self.assertEqual(errs, [])
+        _, note = self.book.text_errors(self.c, self.book.load_book())
+        hit = [n for n in note if "問X" in n]
+        self.assertEqual(len(hit), 1, note[-3:])
+        self.assertTrue(hit[0].endswith("：7"), hit)
+
+
 class TestRounding(unittest.TestCase):
     """丸めて書く数（第7章の G4 の R7-G4-01 と自己レビュー。2026-12-08）。
     確かめる対象：小数第 n 位への丸めが四捨五入（半分は切り上げ）で、丸めて変わる値を「＝」で結んだ文で展開が止まる。正確な値・「≒」は通る。

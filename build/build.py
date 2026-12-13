@@ -126,6 +126,7 @@ def main(argv: list[str]) -> int:
         e, w = typography.lint(f.read_text(encoding="utf-8"), str(f.relative_to(typography.ROOT)))
         ty_err += e
         ty_warn += w
+    ty_err += typography.chapter_yaml_lint()[0]   # 章の YAML の文にも（issue 851）
     if ty_err:
         return fail("教科書の組版（docs/production/03 の 4.1）", ty_err)
     if ty_warn:
@@ -163,6 +164,9 @@ def main(argv: list[str]) -> int:
         join = book_terms.joined(course, book_data)
         if join:   # 複合語の前の部分だけを結んだかもしれない（レビュー v0.6）。止めない
             print(f"⚠ 教科書：結んだ語のすぐ後ろに漢字が続く所 {len(join)}：{'・'.join(join[:20])}（語の意味のままなら shared.yaml の book_link_joined_ok、複合語なら book_link_compounds へ）")
+        _, ans_new = book.text_errors(course, book.load_book())
+        if ans_new:   # 単元の問題なら checks を求める所。書き方は issue 846 で決めるまで止めない（issue 851）
+            print(f"⚠ 教科書：答えに問いにない手書きの数がある問い {len(ans_new)}（issue 846 で書き方を決めるまで知らせる）：{'／'.join(x.split(' ', 1)[1][:30] for x in ans_new[:6])}")
         if noch:   # 目次に並べると自動でつながる（#723）。止めない
             print(f"⚠ 教科書：目次にない章を指す参照 {len(noch)}：{'・'.join(noch)}")
         # 太字なのに概念に結ばれない語（#723）。直し方で分けて、全部を出す（包括レビュー ST-03）。止めない
