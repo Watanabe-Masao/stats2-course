@@ -199,7 +199,8 @@ _FWD = re.compile(r"次の節|あとの節|このあと|のちの節")
 def order_notices(c: Course, book: dict) -> list[str]:
     """語の順（試験の照らし表の順5。外部の表の B1・F3）：節の teaches の語が、教える節より前の節の本文・図の説明に出る所を知らせる。
     止めない（章の頭の案内の節が名前だけを先に出すのは、筋道として選ぶことがある。どれを直すかは目で決める）。
-    行の中で教える節かそれより後の節を番号で指す・「次の節」と言う所は、予告・案内として数えない。式の中は見ない"""
+    前の節ごとに、その語が初めて出る行だけを見る。その行が教える節かそれより後の節を番号で指す・「次の節」と言うなら、予告・案内として
+    数えない（その節のあとの所は案内のつづき）。式の中は見ない"""
     out = []
     for ch in book["chapters"]:
         if ch.get("status") == "planned":
@@ -226,10 +227,9 @@ def order_notices(c: Course, book: dict) -> list[str]:
                             le = texts[j].find("\n", m.start())
                             line = texts[j][ls:le if le >= 0 else None]
                             later = [int(b) for a, b in re.findall(r"(?<![\d.])(\d+)\.(\d+)(?![\d.])", line) if int(a) == no]
-                            if any(b - 1 >= i for b in later) or _FWD.search(line):
-                                continue
-                            hit = (j, m.start())
-                            break
+                            if not (any(b - 1 >= i for b in later) or _FWD.search(line)):
+                                hit = (j, m.start())
+                            break   # その節で初めて出る所だけを見る（初めてを予告にしてあれば、あとの所は案内のつづき）
                         if hit:
                             break
                     if hit:
