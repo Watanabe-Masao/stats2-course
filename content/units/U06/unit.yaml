@@ -26,7 +26,7 @@ evidence:
   S6: 課題を1つ作り、検証まで行った（任意）
 figures:
   - id: FIG-U06-concept
-    caption: '{{val:len(buy10)}}人の購入額（千円）を数直線に積み、平均・中央値・最頻値の位置に線を引いた。{{val:max(buy10)}}千円の1人が平均を右へ引っ張る'
+    caption: '{{val:len(buy10)}}人の購入額（千円）を数直線に積み、平均・中央値・最頻値（最頻値は第8章8.4）の位置に線を引いた。{{val:max(buy10)}}千円の1人が平均を右へ引っ張る'
     spec:
       type: centers
       title: 代表値は、どこを「真ん中」とみるかで違う
