@@ -7,8 +7,9 @@ goal: 同じ平均でも散らばり方が違うことを数で説明でき、�
 # この章では、名前だけの「分散」「標準偏差」は n で割るものも n−1 で割るものも指す総称なので結ばない（確率変数の分散のカードも、
 # n の側だけのカードも開かない。G4 の指摘と独立審査 R9-07）。結ぶのは「データの分散」「不偏分散」のように方式を名前に含む語だけ
 # R9Z-14（2026-12-13）：9.5 の「独立に同じ分布から」は確率変数の独立で、出来事の独立のカード（TERM-indep）とは違う。
+# R9A-11・17（2026-12-13）：9.5 の母分散の「ずれの2乗の平均」も結ばない（確率分布の平均との混同を避ける）。9.8 の「標準化」はデータの標準化（TERM-data-std。確率変数の標準化 TERM-std ではない）
 # 「平均的に」「平均として」「母集団の平均」「取り直したときの平均」「求め直したときの平均」は、取り直したときの平均・母集団の平均で、データの平均のカード（TERM-mean）とは違う。この章では結ばない
-link_as: {分散: null, 標準偏差: null, 独立: null, 平均的: null, 平均として: null, 母集団の平均: null, 取り直したときの平均: null, 求め直したときの平均: null}
+link_as: {分散: null, 標準偏差: null, 独立: null, 平均的: null, 平均として: null, 母集団の平均: null, 取り直したときの平均: null, 求め直したときの平均: null, ずれの2乗の平均: null, 標準化: TERM-data-std}
 requires:
   - {concept: TERM-mean, by: CH-08}
   - {concept: TERM-median, by: CH-08}
@@ -67,7 +68,7 @@ figures:
       decimals: 3
       title: 変動係数（s÷平均）
 # 本文に手で書いた数（図の説明・選び肢の例）の検算。例題データから出す数は {{val:}} で計算するので書かない
-# 本文と図の数は {{val:}} で datasets から計算する（R9-09）。ここは datasets に対して成り立つべき性質と、手で書いた数だけを確かめる
+# 本文と図の数は {{val:}} で datasets から計算する（R9-09）。問7・問9 のデータも datasets の q7a・q7b・q9（R9A-14：checks に本文と別の数を書くと、本文だけ変えても止まらなかった）。ここは datasets に対して成り立つべき性質と、手で書いた数だけを確かめる
 checks:
   - '(max(buy10) - statistics.mean(buy10)) ** 2 / sum((x - statistics.mean(buy10)) ** 2 for x in buy10) > 0.8'   # 図と 9.4 の「8割を超える」（データを変えるとここで止まる）
   - 'round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2) * 2 < round((sum((x - statistics.mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)'   # 9.7 の「半分以下になる」
@@ -76,7 +77,5 @@ checks:
   - 'statistics.stdev(cv_h) == statistics.stdev(cv_w) and statistics.mean(cv_w) < statistics.mean(cv_h)'   # 9.6「s は同じ・体重の方が散らばりが大きい」
   - 'statistics.mean([-30, 50, 50, 50, 50, 50, 50, 130]) == 50 and statistics.pstdev([-30, 50, 50, 50, 50, 50, 50, 130]) == statistics.pstdev(twin)'   # 問6 の反例（twin と同じデータの標準偏差）
   - 'statistics.median([6, 7, 8, 9]) == 7.5 and statistics.median([6, 7, 100, 100]) == 53.5 and statistics.median([1, 2, 3, 4]) == 2.5 and 53.5 + 1.5 * 51 == 130'   # 9.2 の注意の反例（R9-06）
-  - 'statistics.stdev([18, 20, 22]) == 2 and statistics.stdev([190, 200, 210]) == 10 and 2 / 20 == 0.1 and 10 / 200 == 0.05 and 2 / 20 > 10 / 200'   # 問7（R9Z-10）
   - '4 / 2 == 2 and 30 / 200 == 0.15'   # 問8
   - 'statistics.mean(twin) == 50'   # 問6 の「も平均50」（R9Z-12）
-  - 'statistics.median([3, 4, 4, 5, 5, 5, 6, 7, 9, 40]) == 5 and statistics.median([3, 4, 4, 5, 5]) == 4 and statistics.median([5, 6, 7, 9, 40]) == 7 and 7 + 1.5 * 3 == 11.5 < 40'   # 問9
