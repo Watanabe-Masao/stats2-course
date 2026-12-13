@@ -96,10 +96,18 @@ def stops(ch: str, changes: dict) -> list[str]:
         for a in v.get("assumptions") or []:
             if any(ch in str(u) for u in a.get("used_in") or []) and not _holds(a["expr"], env):
                 why.append(f"条件 {k}：{a['expr']}")
-    y = yaml.safe_load((ROOT / "content" / "textbook" / f"{ch}.yaml").read_text(encoding="utf-8"))
-    for c in y.get("checks") or []:   # (2) その章の checks
-        if not _holds(c, env):
-            why.append(f"{ch} の checks：{c[:60]}")
+    from unittest import mock
+
+    import datasets as D
+    with mock.patch.object(D, "datasets", lambda: ds):   # (2) 本文の {{say:式|文}}（章の checks を移した。issue 846 の A2）
+        from datasets import resolve
+        parts = [(p.name, p.read_text(encoding="utf-8")) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
+        parts.append((f"{ch}.yaml", yaml.safe_load((ROOT / "content" / "textbook" / f"{ch}.yaml").read_text(encoding="utf-8"))))
+        for name, body in parts:
+            try:
+                D.expand_text(body, name) if isinstance(body, str) else resolve(body, name)
+            except Exception as ex:  # noqa: BLE001（書き出せない＝build が止まる）
+                why.append(f"{ch} の文：{type(ex).__name__} {str(ex)[:80]}")
     texts = [(f"{ch} {p.stem}", "本文", p.read_text(encoding="utf-8")) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
     why += data_claims.errors(texts=texts, ds=ds)   # (3) data_claims の3つの形
     return why

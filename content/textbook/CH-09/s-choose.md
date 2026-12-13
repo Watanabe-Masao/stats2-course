@@ -6,7 +6,7 @@
 | 四分位範囲 | 並べた順番で決まるQ₁ とQ₃ の差（差に意味がある数で） | 中央値 |
 | データの標準偏差 | すべての値の偏差の2乗 | 平均 |
 
-**外れた値が1つあると。** 9.4の例題で、10人の購入額のデータの標準偏差は約{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}千円だった。{{val:max(buy10)}}千円の1人を{{data:buy10_small}}千円に替えると、平均は{{val:(sum(buy10) - max(buy10) + buy10_small) / len(buy10)}}千円になり、データの標準偏差は約{{val:round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2)}}千円に下がる。1人を替えただけで半分以下になる。四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円のまま変わらない（9.2）。
+**外れた値が1つあると。** 9.4の例題で、10人の購入額のデータの標準偏差は約{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}千円だった。{{val:max(buy10)}}千円の1人を{{data:buy10_small}}千円に替えると、平均は{{val:(sum(buy10) - max(buy10) + buy10_small) / len(buy10)}}千円になり、データの標準偏差は約{{val:round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2)}}千円に下がる。1人を替えただけで{{say:(sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5 * 2 <= (sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5|半分以下になる}}。四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円のまま変わらない（9.2）。
 
 だから、外れた値がある・片側に長い裾があるデータで「ふだんの散らばり」を伝えたいなら、中央値と四分位範囲の組を使う。合計や平均と一緒に計算に使いたい（独立な量の和の分散を求める・後の章で確率の計算に使う）なら、平均と標準偏差の組を使う。どちらも誤りではなく、目的が違う。
 

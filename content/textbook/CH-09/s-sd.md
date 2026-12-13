@@ -17,7 +17,7 @@ $$
 
 平均は{{val:mean(buy10)}}千円。偏差は{{list:[x - mean(buy10) for x in buy10]}}で、2乗して足すと偏差平方和は{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}。データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}÷{{val:len(buy10)}}＝**{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}（千円²）**、データの標準偏差は √{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}≒**{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}千円**。
 
-偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち、{{val:max(buy10)}}千円の1人の分（偏差{{val:max(buy10) - mean(buy10)}}の2乗＝{{val:(max(buy10) - mean(buy10)) ** 2}}）が8割を超える。標準偏差の大きさは、ほとんどこの1人で決まっている（9.7）。
+偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち、{{val:max(buy10)}}千円の1人の分（偏差{{val:max(buy10) - mean(buy10)}}の2乗＝{{val:(max(buy10) - mean(buy10)) ** 2}}）が{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > 0.8|8割を超える}}。標準偏差の大きさは、ほとんどこの1人で決まっている（9.7）。
 :::
 
 {{fig:FIG-CH09-buy-dev}}

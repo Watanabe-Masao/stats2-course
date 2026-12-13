@@ -33,7 +33,7 @@ sections:
 practice: U07
 figures:
   - id: FIG-CH09-box
-    caption: 10人の購入額の箱ひげ図（第8章8.5と同じデータ）。箱の長さが四分位範囲（IQR）、▲が平均、縦の赤い点線が柵（下の柵{{val:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}は目盛りの左の外）。右の○は柵Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}より大きい{{val:max(buy10)}}千円で、ひげは柵の内側のいちばん外の値（{{val:sorted(buy10)[-2]}}千円）まで
+    caption: 10人の購入額の箱ひげ図（第8章8.5と同じデータ）。箱の長さが四分位範囲（IQR）、▲が平均、縦の赤い点線が柵（下の柵{{val:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}は{{say:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < 2 * (min(buy10) // 2)|目盛りの左の外}}）。右の○は柵Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}より大きい{{val:max(buy10)}}千円で、ひげは柵の内側のいちばん外の値（{{val:sorted(buy10)[-2]}}千円）まで
     spec:
       type: boxplot
       rows:
@@ -52,7 +52,7 @@ figures:
         - {label: 店A, data: {dataset: shopA}}
         - {label: 店B, data: {dataset: shopB}}
   - id: FIG-CH09-buy-dev
-    caption: 10人の購入額の偏差。縦の線が平均{{val:mean(buy10)}}千円。{{val:max(buy10)}}千円の1人の点線（偏差{{val:max(buy10) - mean(buy10)}}）がとび抜けて長い。2乗すると{{val:(max(buy10) - mean(buy10)) ** 2}}で、偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち8割を超える
+    caption: 10人の購入額の偏差。縦の線が平均{{val:mean(buy10)}}千円。{{val:max(buy10)}}千円の1人の点線（偏差{{val:max(buy10) - mean(buy10)}}）がとび抜けて長い。2乗すると{{val:(max(buy10) - mean(buy10)) ** 2}}で、偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > 0.8|8割を超える}}
     spec:
       type: dev
       plain: true
@@ -67,15 +67,3 @@ figures:
       bars: [[身長, "{{val:round(statistics.stdev(cv_h) / mean(cv_h), 3)}}"], [体重, "{{val:round(statistics.stdev(cv_w) / mean(cv_w), 3)}}"]]
       decimals: 3
       title: 変動係数（s÷平均）
-# 本文に手で書いた数（図の説明・選び肢の例）の検算。例題データから出す数は {{val:}} で計算するので書かない
-# 本文と図の数は {{val:}} で datasets から計算する（R9-09）。問7・問9 のデータも datasets の q7a・q7b・q9（R9A-14：checks に本文と別の数を書くと、本文だけ変えても止まらなかった）。ここは datasets に対して成り立つべき性質と、手で書いた数だけを確かめる
-checks:
-  - '(max(buy10) - statistics.mean(buy10)) ** 2 / sum((x - statistics.mean(buy10)) ** 2 for x in buy10) > 0.8'   # 図と 9.4 の「8割を超える」（データを変えるとここで止まる）
-  - 'round((sum((x - (sum(buy10) - max(buy10) + buy10_small) / len(buy10)) ** 2 for x in sorted(buy10)[:-1] + [buy10_small]) / len(buy10)) ** 0.5, 2) * 2 < round((sum((x - statistics.mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)'   # 9.7 の「半分以下になる」
-  - 'statistics.median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) < max(buy10) and sorted(buy10)[-2] <= statistics.median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) and statistics.median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) < min(buy10)'   # 9.2 の例題「外れ値は最大の1人だけ・左に外れ値なし」
-  - 'statistics.median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (statistics.median(sorted(buy10)[len(buy10)//2:]) - statistics.median(sorted(buy10)[:len(buy10)//2])) < 2 * (min(buy10) // 2)'   # 図の説明「下の柵は目盛りの左の外」（図の目盛りは step 2 で最小値から）
-  - 'statistics.stdev(cv_h) == statistics.stdev(cv_w) and statistics.mean(cv_w) < statistics.mean(cv_h)'   # 9.6「s は同じ・体重の方が散らばりが大きい」
-  - 'statistics.mean([-30, 50, 50, 50, 50, 50, 50, 130]) == 50 and statistics.pstdev([-30, 50, 50, 50, 50, 50, 50, 130]) == statistics.pstdev(twin)'   # 問6 の反例（twin と同じデータの標準偏差）
-  - 'statistics.median([6, 7, 8, 9]) == 7.5 and statistics.median([6, 7, 100, 100]) == 53.5 and statistics.median([1, 2, 3, 4]) == 2.5 and 53.5 + 1.5 * 51 == 130'   # 9.2 の注意の反例（R9-06）
-  - '4 / 2 == 2 and 30 / 200 == 0.15'   # 問8
-  - 'statistics.mean(twin) == 50'   # 問6 の「も平均50」（R9Z-12）

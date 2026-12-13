@@ -27,7 +27,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 PATH = ROOT / "content" / "datasets.yaml"
-TOKEN = re.compile(r"\{\{(data|val|list):([^{}|]+?)(?:\|([^{}]+))?\}\}")
+TOKEN = re.compile(r"\{\{(data|val|list|say):([^{}|]+?)(?:\|([^{}]+))?\}\}")
 
 
 @lru_cache(maxsize=1)
@@ -109,7 +109,7 @@ def _env() -> dict:
 
 
 def expand_text(s: str, where: str = "") -> str:
-    if "{{data:" not in s and "{{val:" not in s and "{{list:" not in s:
+    if "{{data:" not in s and "{{val:" not in s and "{{list:" not in s and "{{say:" not in s:
         return s
     ds = datasets()
 
@@ -127,6 +127,21 @@ def expand_text(s: str, where: str = "") -> str:
                 raise ValueError(f"{where}：{{{{data:{arg}|{spec}}}}} の書式は json だけ")
             return ", ".join(_fmt(x, None) for x in vals)
         from model import _guard
+        if kind == "say":   # 文と、それが成り立つ式を一緒に書く（issue 846 の A2）。画面には文だけが出る。式が偽なら止める
+            if not spec:
+                raise ValueError(f"{where}：{{{{say:{arg}}}}} に文がない（{{{{say:式|文}}}} の形）")
+            try:
+                ok = eval(_guard(arg), _env())  # noqa: S307
+            except Exception as ex:  # noqa: BLE001
+                raise ValueError(f"{where}：{{{{say:…|{spec}}}}} の式を計算できない（{ex}）→ {arg}") from None
+            if ok is not True:
+                raise ValueError(f"{where}：「{spec}」を支える式が成り立たない → {arg}（今のデータでは {ok}）")
+            lits = {float(x) for x in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", arg)}
+            for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
+                v = float(x)
+                if not any(abs(c - w) < 1e-9 for w in lits for c in (v, v / 10, v / 100)):
+                    raise ValueError(f"{where}：「{spec}」の数 {x} が式に出ない（文の数を替えたら式も替える）→ {arg}")
+            return spec
         v = eval(_guard(arg), _env())  # noqa: S307
         if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）、|c は空白なしの「,」（Excel の配列。issue 760）
             if spec == "sp":
