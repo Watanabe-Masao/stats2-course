@@ -8,8 +8,14 @@ R8Z-04・第9章の V6・V7）は数えない。止めたのが文の条件で�
 既存のテストとの違い：test_data_claims は、直したあとの誤りを直す前に戻して止まるかを見る。ここは、まだ直していない誤りを、
 レビューが見つけたときの別のデータのまま持つ。
 
-今は全部「今は通ってしまう」（expectedFailure）。渡辺さん 2026-12-12：黙って通る試験にしないため、印を付けて残す。
-条件や文を直して止まるようになると「予期しない成功」で落ちるので、そのときにその組の印を外す（印を外す＝直った記録）。
+初めは全部「今は通ってしまう」（expectedFailure）。渡辺さん 2026-12-12：黙って通る試験にしないため、印を付けて残す。
+条件や文を直して止まるようになると「予期しない成功」で落ちるので、そのときにその組の印を外す（印を外す＝直った記録。FIXED）。
+文の側を直して、別のデータでも誤った文にならなくなった組は、止まるかではなく、替えたデータで書き出した文を確かめる（BY_TEXT）。
+
+直った記録（2026-12-13。第9章の R9Z を直した。issue 740）：
+- R9Z-02a・02b：datasets に個数が同じという条件（len(shopA) == len(shopB) == 7・len(cv_h) == len(cv_w) == 5）を足して止まる
+- R9Z-12a：店A・店B のデータの分散が割り切れないという条件で止まる。R9Z-12b：第9章の checks の statistics.mean(twin) == 50 で止まる
+- R9Z-03：9.6 の式に丸める前の数（√(偏差平方和÷(n−1))÷平均）を見せる形に直した。替えたデータでも、見せた数から計算した値と答えの表示が同じ
 """
 import copy
 import re
@@ -89,13 +95,29 @@ def stops(ch: str, changes: dict) -> list[str]:
     return why
 
 
+FIXED = {"R9Z-02a 個数（店B を9日）", "R9Z-02b 個数（体重を9人）", "R9Z-12a 約・≒（店A）", "R9Z-12b 平均（twin）"}
+BY_TEXT = {"R9Z-03 丸めた数の使い回し"}
+
+
+def rendered(ch: str, section: str, changes: dict) -> str:
+    """替えたデータで、その節の本文を書き出す（build/datasets.py の expand_text をそのまま使う）"""
+    from unittest import mock
+
+    import datasets as D
+
+    ds = _changed(changes)
+    with mock.patch.object(D, "datasets", lambda: ds):
+        return D.expand_text((ROOT / "content" / "textbook" / ch / f"{section}.md").read_text(encoding="utf-8"))
+
+
 def _make(name):
     ch, changes, broken = CASES[name]
 
-    @unittest.expectedFailure   # 今は通ってしまう（issue 821 の段0）。止まるようになったら印を外す
     def test(self):
         self.assertTrue(stops(ch, changes), f"{name}：文の条件が止めない（崩れた文：{broken}）")
-    return test
+    if name in FIXED:
+        return test
+    return unittest.expectedFailure(test)   # 今は通ってしまう（issue 821 の段0）。止まるようになったら FIXED へ
 
 
 class TestReviewVariants(unittest.TestCase):
@@ -113,7 +135,22 @@ class TestReviewVariants(unittest.TestCase):
         self.assertTrue(stops("CH-08", {"shopA": [10, 10, 10, 10, 10, 10, 10]}))
 
 
+    def test_r9z_03_by_text(self):
+        """R9Z-03（文を直した組）：替えたデータで 9.6 を書き出し、見せた式 √(A÷B)÷C から計算した値が、答えの表示 D と同じ。
+        想定する故障：式に丸めた s を見せ、答えは丸める前から計算する形に戻ると、別のデータで食い違う（レビューでは 9.92÷164≒0.061、計算すると 0.060）。
+        検出の確かめ（2026-12-13）：9.6 を前の形（round(s, 2)÷平均≒…）に戻すと、式の形が見つからずに落ちることを見た"""
+        name = next(iter(BY_TEXT))
+        ch, changes, _ = CASES[name]
+        txt = rendered(ch, "s-cv", changes)
+        found = re.findall(r"√\(([\d.]+)÷([\d.]+)\)÷([\d.]+)≒\*\*([\d.]+)\*\*", txt)
+        self.assertEqual(len(found), 2, f"{name}：9.6 の変動係数の式が2つ見つからない")
+        for a, b, c, d in found:
+            self.assertEqual(round((float(a) / float(b)) ** 0.5 / float(c), 3), float(d), f"{name}：√({a}÷{b})÷{c}≒{d}")
+
+
 for _i, _n in enumerate(CASES):
+    if _n in BY_TEXT:
+        continue
     setattr(TestReviewVariants, f"test_{_i:02d}_{re.sub(r'[^A-Za-z0-9]', '_', _n.split()[0])}", _make(_n))
 
 if __name__ == "__main__":

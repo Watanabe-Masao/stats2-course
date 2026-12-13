@@ -136,14 +136,17 @@ shopA:
   unit: 個
   values: [48, 50, 52, 49, 51, 50, 50]
   assumptions:
-    - {expr: 'mean(shopA) == mean(shopB)', why: 2店の平均が同じ（「平均は同じでも販売の様子は違う」）, used_in: [CH-08 s-summary, FIG-CH08-shops]}
+    - {expr: 'mean(shopA) == mean(shopB)', why: 2店の平均が同じ（「平均は同じでも販売の様子は違う」）, used_in: [CH-08 s-summary, FIG-CH08-shops, CH-09 s-why-spread・s-variance]}
+    - {expr: 'len(shopA) == len(shopB) == 7', why: 2店とも7日（「7日間」「合計も同じ」「どちらも7日で割る」「n−1＝6」。R9Z-02：片方だけ9日にしても止まらなかった）, used_in: [CH-09 s-why-spread・s-range・s-variance・s-unbiased]}
+    - {expr: 'mean(shopA) == round(mean(shopA))', why: 平均が整数（9.3 の「2乗の平均（約…）から平均の2乗…を引いて約…」で、平均の2乗が丸めなしの整数になり、丸めた2乗の平均から引いた表示と、丸める前に引いた表示が同じになる。R9Z-03）, used_in: [CH-09 s-variance]}
+    - {expr: 'round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2) != sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA) and round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1) != sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)', why: データの分散が、店Aは小数第2位・店Bは第1位で割り切れない（9.3 の表と 9.4 で「約」を付ける。R9Z-12：店Aを替えると「約4」になった）, used_in: [CH-09 s-variance・s-sd]}
     - {expr: 'len(shopA) % 2 == 1 and len(shopB) % 2 == 1', why: 奇数個なので、四分位数は中央値を除いた下半分・上半分の中央値で求める, used_in: [CH-08 s-limits]}
 shopB:
   name: 店Bの7日間の販売数（個）
   unit: 個
   values: [10, 90, 20, 80, 50, 30, 70]
   assumptions:
-    - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる, used_in: [CH-08 s-summary]}
+    - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる, used_in: [CH-08 s-summary, CH-09 s-range・FIG-CH09-shops-dev]}
 alloc3:
   name: 均等に分ける例の3つの値
   values: [2, 4, 9]
@@ -168,7 +171,7 @@ twin:
   name: 2つの山に分かれた6つの値
   values: [10, 10, 10, 90, 90, 90]
   assumptions:
-    - {expr: 'mean(twin) == median(twin) and all(abs(x - mean(twin)) > 30 for x in twin)', why: 平均も中央値も同じ値で、その近くに観測値が1つもない, used_in: [CH-08 s-limits・s-review]}
+    - {expr: 'mean(twin) == median(twin) and all(abs(x - mean(twin)) > 30 for x in twin)', why: 平均も中央値も同じ値で、その近くに観測値が1つもない, used_in: [CH-08 s-limits・s-review, CH-09 s-choose・s-review 問6]}
     - {expr: 'len(twin) == 6 and twin.count(min(twin)) == 3 and twin.count(max(twin)) == 3', why: 2つの値が3回ずつ（左右対称で、最頻値が2つ）, used_in: [CH-08 s-limits]}
 wgroup_n:
   name: 2店の客の数（人）
@@ -197,7 +200,7 @@ q5:
   name: 章末の計算問題の5つの値
   values: [3, 5, 5, 7, 10]
   assumptions:
-    - {expr: 'len(q5) == 5 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 5個（文の「5つの値」「3番目」）で最頻値が1つ（レビュー v0.5 の V05-11：7個にしても止まらなかった）, used_in: [CH-08 s-review 問2]}
+    - {expr: 'len(q5) == 5 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 5個（文の「5つの値」「3番目」）で最頻値が1つ（レビュー v0.5 の V05-11：7個にしても止まらなかった）, used_in: [CH-08 s-review 問2, CH-09 s-review 問2・問3]}
 class_n:
   name: 2クラスの人数（人）
   values: [20, 30]
@@ -224,6 +227,7 @@ cv_h:
   values: [150, 155, 160, 165, 170]
   assumptions:
     - {expr: 'statistics.stdev(cv_h) == statistics.stdev(cv_w)', why: 身長と体重で標準偏差がちょうど同じ（同じ標準偏差でも変動係数が違う例）, used_in: [CH-09 s-cv]}
+    - {expr: 'len(cv_h) == len(cv_w) == 5', why: どちらも5人（「5人の身長と体重」「偏差平方和はどちらも」。R9Z-02：体重を9人にしても止まらなかった）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
 cv_w:
   name: 5人の体重（第9章の変動係数）
   unit: kg

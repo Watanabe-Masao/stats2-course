@@ -1,14 +1,14 @@
 データの分散は、単位が2乗になる（9.3）。販売数なら「個²」で、元の値と同じ物差しで読めない。2乗をほどいて、元の単位に戻す。
 
 ::: def データの標準偏差
-データの分散vの0以上の平方根 √vを**データの標準偏差**という。元のデータと同じ単位で、散らばりの大きさを表す。
+データの分散vの0以上の平方根 √vを**データの標準偏差**という（記号Sで書くこともある）。元のデータと同じ単位で、散らばりの大きさを表す。
 :::
 
 $$
 \sqrt{v}=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(x_i-\bar{x})^2}
 $$
 
-2つの店では、店Aが √{{val:round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2)}}≒**{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5, 2)}}個**、店Bが √{{val:round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)}}≒**{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5, 1)}}個**である。店Aは平均から約{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5)}}個、店Bは約{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5)}}個、というように、元の単位で比べられる。
+2つの店では、店Aが √({{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}÷{{val:len(shopA)}})≒**{{val:((sum((x - mean(shopA)) ** 2 for x in shopA)) / len(shopA)) ** 0.5|.2f}}個**、店Bが √({{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}÷{{val:len(shopB)}})≒**{{val:((sum((x - mean(shopB)) ** 2 for x in shopB)) / len(shopB)) ** 0.5|.1f}}個**である。店Aは平均から約{{val:round((sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA)) ** 0.5)}}個、店Bは約{{val:round((sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)) ** 0.5)}}個、というように、元の単位で比べられる。
 
 データの標準偏差は「平均から、ふつうどれくらい離れているか」の目安として読む。ただし「2乗して平均してから根号をとった」値なので、離れ方（偏差の絶対値）の単純な平均ではない。データの標準偏差は、離れ方の単純な平均と同じか、それより大きい（同じになるのは、すべての値が平均からちょうど同じだけ離れているときだけ）。大きく外れた値があると、その差が開く。
 
@@ -25,7 +25,7 @@ $$
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、例題の購入額{{val:len(buy10)}}件の偏差の2乗の和をnで割ってデータの分散を求め、その平方根をデータの標準偏差とする。どのソフトでも、データの分散は{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}、データの標準偏差は{{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}（小数第2位に丸めた値）になることを確かめよう。
 
-ExcelのVAR.P関数とSTDEV.P関数は、nで割った分散とその平方根を返す。2行あるので、第8章8.5と同じく、下も空いているセルを選んで貼る。Rのvar() とsd() はn−1で割る（9.5）ので、ここでは「偏差の2乗の平均」をそのまま式に書く。PythonのNumPyのvarとstdは、初めの設定でnで割った分散と、その平方根を返す。round（ExcelはROUND）は表示を小数第2位までに丸める。
+ExcelのVAR.P関数とSTDEV.P関数は、nで割った分散とその平方根を返す。2行あるので、第8章8.5と同じく、下も空いているセルを選んで貼る。Rのvar() とsd() はn−1で割る（9.5）ので、ここでは「偏差の2乗の平均」をそのまま式に書く。PythonのNumPyのvarとstdは、初めの設定でnで割った分散と、その平方根を返す（表のデータでよく使うpandasのvar() とstd() は、初めの設定でn−1で割る。逆なので気をつける）。round（ExcelはROUND）は表示を小数第2位までに丸める。端数がちょうど半分のとき、ExcelのROUNDは0から遠い方へ、RとPythonのroundは偶数の方へ丸めるので、最後の桁が食い違うことがある。
 
 ```excel
 =VAR.P({{{list:buy10|c}}})
@@ -45,7 +45,7 @@ round(sqrt(mean((buy - mean(buy))^2)), 2)
 ```python
 import numpy as np
 buy = [{{list:buy10}}]
-print(round(np.var(buy), 2))
+print(np.var(buy))
 print(round(np.std(buy), 2))
 => {{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}
 => {{val:round((sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)) ** 0.5, 2)}}
