@@ -2568,6 +2568,19 @@ class TestBookCommonStops(unittest.TestCase):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
 
+    def test_term_used_before_its_section_is_noticed(self):
+        """語の順（照らし表の順5）：節の teaches の語を、教える節より前の節で使うと知らせる。止めない。
+        教える節を番号で指す行・「次の節」と言う行は予告として数えない（今の原本は章の頭の案内の節だけが当たる）。
+        想定する故障：9.4 で、9.6 で教える「変動係数」を説明なしに使う。検出の確かめ（2026-12-13）：order_notices が前の節を見ない
+        （range(i) を空にする）と、知らせる1つで落ちることを見た"""
+        self._errs()
+        base = set(self.book.order_notices(self.c, self.book.load_book()))
+        for md, hit in (("変動係数で比べる。", True), ("（9.6の変動係数で比べる）", False), ("次の節の変動係数で比べる。", False)):
+            with self.subTest(md):
+                self._errs(None, lambda t, md=md: t + "\n" + md + "\n")
+                now = set(self.book.order_notices(self.c, self.book.load_book())) - base
+                self.assertEqual(any("TERM-cv" in x and "s-sd" in x for x in now), hit, now)
+
     def test_stat_word_matches_its_expression(self):
         """文の言う統計量と式を別の計算で照らす（issue 855。外部の X9）。
         想定する故障：「中央値は」の式が平均を指す・範囲の式が最大値だけを指す。止めない側：途中の式の1段目（平均は 合計÷個数）、

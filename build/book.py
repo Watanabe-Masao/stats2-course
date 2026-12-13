@@ -14,6 +14,7 @@
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
 知らせるもの：答えに問いにない手書きの数（単元の問題なら checks か no_checks を求める所。書き方は issue 846 で決める）
+  節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
@@ -75,7 +76,8 @@ def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
         hits = [(h, b) for h, b in _sections_of(body) if h.startswith(sec["heading"])]
         return hits[0] if len(hits) == 1 else None
     f = BOOK / ch["id"] / f"{sec['id']}.md"
-    return (sec.get("title", ""), expand_text(f.read_text(encoding="utf-8"), str(f))) if f.exists() else None
+    raw = read_section(f)
+    return (sec.get("title", ""), expand_text(raw, str(f))) if raw is not None else None
 
 
 def _names(c: Course, cid: str) -> list[str]:
@@ -189,6 +191,53 @@ _SEC_REF = re.compile(r"第\d+章\d+(?:\.\d+)*|\d+\.\d+(?=[）・、の])")
 def _cols(line: str) -> int:
     """表の行の列の数（部品・式・結んだ語の中の | は数えない）"""
     return _NOT_PLAIN.sub("", line).strip().strip("|").count("|") + 1
+
+
+_FWD = re.compile(r"次の節|あとの節|このあと|のちの節")
+
+
+def order_notices(c: Course, book: dict) -> list[str]:
+    """語の順（試験の照らし表の順5。外部の表の B1・F3）：節の teaches の語が、教える節より前の節の本文・図の説明に出る所を知らせる。
+    止めない（章の頭の案内の節が名前だけを先に出すのは、筋道として選ぶことがある。どれを直すかは目で決める）。
+    行の中で教える節かそれより後の節を番号で指す・「次の節」と言う所は、予告・案内として数えない。式の中は見ない"""
+    out = []
+    for ch in book["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        no = int(re.sub(r"\D", "", ch["id"]) or 0)
+        secs = ch.get("sections") or []
+        texts = []
+        for sec in secs:
+            src = _source(c, ch, sec)
+            t = src[1] if src else ""
+            for m in re.finditer(r"\{\{fig:([^}|]+)", t):
+                f = c.figures.get(m.group(1)) or {}
+                t += "\n" + str(f.get("caption", "")) + "\n" + str((f.get("spec") or {}).get("title", ""))
+            texts.append(re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", t, flags=re.S))
+        for i, sec in enumerate(secs):
+            for tid in sec.get("teaches") or []:
+                for nm in _names(c, tid):
+                    if len(nm) < 2:
+                        continue
+                    hit = None
+                    for j in range(i):
+                        for m in re.finditer(re.escape(nm), texts[j]):
+                            ls = texts[j].rfind("\n", 0, m.start()) + 1
+                            le = texts[j].find("\n", m.start())
+                            line = texts[j][ls:le if le >= 0 else None]
+                            later = [int(b) for a, b in re.findall(r"(?<![\d.])(\d+)\.(\d+)(?![\d.])", line) if int(a) == no]
+                            if any(b - 1 >= i for b in later) or _FWD.search(line):
+                                continue
+                            hit = (j, m.start())
+                            break
+                        if hit:
+                            break
+                    if hit:
+                        j, k = hit
+                        around = texts[j][max(0, k - 10):k + len(nm) + 6].replace("\n", " ")
+                        out.append(f"{ch['id']} {tid}「{nm}」：教える {sec['id']}（{sec.get('number')}）より前の {secs[j]['id']}（{secs[j].get('number')}）に出る …{around}…")
+                        break
+    return out
 
 
 def read_section(f: Path) -> str | None:

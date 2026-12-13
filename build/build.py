@@ -165,6 +165,9 @@ def main(argv: list[str]) -> int:
         if join:   # 複合語の前の部分だけを結んだかもしれない（レビュー v0.6）。止めない
             print(f"⚠ 教科書：結んだ語のすぐ後ろに漢字が続く所 {len(join)}：{'・'.join(join[:20])}（語の意味のままなら shared.yaml の book_link_joined_ok、複合語なら book_link_compounds へ）")
         _, ans_new = book.text_errors(course, book.load_book())
+        order = book.order_notices(course, book.load_book())
+        if order:   # 語の順（教える節より前の使用。試験の照らし表の順5）。止めない
+            print(f"⚠ 教科書：教える節より前の節に出る語 {len(order)}（予告・案内なら行に節の番号か「次の節」を添える）：" + "／".join(x.split("：")[0] for x in order[:8]))
         if ans_new:   # 単元の問題なら checks を求める所。書き方は issue 846 で決めるまで止めない（issue 851）
             print(f"⚠ 教科書：答えに問いにない手書きの数がある問い {len(ans_new)}（issue 846 で書き方を決めるまで知らせる）：{'／'.join(x.split(' ', 1)[1][:30] for x in ans_new[:6])}")
         if noch:   # 目次に並べると自動でつながる（#723）。止めない
