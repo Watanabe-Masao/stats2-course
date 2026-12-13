@@ -13,8 +13,8 @@
   （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
-知らせるもの：答えに問いにない手書きの数（単元の問題なら checks か no_checks を求める所。書き方は issue 846 で決める）
-  節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
+知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
+答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
@@ -172,7 +172,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 if p in at and at[p] > i:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
     err += _id_errors(book)
-    err += text_errors(c, book)[0]
+    err += text_errors(c, book)
     from model import run_check
     for ch in book["chapters"]:
         for e in ch.get("checks") or []:   # 本文に手で書いた数の検算（守ること 5）
@@ -240,15 +240,22 @@ def order_notices(c: Course, book: dict) -> list[str]:
     return out
 
 
+def answer_new_numbers(q: str, a: str) -> set[str]:
+    """答えに手で書いた、問いにない数（0・1、章・節の番号は数えない）。tests/test_answers.py が、この数のある問いを計算し直しの一覧に
+    載せることを求める（issue 846 の B1。前は build の知らせだった）"""
+    from model import numbers
+    return {n for n in numbers(_SEC_REF.sub("", a)) - numbers(_SEC_REF.sub("", q)) if n not in {"0", "1"}}
+
+
 def read_section(f: Path) -> str | None:
     """節の原稿の生の文（試験で1か所だけ替えて読ませるための入口）"""
     return f.read_text(encoding="utf-8") if f.exists() else None
 
 
-def text_errors(c: Course, book: dict) -> tuple[list[str], list[str]]:
-    """単元の道と同じ止めを、章の道にも通す（issue 851）。(止めるもの, 知らせるもの)"""
+def text_errors(c: Course, book: dict) -> list[str]:
+    """単元の道と同じ止めを、章の道にも通す（issue 851）"""
     from model import _check_token, numbers, walk
-    err, note = [], []
+    err = []
     try:
         locked = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
     except ValueError:
@@ -292,12 +299,7 @@ def text_errors(c: Course, book: dict) -> tuple[list[str], list[str]]:
                 if not (nx and nx.kind == "container" and nx.name == "toggle"):
                     err.append(f"{rel}:{b.line}：問い「{b.title}」のすぐ後ろに答え（::: toggle）がない")
                     continue
-                q = b.title + "\n" + "\n".join(x.text for x in walk(b.inner))
-                a = "\n".join(x.text for x in walk(nx.inner))
-                new = {n for n in numbers(_SEC_REF.sub("", a)) - numbers(_SEC_REF.sub("", q)) if n not in {"0", "1"}}
-                if new:
-                    note.append(f"{rel}:{b.line} {b.title}：{'・'.join(sorted(new, key=float))}")
-    return err, note
+    return err
 
 
 def section_title(ref: str) -> str | None:

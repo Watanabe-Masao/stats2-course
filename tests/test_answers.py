@@ -1,11 +1,13 @@
 """教科書の問いの答えを、書き出した問いの数から独立に計算し直して照らす（issue 855。試験の照らし表の順3）。
 
-確かめる対象：章の問い（::: check）と答え（::: toggle）のうち、答えに計算した数（{{val:}}）がある全部。答えの途中式・値・結論が、
+確かめる対象：章の問い（::: check）と答え（::: toggle）のうち、答えに計算した数（{{val:}}）か手で書いた数がある全部。答えの途中式・値・結論が、
   問いの数（問いに無ければ、問いが指すデータの値）から、この試験の中で別に計算した数と同じ形で出ること。
 想定する故障：答えの数は {{val}} でデータとつながっているが、式が別のデータ・別の量を指す（第9章 R9B-02：問7 の商品B の変動係数を
   商品A のデータで求めた。第8章で「中央値は」の式を max にしても build が通った。照らし表の M03）。結論の向きを逆に書く（M15）。
 見つけ方：問いごとに小さな計算（ORACLES）を1つ持つ。build の {{val}} の式は使わない（独立性）。statistics も使わず、分数で計算する。
-  答えに {{val}} がある問いが ORACLES にも EXEMPT にもなければ落ちる（足し忘れを止める。仕組みから試験を導く「足すとき」の5）。
+  答えに {{val}} か、問いにない手で書いた数（build/book.py の answer_new_numbers）がある問いが ORACLES にも EXEMPT にもなければ落ちる
+  （足し忘れを止める。仕組みから試験を導く「足すとき」の5。手で書いた数は issue 846 の B1 で足した）。答えの中で置いた仮の数（例の値）は
+  入力とし、そこから出す数を計算する
 既存との違い：build/stat_words.py は「中央値は{{val}}」の形の所だけを、語ごとに見る。ここは問いごとに、答えの全部の数と結論を見る。
   第9章の問7・問9 は、前の tests/test_review_variants.py の test_ch09_answers_recomputed をここへ移した（同じ故障を2か所で見ない）。
 確かめられないこと：答えの文の言い切り・理由の正しさ（数でない所）、問いが求めた項目が全部あるか（照らし表の E2）。
@@ -29,7 +31,7 @@ BOOK = ROOT / "content" / "textbook"
 
 
 def pairs():
-    """(問いの印, 問いの書き出し, 答えの書き出し, 答えの原本)。印は「CH-08/s-review#問2（計算）」"""
+    """(問いの印, 問いの書き出し, 答えの書き出し, 答えの原本, 題つきの問いの原本)。印は「CH-08/s-review#問2（計算）」"""
     out = []
     for f in sorted(BOOK.glob("CH-*/*.md")):
         raw = f.read_text(encoding="utf-8")
@@ -41,7 +43,7 @@ def pairs():
             q = "\n".join(x.text for x in walk(b.inner))
             a = "\n".join(x.text for x in walk(top[j + 1].inner))
             key = f"{f.parent.name}/{f.stem}#{b.title}"
-            out.append((key, datasets.expand_text(q, key), datasets.expand_text(a, key), a))
+            out.append((key, datasets.expand_text(q, key), datasets.expand_text(a, key), a, b.title + "\n" + q))
     return out
 
 
@@ -259,6 +261,208 @@ def o_ch09_q9(q, a):
             f"「1人は{num(max(x))}日」"] + ([] if max(x) > fence else ["（外れ値の条件が崩れる）"])
 
 
+def pct(x) -> str:
+    return num(fr(x) * 100)
+
+
+def r1(x) -> str:
+    return f"{float(x):.1f}"
+
+
+# ---- 答えに手で書いた数のある問い（issue 846 の B1）。答えの中で置いた仮の数（例の値）は入力とし、そこから出す数を計算する ----
+def o_ch01_q3(q, a):
+    n, k = map(int, re.search(r"客(\d+)人に聞いたら、(\d+)人", q).groups())
+    return [f"聞いた{n}人のうち{k}人", f"およそ{round(k / n * 10)}割"]
+
+
+def o_ch01_q4(q, a):
+    w, n = map(int, re.search(r"仮に(\d+)割と置いて、(\d+)人", q).groups())
+    return [f"{num(F(w * n, 10))}人くらいと見込める"]
+
+
+def o_ch05_q1(q, a):
+    hot, cold = map(int, re.search(r"(\d+)℃ は(\d+)℃ の2倍", q).groups())
+    k = (hot + 273.15) / (cold + 273.15)
+    f = fr(hot * 9) / 5 + 32
+    g = fr(cold * 9) / 5 + 32
+    return [f"約{k:.3f}倍", f"℉ では{num(f / g)}倍"]
+
+
+def o_ch05_q2(q, a):
+    h1, h2, ratio, diff = map(int, re.search(r"(\d+)時は(\d+)時の(\d+)倍とは言えないが、(\d+)時間遅い", a).groups())
+    assert (ratio, diff) == (h1 // h2 if h1 % h2 == 0 else None, h1 - h2), "置いた時刻から出す比と差が違う"
+    return []
+
+
+def o_ch05_q3(q, a):
+    y1, y2 = map(int, re.search(r"西暦(\d+)年は(\d+)年の2倍", q).groups())
+    return [f"「{y1}年は{y2}年の{y1 - y2}年後」"]
+
+
+def o_ch05_q5(q, a):
+    n = int(re.search(r"(\d+)人の会員", q).group(1))
+    p = fr(re.search(r"平均が([\d.]+)だった", q).group(1))
+    return [f"割合{pct(p)}% を表す", f"{n}×{num(p)}＝**{num(n * p)}人**"]
+
+
+def o_ch05_q6(q, a):
+    c1 = [int(x) for x in re.search(r"部門コード([\d・]+)の", a).group(1).split("・")]
+    c2 = [int(x) for x in re.search(r"コードを([\d・]+)に付け直す", a).group(1).split("・")]
+    return [f"平均すると{num(mean(c1))}になる", f"「{num(mean(c1))}は真ん中の部門」", f"平均は{num(mean(c2))}になり"]
+
+
+def o_ch06_base(q, a):
+    p = fr(re.search(r"同じ「(\d+)%」", q).group(1)) / 100
+    m, v = (int(x.replace(",", "")) for x in re.search(r"会員が([\d,]+)人、先月の来店客（人数で数える）が([\d,]+)人", a).groups())
+    v2 = int(re.search(r"来店客が([\d,]+)人なら", a).group(1).replace(",", ""))
+    hit = m * p
+    assert hit == v * p, "会員と来店客の数が同じでなく、同じ人数を指さない"
+    return [f"の{num(hit)}人を指す", f"{num(hit)}÷{v2:,}＝{pct(hit / v2)}%"]
+
+
+def o_ch06_change(q, a):
+    x0, x1 = map(int, re.search(r"(\d+)万円から(\d+)万円", q).groups())
+    y = fr(re.search(r"前年比(\d+)%", q).group(1)) / 100
+    r = F(x1 - x0, x0)
+    return [f"差は{num(x1 - x0)}万円", f"増減率は{num(x1 - x0)}÷{x0}＝{num(r)}で{pct(-r)}%減", f"倍率は{x1}÷{x0}＝{num(F(x1, x0))}倍",
+            f"倍率{num(y)}のことで、{num(y)}−1＝{num(y - 1)}なので、{pct(1 - y)}%減った"]
+
+
+def o_ch06_point(q, a):
+    p0, p1 = map(int, re.search(r"(\d+)%から(\d+)%に", q).groups())
+    return [f"{p1 - p0}ポイント上がった（{p0}%→{p1}%）", f"前の{p0}%に対して{pct(F(p1 - p0, p0))}%上がった（{num(F(p1, p0))}倍になった）"]
+
+
+def o_ch06_chain(q, a):
+    g = fr(re.search(r"ある月に(\d+)%増え", q).group(1)) / 100
+    m = (1 + g) ** 2
+    return [f"倍率は{num(1 + g)}×{num(1 + g)}＝{num(m)}なので、{pct(m - 1)}%増", f"足した{pct(2 * g)}%より、{num(g)}×{num(g)}＝{num(g * g)}",
+            "倍率0.5を1に戻すので、倍率は1÷0.5＝2、つまり100%上げる", "元の値の0.5×1.5＝0.75倍"]
+
+
+def o_ch06_growth(q, a):
+    x0, x1 = (int(v.replace(",", "")) for v in re.search(r"3年前が([\d,]+)人、今年が([\d,]+)人", q).groups())
+    m = F(x1, x0)
+    g = round(float(m) ** (1 / 3), 10)
+    return [f"{x1:,}÷{x0:,}＝{num(m)}", f"{num(fr(g))}×{num(fr(g))}×{num(fr(g))}＝{num(m)}より{num(fr(g))}", f"平均成長率は{pct(fr(g) - 1)}%"]
+
+
+def o_ch06_index(q, a):
+    p20, p23, p25 = map(int, re.search(r"2020年に(\d+)円、2023年に(\d+)円、2025年に(\d+)円", q).groups())
+    i1, i2 = F(p25, p20) * 100, F(p25, p23) * 100
+    return [f"{p25}÷{p20}×100＝{num(i1)}", f"{p25}÷{p23}×100＝{num(i2)}", f"「2020年の{num(i1 / 100)}倍」", f"「2023年の{num(i2 / 100)}倍」"]
+
+
+def o_ch06_r2(q, a):
+    now, last = map(int, re.search(r"売上全体の(\d+)%だった。昨年は(\d+)%", q).groups())
+    big, small = (int(v.replace(",", "")) for v in re.search(r"売上全体が([\d,]+)万円から([\d,]+)万円に", a).groups())
+    return [f"{last}%から{now}%は「{now - last}ポイント上昇」", f"{now - last}÷{last}＝{pct(F(now - last, last))}%上昇",
+            f"新商品は{num(big * F(last, 100))}万円から{num(small * F(now, 100))}万円に減っている"]
+
+
+def o_ch06_r3(q, a):
+    up, down = (fr(v) / 100 for v in re.search(r"先週(\d+)%値上げし、今週(\d+)%値下げ", q).groups())
+    m = (1 + up) * (1 - down)
+    back = 1 / (1 + up)
+    return [f"倍率は{num(1 + up)}×{num(1 - down)}＝{num(m)}なので、もとの値段より{pct(1 - m)}%安い", f"1÷{num(1 + up)}≒{float(back):.3f}",
+            f"約{float((1 - back) * 100):.1f}%の値下げ"]
+
+
+def o_ch06_r4(q, a):
+    n, x0, x1 = map(int, re.search(r"(\d+)年前の(\d+)万人から、今年(\d+)万人", q).groups())
+    m = F(x1, x0)
+    root = float(m) ** (1 / n)
+    say = F(1) - m
+    each = say / n
+    return [f"{x1}÷{x0}＝{num(m)}", f"約{root:.3f}で、平均成長率は約−{(1 - root) * 100:.1f}%", f"−{pct(say)}%を期間の数で割った",
+            f"{num(1 - each)}を{n}回掛けて約{float(1 - each) ** n:.3f}倍"]
+
+
+def o_ch06_r5(q, a):
+    xs = [int(v) for v in re.search(r"商品X：([\d→]+)", q).group(1).split("→")]
+    ys = [int(v) for v in re.search(r"商品Y：([\d→]+)", q).group(1).split("→")]
+    ix = [num(F(v, xs[0]) * 100) for v in xs]
+    iy = [num(F(v, ys[0]) * 100) for v in ys]
+    return [f"商品Xの指数は{'・'.join(ix)}、商品Yは{'・'.join(iy)}", f"{num(F(xs[-1], xs[0]))}倍になった商品X",
+            f"Xが{xs[-1] - xs[0]}万円、Yが{ys[-1] - ys[0]}万円"] + (["で同じ"] if xs[-1] - xs[0] == ys[-1] - ys[0] else [])
+
+
+def o_ch06_r6(q, a):
+    a0, a1, b0, b1 = map(int, re.search(r"(\d+)から(\d+)に上がった店と、(\d+)から(\d+)に上がった", q).groups())
+    assert a1 - a0 == b1 - b0
+    d = a1 - a0
+    s1, s2 = (int(v) for v in re.findall(r"(\d+)万円の店", a))
+    return [f"{d}ポイントの上昇", f"{d}÷{a0}＝{pct(F(d, a0))}%と{d}÷{b0}≒{float(F(d, b0)) * 100:.1f}%", f"{s1}万円の店なら{d}ポイントは{num(F(s1 * d, 100))}万円",
+            f"{s2}万円の店なら{num(F(s2 * d, 100))}万円"]
+
+
+def o_ch06_r7(q, a):
+    r0, r1, s0, s1 = (int(v.replace(",", "")) for v in re.search(r"前年の(\d+)%から今年の(\d+)%に上がった。売上は前年([\d,]+)万円、今年([\d,]+)万円", q).groups())
+    p0, p1 = s0 * F(r0, 100), s1 * F(r1, 100)
+    return [f"前年{s0:,}×{num(F(r0, 100))}＝{num(p0)}万円、今年{s1}×{num(F(r1, 100))}＝{num(p1)}万円で、{num(p0 - p1)}万円（{pct((p0 - p1) / p0)}%）減っている",
+            f"利益率は{r1 - r0}ポイント（{pct(F(r1 - r0, r0))}%）上がった", f"売上が{pct(F(s0 - s1, s0))}%減った"]
+
+
+def o_ch06_r9(q, a):
+    rates = [fr(v.replace("＋", "").replace("−", "-")) / 100 for v in re.search(r"4週続けて([＋−\d%・]+)だった", q).group(1).replace("%", "").split("・")]
+    avg = sum(rates) / len(rates)
+    cum, path = F(1), []
+    for r in rates:
+        cum *= 1 + r
+        path.append(cum)
+    line = [(1 + avg) ** k for k in range(1, 5)]
+    over = float(line[3] / path[3])
+    g = float(path[3]) ** 0.25 - 1
+    sh = lambda k: float((path[k] - line[k]) / path[k]) * 100  # noqa: E731
+    tot = float((sum(path) - sum(line)) / sum(path)) * 100
+    return [f"平均して毎週＋{pct(avg)}%", f"{'×'.join(num(1 + r) for r in rates)}＝{num(path[3])}倍", f"見込みは1.05⁴≒{float(line[3]):.4f}倍",
+            f"約{(over - 1) * 100:.1f}%（1.05⁴÷{num(path[3])}≒{over:.3f}）", f"約{g * 100:.2f}%", f"1週後は{num(path[0])}倍・2週後は{num(path[1])}倍・3週後は{num(path[2])}倍",
+            f"（{num(line[0])}倍・{num(line[1])}倍・約{float(line[2]):.4f}倍）", f"1週後で{sh(0):.1f}%、3週後で約{sh(2):.1f}%足りず", f"約{tot:.1f}%少ない"]
+
+
+def o_ch07_r4(q, a):
+    n = int(re.search(r"同じ(\d+)日", q).group(1))
+    return [f"（{n // 2}番目と{n // 2 + 1}番目の値）"]
+
+
+def o_ch07_r6(q, a):
+    x = D("buy40")
+    cnt = [sum(1 for v in x if k <= v < k + 1) for k in range(0, 8)]
+    peaks = [k for k in range(8) if cnt[k] > (cnt[k - 1] if k else -1) and cnt[k] >= (cnt[k + 1] if k < 7 else -1)]
+    assert len(peaks) == 2, f"山が2つでない：{cnt}"
+    p, r = peaks
+    return [f"購入額は{p}〜{p + 1}千円と{r}〜{r + 1}千円の2か所に多く", f"元の2つの山（{p}〜{p + 1}千円と{r}〜{r + 1}千円）"]
+
+
+def o_ch08_q5(q, a):
+    m = fr(re.search(r"平均が同じ(\d+)で", q).group(1))
+    n = int(re.search(r"それぞれ(\d+)個", q).group(1))
+    g1, g2 = re.search(r"A: ?([\d, ]+)と([\d, ]+)。", "A: " + a).groups()
+    l1, l2 = ([fr(v) for v in g.split(", ")] for g in (g1, g2))
+    assert len(l1) == len(l2) == n and mean(l1) == mean(l2) == m, "置いた2組が問いの条件（個数・平均）に合わない"
+    assert max(l1) - min(l1) < max(l2) - min(l2)
+    return [f"どちらも平均{num(m)}"]
+
+
+def o_ch08_q7(q, a):
+    m = fr(re.search(r"2年で([\d.]+)倍", q).group(1))
+    w = int(re.search(r"配達の(\d+)割", q).group(1))
+    g = fr(round(math.sqrt(m), 10))
+    return [f"{num(F(w, 10))}分位点", f"g＝√{num(m)}＝{num(g)}倍（1年あたり{pct(g - 1)}% 増）", f"積が{num(m)}"]
+
+
+def o_ch09_q5(q, a):
+    sd = int(re.search(r"標準偏差が(\d+)円", q).group(1))
+    unit = 1000
+    return [f"**{num(F(sd, unit))}千円**", f"1/{unit * unit}倍で、{sd}²＝{sd * sd}（円²）から**{num(F(sd * sd, unit * unit))}（千円²）**"]
+
+
+def o_ch09_q8(q, a):
+    tm, ts = map(int, re.search(r"平均(\d+)℃、標準偏差(\d+)℃", q).groups())
+    cm, cs = map(int, re.search(r"平均(\d+)人、標準偏差(\d+)人", q).groups())
+    return [f"平均{tm}℃は", f"（{ts}÷{tm}＝{num(F(ts, tm))}）", f"{cs}÷{cm}＝{num(F(cs, cm))}"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-06/s-review#問1（入口の問い）": o_ch06_q1,
@@ -278,19 +482,52 @@ ORACLES = {
     "CH-09/s-review#問6（反例）": o_ch09_q6,
     "CH-09/s-review#問7（計算・比較）": o_ch09_q7,
     "CH-09/s-review#問9（応用）": o_ch09_q9,
+    "CH-01/s-review#問3（4つに分ける）": o_ch01_q3,
+    "CH-01/s-review#問4（統計という言葉と向き）": o_ch01_q4,
+    "CH-05/s-review#問1（入口の問い）": o_ch05_q1,
+    "CH-05/s-review#問2（判定）": o_ch05_q2,
+    "CH-05/s-review#問3（説明）": o_ch05_q3,
+    "CH-05/s-review#問5（記録の仕方）": o_ch05_q5,
+    "CH-05/s-review#問6（反例）": o_ch05_q6,
+    "CH-06/s-base#問（何に対しての割合か）": o_ch06_base,
+    "CH-06/s-change#問（増減率と倍率）": o_ch06_change,
+    "CH-06/s-point#問（ポイントと%）": o_ch06_point,
+    "CH-06/s-chain#問（増減を重ねる）": o_ch06_chain,
+    "CH-06/s-growth#問（平均成長率）": o_ch06_growth,
+    "CH-06/s-index#問（指数）": o_ch06_index,
+    "CH-06/s-review#問2（何に対しての割合か）": o_ch06_r2,
+    "CH-06/s-review#問3（重ねる・戻す）": o_ch06_r3,
+    "CH-06/s-review#問4（平均成長率）": o_ch06_r4,
+    "CH-06/s-review#問5（指数）": o_ch06_r5,
+    "CH-06/s-review#問6（説明）": o_ch06_r6,
+    "CH-06/s-review#問7（割合と量）": o_ch06_r7,
+    "CH-06/s-review#問9（週の伸び率で見込む）": o_ch06_r9,
+    "CH-07/s-review#問4（説明：何が残り、何が消えるか）": o_ch07_r4,
+    "CH-07/s-review#問6（事実と解釈を分ける）": o_ch07_r6,
+    "CH-08/s-review#問5（比較）": o_ch08_q5,
+    "CH-08/s-review#問7（応用）": o_ch08_q7,
+    "CH-09/s-review#問5（比較）": o_ch09_q5,
+    "CH-09/s-review#問8（判断）": o_ch09_q8,
 }
-EXEMPT: dict[str, str] = {}   # 答えに {{val}} があるが計算し直さない問い：理由
+EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
+    "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
+    "CH-08/s-review#問4（説明）": "「2乗の和」の言葉の中の数で、計算した数ではない",
+    "CH-08/s-review#問8（つながり）": "「第9章」の章の番号",
+    "CH-09/s-review#問1（知識）": "「2つの値」の数え方で、計算した数ではない",
+    "CH-09/s-review#問4（説明）": "「2乗する」の言葉の中の数で、計算した数ではない",
+}
 
 
 class TestAnswers(unittest.TestCase):
     def test_every_answer_with_numbers_is_registered(self):
-        """答えに {{val}} がある問いは、ORACLES か EXEMPT にある（足し忘れを止める）。消えた問いの行も残さない"""
-        keys = {k for k, _, _, raw in pairs() if "{{val:" in raw}
+        """答えに {{val}} か、問いにない手で書いた数がある問いは、ORACLES か EXEMPT にある（足し忘れを止める）。消えた問いの行も残さない"""
+        import book
+        keys = {k for k, _, _, raw, rq in pairs() if "{{val:" in raw or book.answer_new_numbers(rq, raw)}
         self.assertEqual(sorted(keys - ORACLES.keys() - EXEMPT.keys()), [], "計算し直す問いに足していない（ORACLES か EXEMPT に理由つきで）")
         self.assertEqual(sorted((ORACLES.keys() | EXEMPT.keys()) - keys), [], "もうない問いの行が残っている")
 
     def test_answers_recomputed(self):
-        for key, q, a, _ in pairs():
+        for key, q, a, *_ in pairs():
             if key not in ORACLES:
                 continue
             with self.subTest(key):
