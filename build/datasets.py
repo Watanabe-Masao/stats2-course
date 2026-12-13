@@ -140,16 +140,49 @@ def expand_text(s: str, where: str = "") -> str:
     return TOKEN.sub(one, s)
 
 
+def _outer_round(expr: str) -> tuple[str, int] | None:
+    """式の全体が round(中, n) なら (中, n)。round の括弧が式の全体を囲むときだけ（round(a) + b は違う）"""
+    e = expr.strip()
+    if not e.startswith("round(") or not e.endswith(")"):
+        return None
+    depth = 0
+    for i, ch in enumerate(e[5:], 5):
+        depth += ch == "("
+        depth -= ch == ")"
+        if depth == 0 and i != len(e) - 1:
+            return None
+    inner = e[6:-1]
+    depth, cut = 0, None
+    for i, ch in enumerate(inner):   # 最後の外側の「,」で桁と分ける
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if ch == "," and depth == 0:
+            cut = i
+    if cut is None:
+        return inner, 0
+    nd = inner[cut + 1:].strip()
+    return (inner[:cut], int(nd)) if nd.isdigit() else None
+
+
 def _round_guard(v, spec, m, where: str) -> None:
     """丸めて値が変わるのに、すぐ前が「＝」の文を止める（第7章の G4 の R7-G4-01。2026-12-08）：0.333… を「＝0.33」と書くと等しくない。「≒」にする。
-    （丸め方そのものは _fmt0 が四捨五入に決める）。見るのは「＝」のすぐ後ろに書式つきの {{val}} がある形だけで、手で書いた式や、
+    （丸め方そのものは _fmt0 が四捨五入に決める）。見るのは「＝」のすぐ後ろに、書式つきの {{val}} か、式の全体が round(…, n) の {{val}} がある形だけで、手で書いた数や、
     間に別の字がある形は見ない（外部レビュー R7-G4-20。数式の正しさ全体を保証するものではない）"""
+    before = m.string[max(0, m.start() - 4):m.start()].replace("*", "").replace(" ", "")
+    if isinstance(v, bool) or not before.endswith(("＝", "=")):
+        return
+    r = _outer_round(m.group(2))   # 式の中で round(…, n) と丸めた数（R9A の照らし直し：書式の形だけを見ていて、こちらは通った。issue 853）
+    if r is not None:
+        from model import _guard
+        exact = eval(_guard(r[0]), _env())  # noqa: S307
+        if not isinstance(exact, bool) and abs(float(exact) - float(v)) > 1e-9:
+            raise ValueError(f"{where}：round で丸めた値 {_fmt0(v, None)}（正確には {float(exact):.6g}）を「＝」で結んでいる。「≒」にする")
+        return
     mm = re.fullmatch(r"\.(\d)f", spec or "")
-    if not mm or isinstance(v, bool):
+    if not mm:
         return
     n, f = int(mm.group(1)), float(v)
-    before = m.string[max(0, m.start() - 4):m.start()].replace("*", "").replace(" ", "")
-    if before.endswith(("＝", "=")) and abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
+    if abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
         raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
 
 

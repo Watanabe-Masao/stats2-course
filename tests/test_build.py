@@ -2604,6 +2604,18 @@ class TestRounding(unittest.TestCase):
             with self.assertRaises(ValueError, msg=t):
                 datasets.expand_text(t, "t")
 
+    def test_equal_sign_with_round_in_expression(self):
+        """式の全体を round(…, n) で丸めた数も、丸めて変わるなら「＝」で止める（issue 853。照らし表の M07：書式の形だけを見ていて、
+        9.4 の「≒**{{val:round(…, 2)}}千円**」を「＝」にしても通った）。丸めても変わらない・式の一部だけの round・「≒」は通る。
+        検出の確かめ（2026-12-13）：_round_guard の round の分岐を外すと、下の止まるべき3つで落ちる"""
+        import datasets
+        for t in ["√2≒{{val:round(2 ** 0.5, 2)}}", "＝{{val:round(9 / 20, 2)}}", "＝{{val:round(3.0)}}",
+                  "＝{{val:round(10 / 3, 2) * 0 + 1}}"]:
+            datasets.expand_text(t, "t")
+        for t in ["√2＝{{val:round(2 ** 0.5, 2)}}", "＝**{{val:round(sum([1, 2]) / 7, 3)}}**", "＝{{val:round(10 / 3)}}"]:
+            with self.assertRaises(ValueError, msg=t):
+                datasets.expand_text(t, "t")
+
 
 class TestTextAssumptions(unittest.TestCase):
     """例題データの「文章が成り立つ条件」（#719 の R-03）。
