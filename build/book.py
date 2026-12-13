@@ -8,7 +8,7 @@
 - 製本 ⑥ の 4：章が教える概念の前提知識を、前の章で教えず、この章で補ってもいない。章の中で前提知識をあとの節で教えている。
   同じ章で補う（supplement）概念を、補う節より前の節で使っている（R-02）
 - 公開の審査（status: published）では、まだ公開していない前の章に前提を頼れない。下書きは予定の章（planned）でよい（R-02）
-- 章の checks（本文に手で書いた数の検算）
+- 章の checks を書く（使わない。言い切る文は {{say:式|文}} で式と一緒に書き、式が偽なら止まる。issue 846）
 - 単元の道と同じ止め（issue 851。試験の照らし表の順1）：節の原稿の枠の誤り（閉じ忘れ・未知の枠・入れ子）、本文の部品
   （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
@@ -122,7 +122,12 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
             err.append(f"{where}：節の id が重なる")
         bodies = []
         for sec in secs:
-            src = _source(c, ch, sec)
+            try:
+                src = _source(c, ch, sec)
+            except ValueError as ex:   # 数の部品が書き出せない（{{say:}} の式が偽など）
+                err.append(f"{where}：{ex}")
+                bodies.append("")
+                continue
             if src is None:
                 err.append(f"{where}：節 {sec.get('id')} の原稿がない（content/textbook/{ch['id']}/{sec.get('id')}.md か from・heading）")
                 bodies.append("")
@@ -173,14 +178,10 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
     err += _id_errors(book)
     err += text_errors(c, book)
-    from model import run_check
-    for ch in book["chapters"]:
-        for e in ch.get("checks") or []:   # 本文に手で書いた数の検算（守ること 5）
-            try:
-                if not run_check(e):
-                    err.append(f"教科書 {ch['id']}：検算が合わない → {e}")
-            except Exception as ex:  # noqa: BLE001
-                err.append(f"教科書 {ch['id']}：検算式のエラー {ex} → {e}")
+    for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
+        if "checks" in ch:
+            err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
+                       f"計算して出す数は {{{{val:…}}}} で、答えの数は tests/test_answers.py で確かめる（issue 846）")
     return err
 
 
@@ -209,7 +210,10 @@ def order_notices(c: Course, book: dict) -> list[str]:
         secs = ch.get("sections") or []
         texts = []
         for sec in secs:
-            src = _source(c, ch, sec)
+            try:
+                src = _source(c, ch, sec)
+            except ValueError:
+                src = None   # 書き出せない節は errors が止める
             t = src[1] if src else ""
             for m in re.finditer(r"\{\{fig:([^}|]+)", t):
                 f = c.figures.get(m.group(1)) or {}
@@ -284,7 +288,7 @@ def text_errors(c: Course, book: dict) -> list[str]:
             blocks, e = parse_blocks(raw, rel)
             err += e
             for m in TOKEN.finditer(raw):
-                if m.group(1) not in ("val", "list", "data"):
+                if m.group(1) not in ("val", "list", "data", "say"):
                     err += _check_token(c, rel, m.group(1), m.group(2))
             import stat_words   # 文の言う統計量と式を別の計算で照らす（issue 855）
             err += stat_words.errors(raw, rel)
