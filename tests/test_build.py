@@ -2568,6 +2568,22 @@ class TestBookCommonStops(unittest.TestCase):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
 
+    def test_stat_word_matches_its_expression(self):
+        """文の言う統計量と式を別の計算で照らす（issue 855。外部の X9）。
+        想定する故障：「中央値は」の式が平均を指す・範囲の式が最大値だけを指す。止めない側：途中の式の1段目（平均は 合計÷個数）、
+        n−1 の標準偏差、round で丸めた不偏分散、替えた値と組む式。
+        検出の確かめ（2026-12-13）：stat_words.errors を呼ばないと、止まる2行で落ちることを見た"""
+        stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10")]
+        for md, want in stops:
+            with self.subTest(md):
+                errs = self._errs(None, lambda t, md=md: t + "\n" + md + "\n")
+                self.assertTrue(any(want in e for e in errs), errs[:3])
+        passes = ["平均は{{val:sum(q5)}}÷{{val:len(q5)}}＝{{val:mean(q5)}}。", "標準偏差は{{val:statistics.stdev(q7a)}}。",
+                  "不偏分散は{{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}。",
+                  "平均は{{val:(sum(buy10) - max(buy10) + buy10_small) / len(buy10)}}。", "中央値は{{val:median(buy10)}}。"]
+        errs = self._errs(None, lambda t: t + "\n" + "\n".join(passes) + "\n")
+        self.assertEqual(errs, [])
+
     def test_table_cells_with_tokens_and_math_are_not_columns(self):
         # 部品の書式（{{val:…|.1f}}）・式・結んだ語の中の | を列に数えない（今の第7章の表で誤って当たった）
         self.assertEqual(self.book._cols("| a | {{val:x|.1f}} | $|x|$ |"), 3)
