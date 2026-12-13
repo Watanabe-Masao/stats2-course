@@ -12,6 +12,7 @@
 - 単元の道と同じ止め（issue 851。試験の照らし表の順1）：節の原稿の枠の誤り（閉じ忘れ・未知の枠・入れ子）、本文の部品
   （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
+- 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
 知らせるもの：答えに問いにない手書きの数（単元の問題なら checks か no_checks を求める所。書き方は issue 846 で決める）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
@@ -229,6 +230,8 @@ def text_errors(c: Course, book: dict) -> tuple[list[str], list[str]]:
             for m in TOKEN.finditer(raw):
                 if m.group(1) not in ("val", "list", "data"):
                     err += _check_token(c, rel, m.group(1), m.group(2))
+            import stat_words   # 文の言う統計量と式を別の計算で照らす（issue 855）
+            err += stat_words.errors(raw, rel)
             for k, line in enumerate(raw.splitlines(), 1):
                 if line.startswith("|") and not re.fullmatch(r"\|[\s\-:|]+\|", line.strip()) and _cols(line) > 3:
                     err.append(f"{rel}:{k}：表が {_cols(line)} 列（3列まで。スマホで読むため）")

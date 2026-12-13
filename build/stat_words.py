@@ -1,0 +1,100 @@
+"""文の言う統計量と {{val:}} の式を、別の計算で照らす（issue 855。試験の照らし表の順3、外部の表の E5）。
+
+{{val:式}} はデータとつながっていても、式そのものが文の言う統計量とは限らない（外部の X9：8.3 の「中央値は」の式を mean に替えても
+「中央値は4千円」で通った。第6章の R6-R2-01 も同じ根）。ここでは「中央値は{{val:…}}」のように、統計量の語のすぐ後ろ（は・が）に
+数が1つ入る所だけを見て、式が使うデータから、その語の統計量を statistics を使わずに計算し直し、値と照らす。
+
+見る所（ほかは見ない）：
+- 語：平均・中央値・最頻値・範囲・データの分散・不偏分散・標準偏差（標準偏差は n と n−1 のどちらかに合えばよい）
+- 式が使うデータが1つだけ（替えた値など別のデータと組む式は、その統計量そのものではないので見ない）
+- 式が f(並び) の形か、並びのデータを1つだけ使う形。式の全体の round(…, n) は同じ桁で丸めて照らす
+- 数のすぐ後ろが ÷・×・−・＋・＝ など（「平均は 合計÷個数」の1段目）は見ない
+確かめられないこと：語と数の間に別の言葉がある文（「平均は1人あたり…」）、表の中の数、部分の並び（下半分など）の統計量
+"""
+from __future__ import annotations
+
+import ast
+import math
+import re
+from fractions import Fraction as F
+
+PAT = re.compile(r"(データの分散|不偏分散|標準偏差|中央値|最頻値|平均|範囲)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
+STEP = tuple("÷×−＋-+/（(＝=")
+
+
+def _f(v) -> F:
+    return F(str(v))
+
+
+def _mean(x):
+    return sum(_f(v) for v in x) / len(x)
+
+
+def _median(x):
+    s = sorted(_f(v) for v in x)
+    n = len(s)
+    return s[n // 2] if n % 2 else (s[n // 2 - 1] + s[n // 2]) / 2
+
+
+def _mode(x):
+    c: dict = {}
+    for v in x:
+        c[v] = c.get(v, 0) + 1
+    top = max(c.values())
+    ks = [k for k, v in c.items() if v == top]
+    return [_f(ks[0])] if len(ks) == 1 else []
+
+
+def _ss(x):
+    m = _mean(x)
+    return sum((_f(v) - m) ** 2 for v in x)
+
+
+WORDS = {
+    "平均": lambda x: [_mean(x)],
+    "中央値": lambda x: [_median(x)],
+    "最頻値": _mode,
+    "範囲": lambda x: [_f(max(x)) - _f(min(x))],
+    "データの分散": lambda x: [_ss(x) / len(x)],
+    "不偏分散": lambda x: [_ss(x) / (len(x) - 1)] if len(x) > 1 else [],
+    "標準偏差": lambda x: [math.sqrt(_ss(x) / len(x))] + ([math.sqrt(_ss(x) / (len(x) - 1))] if len(x) > 1 else []),
+}
+
+
+def errors(raw: str, where: str) -> list[str]:
+    import datasets
+    from model import _guard
+    ds = datasets.datasets()
+    env = datasets._env()
+    err = []
+    for m in PAT.finditer(raw):
+        word, expr = m.group(1), m.group(2).strip()
+        if raw[m.end():m.end() + 4].lstrip("*").startswith(STEP):
+            continue
+        r = datasets._outer_round(expr)
+        inner, nd = (r[0], r[1]) if r else (expr, None)
+        try:
+            tree = ast.parse(inner, mode="eval").body
+        except SyntaxError:
+            continue
+        names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in ds}
+        if len(names) != 1:
+            continue
+        if isinstance(tree, ast.Call) and len(tree.args) == 1:
+            arg = ast.unparse(tree.args[0])
+        elif "values" in ds[next(iter(names))] and "[" not in inner:
+            arg = next(iter(names))
+        else:
+            continue
+        try:
+            xs, val = eval(_guard(arg), env), eval(_guard(expr), env)  # noqa: S307（原本は自分たちで管理）
+        except Exception:  # noqa: BLE001
+            continue
+        if not isinstance(xs, (list, tuple)) or not xs or isinstance(val, bool):
+            continue
+        want = WORDS[word](list(xs))
+        if want and not any(abs((round(float(c), nd) if nd is not None else float(c)) - float(val)) < 1e-9 for c in want):
+            line = raw[:m.start()].count("\n") + 1
+            err.append(f"{where}:{line}：「{word}は」の数 {datasets._fmt0(val, None)} が、式のデータ（{arg}）の{word}"
+                       f"（{'・'.join(f'{float(c):g}' for c in want)}）と違う（式が別の統計量を指している。{{{{val:{expr}}}}}）")
+    return err
