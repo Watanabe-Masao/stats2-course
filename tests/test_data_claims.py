@@ -48,7 +48,12 @@ class TestDataClaims(unittest.TestCase):
         ds = {k: dict(v) for k, v in datasets().items()}
         ds["sales20"]["assumptions"] = [dict(a, expr=R704_OLD) if a["expr"] == R704_NEW else a for a in ds["sales20"]["assumptions"]]
         self.assertNotEqual(ds["sales20"]["assumptions"], datasets()["sales20"]["assumptions"], "直した条件が原本に見つからない")
-        e = data_claims.errors(texts=[_chapter("CH-07", "s-bins")], ds=ds)
+        # 原本は「55万円」を {{val:max(sales20)}} で出す形に直した（issue 846 の A3。手で書くと build が止める）。ここでは、
+        # 手で書いていたころの文に戻して、3つ目の形が弱い条件を見つける力を確かめる
+        where, field, text = _chapter("CH-07", "s-bins")
+        old = text.replace("{{val:max(sales20)}}万円の1日", "55万円の1日")
+        self.assertNotEqual(old, text, "戻す文が原本に見つからない")
+        e = data_claims.errors(texts=[(where, field, old)], ds=ds)
         self.assertTrue(any("55万円" in x and "R7-04" in x for x in e), e)
 
     # 表示の丸めの見張り（4つ目の形。知らせるだけ。issue 819）。確かめる対象：「約・≒」の数が替えたデータでちょうどの値になる所と、

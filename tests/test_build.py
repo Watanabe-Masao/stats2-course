@@ -2564,6 +2564,9 @@ class TestBookCommonStops(unittest.TestCase):
             ("章の checks を書く（使わない。issue 846）", lambda d: self._ch(d).setdefault("checks", []).append("1 == 1"), None, "章の checks は使わない"),
             ("言い切る文の式が偽", None, lambda t: t + "\n{{say:1 > 2|大きい}}\n", "「大きい」を支える式が成り立たない"),
             # 文の数だけを替えても止まる（照らし表の M02：前は章の checks が本文と別の所にあり、「8割」を「9割」にしても通った）
+            # 例のデータから決まる数を手で書かない（issue 846 の A3。前は第8章の箱ひげ図の説明が「17千円」と手で書いていた）
+            ("データの最大を手で書く", None, lambda t: t + "\nいちばん多い人は17千円。\n", "buy10 の最大と同じ数を手で書いている"),
+            ("データの個数を手で書く", None, lambda t: t + "\n10人の購入額を見る。\n", "buy10 の個数と同じ数を手で書いている"),
             ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9 が式に出ない"),
         ]
         for name, eb, em, want in cases:

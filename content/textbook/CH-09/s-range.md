@@ -6,7 +6,7 @@
 
 2つの店の範囲は、店Aが{{val:max(shopA)}}−{{val:min(shopA)}}＝{{val:max(shopA) - min(shopA)}}個、店Bが{{val:max(shopB)}}−{{val:min(shopB)}}＝{{val:max(shopB) - min(shopB)}}個。店Bの方が大きく散らばることが、1つの数に出る。
 
-ただし範囲は、端の2つの値だけで決まる。第8章の10人の購入額{{data:buy10}}（千円）では、範囲は{{val:max(buy10)}}−{{val:min(buy10)}}＝{{val:max(buy10) - min(buy10)}}千円である。ところが、いちばん大きい{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えるだけで、範囲は{{val:buy10_small - min(buy10)}}千円に縮む。ほかの9人は何も変わっていない。1人の値が範囲のほとんどを決めている。
+ただし範囲は、端の2つの値だけで決まる。第8章の{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）では、範囲は{{val:max(buy10)}}−{{val:min(buy10)}}＝{{val:max(buy10) - min(buy10)}}千円である。ところが、いちばん大きい{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えるだけで、範囲は{{val:buy10_small - min(buy10)}}千円に縮む。ほかの9人は何も変わっていない。1人の値が範囲のほとんどを決めている。
 
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、購入額{{val:len(buy10)}}件の範囲（最大値−最小値）を求める。どのソフトでも{{val:max(buy10) - min(buy10)}}千円になることを確かめよう。貼り方は第8章8.2と同じ（Excelは空いているセル1つ、Rはコンソール）。MAX関数は最大値、MIN関数は最小値を返す。PythonはNumPyを使わず、初めから付いているmaxとminで求める。Rのrange() は範囲ではなく最小値と最大値の2つを返すので、範囲はmax−minで求める。自分のデータで試すときは、Excelは波括弧を含む配列の全体をセルの範囲に置き換え（=MAX(A1:A10)-MIN(A1:A10)のように、{ } は残さない）、RとPythonは並べた値を替える。
@@ -37,7 +37,7 @@ print(max(buy) - min(buy))
 
 この本の四分位数は、第8章8.5と同じく、小さい順に並べて下半分・上半分に分け、それぞれの中央値をQ₁・Q₃ とする。個数が奇数なら、真ん中の値（中央値）はどちらにも入れない。9.1の店A（7日）なら、並べた{{list:sorted(shopA)}}の真ん中の{{val:median(shopA)}}を除いて、下半分{{list:sorted(shopA)[:len(shopA)//2]}}からQ₁＝{{val:median(sorted(shopA)[:len(shopA)//2])}}、上半分{{list:sorted(shopA)[len(shopA)//2 + 1:]}}からQ₃＝{{val:median(sorted(shopA)[len(shopA)//2 + 1:])}}。
 
-購入額（10人）では、Q₁＝{{val:median(sorted(buy10)[:len(buy10)//2])}}、Q₃＝{{val:median(sorted(buy10)[len(buy10)//2:])}}なので、四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円。{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えても、上半分の真ん中は変わらないので、四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円のままである。中央値が端の値の大きさに引っ張られにくかったのと同じ理由で（第8章8.3）、四分位範囲も端の値に引っ張られにくい。中央値と四分位範囲は、順番で決まる「位置」の数どうしなので、一緒に報告する組にする。
+購入額（{{val:len(buy10)}}人）では、Q₁＝{{val:median(sorted(buy10)[:len(buy10)//2])}}、Q₃＝{{val:median(sorted(buy10)[len(buy10)//2:])}}なので、四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円。{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えても、上半分の真ん中は変わらないので、四分位範囲は{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}千円のままである。中央値が端の値の大きさに引っ張られにくかったのと同じ理由で（第8章8.3）、四分位範囲も端の値に引っ張られにくい。中央値と四分位範囲は、順番で決まる「位置」の数どうしなので、一緒に報告する組にする。
 
 ::: def 箱ひげ図
 最小値・Q₁・中央値・Q₃・最大値を1本の数直線に描いた図を**箱ひげ図**という。Q₁ からQ₃ までを箱、箱の中の中央値を線、箱の両端から外へ伸ばす線をひげとして描く。
@@ -50,7 +50,7 @@ $$
 $$
 
 ::: example 例題
-10人の購入額{{data:buy10}}（千円）で、外れ値になる値を求め、箱ひげ図のひげの右端を答えよ。
+{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）で、外れ値になる値を求め、箱ひげ図のひげの右端を答えよ。
 
 Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:])}}＋1.5×{{val:median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])}}＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}。これより大きいのは{{val:max(buy10)}}千円{{say:sorted(buy10)[-2] <= median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < max(buy10)|だけ}}なので、**{{val:max(buy10)}}千円が外れ値**。左側はQ₁−1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}より{{say:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < min(buy10)|小さい値がない}}ので、外れ値はない。ひげの右端は、外れ値を除いたいちばん大きい値の**{{val:sorted(buy10)[-2]}}千円**。
 :::

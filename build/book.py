@@ -13,6 +13,7 @@
   （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
   公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
+- 例のデータから決まる数（最大・最小・データの名前の個数）を手で書く（data_label_errors。issue 846 の A3。例外は shared.yaml の data_label_ok）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
@@ -178,6 +179,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
     err += _id_errors(book)
     err += text_errors(c, book)
+    err += data_label_errors(book)   # 例のデータから決まる数を手で書かない（issue 846 の A3）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -240,6 +242,42 @@ def order_notices(c: Course, book: dict) -> list[str]:
                         j, k = hit
                         around = texts[j][max(0, k - 10):k + len(nm) + 6].replace("\n", " ")
                         out.append(f"{ch['id']} {tid}「{nm}」：教える {sec['id']}（{sec.get('number')}）より前の {secs[j]['id']}（{secs[j].get('number')}）に出る …{around}…")
+                        break
+    return out
+
+
+_HAND_U = re.compile(r"(?<![A-Za-z0-9_.{|:＝])(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)(?!台)")
+
+
+def data_label_errors(book: dict) -> list[str]:
+    """例のデータから決まる数を手で書いた所（issue 846 の A3）：節が {{val}} で使うデータの最大・最小を同じ単位で手で書く所と、
+    データの名前の「20日」「10人」と同じ個数を手で書く所。データを替えても文の数が替わらない。止める。データと関係のない数（別の例の
+    「10人」など）は shared.yaml の data_label_ok に「章 節 数: 理由」で書く"""
+    import datasets
+    ds = datasets.datasets()
+    ok = (load_yaml(ROOT / "content" / "shared.yaml") or {}).get("data_label_ok") or {}
+    out = []
+    for ch in book["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        for sec in ch.get("sections") or []:
+            raw = read_section(BOOK / ch["id"] / f"{sec.get('id')}.md")
+            if raw is None:
+                continue
+            used = {n for t in re.findall(r"\{\{(?:val|list|data):([^}]*)\}\}", raw) for n in re.findall(r"[a-z][a-z0-9_]*", t)
+                    if n in ds and "values" in ds[n]}
+            plain = re.sub(r"```.*?```", "", re.sub(r"\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "⟨⟩", raw)), flags=re.S)
+            for m in _HAND_U.finditer(plain):
+                v, u = float(m.group(1)), m.group(2)
+                for n in sorted(used):
+                    d, vals = ds[n], ds[n]["values"]
+                    why = ("最大" if v == float(max(vals)) else "最小" if v == float(min(vals)) else None) if d.get("unit") == u else None
+                    if not why and v == len(vals) and f"{m.group(1)}{u}" in (d.get("name") or ""):
+                        why = "個数"
+                    if why and f"{ch['id']} {sec['id']} {m.group(0)}" in ok:
+                        break
+                    if why:
+                        out.append(f"{ch['id']} {sec['id']}「{m.group(0)}」：{n} の{why}と同じ数を手で書いている（{{{{val:…}}}} で出す）")
                         break
     return out
 
