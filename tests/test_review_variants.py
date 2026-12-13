@@ -19,7 +19,7 @@ R8Z-04・第9章の V6・V7）は数えない。止めたのが文の条件で�
 - R9A-03a・03b・14a・14c・18（2026-12-13。R9Z の直しの再審査 R9A の破る例）：datasets の条件（値が正で変動係数の大小が表示の桁でもそろう・
   問7 の s が整数で大小が答えのとおり・問9 で上の柵を超えるのは最大の1人だけ・q5 が0以上の整数）で止まる。問7・問9 の数は本文に手で書かず
   datasets から出すので、R9A-14 の「本文の数だけ変える」形の誤りは起こらない（答えの式が別のデータを指す誤りは止まらないので、
-  test_ch09_answers_recomputed で、書き出した問いから答えを独立に計算し直して照らす。R9B-02）
+  tests/test_answers.py で、書き出した問いから答えを独立に計算し直して照らす。R9B-02・issue 855）
 """
 import copy
 import re
@@ -158,69 +158,13 @@ class TestReviewVariants(unittest.TestCase):
         for a, b, c, d in found:
             self.assertEqual(round((float(a) / float(b)) ** 0.5 / float(c), 3), float(d), f"{name}：√({a}÷{b})÷{c}≒{d}")
 
-    def test_ch09_answers_recomputed(self):
-        """R9B-02：第9章 問7・問9 の答えを、生成した問いの数から独立に計算し直して突き合わせる（答えの途中式・値・結論・末尾の報告まで）。
-        想定する故障：入力は datasets から出るが、答えの式だけ別のデータを指す（問7 の商品B の CV を q7a で計算する、問9 の「1人は」を min で書く）。
-          入力の条件・checks はどちらも通り、build も通った（R9B の試験用コピー）。
-        見つけ方：書き出した問いから数列を読み、平均・偏差・偏差平方和・s・CV・大小（問7）、半分・中央値・Q₁・Q₃・四分位範囲・上の柵・候補（問9）を
-          この試験の中で求め、書き出した答えの文に、その数が決まった形で出るかを見る。build の {{val}} の式は使わない（独立性）。
-        既存との違い：test_r9z_03_by_text は 9.6 の式と答えの表示の一致だけ。ここは問いから答えまでを、別の計算で照らす。
-        検出の確かめ（2026-12-13）：R9B の2つの壊し方（商品B の CV の最後の値を q7b→q7a、問9 の「1人は」の max→min）を原本に入れると、それぞれ落ちることを見た"""
-        import statistics as st
-        from fractions import Fraction as F
-        from unittest import mock
-
-        import datasets as D
-
-        def num(x):
-            x = F(x).limit_denominator(10000)
-            return str(x.numerator) if x.denominator == 1 else format(float(x), "g")
-
-        with mock.patch.object(D, "datasets", D.datasets):   # 今の原本のデータ
-            txt = D.expand_text((ROOT / "content" / "textbook" / "CH-09" / "s-review.md").read_text(encoding="utf-8"))
-        q7 = txt[txt.index("::: check 問7"):txt.index("::: check 問8")]
-        m = re.search(r"商品Aの3日の販売数は([\d, ]+)、商品Bは([\d, ]+)（個）", q7)
-        self.assertIsNotNone(m, "問7 の問いの数が読めない")
-        ans7 = q7[q7.index("::: toggle"):]
-        res = {}
-        for name, raw in (("A", m.group(1)), ("B", m.group(2))):
-            xs = [F(v) for v in raw.split(", ")]
-            mu = sum(xs) / len(xs)
-            ss = sum((x - mu) ** 2 for x in xs)
-            s = F(st.stdev([float(x) for x in xs])).limit_denominator(1000)
-            cv = s / mu
-            res[name] = (s, cv)
-            want = (f"商品{name}は平均{num(mu)}、偏差は{', '.join(num(x - mu).replace('-', '−') for x in xs)}で偏差平方和は{num(ss)}、"
-                    f"s＝√({num(ss)}÷{len(xs) - 1})＝**{num(s)}**、変動係数は{num(s)}÷{num(mu)}＝**{num(cv)}**")
-            self.assertIn(want, ans7, f"問7 の商品{name}の答え")
-        big_s = "A" if res["A"][0] > res["B"][0] else "B"
-        big_cv = "A" if res["A"][1] > res["B"][1] else "B"
-        self.assertIn(f"標準偏差は商品{big_s}の方が大きいが、平均に対する散らばりは**商品{big_cv}の方が大きい**", ans7, "問7 の結論")
-
-        q9 = txt[txt.index("::: check 問9"):]
-        m = re.search(r"在院日数（日）は([\d, ]+)だった", q9)
-        self.assertIsNotNone(m, "問9 の問いの数が読めない")
-        xs = sorted(F(v) for v in m.group(1).split(", "))
-        h = len(xs) // 2
-        lo, hi = xs[:h], xs[h:]
-        q1, q3, med = F(st.median(lo)), F(st.median(hi)), F(st.median(xs))
-        iqr, fence = q3 - q1, q3 + F(3, 2) * (q3 - q1)
-        out = [x for x in xs if x > fence]
-        self.assertEqual(len(out), 1, "問9 の答えは、上の柵を超えるのが1人の形で書いてある")
-        ans9 = q9[q9.index("::: toggle"):]
-        for want in (f"{num(out[0])}日の1人が平均と標準偏差を大きく動かす",
-                     f"下半分{', '.join(num(x) for x in lo)}、上半分{', '.join(num(x) for x in hi)}",
-                     f"中央値は ({num(xs[h - 1])}＋{num(xs[h])})÷2＝**{num(med)}日**",
-                     f"Q₁＝{num(q1)}、Q₃＝{num(q3)}なので四分位範囲は**{num(iqr)}日**",
-                     f"{num(out[0])}日の人はQ₃＋1.5×{num(iqr)}＝{num(fence)}を超える",
-                     f"「1人は{num(out[0])}日」"):
-            self.assertIn(want, ans9, "問9 の答え")
 
 
 for _i, _n in enumerate(CASES):
     if _n in BY_TEXT:
         continue
     setattr(TestReviewVariants, f"test_{_i:02d}_{re.sub(r'[^A-Za-z0-9]', '_', _n.split()[0])}", _make(_n))
+
 
 if __name__ == "__main__":
     unittest.main()
