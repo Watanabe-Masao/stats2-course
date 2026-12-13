@@ -162,6 +162,35 @@ def fix_text(src: str) -> str:
     return "\n".join(lines)
 
 
+YAML_SKIP = {"checks", "link_as", "id", "teaches", "concept", "by", "supplement", "practice", "file", "status", "dataset", "data", "rows", "bars"}
+
+
+def yaml_strings(o, where: str = ""):
+    """章の YAML の、画面に出る文（題・lead・goal・why・図の説明など）を (場所, 文) で返す（issue 851。外部の表の J5：
+    組版の検査が章の YAML の文に届かなかった）。検算の式・結びの指定・id は文ではないので見ない"""
+    if isinstance(o, dict):
+        for k, v in o.items():
+            if k not in YAML_SKIP:
+                yield from yaml_strings(v, f"{where}/{k}")
+    elif isinstance(o, list):
+        for i, v in enumerate(o):
+            yield from yaml_strings(v, f"{where}/{i}")
+    elif isinstance(o, str):
+        yield where, o
+
+
+def chapter_yaml_lint(chs: list[str] | None = None) -> tuple[list[str], list[str]]:
+    import yaml
+    err, warn = [], []
+    for f in sorted(ROOT.glob("content/textbook/CH-*.yaml")):
+        if chs and f.stem not in chs:
+            continue
+        for w, text in yaml_strings(yaml.safe_load(f.read_text(encoding="utf-8")), str(f.relative_to(ROOT))):
+            e, _ = lint(text, w)   # T4（太字）は文の書き方の知らせなので、YAML では見ない
+            err += e
+    return err, warn
+
+
 def chapter_files(chs: list[str] | None = None) -> list[Path]:
     fs = sorted(BOOK.glob("CH-*/*.md"))
     return [f for f in fs if not chs or f.parent.name in chs]

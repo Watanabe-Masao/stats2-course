@@ -7,7 +7,7 @@ version: 1
 # 幾何平均（TERM-geomean）はここ（s-growth）で教え、第8章 8.7 は by CH-06 で使う
 goal: 「前年比〇%」「平均〇%の伸び」を見たら、何に対して・何期間の率かを言える。前年比を足したり、何年分かを平均したりして先を見込むと、通して見れば減っている商品が伸びて見えることがある。率は倍率に直して掛け、平均成長率や指数で言い直せる。
 requires:
-  - {concept: TERM-mean, supplement: s-base, why: 「足して個数で割った値」と一言で言い、割合や増減率をそのまま平均すると何がずれるかを示す（6.1・6.5）（意味と性質は第8章。作る順と読む順を分ける。⑥ の 4）}
+  - {concept: TERM-mean, supplement: s-base, why: 「足して個数で割った値」と一言で言い、割合や増減率をそのまま平均すると何がずれるかを示す（6.1・6.5）（意味と性質は第8章。作る順と読む順を分ける。⑥ の4）}
 sections:
   - {id: s-base, number: "6.1", title: 何に対しての割合か, lead: 同じ人数でも、分母で意味が変わる, teaches: [TERM-ratio]}
   - {id: s-change, number: "6.2", title: 増減率と倍率, lead: 前の値を1として、今の値を言う, teaches: [TERM-growth]}

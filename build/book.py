@@ -9,6 +9,10 @@
   同じ章で補う（supplement）概念を、補う節より前の節で使っている（R-02）
 - 公開の審査（status: published）では、まだ公開していない前の章に前提を頼れない。下書きは予定の章（planned）でよい（R-02）
 - 章の checks（本文に手で書いた数の検算）
+- 単元の道と同じ止め（issue 851。試験の照らし表の順1）：節の原稿の枠の誤り（閉じ忘れ・未知の枠・入れ子）、本文の部品
+  （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
+  公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
+知らせるもの：答えに問いにない手書きの数（単元の問題なら checks か no_checks を求める所。書き方は issue 846 で決める）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
@@ -165,6 +169,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 if p in at and at[p] > i:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
     err += _id_errors(book)
+    err += text_errors(c, book)[0]
     from model import run_check
     for ch in book["chapters"]:
         for e in ch.get("checks") or []:   # 本文に手で書いた数の検算（守ること 5）
@@ -174,6 +179,73 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
             except Exception as ex:  # noqa: BLE001
                 err.append(f"教科書 {ch['id']}：検算式のエラー {ex} → {e}")
     return err
+
+
+_NOT_PLAIN = re.compile(r"\{\{[^{}]*\}\}|\$\$.*?\$\$|\$[^$]*\$|\[\[[^\]]*\]\]")
+_SEC_REF = re.compile(r"第\d+章\d+(?:\.\d+)*|\d+\.\d+(?=[）・、の])")
+
+
+def _cols(line: str) -> int:
+    """表の行の列の数（部品・式・結んだ語の中の | は数えない）"""
+    return _NOT_PLAIN.sub("", line).strip().strip("|").count("|") + 1
+
+
+def read_section(f: Path) -> str | None:
+    """節の原稿の生の文（試験で1か所だけ替えて読ませるための入口）"""
+    return f.read_text(encoding="utf-8") if f.exists() else None
+
+
+def text_errors(c: Course, book: dict) -> tuple[list[str], list[str]]:
+    """単元の道と同じ止めを、章の道にも通す（issue 851）。(止めるもの, 知らせるもの)"""
+    from model import _check_token, numbers, walk
+    err, note = [], []
+    try:
+        locked = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
+    except ValueError:
+        locked = {}
+    for ch in book["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        cid, where = ch["id"], f"教科書 {ch['id']}"
+        no = int(re.sub(r"\D", "", cid) or 0)
+        if ch.get("practice") and ch["practice"] not in c.index:
+            err.append(f"{where}：practice の単元 {ch['practice']} が一覧にない")
+        for i, sec in enumerate(ch.get("sections") or []):
+            sid = sec.get("id", "")
+            want = f"{no}.{i + 1}"
+            if str(sec.get("number", "")) != want:
+                err.append(f"{where}：節 {sid} の number「{sec.get('number')}」は並びの順の「{want}」にする（章の番号.並びの順）")
+            if ch.get("status") == "published" and locked and sid not in locked.get(cid, []):
+                err.append(f"{where}：公開した章の節 {sid} が台帳 docs/book-ids.json にない（python3 build/book.py --lock-ids で載せる。R-01）")
+            if sec.get("from"):
+                continue   # 単元の原稿の節は、単元の検査が見る
+            f = BOOK / cid / f"{sid}.md"
+            raw = read_section(f)
+            if raw is None:
+                continue   # 原稿がないことは errors が止める
+            rel = str(f.relative_to(ROOT))
+            blocks, e = parse_blocks(raw, rel)
+            err += e
+            for m in TOKEN.finditer(raw):
+                if m.group(1) not in ("val", "list", "data"):
+                    err += _check_token(c, rel, m.group(1), m.group(2))
+            for k, line in enumerate(raw.splitlines(), 1):
+                if line.startswith("|") and not re.fullmatch(r"\|[\s\-:|]+\|", line.strip()) and _cols(line) > 3:
+                    err.append(f"{rel}:{k}：表が {_cols(line)} 列（3列まで。スマホで読むため）")
+            top = [b for b in blocks if not (b.kind == "line" and not b.text.strip())]
+            for j, b in enumerate(top):
+                if b.kind != "container" or b.name != "check":
+                    continue
+                nx = top[j + 1] if j + 1 < len(top) else None
+                if not (nx and nx.kind == "container" and nx.name == "toggle"):
+                    err.append(f"{rel}:{b.line}：問い「{b.title}」のすぐ後ろに答え（::: toggle）がない")
+                    continue
+                q = b.title + "\n" + "\n".join(x.text for x in walk(b.inner))
+                a = "\n".join(x.text for x in walk(nx.inner))
+                new = {n for n in numbers(_SEC_REF.sub("", a)) - numbers(_SEC_REF.sub("", q)) if n not in {"0", "1"}}
+                if new:
+                    note.append(f"{rel}:{b.line} {b.title}：{'・'.join(sorted(new, key=float))}")
+    return err, note
 
 
 def section_title(ref: str) -> str | None:
