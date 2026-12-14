@@ -25,7 +25,8 @@ SPECS="${SCREEN_SPECS:-heading category-list concept-page claims conditions rela
 npx playwright test --project=chromium $(for s in $SPECS; do printf 'tests/e2e/%s.spec.ts ' "$s"; done)
 # 候補の教科書（#741。章制作システム v1.0 の 05 の 3）：このブランチの教科書の生成物と図で、書いた全部の章の形を読書画面で確かめる。
 # 確かめる対象・想定する故障・見つけ方は knowledge-net の tests/e2e/book-candidate.spec.ts の頭。ここは入力を渡すだけ
-if [ -f "$ROOT/out/site/book/stats2.json" ]; then
-  BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project=chromium tests/e2e/book-candidate.spec.ts
-fi
+# 教科書の生成物がない・原本の章（予定でない）が欠けているときは、飛ばさずに止める（外の試験の点検 2026-12-13 の A12：前は JSON がないと
+# この段を黙って飛ばし、候補の試験は生成物の章から期待を作るので、1章欠けても通った）
+python3 "$ROOT/build/book_complete.py" "$ROOT/out/site/book/stats2.json"
+BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project=chromium tests/e2e/book-candidate.spec.ts
 echo "✅ 画面のテスト OK"

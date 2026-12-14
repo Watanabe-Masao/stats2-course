@@ -2662,14 +2662,18 @@ class TestBookCommonStops(unittest.TestCase):
         n−1 の標準偏差、round で丸めた不偏分散、替えた値と組む式。
         検出の確かめ（2026-12-13）：stat_words.errors を呼ばないと、止まる2行で落ちることを見た"""
         stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10"),
-                 ("データの標準偏差は{{val:round(statistics.stdev(q5), 2)}}。", "「データの標準偏差は」の数")]   # n−1 で割った値（S1-07）
+                 ("データの標準偏差は{{val:round(statistics.stdev(q5), 2)}}。", "「データの標準偏差は」の数"),   # n−1 で割った値（S1-07）
+                 # 合計・最大・最小（外の試験の点検 2026-12-13 の N03：合計を max にしても通った）
+                 ("合計は{{val:max(buy10)}}千円。", "「合計は」の数 17"), ("いちばん多い人は{{val:min(buy10)}}千円。", "「いちばん多い人は」の数")]
         for md, want in stops:
             with self.subTest(md):
                 errs = self._errs(None, lambda t, md=md: t + "\n" + md + "\n")
                 self.assertTrue(any(want in e for e in errs), errs[:3])
         passes = ["平均は{{val:sum(q5)}}÷{{val:len(q5)}}＝{{val:mean(q5)}}。", "標準偏差は{{val:statistics.stdev(q7a)}}。",
                   "不偏分散は{{val:round(sum((x - mean(buy10)) ** 2 for x in buy10) / (len(buy10) - 1), 2)}}。",
-                  "平均は{{val:(sum(buy10) - max(buy10) + buy10_small) / len(buy10)}}。", "中央値は{{val:median(buy10)}}。"]
+                  "平均は{{val:(sum(buy10) - max(buy10) + buy10_small) / len(buy10)}}。", "中央値は{{val:median(buy10)}}。",
+                  "合計は{{val:sum(buy10)}}千円、いちばん多い人は{{val:max(buy10)}}千円。", "四分位範囲は{{val:max(buy10)}}。",
+                  "全員が最小なら、合計は{{val:min(buy10) * len(buy10)}}千円。"]   # 仮の場面の計算は照らさない
         errs = self._errs(None, lambda t: t + "\n" + "\n".join(passes) + "\n")
         self.assertEqual(errs, [])
 
@@ -2723,6 +2727,85 @@ class TestCalcErrorIsPlaced(unittest.TestCase):
             self.assertIn("場所", str(cm.exception))
         with self.assertRaises(ValueError):
             datasets.resolve({"x": "{{val:1 / 0}}"}, "場所")
+
+
+class TestBookComplete(unittest.TestCase):
+    """画面の候補の試験に渡す教科書の生成物が、原本の章と節をすべて持つ（build/book_complete.py。外の試験の点検 2026-12-13 の A12）。
+    想定する故障：生成物がない・章や節が落ちても、screen_tests.sh が段を飛ばす／候補の試験が生成物から期待を作って通る。
+    見つけ方：今の生成物では空。章を1つ消す・節を1つ消す・ファイルがない、で理由が1つずつ出る"""
+
+    def test_missing(self):
+        import json as _json
+
+        import book_complete
+        src = ROOT / "out" / "site" / "book" / "stats2.json"
+        if not src.exists():
+            self.skipTest("生成物がない（build のあとで走る）")
+        data = _json.loads(src.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "b.json"
+            f.write_text(_json.dumps(data), encoding="utf-8")
+            self.assertEqual(book_complete.missing(f), [])
+            gone = data["chapters"].pop(0)["id"]
+            data["chapters"][0]["sections"].pop()
+            f.write_text(_json.dumps(data), encoding="utf-8")
+            e = book_complete.missing(f)
+            self.assertIn(f"生成物に章 {gone} がない", e)
+            self.assertTrue(any(x.startswith(f"生成物の {data['chapters'][0]['id']} に節") for x in e), e)
+            self.assertIn("がない", book_complete.missing(Path(d) / "none.json")[0])
+
+
+class TestNoPersonalInSite(unittest.TestCase):
+    """公開サイト（out/site）に個人の記録の置き場が出ない（CLAUDE.md 守ること 4。外の試験の点検 2026-12-13 の A13）。
+    当て直した結果：個人の記録は Notion の個人用の記録（publish/notion.yaml の personal_root）にあり、原本には置き場がない。
+    公開サイトは原本だけから作る。Notion のページには記録先へのリンクが出る（配布先の設定では空）。
+    想定する故障：公開サイトの生成に Notion の設定を読む所ができ、個人の記録の場所（personal_root）が公開物に出る。
+    見つけ方：生成した out/site の全部のファイルに personal_root の id がない。確かめられないこと：個人の記録そのものの形（原本にないので）"""
+
+    def test_personal_root_not_in_site(self):
+        cfg = yaml.safe_load((ROOT / "publish" / "notion.yaml").read_text(encoding="utf-8"))
+        pid = str(cfg.get("personal_root") or "")
+        site = ROOT / "out" / "site"
+        if not pid or not site.exists():
+            self.skipTest("personal_root が空か、生成物がない")
+        hit = [str(f.relative_to(site)) for f in site.rglob("*") if f.is_file() and f.suffix in (".json", ".html", ".js", ".svg", ".txt")
+               and pid in f.read_text(encoding="utf-8", errors="ignore")]
+        self.assertEqual(hit, [])
+
+
+class TestProofUses(unittest.TestCase):
+    """証明の段の uses（外の試験の点検 2026-12-13 の B07：止める所はあるが、壊して確かめる試験がなかった）。
+    確かめる対象：uses に挙げた主張は、ある・自分でない・grounds の claim にも挙げてある。
+    想定する故障：証明が別の主張に頼るのに、根拠の一覧（grounds）に出ず、画面の根拠から辿れない。
+    見つけ方：CLM-1 の grounds の source.uses に、(1) grounds に挙げていない CLM-2、(2) ない主張、(3) 自分 を足すと、それぞれの理由で止まる。
+    対照：CLM-2 を uses と grounds の両方に書くと止まらない"""
+
+    def _errs(self, edit):
+        import copy as _copy
+        from unittest import mock
+
+        import network
+        from model import load_course
+        claims = _copy.deepcopy(network.load_claims())
+        edit(next(cl for cl in claims if cl["id"] == "CLM-1"))
+        with mock.patch.object(network, "load_claims", lambda: claims):
+            return [e for e in network.v2_source_errors(load_course()) if "CLM-1 の証明の段" in e]
+
+    def _src(self, cl):
+        g = next(g for g in cl.get("grounds") or [] if g.get("source"))
+        return g["source"].setdefault("uses", [])
+
+    def test_uses(self):
+        self.assertEqual(self._errs(lambda cl: None), [])
+        self.assertEqual(self._errs(lambda cl: self._src(cl).append("CLM-2")),
+                         ["claims.yaml：CLM-1 の証明の段で CLM-2 を使うなら、grounds に claim: CLM-2 も挙げる"])
+        self.assertIn("自分以外の主張にない", " ".join(self._errs(lambda cl: self._src(cl).append("CLM-999"))))
+        self.assertIn("自分以外の主張にない", " ".join(self._errs(lambda cl: self._src(cl).append("CLM-1"))))
+
+        def both(cl):
+            self._src(cl).append("CLM-2")
+            cl["grounds"].append({"claim": "CLM-2"})
+        self.assertEqual(self._errs(both), [])
 
 
 class TestExactOneSource(unittest.TestCase):
