@@ -467,7 +467,8 @@
   },
   "s-sd": {
    "データの分散→TERM-data-var": 9,
-   "データの標準偏差→TERM-data-sd": 9,
+   "データの標準偏差→TERM-data-sd": 10,
+   "不偏分散→TERM-unbvar": 1,
    "偏差→TERM-dev": 10,
    "四分位範囲→TERM-iqr": 1,
    "外れ値→TERM-outlier": 1,
