@@ -191,13 +191,7 @@ def errors(shared: dict | None = None, texts: list | None = None, ds: dict | Non
 APPROX = re.compile(r"(約|≒|およそ)[\s*]*$")
 
 
-def _exact(v: float, n: int) -> bool:
-    return abs(v * 10 ** n - round(v * 10 ** n)) < 1e-9
-
-
-def _tie(v: float, n: int) -> bool:
-    x = v * 10 ** n
-    return abs(abs(x - int(x)) - 0.5) < 1e-9
+from rounding import exact as _exact, tie as _tie  # noqa: E402  割り切れるかの判定の正本（issue 868）
 
 
 def notices(texts: list | None = None, ds: dict | None = None) -> list[str]:

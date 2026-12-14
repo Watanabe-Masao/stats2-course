@@ -2618,6 +2618,51 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertEqual(self._errs(None, lambda t: t + md), [])
         self.assertEqual(self.book.answer_new_numbers("問X\n2つの値。", "7になる（9.6）。第8章8.2も見る。1つ。"), {"7"})
 
+class TestExactOneSource(unittest.TestCase):
+    """割り切れるかの判定の正本（build/rounding.py。独立審査 2026-12-14 の R9C-03・issue 868）。
+    確かめる対象：表示（_fmt0）・知らせ（data_claims）・データの条件の式・検算の式が、同じ exact で割り切れるかを決める。
+    想定する故障：条件の式が round(x, k) != x を浮動小数のまま比べ、√7.84（2.8000000000000003）を割り切れないと読んで
+    1, 2, 5, 5, 9 を通し、「√7.84≒2.8」と書き出す。別の所に自分の許しの判定を書き足して、3か所に戻る。
+    見つけ方：(1) exact が計算の誤差を割り切れると読み、本当の差は残す。(2) round の前と後を比べる式は _guard が止める。
+    (3) 3つの道が同じ関数を呼ぶ（別の判定を書き足すと落ちる）。
+    既存との違い：TestRounding は丸め方と「＝」、TestReviewVariants の R9C-03 はその q5 の組。
+    検出の確かめ（2026-12-14）：datasets.yaml の q5 の条件を前の形（round(…, 2) != …）に戻すと (2) が止め、_guard の分岐を外して戻すと
+    R9C-03 の組が止まらずに落ちた"""
+
+    def test_exact(self):
+        from fractions import Fraction
+
+        from rounding import exact
+        self.assertTrue(exact((39.2 / 5) ** 0.5, 1))        # √7.84 は 2.8000000000000003
+        self.assertTrue(exact(0.1 + 0.2, 1))
+        self.assertFalse(exact(2.3449999996, 2))
+        self.assertFalse(exact(10 / 3, 3))
+        self.assertTrue(exact(Fraction(7, 4), 2))
+        self.assertFalse(exact(Fraction(1, 3), 9))
+        with self.assertRaises(ValueError):
+            exact(True)
+
+    def test_round_self_compare_stops(self):
+        from model import _guard
+        for e in ["x == round(x)", "round(x, 2) != x", "round(s ** 0.5, 2) != s ** 0.5", "round(a / b) == a / b"]:
+            with self.assertRaises(ValueError, msg=e):
+                _guard(e)
+        for e in ["exact(x, 2)", "round(x, 2) == 0.32", "round(a) != round(b)", "round(x) ** 2 == y"]:
+            _guard(e)
+
+    def test_one_source(self):
+        import data_claims
+        import datasets
+        import figures
+        import model
+        import rounding
+        self.assertIs(data_claims._exact, rounding.exact)
+        self.assertIs(data_claims._tie, rounding.tie)
+        self.assertIs(model.CHECK_ENV["exact"], rounding.exact)
+        self.assertIs(datasets.exact, rounding.exact)
+        self.assertIs(figures.exact, rounding.exact)
+
+
 class TestRounding(unittest.TestCase):
     """丸めて書く数（第7章の G4 の R7-G4-01 と自己レビュー。2026-12-08）。
     確かめる対象：小数第 n 位への丸めが四捨五入（半分は切り上げ）で、丸めて変わる値を「＝」で結んだ文で展開が止まる。正確な値・「≒」は通る。

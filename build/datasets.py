@@ -48,6 +48,8 @@ def datasets() -> dict[str, dict]:
     return d
 
 
+from rounding import exact  # noqa: E402  割り切れるかの判定の正本（issue 868）
+
 def _fmt(v, spec: str | None) -> str:
     """数を文に書く形。負の数の印は本文と同じ「−」（U+2212）"""
     return _fmt0(v, spec).replace("-", "−")
@@ -71,7 +73,7 @@ def _fmt0(v, spec: str | None) -> str:
     f = float(v)
     if f.is_integer():
         return str(int(f))
-    if abs(f * 1000 - round(f * 1000)) > 1e-9:   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
+    if not exact(f, 3):   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
         raise ValueError(f"{{{{val:…}}}} の値 {f} は小数第3位で割り切れない。書式（|.1f など）を付けて丸めを決める")
     return f"{round(f, 3):.15g}"   # 小数第3位まで、桁数で丸めない（1234.567 を 1234.57 にしない。V05-12）
 
@@ -189,15 +191,15 @@ def _round_guard(v, spec, m, where: str) -> None:
     r = _outer_round(m.group(2))   # 式の中で round(…, n) と丸めた数（R9A の照らし直し：書式の形だけを見ていて、こちらは通った。issue 853）
     if r is not None:
         from model import _guard
-        exact = eval(_guard(r[0]), _env())  # noqa: S307
-        if not isinstance(exact, bool) and abs(float(exact) - float(v)) > 1e-9:
-            raise ValueError(f"{where}：round で丸めた値 {_fmt0(v, None)}（正確には {float(exact):.6g}）を「＝」で結んでいる。「≒」にする")
+        whole = eval(_guard(r[0]), _env())  # noqa: S307
+        if not isinstance(whole, bool) and not exact(whole, r[1]):
+            raise ValueError(f"{where}：round で丸めた値 {_fmt0(v, None)}（正確には {float(whole):.6g}）を「＝」で結んでいる。「≒」にする")
         return
     mm = re.fullmatch(r"\.(\d)f", spec or "")
     if not mm:
         return
     n, f = int(mm.group(1)), float(v)
-    if abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
+    if not exact(f, n) and abs(f - float(_fmt0(f, spec))) > 1e-9:
         raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
 
 

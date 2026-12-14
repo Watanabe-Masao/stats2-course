@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from rounding import exact
+
 from datasets import expand_text
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -77,6 +79,7 @@ CHECK_ENV = {
     "Fraction": Fraction, "math": math, "itertools": itertools, "statistics": statistics,
     "abs": abs, "round": round, "len": len, "sum": sum, "range": range,
     "all": all, "any": any, "zip": zip, "sorted": sorted, "min": min, "max": max,
+    "exact": exact,   # 割り切れるか（build/rounding.py。round(x, k) を x と比べる形は _guard が止める。issue 868）
 }
 
 
@@ -89,6 +92,16 @@ def _guard(expr: str):
             isinstance(node, ast.Name) and node.id.startswith("__"))
         if bad:
             raise ValueError(f"検算の式に _ で始まる属性・__ で始まる名前は使えない：{ast.unparse(node)}")
+        if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
+            # x == round(x)・round(x, k) != x：浮動小数のまま比べると、計算の誤差で割り切れる数を割り切れないと読む（R9C-03。
+            # 1, 2, 5, 5, 9 の √7.84）。割り切れるかは1か所の exact で決める（build/rounding.py。issue 868）
+            a, b = node.left, node.comparators[0]
+            for r, o in ((a, b), (b, a)):
+                if (isinstance(r, ast.Call) and isinstance(r.func, ast.Name) and r.func.id == "round" and r.args
+                        and ast.dump(r.args[0]) == ast.dump(o)):
+                    k = ast.unparse(r.args[1]) if len(r.args) > 1 else "0"
+                    raise ValueError(f"式で round の前と後を比べている：{ast.unparse(node)}。"
+                                     f"割り切れるかは exact({ast.unparse(o)}, {k}) で書く（build/rounding.py）")
     return compile(tree, "<check>", "eval")
 
 
