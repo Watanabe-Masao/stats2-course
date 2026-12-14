@@ -2600,6 +2600,30 @@ class TestBookCommonStops(unittest.TestCase):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
 
+    def test_silent_counts(self):
+        """止めが黙って飛ばす所を数で出す（独立審査 2026-12-14・issue 868）。
+        想定する故障：止めの外に落ちた文が増えても、build の出力が変わらない（数が固定の文字・数え方が別の物を数える）。
+        見つけ方：本文に、照らさない形（途中の式の1段目）・答えの節でない小数・「＝」の後ろのデータの最大を1つずつ足すと、その行の数が1つ増える。
+        「四分位範囲は」は「範囲は」として数えない（前は範囲と照らす所に入っていた）。
+        検出の確かめ（2026-12-14）：silent_counts の数え方の行を外すと、増えるはずの行で落ちることを見た"""
+        import re as _re
+
+        def counts(md=None):
+            self._errs(None, (lambda t: t + md) if md else None)
+            return self.book.silent_counts(self.c, self.book.load_book())
+
+        def num(line, key):
+            return int(_re.search(key + r" (\d+)", line).group(1))
+        base = counts()
+        now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
+        self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
+        now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n変動係数は0.75の大きさ。\n:::\n")
+        self.assertEqual(num(now[1], "その章に節がない番号"), num(base[1], "その章に節がない番号") + 1)
+        now = counts("\nいちばん多い人＝17千円。{{val:max(buy10)}}\n")
+        self.assertEqual(num(now[2], "同じ数"), num(base[2], "同じ数") + 1)
+        now = counts("\n四分位範囲は{{val:max(buy10)}}。\n")
+        self.assertEqual(num(now[0], "語のすぐ後ろの形"), num(base[0], "語のすぐ後ろの形"))
+
     def test_term_used_before_its_section_is_noticed(self):
         """語の順（照らし表の順5）：節の teaches の語を、教える節より前の節で使うと知らせる。止めない。
         教える節を番号で指す行・「次の節」と言う行は予告として数えない（今の原本は章の頭の案内の節だけが当たる）。

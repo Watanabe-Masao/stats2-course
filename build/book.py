@@ -329,6 +329,46 @@ def data_label_errors(book: dict) -> list[str]:
     return out
 
 
+def silent_counts(c: Course, book: dict) -> list[str]:
+    """止めが黙って飛ばす所の数（独立審査 2026-12-14・issue 868。渡辺さん「止めが黙って飛ばす所を数で出す」）。止めない。build が出す。
+    - stat_words：文の {{val}} のうち、統計量の語のすぐ後ろの形で、照らした数と照らさなかった数（理由ごと）
+    - _SEC_REF：答えの中の小数のうち、節の番号として計算し直しの数から外したもの（その章に節がない＝本当は答えの数かもしれない）
+    - data_label_errors：「＝」の後ろなので見なかった、データの最大・最小と同じ数
+    - book_link_skip：意図して結ばない語のうち、章が教える語（教える節でもカードが開かない）"""
+    import collections
+
+    import datasets
+    import stat_words
+    ds = datasets.datasets()
+    nums = {int(re.sub(r"\D", "", ch["id"]) or 0): {str(x.get("number")) for x in ch.get("sections") or []} for ch in book["chapters"]}
+    sw, nval, sec_out, eq_out = collections.Counter(), 0, [], []
+    for ch, sid, place, raw, used in book_texts(book):
+        nval += len(re.findall(r"\{\{val:", raw))
+        stat_words.errors(raw, place, sw)
+        for blk in re.findall(r"^::: toggle.*?^:::$", raw, flags=re.S | re.M):
+            for m in re.finditer(r"(?<![\d.第章])(\d+)\.(\d+)(?=[）・、の])", _NOT_PLAIN.sub("", blk)):
+                if m.group(0) not in nums.get(int(m.group(1)), set()):
+                    sec_out.append(f"{ch['id']} {place}「{m.group(0)}」")
+        plain = re.sub(r"\{\{[^{}]*\}\}", "⟨⟩", raw)
+        for m in re.finditer(r"＝\s?(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)", plain):
+            v, u = float(m.group(1)), m.group(2)
+            if any(ds[n].get("unit") == u and v in (float(max(ds[n]["values"])), float(min(ds[n]["values"]))) for n in used):
+                eq_out.append(f"{ch['id']} {place}「{m.group(0)}」")
+    out = []
+    looked = sum(sw.values())
+    rest = {k: v for k, v in sw.items() if k != "照らした"}
+    out.append(f"統計量の語と式（stat_words）：{{{{val}}}} {nval} のうち、語のすぐ後ろの形 {looked}、照らした {sw['照らした']}"
+               + (f"。照らさなかった {sum(rest.values())}：" + "・".join(f"{k} {v}" for k, v in sorted(rest.items())) if rest else ""))
+    out.append(f"答えの小数を節の番号として外した数（_SEC_REF）：その章に節がない番号 {len(sec_out)}" + (f"（{'、'.join(sec_out[:5])}{' ほか' if len(sec_out) > 5 else ''}）" if sec_out else ""))
+    out.append(f"手で書いた数の止め（data_label_errors）が「＝」の後ろなので見なかった、データの最大・最小と同じ数 {len(eq_out)}"
+               + (f"（{'、'.join(eq_out[:5])}{' ほか' if len(eq_out) > 5 else ''}）" if eq_out else ""))
+    skip = set(c.shared.get("book_link_skip") or [])
+    taught = [f"{t}（{ch['id']} {sec.get('number')}）" for ch in book["chapters"] if ch.get("status") != "planned"
+              for sec in ch.get("sections") or [] for t in sec.get("teaches") or [] if t in skip]
+    out.append(f"意図して結ばない語（book_link_skip）のうち、章が教える語 {len(taught)}" + (f"：{'・'.join(taught)}（教える節でもカードが開かない）" if taught else ""))
+    return out
+
+
 def answer_new_numbers(q: str, a: str) -> set[str]:
     """答えに手で書いた、問いにない数（0・1、章・節の番号は数えない）。tests/test_answers.py が、この数のある問いを計算し直しの一覧に
     載せることを求める（issue 846 の B1。前は build の知らせだった）"""
