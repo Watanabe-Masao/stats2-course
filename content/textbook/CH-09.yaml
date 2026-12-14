@@ -33,7 +33,7 @@ sections:
 practice: U07
 figures:
   - id: FIG-CH09-box
-    caption: 10人の購入額の箱ひげ図（第8章8.5と同じデータ）。箱の長さが四分位範囲（IQR）、▲が平均、縦の赤い点線が柵（下の柵{{val:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}は{{say:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < 2 * (min(buy10) // 2)|目盛りの左の外}}）。右の○は柵Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}より大きい{{val:max(buy10)}}千円で、ひげは柵の内側のいちばん外の値（{{val:sorted(buy10)[-2]}}千円）まで
+    caption: '{{val:len(buy10)}}人の購入額の箱ひげ図（第8章8.5と同じデータ）。箱の長さが四分位範囲（IQR）、▲が平均、縦の赤い点線が柵（下の柵{{val:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}は{{say:median(sorted(buy10)[:len(buy10)//2]) - 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < 2 * (min(buy10) // 2)|目盛りの左の外}}）。右の○は柵Q₃＋1.5×(Q₃−Q₁)＝{{val:median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2]))}}より大きい{{val:max(buy10)}}千円で、ひげは柵の内側のいちばん外の値（{{val:sorted(buy10)[-2]}}千円）まで'
     spec:
       type: boxplot
       rows:
@@ -42,7 +42,7 @@ figures:
       fence: true
       step: 2
   - id: FIG-CH09-shops-dev
-    caption: 第8章の2つの店の7日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}、店Bが{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}と大きく違う。店Aは点線が短く、ほとんど見えない
+    caption: 第8章の2つの店の{{val:len(shopA)}}日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}、店Bが{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}と大きく違う。店Aは点線が短く、ほとんど見えない
     spec:
       type: dev
       plain: true
@@ -52,7 +52,7 @@ figures:
         - {label: 店A, data: {dataset: shopA}}
         - {label: 店B, data: {dataset: shopB}}
   - id: FIG-CH09-buy-dev
-    caption: 10人の購入額の偏差。縦の線が平均{{val:mean(buy10)}}千円。{{val:max(buy10)}}千円の1人の点線（偏差{{val:max(buy10) - mean(buy10)}}）がとび抜けて長い。2乗すると{{val:(max(buy10) - mean(buy10)) ** 2}}で、偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > 0.8|8割を超える}}
+    caption: '{{val:len(buy10)}}人の購入額の偏差。縦の線が平均{{val:mean(buy10)}}千円。{{val:max(buy10)}}千円の1人の点線（偏差{{val:max(buy10) - mean(buy10)}}）がとび抜けて長い。2乗すると{{val:(max(buy10) - mean(buy10)) ** 2}}で、偏差平方和{{val:sum((x - mean(buy10)) ** 2 for x in buy10)}}のうち{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > 0.8|8割を超える}}'
     spec:
       type: dev
       plain: true
@@ -61,7 +61,7 @@ figures:
       rows:
         - {label: 購入額, data: {dataset: buy10}}
   - id: FIG-CH09-cv
-    caption: 5人の身長と体重の変動係数。sはどちらも約{{val:round(statistics.stdev(cv_h), 2)}}（cmとkg）で同じだが、平均で割ると、体重（平均{{val:mean(cv_w)}}）の方が身長（平均{{val:mean(cv_h)}}）より散らばりが大きい
+    caption: '{{val:len(cv_h)}}人の身長と体重の変動係数。sはどちらも約{{val:round(statistics.stdev(cv_h), 2)}}（cmとkg）で同じだが、平均で割ると、体重（平均{{val:mean(cv_w)}}）の方が身長（平均{{val:mean(cv_h)}}）より散らばりが大きい'
     spec:
       type: bars
       bars: [[身長, "{{val:round(statistics.stdev(cv_h) / mean(cv_h), 3)}}"], [体重, "{{val:round(statistics.stdev(cv_w) / mean(cv_w), 3)}}"]]

@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "build"))
 
 from labs import squeeze, validate_labs, variants  # noqa: E402
@@ -2520,13 +2522,21 @@ class TestBookCommonStops(unittest.TestCase):
         self.orig_load, self.orig_read = book.load_book, book.read_section
 
     def _errs(self, edit_book=None, edit_md=None):
+        edit_yaml = None
+        if isinstance(edit_book, tuple):   # ("yaml", fn)：章の YAML の原本を替える（本文の止めは原本の文を読む。S1-06）
+            edit_yaml, edit_book = edit_book[1], None
         data = copy.deepcopy(self.orig_load())
         if edit_book:
             edit_book(data)
         target = self.book.BOOK / self.SEC[0] / f"{self.SEC[1]}.md"
+        ytarget = self.book.BOOK / f"{self.SEC[0]}.yaml"
 
         def read(f):
             t = self.orig_read(f)
+            if edit_yaml and f == ytarget and t is not None:
+                d = yaml.safe_load(t)
+                edit_yaml(d)
+                return yaml.safe_dump(d, allow_unicode=True, sort_keys=False)
             return edit_md(t) if edit_md and f == target and t is not None else t
         self.book.load_book, self.book.read_section = (lambda: data), read
         self.addCleanup(lambda: (setattr(self.book, "load_book", self.orig_load), setattr(self.book, "read_section", self.orig_read)))
@@ -2534,6 +2544,9 @@ class TestBookCommonStops(unittest.TestCase):
 
     def _ch(self, d, cid="CH-09"):
         return next(x for x in d["chapters"] if x["id"] == cid)
+
+    def _fig(self, d, fid):
+        return next(f for f in d["figures"] if f["id"] == fid)   # 章の YAML の原本（章1つ）
 
     def test_now_ok(self):
         self.assertEqual(self._errs(), [])
@@ -2572,6 +2585,15 @@ class TestBookCommonStops(unittest.TestCase):
             ("ほかの章のない節を指す", None, lambda t: t + "\n第8章8.30で見た。\n", "の節が第8章にない"),
             ("予告の話題を受ける所がない", None, lambda t: t + "\nくわしくは魔法の章で扱う。\n", "「魔法」を受ける単元・語がない"),
             ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9 が式に出ない"),
+            # 章の YAML の文（図の説明・goal・lead）も本文と同じ止めに通す（独立審査 2026-12-14 の S1-06・B9・C7。issue 868）。
+            # 図の説明が使うデータは、説明の {{val}} と図の spec の dataset から決める
+            ("図の説明にデータの最大を手で書く", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="いちばん多い人は17千円。")), None,
+             "FIG-CH09-buy-dev の caption「17千円」：buy10 の最大"),
+            ("図の説明でない節を番号で指す", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="（9.20の例）")), None,
+             "FIG-CH09-buy-dev の caption：「9.20」の節が第9章にない"),
+            ("goal の統計量と式が違う", ("yaml", lambda d: d.update(goal="中央値は{{val:mean(buy10)}}千円。")), None, "「中央値は」の数 4"),
+            ("節の lead で予告の話題を受ける所がない", ("yaml", lambda d: d["sections"][0].update(lead="くわしくは魔法の章で扱う。")), None,
+             "lead：予告「魔法の章で」"),
         ]
         for name, eb, em, want in cases:
             with self.subTest(name):

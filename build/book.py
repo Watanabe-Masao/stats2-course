@@ -29,6 +29,8 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 from model import ROOT, TOKEN, Course, load_yaml, parse_blocks
 
 BOOK = ROOT / "content" / "textbook"
@@ -248,6 +250,57 @@ def order_notices(c: Course, book: dict) -> list[str]:
     return out
 
 
+def _datasets_in(x) -> set[str]:
+    """図の spec の中で指すデータ（{"dataset": 名前} と、式の中の名前）"""
+    out = set()
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k == "dataset" and isinstance(v, str):
+                out.add(v)
+            else:
+                out |= _datasets_in(v)
+    elif isinstance(x, list):
+        for v in x:
+            out |= _datasets_in(v)
+    return out
+
+
+def book_texts(book: dict) -> list[tuple[dict, str, str, str, set[str]]]:
+    """本文の止め（data_label_errors・ref_errors・stat_words）が読む文の一覧：節の原稿と、章の YAML の文（goal・節の lead・
+    図の caption と題）。前は md だけを読み、図の説明に手で書いた数や参照は止めの外だった（独立審査 2026-12-14 の S1-06。issue 868）。
+    返す形：（章, 節の id か「章の YAML」, 場所の名前, 文, その文が使うデータの名前）。文は部品のまま（{{val}} を展開しない）。
+    章の YAML の文は、load_book が部品を展開しデータの名前を値に替えるので、原本の YAML から読む（book の章と id で組む）"""
+    import datasets
+    ds = datasets.datasets()
+
+    def used(t: str, extra=frozenset()) -> set[str]:
+        names = {n for tok in re.findall(r"\{\{(?:val|list|data|say):([^}]*)\}\}", t) for n in re.findall(r"[a-z][a-z0-9_]*", tok)}
+        return {n for n in names | set(extra) if n in ds and "values" in ds[n]}
+    out = []
+    for ch in book["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        cid = ch["id"]
+        f = BOOK / f"{cid}.yaml"
+        raw_ch = (yaml.safe_load(read_section(f) or "") or {}) if f.exists() else {}
+        if raw_ch.get("goal"):
+            out.append((ch, "章の YAML", f"{cid}.yaml goal", str(raw_ch["goal"]), used(str(raw_ch["goal"]))))
+        raw_secs = {x.get("id"): x for x in raw_ch.get("sections") or []}
+        for sec in ch.get("sections") or []:
+            sid = sec.get("id", "")
+            raw = None if sec.get("from") else read_section(BOOK / cid / f"{sid}.md")
+            if raw is not None:
+                out.append((ch, sid, sid, raw, used(raw)))
+            lead = (raw_secs.get(sid) or {}).get("lead")
+            if lead:
+                out.append((ch, "章の YAML", f"{cid}.yaml {sid} の lead", str(lead), used(str(lead))))
+        for fg in raw_ch.get("figures") or []:
+            spec = fg.get("spec") or {}
+            t = str(fg.get("caption", "")) + "\n" + str(spec.get("title", ""))
+            out.append((ch, "章の YAML", f"{cid}.yaml {fg.get('id')} の caption", t, used(t, _datasets_in(spec))))
+    return out
+
+
 _HAND_U = re.compile(r"(?<![A-Za-z0-9_.{|:＝])(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)(?!台)")
 
 
@@ -259,28 +312,20 @@ def data_label_errors(book: dict) -> list[str]:
     ds = datasets.datasets()
     ok = (load_yaml(ROOT / "content" / "shared.yaml") or {}).get("data_label_ok") or {}
     out = []
-    for ch in book["chapters"]:
-        if ch.get("status") == "planned":
-            continue
-        for sec in ch.get("sections") or []:
-            raw = read_section(BOOK / ch["id"] / f"{sec.get('id')}.md")
-            if raw is None:
-                continue
-            used = {n for t in re.findall(r"\{\{(?:val|list|data):([^}]*)\}\}", raw) for n in re.findall(r"[a-z][a-z0-9_]*", t)
-                    if n in ds and "values" in ds[n]}
-            plain = re.sub(r"```.*?```", "", re.sub(r"\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "⟨⟩", raw)), flags=re.S)
-            for m in _HAND_U.finditer(plain):
-                v, u = float(m.group(1)), m.group(2)
-                for n in sorted(used):
-                    d, vals = ds[n], ds[n]["values"]
-                    why = ("最大" if v == float(max(vals)) else "最小" if v == float(min(vals)) else None) if d.get("unit") == u else None
-                    if not why and v == len(vals) and f"{m.group(1)}{u}" in (d.get("name") or ""):
-                        why = "個数"
-                    if why and f"{ch['id']} {sec['id']} {m.group(0)}" in ok:
-                        break
-                    if why:
-                        out.append(f"{ch['id']} {sec['id']}「{m.group(0)}」：{n} の{why}と同じ数を手で書いている（{{{{val:…}}}} で出す）")
-                        break
+    for ch, sid, place, raw, used in book_texts(book):
+        plain = re.sub(r"```.*?```", "", re.sub(r"\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "⟨⟩", raw)), flags=re.S)
+        for m in _HAND_U.finditer(plain):
+            v, u = float(m.group(1)), m.group(2)
+            for n in sorted(used):
+                d, vals = ds[n], ds[n]["values"]
+                why = ("最大" if v == float(max(vals)) else "最小" if v == float(min(vals)) else None) if d.get("unit") == u else None
+                if not why and v == len(vals) and f"{m.group(1)}{u}" in (d.get("name") or ""):
+                    why = "個数"
+                if why and f"{ch['id']} {sid} {m.group(0)}" in ok:
+                    break
+                if why:
+                    out.append(f"{ch['id']} {place}「{m.group(0)}」：{n} の{why}と同じ数を手で書いている（{{{{val:…}}}} で出す）")
+                    break
     return out
 
 
@@ -307,31 +352,25 @@ def ref_errors(c: Course, book: dict) -> list[str]:
     titles = [str(ch.get("title", "")) for ch in book["chapters"]]
     skip = {"次", "前", "後", "この", "あと", "その", "同じ", "別"}
     err = []
-    for ch in book["chapters"]:
-        if ch.get("status") == "planned":
-            continue
+    for ch, sid, place, raw, _ in book_texts(book):
         no = int(re.sub(r"\D", "", ch["id"]) or 0)
-        for sec in ch.get("sections") or []:
-            raw = read_section(BOOK / ch["id"] / f"{sec.get('id')}.md")
-            if raw is None:
+        t = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "", raw), flags=re.S)
+        where = f"教科書 {ch['id']} {place}"
+        for m in _SECNUM.finditer(t):
+            cn, sn = (int(m.group(1)), m.group(2)) if m.group(1) else (int(m.group(3)), f"{m.group(3)}.{m.group(4)}")
+            if not m.group(1) and cn != no:
                 continue
-            t = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "", raw), flags=re.S)
-            where = f"教科書 {ch['id']} {sec.get('id')}"
-            for m in _SECNUM.finditer(t):
-                cn, sn = (int(m.group(1)), m.group(2)) if m.group(1) else (int(m.group(3)), f"{m.group(3)}.{m.group(4)}")
-                if not m.group(1) and cn != no:
+            if not sn.startswith(f"{cn}."):
+                err.append(f"{where}：「{m.group(0)}」の節の番号が第{cn}章の番号でない")
+            elif cn in nums and sn not in nums[cn]:
+                err.append(f"{where}：「{m.group(0)}」の節が第{cn}章にない（節の番号を確かめる）")
+        for m in _FWDTOPIC.finditer(t):
+            words = re.split(r"[・、や]", m.group(1) or m.group(2))
+            for w in (x.strip() for x in words):
+                if not w or w in skip or any(w in x for x in titles):
                     continue
-                if not sn.startswith(f"{cn}."):
-                    err.append(f"{where}：「{m.group(0)}」の節の番号が第{cn}章の番号でない")
-                elif cn in nums and sn not in nums[cn]:
-                    err.append(f"{where}：「{m.group(0)}」の節が第{cn}章にない（節の番号を確かめる）")
-            for m in _FWDTOPIC.finditer(t):
-                words = re.split(r"[・、や]", m.group(1) or m.group(2))
-                for w in (x.strip() for x in words):
-                    if not w or w in skip or any(w in x for x in titles):
-                        continue
-                    if not any(w in x for x in topics):
-                        err.append(f"{where}：予告「{m.group(0)}」の「{w}」を受ける単元・語がない（教材の計画にある話題で書く）")
+                if not any(w in x for x in topics):
+                    err.append(f"{where}：予告「{m.group(0)}」の「{w}」を受ける単元・語がない（教材の計画にある話題で書く）")
     return err
 
 
@@ -387,6 +426,10 @@ def text_errors(c: Course, book: dict) -> list[str]:
                 if not (nx and nx.kind == "container" and nx.name == "toggle"):
                     err.append(f"{rel}:{b.line}：問い「{b.title}」のすぐ後ろに答え（::: toggle）がない")
                     continue
+    import stat_words
+    for ch, sid, place, raw, _ in book_texts(book):   # 章の YAML の文（図の説明・goal・lead）も本文と同じ照らしに（S1-06。issue 868）
+        if sid == "章の YAML":
+            err += stat_words.errors(raw, f"content/textbook/{place}")
     return err
 
 

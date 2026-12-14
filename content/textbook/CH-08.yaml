@@ -45,7 +45,7 @@ figures:
       labels: ["−∞", "−1 H", "0 G", "1 x̄", "＋∞"]
       zero: true
   - id: FIG-CH08-shops
-    caption: 2つの店の7日間の販売数。点1つが1日、縦の線が平均。点線は各日の平均からのずれ（偏差。8.2）。店Aはずれが小さく、点線はほとんど見えない。平均は同じでも、店Bは大きく散らばる
+    caption: 2つの店の{{val:len(shopA)}}日間の販売数。点1つが1日、縦の線が平均。点線は各日の平均からのずれ（偏差。8.2）。店Aはずれが小さく、点線はほとんど見えない。平均は同じでも、店Bは大きく散らばる
     spec:
       type: dev
       plain: true
@@ -64,7 +64,7 @@ figures:
       rows:
         - {label: 3つの値, data: {dataset: alloc3}}
   - id: FIG-CH08-quartile
-    caption: 10人の購入額の箱ひげ図。箱の左端がQ₁、右端がQ₃、箱の中の線が中央値、▲が平均、右の○は{{say:sorted(buy10)[-2] <= median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < max(buy10)|ひげの外にある}}{{val:max(buy10)}}千円（ひげを最大値まで伸ばす形もあるが、ここではQ₃＋1.5×(Q₃−Q₁) より大きい値を○で分ける描き方。外れ値の目安は第9章）。箱の範囲に入る人数は、ちょうど半分とは限らない
+    caption: '{{val:len(buy10)}}人の購入額の箱ひげ図。箱の左端がQ₁、右端がQ₃、箱の中の線が中央値、▲が平均、右の○は{{say:sorted(buy10)[-2] <= median(sorted(buy10)[len(buy10)//2:]) + 1.5 * (median(sorted(buy10)[len(buy10)//2:]) - median(sorted(buy10)[:len(buy10)//2])) < max(buy10)|ひげの外にある}}{{val:max(buy10)}}千円（ひげを最大値まで伸ばす形もあるが、ここではQ₃＋1.5×(Q₃−Q₁) より大きい値を○で分ける描き方。外れ値の目安は第9章）。箱の範囲に入る人数は、ちょうど半分とは限らない'
     spec:
       type: boxplot
       rows:
