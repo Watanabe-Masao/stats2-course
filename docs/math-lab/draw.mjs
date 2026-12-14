@@ -365,7 +365,12 @@ const f1 = (v) => {
 	return s.endsWith(".0") ? s.slice(0, -2) : s;
 };
 /** 小数3桁までで書き、末尾の0と点を落とす（figures.py の _num と同じ） */
-const num = (v) => v.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+/** 図の中の数。負の印は本文と同じ「−」（U+2212。教材の figures.py の _num と同じ。stats2-course の issue 868 の R9C-10：
+*  箱ひげ図の「柵 -1」が本文の「−1」と違う字だった） */
+const num = (v) => {
+	const t = v.toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+	return t === "-0" || t === "" ? "0" : t.replace("-", "−");
+};
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const NO_HEAD = "、。，．）」』】〕・ー々…）)";
 const NO_TAIL = "（「『【〔(";

@@ -191,6 +191,7 @@ class Block:
     title: str = ""          # 枠の題名
     inner: list = field(default_factory=list)
     line: int = 0
+    qid: str = ""            # 問いの印（::: check 題 {#q2}）。節の中で変わらない（issue 868 の S2-01）
 
 
 def parse_blocks(src: str, where: str = "", offset: int = 0) -> tuple[list[Block], list[str]]:
@@ -207,6 +208,12 @@ def parse_blocks(src: str, where: str = "", offset: int = 0) -> tuple[list[Block
         m = _OPEN.match(line)
         if m:
             name, title = m.group(1), m.group(2).strip()
+            qm = re.search(r"\s*\{#([^}]*)\}$", title)   # 問いの印（題の後ろの {#q2}。画面は開いた答えをこれで覚える）
+            qid = ""
+            if qm:
+                qid, title = qm.group(1), title[:qm.start()].strip()
+                if not re.fullmatch(r"q[0-9]+", qid):
+                    err.append(f"{where}:{no}: 問いの印 {{#{qid}}} は q と数（例 {{#q3}}）")
             if name not in CONTAINERS:
                 err.append(f"{where}:{no}: 未知の枠 ::: {name}")
             j = i + 1
@@ -218,7 +225,7 @@ def parse_blocks(src: str, where: str = "", offset: int = 0) -> tuple[list[Block
                 err.append(f"{where}:{no}: ::: {name} が閉じていない")
             inner, e = parse_blocks("\n".join(lines[i + 1:j]), where, offset + i + 1)
             err += e
-            blocks.append(Block("container", name=name, title=title, inner=inner, line=no))
+            blocks.append(Block("container", name=name, title=title, inner=inner, line=no, qid=qid))
             i = j + 1
             continue
         pm = _PROBLEM.fullmatch(line.strip())
