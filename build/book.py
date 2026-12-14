@@ -66,6 +66,7 @@ def _sections_of(src: str) -> list[tuple[str, str]]:
 
 
 SEC_ID = re.compile(r"^s-[a-z0-9]+(?:-[a-z0-9]+)*$")
+QIDS = ROOT / "docs" / "book-qids.json"   # 公開した章の問いの印（節ごと）。消した問いの印は残し、使い回さない（issue 868 の S2-01）
 IDS = ROOT / "docs" / "book-ids.json"   # 公開した節の印（URL の bs）。消えたら止める（R-01。#719）
 
 
@@ -448,6 +449,10 @@ def text_errors(c: Course, book: dict) -> list[str]:
         locked = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
     except ValueError:
         locked = {}
+    try:
+        qlocked = json.loads(QIDS.read_text(encoding="utf-8")) if QIDS.exists() else {}
+    except ValueError:
+        qlocked = {}
     for ch in book["chapters"]:
         if ch.get("status") == "planned":
             continue
@@ -480,6 +485,19 @@ def text_errors(c: Course, book: dict) -> list[str]:
                 if line.startswith("|") and not re.fullmatch(r"\|[\s\-:|]+\|", line.strip()) and _cols(line) > 3:
                     err.append(f"{rel}:{k}：表が {_cols(line)} 列（3列まで。スマホで読むため）")
             top = [b for b in blocks if not (b.kind == "line" and not b.text.strip())]
+            seen_q: dict[str, int] = {}
+            for b in top:   # 問いの印（issue 868 の S2-01）：どの問いにもあり、節の中で重ならない。番号を振り直しても替えない
+                if b.kind == "container" and b.name == "check":
+                    if not b.qid:
+                        err.append(f"{rel}:{b.line}：問い「{b.title}」に印がない（題の後ろに {{#q数}}。節の中で使っていない数にする。"
+                                   f"番号を振り直しても印は替えない）")
+                    elif b.qid in seen_q:
+                        err.append(f"{rel}:{b.line}：問いの印 {b.qid} が {seen_q[b.qid]} 行目の問いと重なる")
+                    else:
+                        seen_q[b.qid] = b.line
+                    if ch.get("status") == "published" and qlocked and b.qid and b.qid not in qlocked.get(cid, {}).get(sid, []):
+                        err.append(f"{rel}:{b.line}：公開した章の問いの印 {b.qid} が台帳 docs/book-qids.json にない"
+                                   f"（python3 build/book.py --lock-ids で載せる。前に消した問いの印を使い回していないか確かめる）")
             for j, b in enumerate(top):
                 if b.kind != "container" or b.name != "check":
                     continue
@@ -569,6 +587,18 @@ def lock_ids() -> None:
         if ch.get("status") != "planned":
             now[ch["id"]] = sorted(set(now.get(ch["id"], [])) | {s["id"] for s in ch.get("sections") or []})
     IDS.write_text(json.dumps(now, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    q = json.loads(QIDS.read_text(encoding="utf-8")) if QIDS.exists() else {}
+    for ch in book["chapters"]:
+        if ch.get("status") != "published":
+            continue
+        for sec in ch.get("sections") or []:
+            raw = read_section(BOOK / ch["id"] / f"{sec['id']}.md")
+            if raw is None:
+                continue
+            got = [b.qid for b in parse_blocks(raw)[0] if b.kind == "container" and b.name == "check" and b.qid]
+            if got:
+                q.setdefault(ch["id"], {})[sec["id"]] = sorted(set(q.get(ch["id"], {}).get(sec["id"], [])) | set(got), key=lambda x: int(x[1:]))
+    QIDS.write_text(json.dumps(q, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def _plain_inline(c: Course, text: str) -> str:
@@ -639,6 +669,7 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
         if b.kind == "container":
             flush()
             out.append({"t": "box", "kind": b.name, "title": _plain_inline(c, b.title),
+                        **({"id": b.qid} if b.name == "check" and b.qid else {}),
                         "blocks": _blocks_inner(c, t, b.inner)})
         elif b.kind == "problem":
             flush()

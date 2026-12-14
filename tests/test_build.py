@@ -2561,7 +2561,11 @@ class TestBookCommonStops(unittest.TestCase):
             ("節の行き先", None, lambda t: t + "\n{{book:CH-08#s-nope}}\n", "教科書の節 CH-08#s-nope がない"),
             ("動く図の版", None, lambda t: t + "\n{{lab:LAB-scale@s1-nope}}\n", "場面 s1-nope がない"),
             ("図の行き先", None, lambda t: t + "\n{{fig:FIG-nope}}\n", "図 FIG-nope"),
-            ("問いの後ろに答え", None, lambda t: t + "\n::: check 問\nいくつか。\n:::\n", "すぐ後ろに答え"),
+            ("問いの後ろに答え", None, lambda t: t + "\n::: check 問 {#q90}\nいくつか。\n:::\n", "すぐ後ろに答え"),
+            # 問いの印（issue 868 の S2-01。画面は開いた答えをこれで覚える）
+            ("問いの印がない", None, lambda t: t + "\n::: check 問\nいくつか。\n:::\n::: toggle 答え\na\n:::\n", "に印がない"),
+            ("問いの印が重なる", None, lambda t: t + "\n::: check 問 {#q1}\nいくつか。\n:::\n::: toggle 答え\na\n:::\n" * 2, "と重なる"),
+            ("問いの印の形", None, lambda t: t + "\n::: check 問 {#a1}\nいくつか。\n:::\n::: toggle 答え\na\n:::\n", "は q と数"),
             ("表の列", None, lambda t: t + "\n| a | b | c | d |\n| --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 |\n", "列（3列まで"),
             # 章の YAML
             ("節の number", lambda d: self._ch(d)["sections"][1].update(number="9.9"), None, "並びの順の「9.2」"),
