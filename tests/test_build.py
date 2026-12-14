@@ -2580,11 +2580,21 @@ class TestBookCommonStops(unittest.TestCase):
             # 例のデータから決まる数を手で書かない（issue 846 の A3。前は第8章の箱ひげ図の説明が「17千円」と手で書いていた）
             ("データの最大を手で書く", None, lambda t: t + "\nいちばん多い人は17千円。\n", "buy10 の最大と同じ数を手で書いている"),
             ("データの個数を手で書く", None, lambda t: t + "\n10人の購入額を見る。\n", "buy10 の個数と同じ数を手で書いている"),
+            ("「＝」の後ろにデータの最大を手で書く（S1-03）", None, lambda t: t + "\n最大値＝17千円。\n", "buy10 の最大と同じ数を手で書いている"),
             # 参照の行き先（照らし表の K12。外部の I2・I3）。中身が合うか（8.8 と 8.9 の取り違え・推定と回帰の取り違え）は見ない
             ("ない節を番号で指す", None, lambda t: t + "\n（9.20の例）\n", "の節が第9章にない"),
             ("ほかの章のない節を指す", None, lambda t: t + "\n第8章8.30で見た。\n", "の節が第8章にない"),
+            # 節の番号の別の書き方（独立審査 2026-12-14 の S1-04 の C1〜C6。issue 868）
+            ("ない節を「を見よ」で指す", None, lambda t: t + "\n9.20を見よ。\n", "「9.20」の節が第9章にない"),
+            ("ない節を「第N章のM節」で指す", None, lambda t: t + "\n第9章の20節を見る。\n", "の節が第9章にない"),
+            ("ほかの章のない節を番号だけで指す", None, lambda t: t + "\n8.30で見た。\n", "「8.30」の節が第8章にない"),
             ("予告の話題を受ける所がない", None, lambda t: t + "\nくわしくは魔法の章で扱う。\n", "「魔法」を受ける単元・語がない"),
-            ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9 が式に出ない"),
+            ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9割 が式に出ない"),
+            # 文の数の単位と向き（独立審査 2026-12-14 の S1-01 の A2・A3・A7・A8。issue 868）。前は単位を見ず、どの数も n・n/10・n/100 で合った
+            ("割を%に替える", None, lambda t: t.replace("|8割を超える}}", "|8%を超える}}"), "の数 8% が式に出ない"),
+            ("式の弱い数に合わせる", None, lambda t: t.replace(") > 0.8|8割を超える}}", ") > 0.08|8割を超える}}"), "の数 8割 が式に出ない"),
+            ("向きを逆にする", None, lambda t: t.replace("|8割を超える}}", "|8割以下}}"), "の向き（<= 8割）の比べが式にない"),
+            ("計算のない比べ", None, lambda t: t + "\n{{say:0.8 == 0.8|8割である}}\n", "計算のない数どうしの比べ"),
             # 章の YAML の文（図の説明・goal・lead）も本文と同じ止めに通す（独立審査 2026-12-14 の S1-06・B9・C7。issue 868）。
             # 図の説明が使うデータは、説明の {{val}} と図の spec の dataset から決める
             ("図の説明にデータの最大を手で書く", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="いちばん多い人は17千円。")), None,
@@ -2600,10 +2610,17 @@ class TestBookCommonStops(unittest.TestCase):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
 
+    def test_number_that_is_a_value_is_not_a_section(self):
+        """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。
+        想定する故障：参照を広く読むと、値の小数で build が止まる。見つけ方：値の形（前が「は・＝・約」、後ろが単位・演算・上付き）を足しても止まらない"""
+        for md in ["残りの平均は9.9、", "＝9.25で", "約9.9の", "9.9人の", "1.05⁴倍", "9.9÷2"]:
+            with self.subTest(md):
+                self.assertFalse([e for e in self._errs(None, lambda t, md=md: t + "\n" + md + "\n") if "節が第" in e])
+
     def test_silent_counts(self):
         """止めが黙って飛ばす所を数で出す（独立審査 2026-12-14・issue 868）。
         想定する故障：止めの外に落ちた文が増えても、build の出力が変わらない（数が固定の文字・数え方が別の物を数える）。
-        見つけ方：本文に、照らさない形（途中の式の1段目）・答えの節でない小数・「＝」の後ろのデータの最大を1つずつ足すと、その行の数が1つ増える。
+        見つけ方：本文に、照らさない形（途中の式の1段目）・答えの節でない小数を1つずつ足すと、その行の数が1つ増える。
         「四分位範囲は」は「範囲は」として数えない（前は範囲と照らす所に入っていた）。
         検出の確かめ（2026-12-14）：silent_counts の数え方の行を外すと、増えるはずの行で落ちることを見た"""
         import re as _re
@@ -2617,10 +2634,8 @@ class TestBookCommonStops(unittest.TestCase):
         base = counts()
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
-        now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n変動係数は0.75の大きさ。\n:::\n")
-        self.assertEqual(num(now[1], "その章に節がない番号"), num(base[1], "その章に節がない番号") + 1)
-        now = counts("\nいちばん多い人＝17千円。{{val:max(buy10)}}\n")
-        self.assertEqual(num(now[2], "同じ数"), num(base[2], "同じ数") + 1)
+        now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
+        self.assertEqual(num(now[1], "そのうち教科書にない節の番号"), num(base[1], "そのうち教科書にない節の番号") + 1)
         now = counts("\n四分位範囲は{{val:max(buy10)}}。\n")
         self.assertEqual(num(now[0], "語のすぐ後ろの形"), num(base[0], "語のすぐ後ろの形"))
 
@@ -2642,7 +2657,8 @@ class TestBookCommonStops(unittest.TestCase):
         想定する故障：「中央値は」の式が平均を指す・範囲の式が最大値だけを指す。止めない側：途中の式の1段目（平均は 合計÷個数）、
         n−1 の標準偏差、round で丸めた不偏分散、替えた値と組む式。
         検出の確かめ（2026-12-13）：stat_words.errors を呼ばないと、止まる2行で落ちることを見た"""
-        stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10")]
+        stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10"),
+                 ("データの標準偏差は{{val:round(statistics.stdev(q5), 2)}}。", "「データの標準偏差は」の数")]   # n−1 で割った値（S1-07）
         for md, want in stops:
             with self.subTest(md):
                 errs = self._errs(None, lambda t, md=md: t + "\n" + md + "\n")

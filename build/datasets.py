@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import statistics
@@ -138,11 +139,7 @@ def expand_text(s: str, where: str = "") -> str:
                 raise ValueError(f"{where}：{{{{say:…|{spec}}}}} の式を計算できない（{ex}）→ {arg}") from None
             if ok is not True:
                 raise ValueError(f"{where}：「{spec}」を支える式が成り立たない → {arg}（今のデータでは {ok}）")
-            lits = {float(x) for x in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", arg)}
-            for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
-                v = float(x)
-                if not any(abs(c - w) < 1e-9 for w in lits for c in (v, v / 10, v / 100)):
-                    raise ValueError(f"{where}：「{spec}」の数 {x} が式に出ない（文の数を替えたら式も替える）→ {arg}")
+            say_errors(arg, spec, where)
             return spec
         v = eval(_guard(arg), _env())  # noqa: S307
         if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）、|c は空白なしの「,」（Excel の配列。issue 760）
@@ -155,6 +152,69 @@ def expand_text(s: str, where: str = "") -> str:
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
     return TOKEN.sub(one, s)
+
+
+# {{say:式|文}} の文と式を照らす（独立審査 2026-12-14 の S1-01。issue 868）。
+# 1. 文の数が式に出る。単位で読み方を決める：「8割」は 8 か 0.8、「20%」は 20 か 0.2、単位のない数はその数だけ（前は単位を見ず、
+#    どの数も n・n/10・n/100 のどれかに合えばよく、「8割」→「8%」や、式の「×2」に「20%」が合った）
+# 2. 不等号に写せる言葉（渡辺さん 2026-12-14：超える・以上・未満・以下）が数のすぐ後ろにあれば、その数を片側に持つ比べが、
+#    同じ向きで式にある（「8割を超える」→ … > 0.8）。数のない言葉（「半分以下」）は、その向きの比べが式のどこかにある
+# 3. 計算のない、数どうしだけの比べ（0.8 == 0.8）は止める（式が文を支えていない）
+# 確かめられないこと：写せない強さの言葉（だけ・ほとんど・ずっと。レビューの目に残す）、「届かない」「方が大きい」などの言い方、
+# 漢数字、式が文の言うデータを使っているか（別のデータの式）
+_SAY_NUM = re.compile(r"(\d+(?:\.\d+)?)\s?(割|%|％)?")
+_SAY_DIR = {"を超える": ">", "を超え": ">", "超": ">", "以上": ">=", "未満": "<", "以下": "<="}
+_SAY_WORD = re.compile(r"(?:(\d+(?:\.\d+)?)\s?(割|%|％)?\s?)?(を超え(?:る)?|以上|未満|以下)")
+_MIRROR = {">": "<", ">=": "<=", "<": ">", "<=": ">="}
+_OPS = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<="}
+
+
+def _say_values(x: str, unit: str | None) -> tuple[float, ...]:
+    v = float(x)
+    return (v, v / 10) if unit == "割" else (v, v / 100) if unit in ("%", "％") else (v,)
+
+
+def _consts(node) -> set[float]:
+    out = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            out.add(float(n.value))
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            try:
+                out.add(float(n.value))
+            except ValueError:
+                pass
+    return out
+
+
+def say_errors(arg: str, spec: str, where: str) -> None:
+    """{{say:式|文}} の文と式の照らし（上の 1〜3）。誤りなら ValueError"""
+    tree = ast.parse(arg, mode="eval")
+    lits = _consts(tree)
+    for m in _SAY_NUM.finditer(re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
+        if not any(abs(c - w) < 1e-9 for w in lits for c in _say_values(m.group(1), m.group(2))):
+            raise ValueError(f"{where}：「{spec}」の数 {m.group(0).strip()} が式に出ない（文の数を替えたら式も替える。"
+                             f"割は 0.1 倍、% は 0.01 倍で読む）→ {arg}")
+    pairs = []   # 式の比べ：（左の数の集まり, 向き, 右の数の集まり）
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Compare):
+            sides = [n.left] + list(n.comparators)
+            for op, l, r in zip(n.ops, sides, sides[1:]):
+                if type(op) in _OPS:
+                    pairs.append((_consts(l), _OPS[type(op)], _consts(r), l, r))
+    for m in _SAY_WORD.finditer(spec):
+        want = _SAY_DIR[m.group(3)]
+        if m.group(1):
+            vs = _say_values(m.group(1), m.group(2))
+            hit = lambda side: any(abs(c - w) < 1e-9 for c in vs for w in side)  # noqa: E731
+            ok = any((hit(rc) and not hit(lc) and op == want) or (hit(lc) and not hit(rc) and op == _MIRROR[want])
+                     for lc, op, rc, _, _ in pairs)
+            if not ok:
+                raise ValueError(f"{where}：「{spec}」の「{m.group(0)}」の向き（{want} {m.group(1)}{m.group(2) or ''}）の比べが式にない → {arg}")
+        elif not any(op in (want, _MIRROR[want]) for _, op, _, _, _ in pairs):
+            raise ValueError(f"{where}：「{spec}」の「{m.group(3)}」の向きの比べ（{want}）が式にない → {arg}")
+    if not any(isinstance(n, (ast.BinOp, ast.Call, ast.Name, ast.UnaryOp)) for n in ast.walk(tree)):
+        raise ValueError(f"{where}：「{spec}」の式は計算のない数どうしの比べで、文を支えていない → {arg}")
 
 
 def _outer_round(expr: str) -> tuple[str, int] | None:

@@ -192,7 +192,6 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
 
 
 _NOT_PLAIN = re.compile(r"\{\{[^{}]*\}\}|\$\$.*?\$\$|\$[^$]*\$|\[\[[^\]]*\]\]")
-_SEC_REF = re.compile(r"第\d+章\d+(?:\.\d+)*|\d+\.\d+(?=[）・、の])")
 
 
 def _cols(line: str) -> int:
@@ -301,7 +300,7 @@ def book_texts(book: dict) -> list[tuple[dict, str, str, str, set[str]]]:
     return out
 
 
-_HAND_U = re.compile(r"(?<![A-Za-z0-9_.{|:＝])(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)(?!台)")
+_HAND_U = re.compile(r"(?<![A-Za-z0-9_.{|:])(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)(?!台)")
 
 
 def data_label_errors(book: dict) -> list[str]:
@@ -332,36 +331,30 @@ def data_label_errors(book: dict) -> list[str]:
 def silent_counts(c: Course, book: dict) -> list[str]:
     """止めが黙って飛ばす所の数（独立審査 2026-12-14・issue 868。渡辺さん「止めが黙って飛ばす所を数で出す」）。止めない。build が出す。
     - stat_words：文の {{val}} のうち、統計量の語のすぐ後ろの形で、照らした数と照らさなかった数（理由ごと）
-    - _SEC_REF：答えの中の小数のうち、節の番号として計算し直しの数から外したもの（その章に節がない＝本当は答えの数かもしれない）
-    - data_label_errors：「＝」の後ろなので見なかった、データの最大・最小と同じ数
+    - strip_refs：答えの中で節の番号として計算し直しの数から外した所（教科書にない節の番号は、本当は答えの数かもしれない）
     - book_link_skip：意図して結ばない語のうち、章が教える語（教える節でもカードが開かない）"""
     import collections
 
-    import datasets
     import stat_words
-    ds = datasets.datasets()
     nums = {int(re.sub(r"\D", "", ch["id"]) or 0): {str(x.get("number")) for x in ch.get("sections") or []} for ch in book["chapters"]}
-    sw, nval, sec_out, eq_out = collections.Counter(), 0, [], []
-    for ch, sid, place, raw, used in book_texts(book):
+    sw, nval, sec_out = collections.Counter(), 0, []
+    for ch, sid, place, raw, _ in book_texts(book):
         nval += len(re.findall(r"\{\{val:", raw))
         stat_words.errors(raw, place, sw)
         for blk in re.findall(r"^::: toggle.*?^:::$", raw, flags=re.S | re.M):
-            for m in re.finditer(r"(?<![\d.第章])(\d+)\.(\d+)(?=[）・、の])", _NOT_PLAIN.sub("", blk)):
-                if m.group(0) not in nums.get(int(m.group(1)), set()):
-                    sec_out.append(f"{ch['id']} {place}「{m.group(0)}」")
-        plain = re.sub(r"\{\{[^{}]*\}\}", "⟨⟩", raw)
-        for m in re.finditer(r"＝\s?(\d+(?:\.\d+)?)\s?(万円|千円|円|人|日|点|個|パック|本|件|回|kg|g|cm|分|秒)", plain):
-            v, u = float(m.group(1)), m.group(2)
-            if any(ds[n].get("unit") == u and v in (float(max(ds[n]["values"])), float(min(ds[n]["values"]))) for n in used):
-                eq_out.append(f"{ch['id']} {place}「{m.group(0)}」")
+            for m in _SECNUM.finditer(_NOT_PLAIN.sub("", blk)):
+                cn, sn, bare = _secnum(m)
+                if bare and cn not in nums:
+                    continue
+                sec_out.append((f"{ch['id']} {place}「{m.group(0)}」", sn in nums.get(cn, set())))
     out = []
     looked = sum(sw.values())
     rest = {k: v for k, v in sw.items() if k != "照らした"}
     out.append(f"統計量の語と式（stat_words）：{{{{val}}}} {nval} のうち、語のすぐ後ろの形 {looked}、照らした {sw['照らした']}"
                + (f"。照らさなかった {sum(rest.values())}：" + "・".join(f"{k} {v}" for k, v in sorted(rest.items())) if rest else ""))
-    out.append(f"答えの小数を節の番号として外した数（_SEC_REF）：その章に節がない番号 {len(sec_out)}" + (f"（{'、'.join(sec_out[:5])}{' ほか' if len(sec_out) > 5 else ''}）" if sec_out else ""))
-    out.append(f"手で書いた数の止め（data_label_errors）が「＝」の後ろなので見なかった、データの最大・最小と同じ数 {len(eq_out)}"
-               + (f"（{'、'.join(eq_out[:5])}{' ほか' if len(eq_out) > 5 else ''}）" if eq_out else ""))
+    gone = [w for w, ok in sec_out if not ok]
+    out.append(f"答えの中で節の番号として数から外した所（strip_refs）{len(sec_out)}、そのうち教科書にない節の番号 {len(gone)}"
+               + (f"（{'、'.join(gone[:5])}{' ほか' if len(gone) > 5 else ''}）" if gone else ""))
     skip = set(c.shared.get("book_link_skip") or [])
     taught = [f"{t}（{ch['id']} {sec.get('number')}）" for ch in book["chapters"] if ch.get("status") != "planned"
               for sec in ch.get("sections") or [] for t in sec.get("teaches") or [] if t in skip]
@@ -369,14 +362,42 @@ def silent_counts(c: Course, book: dict) -> list[str]:
     return out
 
 
+def strip_refs(t: str) -> str:
+    """章・節の番号の参照を外した文（答えの数を数えるため）。参照の読み方は ref_errors と同じ _SECNUM の1つ（独立審査 2026-12-14 の
+    S1-05：前は _SEC_REF が「小数＋（・、の」を全部外し、答えの「sは2.5、」の 2.5 も外した）。単独の「N.M」は教科書に第N章があるときだけ外す"""
+    chapters = {int(re.sub(r"\D", "", ch["id"]) or 0) for ch in (load_book() or {}).get("chapters", [])
+                if ch.get("status") != "planned"}
+
+    def drop(m):
+        cn, _, bare = _secnum(m)
+        return m.group(0) if bare and cn not in chapters else " "
+    return _SECNUM.sub(drop, t)
+
+
 def answer_new_numbers(q: str, a: str) -> set[str]:
     """答えに手で書いた、問いにない数（0・1、章・節の番号は数えない）。tests/test_answers.py が、この数のある問いを計算し直しの一覧に
     載せることを求める（issue 846 の B1。前は build の知らせだった）"""
     from model import numbers
-    return {n for n in numbers(_SEC_REF.sub("", a)) - numbers(_SEC_REF.sub("", q)) if n not in {"0", "1"}}
+    return {n for n in numbers(strip_refs(a)) - numbers(strip_refs(q)) if n not in {"0", "1"}}
 
 
-_SECNUM = re.compile(r"第(\d+)章\s?(\d+\.\d+)|(?<![\d.第])(\d+)\.(\d+)(?![\d.])(?=[の・、）〜まで節で（]|$)")
+_REF_UNIT = r"(?:万円|千円|円|人|日|点|個|本|件|回|kg|g|cm|分|秒|倍|割|%|％|℃|℉|K|ポイント|番|年|歳|時間|m|度)"
+# 節の番号の参照（独立審査 2026-12-14 の S1-04。issue 868）。前は「8.8」のすぐ後ろの字が「の・、）〜まで節で（」のときだけ、同じ章の番号だけを見た。
+# 今は (1)「第8章8.8」(2)「第9章の2節」(3) 単独の「N.M」：前が値の印（は・が・＝・約・演算）でなく、後ろが単位・演算・上付き・小数の続きでなく、
+# 参照らしい字（の・、）〜まで節で（とをにや・空白・表の縦線・行の終わり）が続く。(4)「（…は1.4）」のように、すぐ後ろが「）」。M は 1〜2桁で0で始まらない。N が教科書の章の番号なら、その章の節を見る
+# 確かめられないこと：「くわしくは9.20。」（前が「は」の数は値として読む）、漢数字、指した節がその話をしているか（中身。目）
+_SECNUM = re.compile(r"第(\d+)章\s?(\d+\.\d+)|第(\d+)章の?(\d+)節|(?<![\d.＝=≒÷×+\-−＋約はが])(\d+)\.([1-9]\d?)(?![\d.⁰¹²³⁴⁵⁶⁷⁸⁹])(?!\s?"
+                     + _REF_UNIT + r")(?=[の・、）〜ま節で（とをにや]|\s|\||$)|(?<![\d.＝=≒÷×+\-−＋約])(\d+)\.([1-9]\d?)(?=）)", re.M)
+
+
+def _secnum(m) -> tuple[int, str, bool]:
+    """_SECNUM の当たり → （章の番号, 節の番号, 単独の「N.M」か）"""
+    if m.group(1):
+        return int(m.group(1)), m.group(2), False
+    if m.group(3):
+        return int(m.group(3)), f"{m.group(3)}.{m.group(4)}", False
+    a, b = (m.group(5), m.group(6)) if m.group(5) else (m.group(7), m.group(8))
+    return int(a), f"{a}.{b}", True
 _FWDTOPIC = re.compile(r"([一-龥ァ-ヴー・や]+?)の章で|(?:後|あと)の章（([^）]+)）")
 
 
@@ -393,13 +414,12 @@ def ref_errors(c: Course, book: dict) -> list[str]:
     skip = {"次", "前", "後", "この", "あと", "その", "同じ", "別"}
     err = []
     for ch, sid, place, raw, _ in book_texts(book):
-        no = int(re.sub(r"\D", "", ch["id"]) or 0)
         t = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "", raw), flags=re.S)
         where = f"教科書 {ch['id']} {place}"
         for m in _SECNUM.finditer(t):
-            cn, sn = (int(m.group(1)), m.group(2)) if m.group(1) else (int(m.group(3)), f"{m.group(3)}.{m.group(4)}")
-            if not m.group(1) and cn != no:
-                continue
+            cn, sn, bare = _secnum(m)
+            if bare and (cn not in nums or not (nums[cn] - {"None"})):
+                continue   # 教科書に章のない番号（1.05 など）は値として読む
             if not sn.startswith(f"{cn}."):
                 err.append(f"{where}：「{m.group(0)}」の節の番号が第{cn}章の番号でない")
             elif cn in nums and sn not in nums[cn]:
