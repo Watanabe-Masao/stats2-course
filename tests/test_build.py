@@ -2680,7 +2680,7 @@ class TestBookCommonStops(unittest.TestCase):
     def test_answer_new_numbers(self):
         # 答えに問いにない手書きの数を拾う（tests/test_answers.py が、この数のある問いを計算し直しの一覧に求める。issue 846）。
         # 章・節の番号（第8章8.2・（9.6））と 0・1 は数えない。止めはしない（章の道は通る）
-        md = "\n::: check 問X\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。1つ。\n:::\n"
+        md = "\n::: check 問X {#q90}\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。1つ。\n:::\n"
         self.assertEqual(self._errs(None, lambda t: t + md), [])
         self.assertEqual(self.book.answer_new_numbers("問X\n2つの値。", "7になる（9.6）。第8章8.2も見る。1つ。"), {"7"})
 
