@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import yaml
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "build"))
 
 from labs import squeeze, validate_labs, variants  # noqa: E402
@@ -2520,13 +2522,21 @@ class TestBookCommonStops(unittest.TestCase):
         self.orig_load, self.orig_read = book.load_book, book.read_section
 
     def _errs(self, edit_book=None, edit_md=None):
+        edit_yaml = None
+        if isinstance(edit_book, tuple):   # ("yaml", fn)：章の YAML の原本を替える（本文の止めは原本の文を読む。S1-06）
+            edit_yaml, edit_book = edit_book[1], None
         data = copy.deepcopy(self.orig_load())
         if edit_book:
             edit_book(data)
         target = self.book.BOOK / self.SEC[0] / f"{self.SEC[1]}.md"
+        ytarget = self.book.BOOK / f"{self.SEC[0]}.yaml"
 
         def read(f):
             t = self.orig_read(f)
+            if edit_yaml and f == ytarget and t is not None:
+                d = yaml.safe_load(t)
+                edit_yaml(d)
+                return yaml.safe_dump(d, allow_unicode=True, sort_keys=False)
             return edit_md(t) if edit_md and f == target and t is not None else t
         self.book.load_book, self.book.read_section = (lambda: data), read
         self.addCleanup(lambda: (setattr(self.book, "load_book", self.orig_load), setattr(self.book, "read_section", self.orig_read)))
@@ -2534,6 +2544,9 @@ class TestBookCommonStops(unittest.TestCase):
 
     def _ch(self, d, cid="CH-09"):
         return next(x for x in d["chapters"] if x["id"] == cid)
+
+    def _fig(self, d, fid):
+        return next(f for f in d["figures"] if f["id"] == fid)   # 章の YAML の原本（章1つ）
 
     def test_now_ok(self):
         self.assertEqual(self._errs(), [])
@@ -2567,16 +2580,64 @@ class TestBookCommonStops(unittest.TestCase):
             # 例のデータから決まる数を手で書かない（issue 846 の A3。前は第8章の箱ひげ図の説明が「17千円」と手で書いていた）
             ("データの最大を手で書く", None, lambda t: t + "\nいちばん多い人は17千円。\n", "buy10 の最大と同じ数を手で書いている"),
             ("データの個数を手で書く", None, lambda t: t + "\n10人の購入額を見る。\n", "buy10 の個数と同じ数を手で書いている"),
+            ("「＝」の後ろにデータの最大を手で書く（S1-03）", None, lambda t: t + "\n最大値＝17千円。\n", "buy10 の最大と同じ数を手で書いている"),
             # 参照の行き先（照らし表の K12。外部の I2・I3）。中身が合うか（8.8 と 8.9 の取り違え・推定と回帰の取り違え）は見ない
             ("ない節を番号で指す", None, lambda t: t + "\n（9.20の例）\n", "の節が第9章にない"),
             ("ほかの章のない節を指す", None, lambda t: t + "\n第8章8.30で見た。\n", "の節が第8章にない"),
+            # 節の番号の別の書き方（独立審査 2026-12-14 の S1-04 の C1〜C6。issue 868）
+            ("ない節を「を見よ」で指す", None, lambda t: t + "\n9.20を見よ。\n", "「9.20」の節が第9章にない"),
+            ("ない節を「第N章のM節」で指す", None, lambda t: t + "\n第9章の20節を見る。\n", "の節が第9章にない"),
+            ("ほかの章のない節を番号だけで指す", None, lambda t: t + "\n8.30で見た。\n", "「8.30」の節が第8章にない"),
             ("予告の話題を受ける所がない", None, lambda t: t + "\nくわしくは魔法の章で扱う。\n", "「魔法」を受ける単元・語がない"),
-            ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9 が式に出ない"),
+            ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9割 が式に出ない"),
+            # 文の数の単位と向き（独立審査 2026-12-14 の S1-01 の A2・A3・A7・A8。issue 868）。前は単位を見ず、どの数も n・n/10・n/100 で合った
+            ("割を%に替える", None, lambda t: t.replace("|8割を超える}}", "|8%を超える}}"), "の数 8% が式に出ない"),
+            ("式の弱い数に合わせる", None, lambda t: t.replace(") > 0.8|8割を超える}}", ") > 0.08|8割を超える}}"), "の数 8割 が式に出ない"),
+            ("向きを逆にする", None, lambda t: t.replace("|8割を超える}}", "|8割以下}}"), "の向き（<= 8割）の比べが式にない"),
+            ("計算のない比べ", None, lambda t: t + "\n{{say:0.8 == 0.8|8割である}}\n", "計算のない数どうしの比べ"),
+            # 章の YAML の文（図の説明・goal・lead）も本文と同じ止めに通す（独立審査 2026-12-14 の S1-06・B9・C7。issue 868）。
+            # 図の説明が使うデータは、説明の {{val}} と図の spec の dataset から決める
+            ("図の説明にデータの最大を手で書く", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="いちばん多い人は17千円。")), None,
+             "FIG-CH09-buy-dev の caption「17千円」：buy10 の最大"),
+            ("図の説明でない節を番号で指す", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="（9.20の例）")), None,
+             "FIG-CH09-buy-dev の caption：「9.20」の節が第9章にない"),
+            ("goal の統計量と式が違う", ("yaml", lambda d: d.update(goal="中央値は{{val:mean(buy10)}}千円。")), None, "「中央値は」の数 4"),
+            ("節の lead で予告の話題を受ける所がない", ("yaml", lambda d: d["sections"][0].update(lead="くわしくは魔法の章で扱う。")), None,
+             "lead：予告「魔法の章で」"),
         ]
         for name, eb, em, want in cases:
             with self.subTest(name):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
+
+    def test_number_that_is_a_value_is_not_a_section(self):
+        """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。
+        想定する故障：参照を広く読むと、値の小数で build が止まる。見つけ方：値の形（前が「は・＝・約」、後ろが単位・演算・上付き）を足しても止まらない"""
+        for md in ["残りの平均は9.9、", "＝9.25で", "約9.9の", "9.9人の", "1.05⁴倍", "9.9÷2"]:
+            with self.subTest(md):
+                self.assertFalse([e for e in self._errs(None, lambda t, md=md: t + "\n" + md + "\n") if "節が第" in e])
+
+    def test_silent_counts(self):
+        """止めが黙って飛ばす所を数で出す（独立審査 2026-12-14・issue 868）。
+        想定する故障：止めの外に落ちた文が増えても、build の出力が変わらない（数が固定の文字・数え方が別の物を数える）。
+        見つけ方：本文に、照らさない形（途中の式の1段目）・答えの節でない小数を1つずつ足すと、その行の数が1つ増える。
+        「四分位範囲は」は「範囲は」として数えない（前は範囲と照らす所に入っていた）。
+        検出の確かめ（2026-12-14）：silent_counts の数え方の行を外すと、増えるはずの行で落ちることを見た"""
+        import re as _re
+
+        def counts(md=None):
+            self._errs(None, (lambda t: t + md) if md else None)
+            return self.book.silent_counts(self.c, self.book.load_book())
+
+        def num(line, key):
+            return int(_re.search(key + r" (\d+)", line).group(1))
+        base = counts()
+        now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
+        self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
+        now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
+        self.assertEqual(num(now[1], "そのうち教科書にない節の番号"), num(base[1], "そのうち教科書にない節の番号") + 1)
+        now = counts("\n四分位範囲は{{val:max(buy10)}}。\n")
+        self.assertEqual(num(now[0], "語のすぐ後ろの形"), num(base[0], "語のすぐ後ろの形"))
 
     def test_term_used_before_its_section_is_noticed(self):
         """語の順（照らし表の順5）：節の teaches の語を、教える節より前の節で使うと知らせる。止めない。
@@ -2596,7 +2657,8 @@ class TestBookCommonStops(unittest.TestCase):
         想定する故障：「中央値は」の式が平均を指す・範囲の式が最大値だけを指す。止めない側：途中の式の1段目（平均は 合計÷個数）、
         n−1 の標準偏差、round で丸めた不偏分散、替えた値と組む式。
         検出の確かめ（2026-12-13）：stat_words.errors を呼ばないと、止まる2行で落ちることを見た"""
-        stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10")]
+        stops = [("中央値は{{val:mean(buy10)}}千円。", "「中央値は」の数 4"), ("範囲は{{val:max(q5)}}。", "「範囲は」の数 10"),
+                 ("データの標準偏差は{{val:round(statistics.stdev(q5), 2)}}。", "「データの標準偏差は」の数")]   # n−1 で割った値（S1-07）
         for md, want in stops:
             with self.subTest(md):
                 errs = self._errs(None, lambda t, md=md: t + "\n" + md + "\n")
@@ -2617,6 +2679,92 @@ class TestBookCommonStops(unittest.TestCase):
         md = "\n::: check 問X\n2つの値。\n:::\n\n::: toggle 答え\n7になる（9.6）。第8章8.2も見る。1つ。\n:::\n"
         self.assertEqual(self._errs(None, lambda t: t + md), [])
         self.assertEqual(self.book.answer_new_numbers("問X\n2つの値。", "7になる（9.6）。第8章8.2も見る。1つ。"), {"7"})
+
+class TestLinkLock(unittest.TestCase):
+    """結んだ語の台帳（docs/book-links.json。06 §8・独立審査 2026-12-14 の R9C-01・02・issue 868）。
+    確かめる対象：節に新しく結んだ「語→概念」（台帳より数が増えたもの）で build が止まり、減っただけなら止めずに知らせる。
+    想定する故障：直した文に新しく入った語（「平均」「倍率」）が、字の一致で別の量のカードを開いても通る（3回続いた）。
+    見つけ方：台帳と書き出しの結びの数を節ごとに比べる。検出の確かめ（2026-12-14）：第9章の R9C-01・02 の直しを戻すと
+    「倍率→TERM-growth（0→1）」「平均→TERM-mean（2→3）」で止まることを見た
+    既存との違い：TestBookTerms は辞書の重なりと結び方。ここは「見ていない新しい結び」を残さないこと"""
+
+    def test_new_link_stops_and_fewer_is_notice(self):
+        import json as _json
+
+        import book_terms
+        data = {"chapters": [{"id": "CH-09", "status": "draft", "sections": [{"id": "s-x", "blocks": [
+            {"t": "md", "md": "[[stats2:TERM-mean|平均]]と[[stats2:TERM-growth|倍率]]"}]}]}]}
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "book-links.json"
+            f.write_text(_json.dumps({"CH-09": {"s-x": {"平均→TERM-mean": 1}}}), encoding="utf-8")
+            book_terms.LINKS = f
+            self.addCleanup(setattr, book_terms, "LINKS", None)
+            err, less = book_terms.link_lock_errors(data)
+            self.assertEqual(err, ["CH-09 s-x：新しく結んだ「倍率→TERM-growth」（0→1）"])
+            f.write_text(_json.dumps(book_terms.link_counts(data) | {"CH-08": {"s-y": {"範囲→TERM-range": 2}}}), encoding="utf-8")
+            err, less = book_terms.link_lock_errors(data)
+            self.assertEqual((err, less), ([], ["CH-08 s-y「範囲→TERM-range」"]))
+
+
+class TestCalcErrorIsPlaced(unittest.TestCase):
+    """部品の式の計算の誤り（0で割るなど）は、場所と式を言う ValueError になる（独立審査 2026-12-14 の R9C-07：体重の平均を0にすると、
+    データの条件の文より先に ZeroDivisionError の跡で落ちた）。build.main は load_course の ValueError を受け、データの条件を先に出す。
+    想定する故障：跡で落ち、どのデータの条件が崩れたかが出ない。検出の確かめ（2026-12-14）：_calc の except を外すと落ちる"""
+
+    def test_zero_division(self):
+        import datasets
+        for t in ["{{val:1 / (2 - 2)}}", "a{{val:1 / 0}}b"]:
+            with self.assertRaises(ValueError, msg=t) as cm:
+                datasets.expand_text(t, "場所")
+            self.assertIn("場所", str(cm.exception))
+        with self.assertRaises(ValueError):
+            datasets.resolve({"x": "{{val:1 / 0}}"}, "場所")
+
+
+class TestExactOneSource(unittest.TestCase):
+    """割り切れるかの判定の正本（build/rounding.py。独立審査 2026-12-14 の R9C-03・issue 868）。
+    確かめる対象：表示（_fmt0）・知らせ（data_claims）・データの条件の式・検算の式が、同じ exact で割り切れるかを決める。
+    想定する故障：条件の式が round(x, k) != x を浮動小数のまま比べ、√7.84（2.8000000000000003）を割り切れないと読んで
+    1, 2, 5, 5, 9 を通し、「√7.84≒2.8」と書き出す。別の所に自分の許しの判定を書き足して、3か所に戻る。
+    見つけ方：(1) exact が計算の誤差を割り切れると読み、本当の差は残す。(2) round の前と後を比べる式は _guard が止める。
+    (3) 3つの道が同じ関数を呼ぶ（別の判定を書き足すと落ちる）。
+    既存との違い：TestRounding は丸め方と「＝」、TestReviewVariants の R9C-03 はその q5 の組。
+    検出の確かめ（2026-12-14）：datasets.yaml の q5 の条件を前の形（round(…, 2) != …）に戻すと (2) が止め、_guard の分岐を外して戻すと
+    R9C-03 の組が止まらずに落ちた"""
+
+    def test_exact(self):
+        from fractions import Fraction
+
+        from rounding import exact
+        self.assertTrue(exact((39.2 / 5) ** 0.5, 1))        # √7.84 は 2.8000000000000003
+        self.assertTrue(exact(0.1 + 0.2, 1))
+        self.assertFalse(exact(2.3449999996, 2))
+        self.assertFalse(exact(10 / 3, 3))
+        self.assertTrue(exact(Fraction(7, 4), 2))
+        self.assertFalse(exact(Fraction(1, 3), 9))
+        with self.assertRaises(ValueError):
+            exact(True)
+
+    def test_round_self_compare_stops(self):
+        from model import _guard
+        for e in ["x == round(x)", "round(x, 2) != x", "round(s ** 0.5, 2) != s ** 0.5", "round(a / b) == a / b"]:
+            with self.assertRaises(ValueError, msg=e):
+                _guard(e)
+        for e in ["exact(x, 2)", "round(x, 2) == 0.32", "round(a) != round(b)", "round(x) ** 2 == y"]:
+            _guard(e)
+
+    def test_one_source(self):
+        import data_claims
+        import datasets
+        import figures
+        import model
+        import rounding
+        self.assertIs(data_claims._exact, rounding.exact)
+        self.assertIs(data_claims._tie, rounding.tie)
+        self.assertIs(model.CHECK_ENV["exact"], rounding.exact)
+        self.assertIs(datasets.exact, rounding.exact)
+        self.assertIs(figures.exact, rounding.exact)
+
 
 class TestRounding(unittest.TestCase):
     """丸めて書く数（第7章の G4 の R7-G4-01 と自己レビュー。2026-12-08）。

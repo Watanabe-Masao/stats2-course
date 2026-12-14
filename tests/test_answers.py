@@ -98,7 +98,7 @@ def D(name):
 # ---- 問いごとの計算：(問いの書き出し, 答えの書き出し) → 答えに出るべき文の並び ----
 def o_ch01_q1(q, a):
     v = D("visits30")
-    return [f"約{float(mean(v)):.1f}人", f"{num(min(v))}人から{num(max(v))}人"]
+    return [f"約{float(mean(v)):.1f}人", f"{num(min(v))}人から{num(max(v))}人", f"先月の{len(v)}日"]
 
 
 def o_ch06_q1(q, a):
@@ -128,7 +128,7 @@ def o_ch07_q2(q, a):
     s1 = sum(c * (lo + 5) for c, lo in zip(cnt, range(30, 100, 10)))
     return [f"30〜40から順に{', '.join(map(str, cnt))}", f"80〜90は{c89}人、相対度数は{c89}÷{n}≒**{c89 / n:.2f}**",
             f"80点未満は{below80}人で、{below80}÷{n}≒**{below80 / n:.2f}**", f"合計は{s1}、元の値の合計は{num(sum(x))}",
-            f"約{s1 / n:.2f}点と約{float(sum(x)) / n:.2f}点"]
+            f"約{s1 / n:.2f}点と約{float(sum(x)) / n:.2f}点", f"階級値（{30 + 5}・{40 + 5}・…・{90 + 5}）"]
 
 
 def o_ch07_q3(q, a):
@@ -182,7 +182,7 @@ def o_ch07_stem(q, a):
 def o_ch08_q2(q, a):
     x = listed(q, r"5つの値([\d, ]+)の")
     return [f"平均は{num(sum(x))}÷{len(x)}＝**{num(mean(x))}**", f"中央値は{len(x) // 2 + 1}番目の**{num(median(x))}**",
-            f"最頻値は**{num(mode(x))}**"]
+            f"{num(mode(x))}が{sum(1 for v in x if v == mode(x))}回出るので最頻値は**{num(mode(x))}**"]
 
 
 def o_ch08_q3(q, a):
@@ -230,7 +230,8 @@ def o_ch09_q6(q, a):
     sx, sy = math.sqrt(ss(x) / len(x)), math.sqrt(ss(y) / len(y))
     assert sx == sy, "2つのデータの標準偏差が同じでない（反例が崩れる）"
     return [f"平均{num(mean(x))}、データの標準偏差{num(sx)}", f"も平均{num(mean(y))}で、偏差平方和は",
-            f"＝{num(ss(y))}、データの分散は{num(ss(y))}÷{len(y)}＝{num(ss(y) / len(y))}、データの標準偏差は{num(sy)}と同じ"]
+            f"＝{num(ss(y))}、データの分散は{num(ss(y))}÷{len(y)}＝{num(ss(y) / len(y))}、データの標準偏差は{num(sy)}と同じ",
+            "偏差平方和は" + "＋".join(f"{num(abs(v - mean(y)))}²" for v in y if v != mean(y)) + f"＝{num(ss(y))}"]
 
 
 def o_ch09_q7(q, a):
@@ -518,6 +519,31 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 }
 
 
+# 答えに置いた入力の数（例の値・反例の値・換算の倍率・数え方の言葉）。計算し直しの数（ORACLES の文の数）と問いの数のほかに、答えに出てよい数は
+# ここに書いた数だけ（独立審査 2026-12-14 の S1-05。前は「計算した文字列が答えにあるか」だけを見たので、足した誤った数が通った）
+INPUTS: dict[str, tuple[set[str], str]] = {
+    "CH-05/s-review#問2（判定）": ({"3", "6", "9"}, "時刻の例（9時・3時・6時間遅い）"),
+    "CH-05/s-review#問3（説明）": ({"2000"}, "0の置き方を替える例（2000年を0にする）"),
+    "CH-05/s-review#問6（反例）": ({"3", "10", "30"}, "反例に置いた部門コード（10・20・30）と部門の数"),
+    "CH-06/s-base#問（何に対しての割合か）": ({"1000"}, "例として置いた会員と来店客の人数"),
+    "CH-06/s-chain#問（増減を重ねる）": ({"50"}, "比べに置いた上げ率（50%上げると）"),
+    "CH-06/s-review#問2（何に対しての割合か）": ({"1000", "500"}, "例として置いた売上全体"),
+    "CH-08/s-review#問5（比較）": ({"10", "30", "48", "49", "51", "52", "70", "90"}, "問いが作らせた2組の値（答えの例）"),
+    "CH-08/s-review#問6（反例）": ({"2", "10", "90"}, "反例に置いた値と、山の数"),
+    "CH-08/s-review#問10（転移：記述と見込みを分ける）": ({"2"}, "前提の数（2つの前提）"),
+    "CH-09/s-review#問5（比較）": ({"1000"}, "単位の換算（1/1000倍）"),
+    "CH-09/s-review#問6（反例）": ({"2", "10", "30", "90", "130"}, "反例に置いた値と、山の数"),
+}
+# 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
+EXEMPT_NUMBERS: dict[str, set[str]] = {
+    "CH-07/s-shape#問（形を言葉にする）": {"2"},
+    "CH-08/s-review#問4（説明）": {"2"},
+    "CH-08/s-review#問8（つながり）": {"9"},
+    "CH-09/s-review#問1（知識）": {"2"},
+    "CH-09/s-review#問4（説明）": {"2"},
+}
+
+
 class TestAnswers(unittest.TestCase):
     def test_every_answer_with_numbers_is_registered(self):
         """答えに {{val}} か、問いにない手で書いた数がある問いは、ORACLES か EXEMPT にある（足し忘れを止める）。消えた問いの行も残さない"""
@@ -525,6 +551,28 @@ class TestAnswers(unittest.TestCase):
         keys = {k for k, _, _, raw, rq in pairs() if "{{val:" in raw or book.answer_new_numbers(rq, raw)}
         self.assertEqual(sorted(keys - ORACLES.keys() - EXEMPT.keys()), [], "計算し直す問いに足していない（ORACLES か EXEMPT に理由つきで）")
         self.assertEqual(sorted((ORACLES.keys() | EXEMPT.keys()) - keys), [], "もうない問いの行が残っている")
+
+    def test_answer_numbers_are_accounted_for(self):
+        """答えの数は、計算し直した文の数・問いの数・答えに置いた入力（INPUTS）・計算し直さない問いの決めた数（EXEMPT_NUMBERS）だけ
+        （独立審査 2026-12-14 の S1-05 の D4・D5：登録した答えに「不偏分散は99」、EXEMPT の答えに誤った数を足しても通った）。
+        想定する故障：答えに誤った数を書き足す。見つけ方：答えの数の集まりから、上の4つを引いて空になる。
+        確かめられないこと：入力の数そのものの正しさ（例の値）、結論・理由の言葉（数でない）。
+        検出の確かめ（2026-12-14）：第9章の問2の答えに「不偏分散は99」を足すと落ちることを見た"""
+        import book
+        from model import numbers
+        for key, q, a, raw, rq in pairs():
+            if key not in ORACLES and key not in EXEMPT:
+                continue
+            with self.subTest(key):
+                got = numbers(book.strip_refs(a)) - numbers(book.strip_refs(q)) - {"0", "1"}
+                if key in EXEMPT:
+                    allowed = EXEMPT_NUMBERS.get(key, set())
+                else:
+                    wants = ORACLES[key](q, a)
+                    allowed = set().union(*(numbers(w) for w in wants)) | INPUTS.get(key, (set(), ""))[0]
+                self.assertEqual(sorted(got - allowed), [], f"{key}：答えの数が、計算し直した数・問いの数・置いた入力のどれでもない")
+                self.assertEqual(sorted((INPUTS.get(key, (set(), ""))[0] | (EXEMPT_NUMBERS.get(key, set()) if key in EXEMPT else set())) - got), [],
+                                 f"{key}：INPUTS・EXEMPT_NUMBERS の数がもう答えにない（行を直す）")
 
     def test_answers_recomputed(self):
         for key, q, a, *_ in pairs():

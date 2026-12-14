@@ -31,7 +31,7 @@ sales20:
   unit: 万円
   values: [12, 15, 18, 19, 21, 22, 22, 24, 25, 26, 27, 28, 29, 30, 31, 33, 35, 38, 42, 55]
   assumptions:
-    - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60 and all(x == round(x) for x in sales20)', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること。値は整数（幹葉図の葉を一の位にする。第7章 G4 の R7-G4-06）, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
+    - {expr: 'len(sales20) == 20 and min(sales20) >= 10 and max(sales20) < 60 and all(exact(x) for x in sales20)', why: 「20日」の言い方と、10万円から始めて幅10・5の階級に全部が入ること。値は整数（幹葉図の葉を一の位にする。第7章 G4 の R7-G4-06）, used_in: [CH-07 s-bins, LAB-dist, LAB-graph]}
     - {expr: 'sum(1 for x in sales20 if 20 <= x < 30) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (10, 30, 40, 50))', why: 幅10・10万円から始めると、最も度数の多い階級は 20〜30 の1つ, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 25 <= x < 35) > max(sum(1 for x in sales20 if a <= x < a + 10) for a in (5, 15, 35, 45, 55))', why: 幅10のまま始まりを 5 にすると、最も度数の多い階級は 25〜35 の1つに移る（ほかの全部の階級より多い。第7章の G1 の独立レビュー R7-05）, used_in: [CH-07 s-bins]}
     - {expr: 'sum(1 for x in sales20 if 45 <= x < 55) == 0 and sum(1 for x in sales20 if x >= 55) == 1 and max(sales20) == 55', why: 始まり 5 の図（と幅 5 の図）で 45〜55 が空き、55万円の1日だけが離れた柱になる（R7-04）, used_in: [CH-07 s-bins]}
@@ -74,7 +74,7 @@ quiz30:
   unit: 点
   values: [34, 47, 52, 58, 61, 66, 68, 71, 73, 75, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 95, 96, 98]
   assumptions:
-    - {expr: 'len(quiz30) == 30 and min(quiz30) >= 30 and max(quiz30) < 100 and all(x == round(x) for x in quiz30)', why: 「30人」と、30点から幅10点の7つの階級に全部が入ること（100点の人はいない）, used_in: [CH-07 s-shape, FIG-CH07-left]}
+    - {expr: 'len(quiz30) == 30 and min(quiz30) >= 30 and max(quiz30) < 100 and all(exact(x) for x in quiz30)', why: 「30人」と、30点から幅10点の7つの階級に全部が入ること（100点の人はいない）, used_in: [CH-07 s-shape, FIG-CH07-left]}
     - {expr: 'sum(1 for x in quiz30 if 80 <= x < 90) > max(sum(1 for x in quiz30 if a <= x < a + 10) for a in (30, 40, 50, 60, 70, 90))', why: 最も度数の多い階級は 80〜90 の1つ（山は高い点の側）, used_in: [CH-07 s-shape]}
     - {expr: 'sum(1 for x in quiz30 if 30 <= x < 70) < sum(1 for x in quiz30 if 80 <= x < 90) < 4 * sum(1 for x in quiz30 if 30 <= x < 70)', why: 30〜70 にまとめた度数は 80〜90 より少ないのに、幅4倍のまま高さにすると面積が 80〜90 を超える（7.8 の問3）, used_in: [CH-07 s-review]}
     - {expr: 'sum((a + 5) * sum(1 for x in quiz30 if a <= x < a + 10) for a in range(30, 100, 10)) != sum(quiz30)', why: 階級値で求めた平均が元の平均とずれる（7.8 の問2）, used_in: [CH-07 s-review]}
@@ -90,7 +90,7 @@ buy40:
     - {expr: 'sum(1 for x in buy40 if 1 <= x < 2) > max(sum(1 for x in buy40 if a <= x < a + 1) for a in (0, 2, 3, 4, 5, 6, 7))', why: いちばん高い柱は 1〜2 千円（7.8 の問5。中央値のある 3〜4 とは別）, used_in: [CH-07 s-review]}
     - {expr: 'len([j for r in [[c[i] for i in range(len(c)) if i == 0 or c[i] != c[i - 1]] for c in [[sum(1 for x in buy40 if 0 + 1 * i <= x < 0 + 1 * (i + 1)) for i in range(8)]]] for j in range(len(r)) if len(r) > 1 and all(r[j] > r[k] for k in (j - 1, j + 1) if 0 <= k < len(r))]) == 2', why: 0 千円から幅 1 千円で山はちょうど2つ（二峰）。山の数え方は本文（7.5）と同じ：同じ高さの頂上は1つ、端の柱は内側とだけ比べ、全部同じ高さなら山なし（G5 の独立レビュー P1）, used_in: [CH-07 s-shape, FIG-CH07-two]}
     - {expr: '3 <= mean(buy40) < 4 and 3 <= median(buy40) < 4 and sum(1 for x in buy40 if 3 <= x < 4) < sum(1 for x in buy40 if 1 <= x < 2) / 2', why: 平均も中央値も、2つの山の間の低い階級 3〜4 に入る（その階級の人は、山の階級の半分より少ない）, used_in: [CH-07 s-shape]}
-    - {expr: 'all(abs(10 * x - round(10 * x)) < 1e-9 for x in buy40) and len(buy40) % 2 == 0', why: 値が小数1けたで偶数個なので、中央値は真ん中2つの平均で小数第2位でちょうど（本文は「約」なしで小数第2位まで書く。G5 再審査 N1）, used_in: [CH-07 s-shape, s-review 問5, FIG-CH07-two]}
+    - {expr: 'all(exact(x, 1) for x in buy40) and len(buy40) % 2 == 0', why: 値が小数1けたで偶数個なので、中央値は真ん中2つの平均で小数第2位でちょうど（本文は「約」なしで小数第2位まで書く。G5 再審査 N1）, used_in: [CH-07 s-shape, s-review 問5, FIG-CH07-two]}
     - {expr: '3 <= mean(buy40) < 3.995 and 3 <= median(buy40) < 3.995', why: 小数第2位に丸めて書いた平均・中央値も 3〜4 千円の階級の中（丸める前と後で入る階級が変わらないので、本文に断りが要らない。G5 の独立レビュー P2）, used_in: [CH-07 s-shape, s-review 問5, FIG-CH07-two]}
     - {expr: 'len([j for r in [[c[i] for i in range(len(c)) if i == 0 or c[i] != c[i - 1]] for c in [[sum(1 for x in buy40 if -0.5 + 1 * i <= x < -0.5 + 1 * (i + 1)) for i in range(9)]]] for j in range(len(r)) if len(r) > 1 and all(r[j] > r[k] for k in (j - 1, j + 1) if 0 <= k < len(r))]) == 2 and len([j for r in [[c[i] for i in range(len(c)) if i == 0 or c[i] != c[i - 1]] for c in [[sum(1 for x in buy40 if 0 + 2 * i <= x < 0 + 2 * (i + 1)) for i in range(4)]]] for j in range(len(r)) if len(r) > 1 and all(r[j] > r[k] for k in (j - 1, j + 1) if 0 <= k < len(r))]) == 2 and [sum(1 for x in buy40 if 0 + 2 * i <= x < 0 + 2 * (i + 1)) for i in range(4)][0] > [sum(1 for x in buy40 if 0 + 2 * i <= x < 0 + 2 * (i + 1)) for i in range(4)][1]', why: 始まりを 0.5 千円にずらしても、幅を 2 千円にしても山は2つ（幅 2 では左の山は端の 0〜2 の柱で、内側の隣より高い）。山の数え方は本文（7.5）と同じ：同じ高さの頂上は1つ、端の柱は内側とだけ比べ、全部同じ高さなら山なし（G5 の独立レビュー P1）, used_in: [CH-07 s-shape]}
 mode_a:
@@ -98,7 +98,7 @@ mode_a:
   unit: 人
   values: [12, 20, 8]
   assumptions:
-    - {expr: 'len(mode_a) == len(mode_b) == 3 and all(x >= 0 and x == round(x) for x in mode_a + mode_b)', why: 3つの分類の人数（0 以上の整数）, used_in: [CH-07 s-qual]}
+    - {expr: 'len(mode_a) == len(mode_b) == 3 and all(x >= 0 and exact(x) for x in mode_a + mode_b)', why: 3つの分類の人数（0 以上の整数）, used_in: [CH-07 s-qual]}
     - {expr: 'mode_b[1] > mode_a[1] and mode_b[1] / sum(mode_b) < mode_a[1] / sum(mode_a) and round(100 * mode_b[1] / sum(mode_b)) < round(100 * mode_a[1] / sum(mode_a))', why: 車で来た人は人数では B店が多いのに、割合では A店が高い（人数と割合で向きが逆）。整数の%に丸めても向きが見える（第7章 G4 の R7-G4-10）, used_in: [CH-07 s-qual]}
     - {expr: 'mode_a[1] > mode_a[0] > mode_a[2] and 2 * mode_a[1] == sum(mode_a)', why: A店の棒グラフは多い順（車・徒歩・バス）に並べた。車はちょうど半分, used_in: [CH-07 s-qual, FIG-CH07-bars]}
     - {expr: 'mode_b[2] > mode_a[2] and mode_a[2] * sum(mode_b) == mode_b[2] * sum(mode_a)', why: バスで来た人は、人数では B店が多く、割合は同じ（7.7 の問い）, used_in: [CH-07 s-qual]}
@@ -118,7 +118,7 @@ sat_a:
   values: [0, 0, 60, 40, 0]
   assumptions:
     - {expr: 'sum(sat_a) == sum(sat_b) == 100', why: 「各 100 人」の言い方（人数がそのまま割合の%になる）, used_in: [CH-05 s-unit, LAB-scale likert]}
-    - {expr: 'len(sat_a) == len(sat_b) == 5 and all(x >= 0 and x == round(x) for x in sat_a + sat_b)', why: 5段階の人数（0 以上の整数。第5章の第2回独立審査 R5-08a）, used_in: [CH-05 s-unit, LAB-scale likert, U04 S5, TERM-quant]}
+    - {expr: 'len(sat_a) == len(sat_b) == 5 and all(x >= 0 and exact(x) for x in sat_a + sat_b)', why: 5段階の人数（0 以上の整数。第5章の第2回独立審査 R5-08a）, used_in: [CH-05 s-unit, LAB-scale likert, U04 S5, TERM-quant]}
     - {expr: '(1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 4.1 * sat_b[4]) / sum(sat_b) < (1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) / sum(sat_a)', why: 「とても満足」を 4.1 点にすると B店が A店を下回る（TERM-quant の反例）, used_in: [TERM-quant, LAB-scale check.js]}
     - {expr: 'sat_a[1] == sat_a[4] == sat_b[2] == 0', why: A店は「普通」と「満足」だけ（U04 S5「不満の客は1人もいない」）、A店に「とても満足」がいないので 4.1 点にしても A店の平均は変わらない（TERM-quant・Q-U04-020）、B店に「普通」がいない（U04 S5 の B店の人数の並べ方）。第5章の第3回独立審査 R5-08b, used_in: [U04 S5, TERM-quant, Q-U04-020]}
     - {expr: 'sat_b[3] + sat_b[4] > sat_a[3] + sat_a[4]', why: 「満足」以上の割合でも B店が上（U04 S5「どちらの数でも B店が上」）, used_in: [U04 S5]}
@@ -138,9 +138,9 @@ shopA:
   assumptions:
     - {expr: 'mean(shopA) == mean(shopB)', why: 2店の平均が同じ（「平均は同じでも販売の様子は違う」）, used_in: [CH-08 s-summary, FIG-CH08-shops, CH-09 s-why-spread・s-variance]}
     - {expr: 'len(shopA) == len(shopB) == 7', why: 2店とも7日（「7日間」「合計も同じ」「どちらも7日で割る」「n−1＝6」。R9Z-02：片方だけ9日にしても止まらなかった）, used_in: [CH-09 s-why-spread・s-range・s-variance・s-unbiased]}
-    - {expr: 'round(sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1), 2) != sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1) and round(sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1), 1) != sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1) and round((sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1)) ** 0.5, 2) != (sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1)) ** 0.5 and round((sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1)) ** 0.5, 1) != (sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1)) ** 0.5', why: 不偏分散とその平方根が、店Aは小数第2位・店Bは第1位で割り切れない（9.5 の例題で「約」を付ける。R9A-08）, used_in: [CH-09 s-unbiased]}
-    - {expr: 'mean(shopA) == round(mean(shopA))', why: 平均が整数（9.3 の「2乗の平均（約…）から平均の2乗…を引いて約…」で、平均の2乗が丸めなしの整数になり、丸めた2乗の平均から引いた表示と、丸める前に引いた表示が同じになる。R9Z-03）, used_in: [CH-09 s-variance]}
-    - {expr: 'round(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2) != sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA) and round(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1) != sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB)', why: データの分散が、店Aは小数第2位・店Bは第1位で割り切れない（9.3 の表と 9.4 で「約」を付ける。R9Z-12：店Aを替えると「約4」になった）, used_in: [CH-09 s-variance・s-sd]}
+    - {expr: 'not exact(sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1), 2) and not exact(sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1), 1) and not exact((sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1)) ** 0.5, 2) and not exact((sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1)) ** 0.5, 1)', why: 不偏分散とその平方根が、店Aは小数第2位・店Bは第1位で割り切れない（9.5 の例題で「約」を付ける。R9A-08）, used_in: [CH-09 s-unbiased]}
+    - {expr: 'exact(mean(shopA))', why: 平均が整数（9.3 の「2乗の平均（約…）から平均の2乗…を引いて約…」で、平均の2乗が丸めなしの整数になり、丸めた2乗の平均から引いた表示と、丸める前に引いた表示が同じになる。R9Z-03）, used_in: [CH-09 s-variance]}
+    - {expr: 'not exact(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2) and not exact(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)', why: データの分散が、店Aは小数第2位・店Bは第1位で割り切れない（9.3 の表と 9.4 で「約」を付ける。R9Z-12：店Aを替えると「約4」になった）, used_in: [CH-09 s-variance・s-sd]}
     - {expr: 'len(shopA) % 2 == 1 and len(shopB) % 2 == 1', why: 奇数個なので、四分位数は中央値を除いた下半分・上半分の中央値で求める, used_in: [CH-08 s-limits]}
 shopB:
   name: 店Bの7日間の販売数（個）
@@ -202,8 +202,8 @@ q5:
   values: [3, 5, 5, 7, 10]
   assumptions:
     - {expr: 'len(q5) == 5 and q5.count(5) == 2 and all(q5.count(x) == 1 for x in q5 if x != 5)', why: 5個（文の「5つの値」「3番目」）で最頻値が1つ（レビュー v0.5 の V05-11：7個にしても止まらなかった）, used_in: [CH-08 s-review 問2, CH-09 s-review 問2・問3]}
-    - {expr: 'round((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2) != (sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5', why: データの標準偏差が小数第2位で割り切れない（第9章の問2で「≒」を付ける。R9B-07：0・3・5・5・11 では正確に3.6なのに「≒」）, used_in: [CH-09 s-review 問2]}
-    - {expr: 'all(x == round(x) and x >= 0 for x in q5)', why: 第9章の問3(2)で「1日ごとの販売数」として使う（0以上の整数。R9A-18：−1 や 3.5 でも条件を通った）, used_in: [CH-09 s-review 問3]}
+    - {expr: 'not exact((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2)', why: データの標準偏差が小数第2位で割り切れない（第9章の問2で「≒」を付ける。R9B-07：0・3・5・5・11 では正確に3.6なのに「≒」）, used_in: [CH-09 s-review 問2]}
+    - {expr: 'all(exact(x) and x >= 0 for x in q5)', why: 第9章の問3(2)で「1日ごとの販売数」として使う（0以上の整数。R9A-18：−1 や 3.5 でも条件を通った）, used_in: [CH-09 s-review 問3]}
 class_n:
   name: 2クラスの人数（人）
   values: [20, 30]
@@ -231,7 +231,7 @@ cv_h:
   assumptions:
     - {expr: 'statistics.stdev(cv_h) == statistics.stdev(cv_w)', why: 身長と体重で標準偏差がちょうど同じ（同じ標準偏差でも変動係数が違う例）, used_in: [CH-09 s-cv]}
     - {expr: 'min(cv_h) > 0 and min(cv_w) > 0 and round(statistics.stdev(cv_h) / mean(cv_h), 3) < round(statistics.stdev(cv_w) / mean(cv_w), 3)', why: どちらも正の量で、変動係数は表示の桁（小数第3位）でも身長＜体重（9.6 の「体重の方が大きい」と図。R9A-03：平均が0のデータで展開が0で割り、表示が同じになるデータでも通った）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
-    - {expr: 'min(cv_h) > 0 and min(cv_w) > 0 and round(statistics.stdev(cv_h), 2) != statistics.stdev(cv_h) and round(statistics.stdev(cv_h) / mean(cv_h), 3) != statistics.stdev(cv_h) / mean(cv_h) and round(statistics.stdev(cv_w) / mean(cv_w), 3) != statistics.stdev(cv_w) / mean(cv_w)', why: s と変動係数が割り切れない（9.6 で「≒」「約」を付ける。R9A-08）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
+    - {expr: 'min(cv_h) > 0 and min(cv_w) > 0 and not exact(statistics.stdev(cv_h), 2) and not exact(statistics.stdev(cv_h) / mean(cv_h), 3) and not exact(statistics.stdev(cv_w) / mean(cv_w), 3)', why: s と変動係数が割り切れない（9.6 で「≒」「約」を付ける。R9A-08）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
     - {expr: 'len(cv_h) == len(cv_w) == 5', why: どちらも5人（「5人の身長と体重」「偏差平方和はどちらも」。R9Z-02：体重を9人にしても止まらなかった）, used_in: [CH-09 s-cv・FIG-CH09-cv]}
 cv_w:
   name: 5人の体重（第9章の変動係数）
@@ -242,7 +242,7 @@ straw3:
   unit: パック
   values: [80, 100, 90]
   assumptions:
-    - {expr: 'straw3[0] % 10 == 0 and 10 <= straw3[0] <= 2000 and all(r == round(r) and -50 <= r <= 50 for r in [(straw3[1] - straw3[0]) * 100 / straw3[0], (straw3[2] - straw3[1]) * 100 / straw3[1]])', why: 割合ラボ（増減を重ねる）のつまみ（最初は10〜2000の10刻み、率は−50〜50%の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-chain]}
+    - {expr: 'straw3[0] % 10 == 0 and 10 <= straw3[0] <= 2000 and all(exact(r) and -50 <= r <= 50 for r in [(straw3[1] - straw3[0]) * 100 / straw3[0], (straw3[2] - straw3[1]) * 100 / straw3[1]])', why: 割合ラボ（増減を重ねる）のつまみ（最初は10〜2000の10刻み、率は−50〜50%の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-chain]}
     - {expr: 'abs(round((straw3[2] / straw3[0]) ** 0.5, 4) ** 2 - straw3[2] / straw3[0]) > 1e-12', why: 平均の倍率（平方根）が割り切れない（本文の「≒」「約」。R6-R3-12）, used_in: [CH-06 s-growth]}
     - {expr: 'len(straw3) == 3 and all(x > 0 for x in straw3)', why: 3時点（2期間）で、どれも正（倍率と幾何平均が定まる）, used_in: [CH-06 s-growth]}
     - {expr: 'straw3[1] > straw3[0] > 0 and straw3[2] < straw3[1] and straw3[2] > straw3[0]', why: 「増えて、減って、全体では増えた」（6.1 の報告・6.5 の本文）, used_in: [CH-06 s-base, CH-06 s-growth]}
@@ -261,13 +261,13 @@ price_ex:
   name: 6.1 の例題の原価（円）と、原価が売価に占める割合（%）
   values: [450, 75]
   assumptions:
-    - {expr: '0 <= price_ex[0] <= 2000 and price_ex[1] == round(price_ex[1]) and 1 <= price_ex[1] <= 200', why: 割合ラボ（割合と基準量）のつまみが受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-base]}
+    - {expr: '0 <= price_ex[0] <= 2000 and exact(price_ex[1]) and 1 <= price_ex[1] <= 200', why: 割合ラボ（割合と基準量）のつまみが受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-base]}
     - {expr: '0 < price_ex[1] < 100 and (Fraction(price_ex[0] * 100, price_ex[1])).denominator == 1', why: 割合が0より大きく1より小さい（売価は原価より高い）。売価が整数の円, used_in: [CH-06 s-base, LAB-ratio ch06-base]}
 pt46:
   name: 購入率の前後（%）（第6章 6.3）
   values: [4, 6]
   assumptions:
-    - {expr: 'all(p == round(p) for p in pt46) and 1 <= pt46[0]', why: 割合ラボ（%とポイント）のつまみ（前は1〜100、後は0〜100の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-point]}
+    - {expr: 'all(exact(p) for p in pt46) and 1 <= pt46[0]', why: 割合ラボ（%とポイント）のつまみ（前は1〜100、後は0〜100の整数）が受けられる値（R6-R3-05）, used_in: [LAB-ratio ch06-point]}
     - {expr: 'len(pt46) == 2 and pt46[1] <= 100 and 40 + pt46[1] - pt46[0] <= 100', why: 購入率なので100%以下。6.3 の比べる例（40%→40＋差%）も100%以下, used_in: [CH-06 s-point]}
     - {expr: '0 < pt46[0] < pt46[1] and (Fraction(pt46[1] - pt46[0], pt46[0]) * 100).denominator == 1', why: 前の割合が正で上がった（増減率が定まる）。増減率が整数の%, used_in: [CH-06 s-point, LAB-ratio ch06-point]}
 shopA2:
@@ -302,7 +302,7 @@ rates3:
     - {expr: 'abs(round(((1 + rates3[0] / 100) * (1 + rates3[1] / 100) * (1 + rates3[2] / 100)) ** (1 / 3), 4) ** 3 - (1 + rates3[0] / 100) * (1 + rates3[1] / 100) * (1 + rates3[2] / 100)) > 1e-9', why: 3年の倍率の3乗根が割り切れない（本文の「約」。第4回の確かめ直しの総当たりで、20・60・−10 の組が「約1.2000」になった）, used_in: [CH-06 s-growth]}
     - {expr: 'sum(rates3) % 3 != 0', why: 増減率の算術平均（合計÷3）が割り切れない（本文の「≒」。R6-R4-03）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(100 + rates3[0], 100) * Fraction(100 + rates3[1], 100) * Fraction(100 + rates3[2], 100) * 10 ** 4).denominator == 1 and sum(rates3) > 0', why: 3年の全体の倍率が小数第4位で割り切れる（本文で「＝」）。率の算術平均が正（「増やす」の言い方。R6-R3-04）, used_in: [CH-06 s-growth]}
-    - {expr: 'all(r == round(r) and -40 <= r <= 60 for r in rates3)', why: 時系列ラボのつまみ（−40〜60%、1刻み）が受けられる値（R6-R3-05）, used_in: [LAB-ts ch06-growth]}
+    - {expr: 'all(exact(r) and -40 <= r <= 60 for r in rates3)', why: 時系列ラボのつまみ（−40〜60%、1刻み）が受けられる値（R6-R3-05）, used_in: [LAB-ts ch06-growth]}
     - {expr: 'len(rates3) == 3 and all(r > -100 for r in rates3) and len(set(rates3)) > 1', why: 3期、どの倍率も正、率がそろっていない（算術平均が幾何平均より大きい）, used_in: [CH-06 s-growth, LAB-ts ch06-growth]}
     - {expr: 'rates3[0] > 0 and rates3[1] > 0 and rates3[2] < 0', why: 本文の符号の書き方（＋・＋・−）, used_in: [CH-06 s-growth]}
 trap2:
@@ -311,7 +311,7 @@ trap2:
   values: [100, 150, 90]
   assumptions:
     - {expr: '(Fraction(trap2[2]) * (1 + (Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) / 2) ** 2 * 1000).denominator == 1 and (Fraction(trap2[2]) * (1 + (Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) / 2) ** 2 - Fraction(trap2[2] * trap2[2], trap2[0])).denominator != 1', why: 算術平均の率の2年先が小数第3位で割り切れ（本文で「＝」）、2つの見込みの差がちょうどの整数でない（「約」。R6-R4-02）, used_in: [CH-06 s-growth]}
-    - {expr: 'trap2[0] == 100 and all(r == round(r) and -40 <= r <= 60 for r in [(trap2[1] - trap2[0]) * 100 / trap2[0], (trap2[2] - trap2[1]) * 100 / trap2[1]])', why: 時系列ラボは最初の値が100で、率は−40〜60%の整数だけ受けられる（本文とラボで同じ数。R6-R3-05）, used_in: [LAB-ts ch06-plan]}
+    - {expr: 'trap2[0] == 100 and all(exact(r) and -40 <= r <= 60 for r in [(trap2[1] - trap2[0]) * 100 / trap2[0], (trap2[2] - trap2[1]) * 100 / trap2[1]])', why: 時系列ラボは最初の値が100で、率は−40〜60%の整数だけ受けられる（本文とラボで同じ数。R6-R3-05）, used_in: [LAB-ts ch06-plan]}
     - {expr: 'abs(round((trap2[2] / trap2[0]) ** 0.5, 4) ** 2 - trap2[2] / trap2[0]) > 1e-12', why: 平均の倍率（平方根）が割り切れない（本文の「≒」「約」。R6-R3-12）, used_in: [CH-06 s-growth]}
     - {expr: 'len(trap2) == 3 and all(x > 0 for x in trap2) and trap2[1] > trap2[0] > trap2[2]', why: 増えてから、最初より下まで減った（全体は減少）, used_in: [CH-06 s-growth]}
     - {expr: '(Fraction(trap2[1] - trap2[0], trap2[0]) + Fraction(trap2[2] - trap2[1], trap2[1])) > 0 and trap2[2] < trap2[0]', why: 「増減率の算術平均では伸びて見えるが、実際は減っている」（向きが逆）, used_in: [CH-06 s-growth, LAB-ts ch06-plan]}
@@ -324,7 +324,7 @@ visits30:
   values: [182, 159, 190, 223, 146, 189, 248, 152, 186, 214, 147, 204, 207, 184, 151, 195, 193, 148, 170, 191, 250, 194, 147, 212, 155, 168, 260, 260, 214, 147]
   assumptions:
     - {expr: 'len(visits30) == 30', why: 「30日間」「30個の数」と書く, used_in: [CH-01 s-describe, CH-01 s-prob, CH-01 s-decide, CH-01 s-review]}
-    - {expr: 'all(x == round(x) and x >= 0 for x in visits30)', why: 来店客数は0以上の整数（「約」の条件 sum % 3 は整数のときだけ「約」を守る。R1A-13）, used_in: [CH-01 s-describe]}
+    - {expr: 'all(exact(x) and x >= 0 for x in visits30)', why: 来店客数は0以上の整数（「約」の条件 sum % 3 は整数のときだけ「約」を守る。R1A-13）, used_in: [CH-01 s-describe]}
     - {expr: 'min(visits30) < max(visits30)', why: 「いちばん少ない日は…人、いちばん多い日は…人」と別の数として並べ、「日によって数が動いた」「…人から…人まで動く」と書く, used_in: [CH-01 s-describe, CH-01 s-decide, CH-01 s-review]}
     - {expr: 'sum(visits30) % 3 != 0', why: 1日あたりの数を小数第1位に丸めて「約」を付ける（割り切れると「約」が合わない）, used_in: [CH-01 s-describe, CH-01 s-decide, CH-01 s-review]}
 q7a:
@@ -332,8 +332,8 @@ q7a:
   unit: 個
   values: [18, 20, 22]
   assumptions:
-    - {expr: 'len(q7a) == len(q7b) == 3 and all(x == round(x) and x > 0 for x in q7a + q7b)', why: どちらも3日の販売数（正の整数。「3日」「個数で、0に意味がある正の量」）, used_in: [CH-09 s-review 問7]}
-    - {expr: 'statistics.stdev(q7a) == round(statistics.stdev(q7a)) and statistics.stdev(q7b) == round(statistics.stdev(q7b)) and round(statistics.stdev(q7a) / mean(q7a), 3) == statistics.stdev(q7a) / mean(q7a) and round(statistics.stdev(q7b) / mean(q7b), 3) == statistics.stdev(q7b) / mean(q7b)', why: s が整数で、変動係数も小数第3位までで割り切れる（答えを「＝」で書き、書式なしの数の表示は第3位まで。R9B-06：第4位を許すと展開が止まった）, used_in: [CH-09 s-review 問7]}
+    - {expr: 'len(q7a) == len(q7b) == 3 and all(exact(x) and x > 0 for x in q7a + q7b)', why: どちらも3日の販売数（正の整数。「3日」「個数で、0に意味がある正の量」）, used_in: [CH-09 s-review 問7]}
+    - {expr: 'exact(statistics.stdev(q7a)) and exact(statistics.stdev(q7b)) and exact(statistics.stdev(q7a) / mean(q7a), 3) and exact(statistics.stdev(q7b) / mean(q7b), 3)', why: s が整数で、変動係数も小数第3位までで割り切れる（答えを「＝」で書き、書式なしの数の表示は第3位まで。R9B-06：第4位を許すと展開が止まった）, used_in: [CH-09 s-review 問7]}
     - {expr: 'statistics.stdev(q7b) > statistics.stdev(q7a) and statistics.stdev(q7a) / mean(q7a) > statistics.stdev(q7b) / mean(q7b)', why: 標準偏差は商品Bの方が大きいが、変動係数は商品Aの方が大きい（答えの結論。R9A-14：本文の数だけ変えても止まらなかった）, used_in: [CH-09 s-review 問7]}
 q7b:
   name: 商品Bの3日の販売数（第9章 問7）
@@ -344,5 +344,5 @@ q9:
   unit: 日
   values: [3, 4, 4, 5, 5, 5, 6, 7, 9, 40]
   assumptions:
-    - {expr: 'len(q9) == 10 and all(x == round(x) and x >= 1 for x in q9) and q9 == sorted(q9)', why: 10人の在院日数（1以上の整数。並べた順に書く）, used_in: [CH-09 s-review 問9]}
+    - {expr: 'len(q9) == 10 and all(exact(x) and x >= 1 for x in q9) and q9 == sorted(q9)', why: 10人の在院日数（1以上の整数。並べた順に書く）, used_in: [CH-09 s-review 問9]}
     - {expr: 'sum(1 for x in q9 if x > median(sorted(q9)[5:]) + 1.5 * (median(sorted(q9)[5:]) - median(sorted(q9)[:5]))) == 1 and max(q9) > median(sorted(q9)[5:]) + 1.5 * (median(sorted(q9)[5:]) - median(sorted(q9)[:5])) and min(q9) >= median(sorted(q9)[:5]) - 1.5 * (median(sorted(q9)[5:]) - median(sorted(q9)[:5]))', why: 上の柵を超えるのは最大の1人だけで、下の柵の外はない（答えの「最大の1人を外れ値として書き添える」。R9A-14：最長を10日にしても止まらなかった）, used_in: [CH-09 s-review 問9]}

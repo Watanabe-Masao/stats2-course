@@ -24,7 +24,7 @@ sections:
   - {id: s-review, number: "7.8", title: まとめと理解の確認, lead: 選ぶ・まとめる・読む・反例・転移}
 figures:
   - id: FIG-CH07-cum
-    caption: 20日の売上の累積相対度数グラフ。最初の階級の下の端（10万円）を0とし、各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は{{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は{{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}
+    caption: '{{val:len(sales20)}}日の売上の累積相対度数グラフ。最初の階級の下の端（10万円）を0とし、各階級の上の端（20・30・…・60万円）に、その値より小さい日の割合を打って結ぶ。30万円未満は{{val:sum(1 for x in sales20 if x < 30) / len(sales20)|.2f}}、40万円未満は{{val:sum(1 for x in sales20 if x < 40) / len(sales20)|.2f}}'
     spec:
       type: line
       title: その値より小さい日の割合（累積相対度数）
@@ -54,7 +54,7 @@ figures:
       title: ○ 正しい描き方（高さ＝度数密度。柱の上の数は1万円あたりの日数）
       axis_label: 売上（万円）
   - id: FIG-CH07-w10
-    caption: 20日の売上を、10万円から幅10万円で区切ったヒストグラム。いちばん度数の多い階級は20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）
+    caption: '{{val:len(sales20)}}日の売上を、10万円から幅10万円で区切ったヒストグラム。いちばん度数の多い階級は20〜30（{{val:sum(1 for x in sales20 if 20 <= x < 30)}}日）'
     spec:
       type: hist
       data: {dataset: sales20}
@@ -62,7 +62,7 @@ figures:
       width: 10
       axis_label: 売上（万円）
   - id: FIG-CH07-s5
-    caption: 同じ20日を、幅は10万円のまま、5万円から始めて区切った。いちばん度数の多い階級は25〜35（{{val:sum(1 for x in sales20 if 25 <= x < 35)}}日）に移り、45〜55が空いて{{val:max(sales20)}}だけが離れた柱になる
+    caption: 同じ{{val:len(sales20)}}日を、幅は10万円のまま、5万円から始めて区切った。いちばん度数の多い階級は25〜35（{{val:sum(1 for x in sales20 if 25 <= x < 35)}}日）に移り、45〜55が空いて{{val:max(sales20)}}だけが離れた柱になる
     spec:
       type: hist
       data: {dataset: sales20}
@@ -70,7 +70,7 @@ figures:
       width: 10
       axis_label: 売上（万円）
   - id: FIG-CH07-bell
-    caption: 500 gと表示したパック30個の重さ（幅2 g）。500〜502を中心に、左右がほぼ対称の山が1つ
+    caption: 500 gと表示したパック{{val:len(pack30)}}個の重さ（幅2 g）。500〜502を中心に、左右がほぼ対称の山が1つ
     spec:
       type: hist
       data: {dataset: pack30}
@@ -78,7 +78,7 @@ figures:
       width: 2
       axis_label: 重さ（g）
   - id: FIG-CH07-left
-    caption: 確認テスト30人の得点（幅10点）。山は80〜90にあり、低い点の側へ裾が長くのびる（左に裾が長い）
+    caption: 確認テスト{{val:len(quiz30)}}人の得点（幅10点）。山は80〜90にあり、低い点の側へ裾が長くのびる（左に裾が長い）
     spec:
       type: hist
       data: {dataset: quiz30}
@@ -86,7 +86,7 @@ figures:
       width: 10
       axis_label: 得点（点）
   - id: FIG-CH07-two
-    caption: 客40人の1回の購入額（幅1千円）。1〜2千円と5〜6千円に山が2つあり、平均（約{{val:mean(buy40)|.2f}}千円）も中央値（{{val:median(buy40)|.2f}}千円）も、その間の低い階級3〜4に入る
+    caption: 客{{val:len(buy40)}}人の1回の購入額（幅1千円）。1〜2千円と5〜6千円に山が2つあり、平均（約{{val:mean(buy40)|.2f}}千円）も中央値（{{val:median(buy40)|.2f}}千円）も、その間の低い階級3〜4に入る
     spec:
       type: hist
       data: {dataset: buy40}

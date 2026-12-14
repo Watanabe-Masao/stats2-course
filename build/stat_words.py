@@ -5,10 +5,12 @@
 数が1つ入る所だけを見て、式が使うデータから、その語の統計量を statistics を使わずに計算し直し、値と照らす。
 
 見る所（ほかは見ない）：
-- 語：平均・中央値・最頻値・範囲・データの分散・不偏分散・標準偏差（標準偏差は n と n−1 のどちらかに合えばよい）
+- 語：平均・中央値・最頻値・範囲・データの分散・データの標準偏差（n で割る方だけ）・不偏分散・標準偏差（n と n−1 のどちらかに合えばよい）
 - 式が使うデータが1つだけ（替えた値など別のデータと組む式は、その統計量そのものではないので見ない）
 - 式が f(並び) の形か、並びのデータを1つだけ使う形。式の全体の round(…, n) は同じ桁で丸めて照らす
 - 数のすぐ後ろが ÷・×・−・＋・＝ など（「平均は 合計÷個数」の1段目）は見ない
+語の形に合って照らさなかった所は、理由ごとに skipped（Counter）に数える。build がその数を1行で出す（黙って飛ばさない。
+独立審査 2026-12-14・issue 868）。「四分位範囲は」は「範囲は」として読まない（前は式の形でたまたま見ていなかった）。
 確かめられないこと：語と数の間に別の言葉がある文（「平均は1人あたり…」）、表の中の数、部分の並び（下半分など）の統計量
 """
 from __future__ import annotations
@@ -18,7 +20,7 @@ import math
 import re
 from fractions import Fraction as F
 
-PAT = re.compile(r"(データの分散|不偏分散|標準偏差|中央値|最頻値|平均|範囲)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
+PAT = re.compile(r"(データの分散|データの標準偏差|不偏分散|標準偏差|中央値|最頻値|平均|(?<!分位)範囲)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
 STEP = tuple("÷×−＋-+/（(＝=")
 
 
@@ -50,6 +52,11 @@ def _ss(x):
     return sum((_f(v) - m) ** 2 for v in x)
 
 
+def _skip(c, why: str) -> None:
+    if c is not None:
+        c[why] += 1
+
+
 WORDS = {
     "平均": lambda x: [_mean(x)],
     "中央値": lambda x: [_median(x)],
@@ -57,11 +64,12 @@ WORDS = {
     "範囲": lambda x: [_f(max(x)) - _f(min(x))],
     "データの分散": lambda x: [_ss(x) / len(x)],
     "不偏分散": lambda x: [_ss(x) / (len(x) - 1)] if len(x) > 1 else [],
+    "データの標準偏差": lambda x: [math.sqrt(_ss(x) / len(x))],   # n で割る方だけ（第9章が分けたい区別。独立審査 2026-12-14 の E1・S1-07）
     "標準偏差": lambda x: [math.sqrt(_ss(x) / len(x))] + ([math.sqrt(_ss(x) / (len(x) - 1))] if len(x) > 1 else []),
 }
 
 
-def errors(raw: str, where: str) -> list[str]:
+def errors(raw: str, where: str, skipped=None) -> list[str]:
     import datasets
     from model import _guard
     ds = datasets.datasets()
@@ -70,28 +78,35 @@ def errors(raw: str, where: str) -> list[str]:
     for m in PAT.finditer(raw):
         word, expr = m.group(1), m.group(2).strip()
         if raw[m.end():m.end() + 4].lstrip("*").startswith(STEP):
+            _skip(skipped, "途中の式の1段目（すぐ後ろが÷・＝など）")
             continue
         r = datasets._outer_round(expr)
         inner, nd = (r[0], r[1]) if r else (expr, None)
         try:
             tree = ast.parse(inner, mode="eval").body
         except SyntaxError:
+            _skip(skipped, "式が読めない")
             continue
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in ds}
         if len(names) != 1:
+            _skip(skipped, "式のデータが1つでない")
             continue
         if isinstance(tree, ast.Call) and len(tree.args) == 1:
             arg = ast.unparse(tree.args[0])
         elif "values" in ds[next(iter(names))] and "[" not in inner:
             arg = next(iter(names))
         else:
+            _skip(skipped, "式が並びの統計量の形でない（部分の並び・添字）")
             continue
         try:
             xs, val = eval(_guard(arg), env), eval(_guard(expr), env)  # noqa: S307（原本は自分たちで管理）
         except Exception:  # noqa: BLE001
+            _skip(skipped, "計算できない")
             continue
         if not isinstance(xs, (list, tuple)) or not xs or isinstance(val, bool):
+            _skip(skipped, "式の引数が並びでない")
             continue
+        _skip(skipped, "照らした")
         want = WORDS[word](list(xs))
         if want and not any(abs((round(float(c), nd) if nd is not None else float(c)) - float(val)) < 1e-9 for c in want):
             line = raw[:m.start()].count("\n") + 1

@@ -17,6 +17,7 @@
 """
 from __future__ import annotations
 
+import ast
 import json
 import re
 import statistics
@@ -48,6 +49,8 @@ def datasets() -> dict[str, dict]:
     return d
 
 
+from rounding import exact  # noqa: E402  割り切れるかの判定の正本（issue 868）
+
 def _fmt(v, spec: str | None) -> str:
     """数を文に書く形。負の数の印は本文と同じ「−」（U+2212）"""
     return _fmt0(v, spec).replace("-", "−")
@@ -71,7 +74,7 @@ def _fmt0(v, spec: str | None) -> str:
     f = float(v)
     if f.is_integer():
         return str(int(f))
-    if abs(f * 1000 - round(f * 1000)) > 1e-9:   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
+    if not exact(f, 3):   # 割り切れない数を書式なしで書くと、表示と計算がずれる（R-03。#719）
         raise ValueError(f"{{{{val:…}}}} の値 {f} は小数第3位で割り切れない。書式（|.1f など）を付けて丸めを決める")
     return f"{round(f, 3):.15g}"   # 小数第3位まで、桁数で丸めない（1234.567 を 1234.57 にしない。V05-12）
 
@@ -136,13 +139,14 @@ def expand_text(s: str, where: str = "") -> str:
                 raise ValueError(f"{where}：{{{{say:…|{spec}}}}} の式を計算できない（{ex}）→ {arg}") from None
             if ok is not True:
                 raise ValueError(f"{where}：「{spec}」を支える式が成り立たない → {arg}（今のデータでは {ok}）")
-            lits = {float(x) for x in re.findall(r"(?<![\w.])\d+(?:\.\d+)?", arg)}
-            for x in re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
-                v = float(x)
-                if not any(abs(c - w) < 1e-9 for w in lits for c in (v, v / 10, v / 100)):
-                    raise ValueError(f"{where}：「{spec}」の数 {x} が式に出ない（文の数を替えたら式も替える）→ {arg}")
+            say_errors(arg, spec, where)
             return spec
-        v = eval(_guard(arg), _env())  # noqa: S307
+        try:
+            v = eval(_guard(arg), _env())  # noqa: S307
+        except ValueError:
+            raise
+        except Exception as ex:  # noqa: BLE001（0で割るなど。跡でなく場所と式を言う。R9C-07）
+            raise ValueError(f"{where}：{{{{{kind}:{arg}}}}} を計算できない（{type(ex).__name__}：{ex}）") from None
         if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）、|c は空白なしの「,」（Excel の配列。issue 760）
             if spec == "sp":
                 return " ".join(_fmt(x, None) for x in v)
@@ -153,6 +157,69 @@ def expand_text(s: str, where: str = "") -> str:
         return _fmt(v, spec)  # noqa: S307（原本は自分たちで管理。_guard が _ で始まる名前を止める）
 
     return TOKEN.sub(one, s)
+
+
+# {{say:式|文}} の文と式を照らす（独立審査 2026-12-14 の S1-01。issue 868）。
+# 1. 文の数が式に出る。単位で読み方を決める：「8割」は 8 か 0.8、「20%」は 20 か 0.2、単位のない数はその数だけ（前は単位を見ず、
+#    どの数も n・n/10・n/100 のどれかに合えばよく、「8割」→「8%」や、式の「×2」に「20%」が合った）
+# 2. 不等号に写せる言葉（渡辺さん 2026-12-14：超える・以上・未満・以下）が数のすぐ後ろにあれば、その数を片側に持つ比べが、
+#    同じ向きで式にある（「8割を超える」→ … > 0.8）。数のない言葉（「半分以下」）は、その向きの比べが式のどこかにある
+# 3. 計算のない、数どうしだけの比べ（0.8 == 0.8）は止める（式が文を支えていない）
+# 確かめられないこと：写せない強さの言葉（だけ・ほとんど・ずっと。レビューの目に残す）、「届かない」「方が大きい」などの言い方、
+# 漢数字、式が文の言うデータを使っているか（別のデータの式）
+_SAY_NUM = re.compile(r"(\d+(?:\.\d+)?)\s?(割|%|％)?")
+_SAY_DIR = {"を超える": ">", "を超え": ">", "超": ">", "以上": ">=", "未満": "<", "以下": "<="}
+_SAY_WORD = re.compile(r"(?:(\d+(?:\.\d+)?)\s?(割|%|％)?\s?)?(を超え(?:る)?|以上|未満|以下)")
+_MIRROR = {">": "<", ">=": "<=", "<": ">", "<=": ">="}
+_OPS = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<="}
+
+
+def _say_values(x: str, unit: str | None) -> tuple[float, ...]:
+    v = float(x)
+    return (v, v / 10) if unit == "割" else (v, v / 100) if unit in ("%", "％") else (v,)
+
+
+def _consts(node) -> set[float]:
+    out = set()
+    for n in ast.walk(node):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            out.add(float(n.value))
+        elif isinstance(n, ast.Constant) and isinstance(n.value, str):
+            try:
+                out.add(float(n.value))
+            except ValueError:
+                pass
+    return out
+
+
+def say_errors(arg: str, spec: str, where: str) -> None:
+    """{{say:式|文}} の文と式の照らし（上の 1〜3）。誤りなら ValueError"""
+    tree = ast.parse(arg, mode="eval")
+    lits = _consts(tree)
+    for m in _SAY_NUM.finditer(re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
+        if not any(abs(c - w) < 1e-9 for w in lits for c in _say_values(m.group(1), m.group(2))):
+            raise ValueError(f"{where}：「{spec}」の数 {m.group(0).strip()} が式に出ない（文の数を替えたら式も替える。"
+                             f"割は 0.1 倍、% は 0.01 倍で読む）→ {arg}")
+    pairs = []   # 式の比べ：（左の数の集まり, 向き, 右の数の集まり）
+    for n in ast.walk(tree):
+        if isinstance(n, ast.Compare):
+            sides = [n.left] + list(n.comparators)
+            for op, l, r in zip(n.ops, sides, sides[1:]):
+                if type(op) in _OPS:
+                    pairs.append((_consts(l), _OPS[type(op)], _consts(r), l, r))
+    for m in _SAY_WORD.finditer(spec):
+        want = _SAY_DIR[m.group(3)]
+        if m.group(1):
+            vs = _say_values(m.group(1), m.group(2))
+            hit = lambda side: any(abs(c - w) < 1e-9 for c in vs for w in side)  # noqa: E731
+            ok = any((hit(rc) and not hit(lc) and op == want) or (hit(lc) and not hit(rc) and op == _MIRROR[want])
+                     for lc, op, rc, _, _ in pairs)
+            if not ok:
+                raise ValueError(f"{where}：「{spec}」の「{m.group(0)}」の向き（{want} {m.group(1)}{m.group(2) or ''}）の比べが式にない → {arg}")
+        elif not any(op in (want, _MIRROR[want]) for _, op, _, _, _ in pairs):
+            raise ValueError(f"{where}：「{spec}」の「{m.group(3)}」の向きの比べ（{want}）が式にない → {arg}")
+    if not any(isinstance(n, (ast.BinOp, ast.Call, ast.Name, ast.UnaryOp)) for n in ast.walk(tree)):
+        raise ValueError(f"{where}：「{spec}」の式は計算のない数どうしの比べで、文を支えていない → {arg}")
 
 
 def _outer_round(expr: str) -> tuple[str, int] | None:
@@ -189,16 +256,27 @@ def _round_guard(v, spec, m, where: str) -> None:
     r = _outer_round(m.group(2))   # 式の中で round(…, n) と丸めた数（R9A の照らし直し：書式の形だけを見ていて、こちらは通った。issue 853）
     if r is not None:
         from model import _guard
-        exact = eval(_guard(r[0]), _env())  # noqa: S307
-        if not isinstance(exact, bool) and abs(float(exact) - float(v)) > 1e-9:
-            raise ValueError(f"{where}：round で丸めた値 {_fmt0(v, None)}（正確には {float(exact):.6g}）を「＝」で結んでいる。「≒」にする")
+        whole = eval(_guard(r[0]), _env())  # noqa: S307
+        if not isinstance(whole, bool) and not exact(whole, r[1]):
+            raise ValueError(f"{where}：round で丸めた値 {_fmt0(v, None)}（正確には {float(whole):.6g}）を「＝」で結んでいる。「≒」にする")
         return
     mm = re.fullmatch(r"\.(\d)f", spec or "")
     if not mm:
         return
     n, f = int(mm.group(1)), float(v)
-    if abs(f - round(f, n)) > 1e-9 and abs(f - float(_fmt0(f, spec))) > 1e-9:
+    if not exact(f, n) and abs(f - float(_fmt0(f, spec))) > 1e-9:
         raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
+
+
+def _calc(expr: str, where: str):
+    """部品の式を計算する。計算の誤り（0で割るなど）は場所と式を言う ValueError にする（跡を出さない。R9C-07）"""
+    from model import _guard
+    try:
+        return eval(_guard(expr), _env())  # noqa: S307
+    except ValueError:
+        raise
+    except Exception as ex:  # noqa: BLE001
+        raise ValueError(f"{where}：{{{{val:{expr}}}}} を計算できない（{type(ex).__name__}：{ex}）") from None
 
 
 def resolve(obj, where: str = ""):
@@ -220,14 +298,14 @@ def resolve(obj, where: str = ""):
         if m and m.group(1) == "val" and not m.group(3):   # 値そのものが {{val:式}} なら数のまま（ラボの expect など）
             # 文に書く形（「−」・丸め）を通さず、式の値をそのまま使う（レビュー v0.5 の V05-12：負の数で止まり、丸めが入った）
             from model import _guard
-            v = eval(_guard(m.group(2).strip()), _env())  # noqa: S307
+            v = _calc(m.group(2).strip(), where)
             if isinstance(v, bool) or not isinstance(v, (int, float)):
                 raise ValueError(f"{where}：{obj.strip()} は数を返す式にする")
             v = float(v)
             return int(v) if v.is_integer() else v
         if m and m.group(1) == "list" and not m.group(3):   # 値そのものが {{list:式}} なら数の並びのまま（図のデータ：値を1つ変えたデータなど。第7章 G2）
             from model import _guard
-            vs = list(eval(_guard(m.group(2).strip()), _env()))  # noqa: S307
+            vs = list(_calc(m.group(2).strip(), where))
             if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in vs):
                 raise ValueError(f"{where}：{obj.strip()} は数の並びを返す式にする")
             return [int(x) if float(x).is_integer() else float(x) for x in vs]

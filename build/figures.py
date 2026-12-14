@@ -14,6 +14,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from model import ROOT, Course, numbers
+from rounding import exact
 
 sys.path.insert(0, str(ROOT / "tools" / "figure-src"))
 from svgkit import BG, BLUE, GRID, INK, INK2, INK3, LIGHT, ORANGE, RED, SOFT, SURFACE, VIOLET, WARM_BG, Svg, esc  # noqa: E402
@@ -227,8 +228,9 @@ def bars(sp: dict) -> str:
 
 
 def _num(v) -> str:
+    """図の中の数。負の印は本文と同じ「−」（U+2212。独立審査 2026-12-14 の R9C-10：箱ひげ図の「柵 -1」が本文の「−1」と違う字だった）"""
     s = f"{v:.3f}".rstrip("0").rstrip(".")
-    return s
+    return "0" if s in ("-0", "") else s.replace("-", "−")
 
 
 # ---- 組合せを並べる（何通りか・その中の何通りか） ----
@@ -509,7 +511,7 @@ def hist(sp: dict) -> str:
     if dens:
         y += 8
         for a, b, n in cls:
-            y = c.para(8, y + 4, f"{_num(a)}〜{_num(b)}：度数{n}÷幅{_num(b - a)}{'＝' if abs(n / (b - a) - round(n / (b - a), 3)) < 1e-12 else '≒'}高さ{_num(round(n / (b - a), 3))}（面積＝{n}）", 344, 12.5, INK)
+            y = c.para(8, y + 4, f"{_num(a)}〜{_num(b)}：度数{n}÷幅{_num(b - a)}{'＝' if exact(n / (b - a), 3) else '≒'}高さ{_num(round(n / (b - a), 3))}（面積＝{n}）", 344, 12.5, INK)
     elif sp.get("cumulative"):
         y += 8
         cum = 0
