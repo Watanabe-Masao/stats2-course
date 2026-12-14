@@ -124,8 +124,14 @@ sat_a:
     - {expr: 'sat_b[3] + sat_b[4] > sat_a[3] + sat_a[4]', why: 「満足」以上の割合でも B店が上（U04 S5「どちらの数でも B店が上」）, used_in: [U04 S5]}
     - {expr: 'sat_a[0] == 0', why: A店に「とても不満」がいないので、その点を替えても A店の平均は変わらない, used_in: [CH-05 s-unit]}
     - {expr: '(1 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) < (1 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4])', why: 1〜5 点の平均では B店が上, used_in: [CH-05 s-unit]}
-    - {expr: '(-5 * sat_a[0] + 2 * sat_a[1] + 3 * sat_a[2] + 4 * sat_a[3] + 5 * sat_a[4]) > (-5 * sat_b[0] + 2 * sat_b[1] + 3 * sat_b[2] + 4 * sat_b[3] + 5 * sat_b[4])', why: 「とても不満」を −5 点にすると A店が上（結論が入れ替わる例。ラボの下限は −5）, used_in: [CH-05 s-unit, LAB-scale likert]}
+    - {expr: 'sum(p * n for p, n in zip(score_alt, sat_a)) > sum(p * n for p, n in zip(score_alt, sat_b))', why: 「とても不満」を −5 点（score_alt）にすると A店が上（結論が入れ替わる例。ラボの下限は −5）, used_in: [CH-05 s-unit, LAB-scale likert]}
     - {expr: 'sum(sat_a[:2]) < sum(sat_a) / 2 < sum(sat_a[:3]) and sum(sat_b[:4]) < sum(sat_b) / 2', why: 中央の2人が同じ段階に入る（A店は普通、B店はとても満足。順序だけで中央の段階が1つに決まる）, used_in: [CH-05 s-unit]}
+score_alt:
+  name: 付け替えた点（とても不満・不満・普通・満足・とても満足。1〜5の点の「とても不満」だけを替えた）
+  unit: 点
+  values: [-5, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'all(a < b for a, b in zip(score_alt, score_alt[1:])) and score_alt[1:] == [2, 3, 4, 5] and score_alt[0] < 1', why: 順番を保つ付け方で、1〜5の点から「とても不満」だけを替えた（本文の付け方と例の計算を1か所にする。5.4 で本文が「−5・1・2・3・4」、例が「−5・2・3・4・5」とずれていた。渡辺さん 2026-12-14）, used_in: [CH-05 s-unit]}
 sat_b:
   name: B店の満足度（各段階の人数。とても不満・不満・普通・満足・とても満足）
   unit: 人
