@@ -177,6 +177,59 @@ def link_book(c, data: dict) -> list[str]:
     return errs
 
 
+LINKS = None   # docs/book-links.json（link_lock_errors が読む。試験で替える）
+_LINK = re.compile(r"\[\[[^:|\]]+:([^|\]]+)\|([^\]]+)\]\]")
+
+
+def link_counts(data: dict) -> dict:
+    """節ごとの結んだ語の数 {章: {節: {"語→概念": 数}}}（下書き・公開の章）"""
+    def walk(blocks, acc):
+        for b in blocks:
+            for k in ("md", "title"):
+                for m in _LINK.finditer(str(b.get(k) or "")):
+                    key = f"{m.group(2)}→{m.group(1)}"
+                    acc[key] = acc.get(key, 0) + 1
+            walk(b.get("blocks") or [], acc)
+    out = {}
+    for ch in data["chapters"]:
+        if ch.get("status") == "planned":
+            continue
+        for sec in ch.get("sections") or []:
+            acc: dict = {}
+            walk(sec.get("blocks") or [], acc)
+            if acc:
+                out.setdefault(ch["id"], {})[sec["id"]] = dict(sorted(acc.items()))
+    return out
+
+
+def link_lock_errors(data: dict) -> tuple[list[str], list[str]]:
+    """節に新しく結んだ語（台帳 docs/book-links.json より数が増えた「語→概念」）を止める（06 §8。独立審査 2026-12-14 の R9C-01・02：
+    直した文に新しく入った「平均」「倍率」が、別の量のカードを開いた。R9Z-14・R9A-11・17 に続く3回目）。
+    結びは字の一致で決まるので、意味が合うかは目で見るしかない。ここは「見ていない新しい結び」を残さない。
+    返す形：（止める文, 知らせる文〔台帳より減った結び〕）。直し方：意味が合えば python3 build/build.py --lock-links で台帳を更新する。
+    合わなければ文を直すか、章の link_as で読み替える"""
+    import json
+    from pathlib import Path
+    f = LINKS or Path(__file__).resolve().parent.parent / "docs" / "book-links.json"
+    if not f.exists():
+        return [f"教科書の語の結び：台帳 {f.name} がない（python3 build/build.py --lock-links で作る）"], []
+    lock = json.loads(f.read_text(encoding="utf-8"))
+    now = link_counts(data)
+    err, less = [], []
+    for cid, secs in now.items():
+        for sid, ws in secs.items():
+            old = (lock.get(cid) or {}).get(sid) or {}
+            for w, n in ws.items():
+                if n > old.get(w, 0):
+                    err.append(f"{cid} {sid}：新しく結んだ「{w}」（{old.get(w, 0)}→{n}）")
+    for cid, secs in lock.items():
+        for sid, ws in secs.items():
+            for w, n in ws.items():
+                if n > ((now.get(cid) or {}).get(sid) or {}).get(w, 0):
+                    less.append(f"{cid} {sid}「{w}」")
+    return err, less
+
+
 def chapter_words(c, words: list[tuple[str, str]], link_as: dict, chid: str) -> tuple[list[tuple[str, str]], list[str]]:
     """章ごとの読み替え（章の YAML の link_as：{言い方: 概念 id}）。文脈で指すものが決まる語を、その章ではその概念に結ぶ
     （第9章の「分散」はデータの分散。確率変数の分散のカードを開かない。#740 の G4 で3役の AI と独立の数学検証が指摘。

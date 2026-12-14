@@ -357,7 +357,8 @@ def silent_counts(c: Course, book: dict) -> list[str]:
                + (f"（{'、'.join(gone[:5])}{' ほか' if len(gone) > 5 else ''}）" if gone else ""))
     skip = set(c.shared.get("book_link_skip") or [])
     taught = [f"{t}（{ch['id']} {sec.get('number')}）" for ch in book["chapters"] if ch.get("status") != "planned"
-              for sec in ch.get("sections") or [] for t in sec.get("teaches") or [] if t in skip]
+              for sec in ch.get("sections") or [] for t in sec.get("teaches") or []
+              if t in skip and t not in set((ch.get("link_as") or {}).values())]   # 教える章の link_as で結ぶなら開く（第9章の範囲）
     out.append(f"意図して結ばない語（book_link_skip）のうち、章が教える語 {len(taught)}" + (f"：{'・'.join(taught)}（教える節でもカードが開かない）" if taught else ""))
     return out
 

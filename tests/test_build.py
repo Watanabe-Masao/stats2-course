@@ -2680,6 +2680,47 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertEqual(self._errs(None, lambda t: t + md), [])
         self.assertEqual(self.book.answer_new_numbers("問X\n2つの値。", "7になる（9.6）。第8章8.2も見る。1つ。"), {"7"})
 
+class TestLinkLock(unittest.TestCase):
+    """結んだ語の台帳（docs/book-links.json。06 §8・独立審査 2026-12-14 の R9C-01・02・issue 868）。
+    確かめる対象：節に新しく結んだ「語→概念」（台帳より数が増えたもの）で build が止まり、減っただけなら止めずに知らせる。
+    想定する故障：直した文に新しく入った語（「平均」「倍率」）が、字の一致で別の量のカードを開いても通る（3回続いた）。
+    見つけ方：台帳と書き出しの結びの数を節ごとに比べる。検出の確かめ（2026-12-14）：第9章の R9C-01・02 の直しを戻すと
+    「倍率→TERM-growth（0→1）」「平均→TERM-mean（2→3）」で止まることを見た
+    既存との違い：TestBookTerms は辞書の重なりと結び方。ここは「見ていない新しい結び」を残さないこと"""
+
+    def test_new_link_stops_and_fewer_is_notice(self):
+        import json as _json
+
+        import book_terms
+        data = {"chapters": [{"id": "CH-09", "status": "draft", "sections": [{"id": "s-x", "blocks": [
+            {"t": "md", "md": "[[stats2:TERM-mean|平均]]と[[stats2:TERM-growth|倍率]]"}]}]}]}
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "book-links.json"
+            f.write_text(_json.dumps({"CH-09": {"s-x": {"平均→TERM-mean": 1}}}), encoding="utf-8")
+            book_terms.LINKS = f
+            self.addCleanup(setattr, book_terms, "LINKS", None)
+            err, less = book_terms.link_lock_errors(data)
+            self.assertEqual(err, ["CH-09 s-x：新しく結んだ「倍率→TERM-growth」（0→1）"])
+            f.write_text(_json.dumps(book_terms.link_counts(data) | {"CH-08": {"s-y": {"範囲→TERM-range": 2}}}), encoding="utf-8")
+            err, less = book_terms.link_lock_errors(data)
+            self.assertEqual((err, less), ([], ["CH-08 s-y「範囲→TERM-range」"]))
+
+
+class TestCalcErrorIsPlaced(unittest.TestCase):
+    """部品の式の計算の誤り（0で割るなど）は、場所と式を言う ValueError になる（独立審査 2026-12-14 の R9C-07：体重の平均を0にすると、
+    データの条件の文より先に ZeroDivisionError の跡で落ちた）。build.main は load_course の ValueError を受け、データの条件を先に出す。
+    想定する故障：跡で落ち、どのデータの条件が崩れたかが出ない。検出の確かめ（2026-12-14）：_calc の except を外すと落ちる"""
+
+    def test_zero_division(self):
+        import datasets
+        for t in ["{{val:1 / (2 - 2)}}", "a{{val:1 / 0}}b"]:
+            with self.assertRaises(ValueError, msg=t) as cm:
+                datasets.expand_text(t, "場所")
+            self.assertIn("場所", str(cm.exception))
+        with self.assertRaises(ValueError):
+            datasets.resolve({"x": "{{val:1 / 0}}"}, "場所")
+
+
 class TestExactOneSource(unittest.TestCase):
     """割り切れるかの判定の正本（build/rounding.py。独立審査 2026-12-14 の R9C-03・issue 868）。
     確かめる対象：表示（_fmt0）・知らせ（data_claims）・データの条件の式・検算の式が、同じ exact で割り切れるかを決める。

@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import json
 import sys
 from pathlib import Path
 
@@ -32,7 +33,11 @@ def fail(title: str, errors: list[str]) -> int:
 
 
 def main(argv: list[str]) -> int:
-    course = load_course()
+    try:
+        course = load_course()
+    except ValueError as ex:   # 原本の部品が計算できない（データを替えて0で割るなど）。先にデータの条件を出す（独立審査 2026-12-14 の R9C-07）
+        from datasets import assumption_errors
+        return fail("原本を読めない（データの条件が崩れていないかを先に見る）", assumption_errors() + [str(ex)])
     errors = validate(course) + validate_labs(course) + validate_figures(course) + validate_network(course)
     n, check_errors = run_checks(course)
     errors += check_errors
@@ -137,6 +142,15 @@ def main(argv: list[str]) -> int:
         term_errors = book_terms.link_book(course, book_data)
         if term_errors:
             return fail("教科書の語の辞書（content/terms.yaml の名前と aliases）", term_errors)
+        if "--lock-links" in argv:   # 結んだ語の台帳（意味を確かめたあとで更新する。06 §8・issue 868）
+            (ROOT / "docs" / "book-links.json").write_text(json.dumps(book_terms.link_counts(book_data), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+            print("教科書の語の結びの台帳を更新した：docs/book-links.json")
+        link_err, link_less = book_terms.link_lock_errors(book_data)
+        if link_err:
+            return fail("教科書の語の結び（新しく結んだ語。カードの意味がその文に合うかを確かめ、合えば python3 build/build.py --lock-links、"
+                        "合わなければ文を直すか章の link_as。06 §8）", link_err)
+        if link_less:
+            print(f"  教科書の語の結び：台帳より減った結び {len(link_less)}（python3 build/build.py --lock-links で台帳を詰める）")
     if book_data and book.leftover_errors(book_data):
         return fail("教科書の書き出し（部品の記号の残り）", book.leftover_errors(book_data))
     if book_data:

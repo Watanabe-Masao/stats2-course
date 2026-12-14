@@ -141,7 +141,12 @@ def expand_text(s: str, where: str = "") -> str:
                 raise ValueError(f"{where}：「{spec}」を支える式が成り立たない → {arg}（今のデータでは {ok}）")
             say_errors(arg, spec, where)
             return spec
-        v = eval(_guard(arg), _env())  # noqa: S307
+        try:
+            v = eval(_guard(arg), _env())  # noqa: S307
+        except ValueError:
+            raise
+        except Exception as ex:  # noqa: BLE001（0で割るなど。跡でなく場所と式を言う。R9C-07）
+            raise ValueError(f"{where}：{{{{{kind}:{arg}}}}} を計算できない（{type(ex).__name__}：{ex}）") from None
         if kind == "list":   # 数の並びを「, 」でつないで書く（下半分の値など）。|sp は空白でつなぐ（幹葉図の葉。第7章 7.6）、|c は空白なしの「,」（Excel の配列。issue 760）
             if spec == "sp":
                 return " ".join(_fmt(x, None) for x in v)
@@ -263,6 +268,17 @@ def _round_guard(v, spec, m, where: str) -> None:
         raise ValueError(f"{where}：丸めた値 {_fmt0(f, spec)}（正確には {f:.6g}）を「＝」で結んでいる。「≒」にする")
 
 
+def _calc(expr: str, where: str):
+    """部品の式を計算する。計算の誤り（0で割るなど）は場所と式を言う ValueError にする（跡を出さない。R9C-07）"""
+    from model import _guard
+    try:
+        return eval(_guard(expr), _env())  # noqa: S307
+    except ValueError:
+        raise
+    except Exception as ex:  # noqa: BLE001
+        raise ValueError(f"{where}：{{{{val:{expr}}}}} を計算できない（{type(ex).__name__}：{ex}）") from None
+
+
 def resolve(obj, where: str = ""):
     """yaml を読んだあとの値の中の {dataset: id} と {{data:}}・{{val:}} を展開する"""
     if isinstance(obj, dict):
@@ -282,14 +298,14 @@ def resolve(obj, where: str = ""):
         if m and m.group(1) == "val" and not m.group(3):   # 値そのものが {{val:式}} なら数のまま（ラボの expect など）
             # 文に書く形（「−」・丸め）を通さず、式の値をそのまま使う（レビュー v0.5 の V05-12：負の数で止まり、丸めが入った）
             from model import _guard
-            v = eval(_guard(m.group(2).strip()), _env())  # noqa: S307
+            v = _calc(m.group(2).strip(), where)
             if isinstance(v, bool) or not isinstance(v, (int, float)):
                 raise ValueError(f"{where}：{obj.strip()} は数を返す式にする")
             v = float(v)
             return int(v) if v.is_integer() else v
         if m and m.group(1) == "list" and not m.group(3):   # 値そのものが {{list:式}} なら数の並びのまま（図のデータ：値を1つ変えたデータなど。第7章 G2）
             from model import _guard
-            vs = list(eval(_guard(m.group(2).strip()), _env()))  # noqa: S307
+            vs = list(_calc(m.group(2).strip(), where))
             if any(isinstance(x, bool) or not isinstance(x, (int, float)) for x in vs):
                 raise ValueError(f"{where}：{obj.strip()} は数の並びを返す式にする")
             return [int(x) if float(x).is_integer() else float(x) for x in vs]

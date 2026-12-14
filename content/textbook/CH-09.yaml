@@ -9,7 +9,7 @@ goal: 同じ平均でも散らばり方が違うことを数で説明でき、�
 # R9Z-14（2026-12-13）：9.5 の「独立に同じ分布から」は確率変数の独立で、出来事の独立のカード（TERM-indep）とは違う。
 # R9A-11・17（2026-12-13）：9.5 の母分散の「ずれの2乗の平均」も結ばない（確率分布の平均との混同を避ける）。9.8 の「標準化」はデータの標準化（TERM-data-std。確率変数の標準化 TERM-std ではない）
 # 「平均的に」「平均として」「母集団の平均」「取り直したときの平均」「求め直したときの平均」は、取り直したときの平均・母集団の平均で、データの平均のカード（TERM-mean）とは違う。この章では結ばない
-link_as: {分散: null, 標準偏差: null, 独立: null, 平均的: null, 平均として: null, 母集団の平均: null, 取り直したときの平均: null, 求め直したときの平均: null, ずれの2乗の平均: null, 標準化: TERM-data-std}
+link_as: {範囲: TERM-range, セルの範囲: null, 分散: null, 標準偏差: null, 独立: null, 平均的: null, 平均として: null, 母集団の平均: null, 取り直したときの平均: null, 求め直したときの平均: null, ずれの2乗の平均: null, 標準化: TERM-data-std}
 requires:
   - {concept: TERM-mean, by: CH-08}
   - {concept: TERM-median, by: CH-08}

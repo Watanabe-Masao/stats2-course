@@ -5,7 +5,7 @@
 | 店A | {{list:shopA}} | {{val:mean(shopA)}} |
 | 店B | {{list:shopB}} | {{val:mean(shopB)}} |
 
-平均はどちらも{{val:mean(shopA)}}個で、合計も同じ{{val:sum(shopA)}}個である。しかし、店Aは最少{{val:min(shopA)}}個から最多{{val:max(shopA)}}個までで、店Bは{{val:min(shopB)}}個の日も{{val:max(shopB)}}個の日もある。仕入れを決める人にとって、2つの店の様子はまったく違う。この7日間で、いちばん多い日は平均より、店Aで{{val:max(shopA) - mean(shopA)}}個、店Bで{{val:max(shopB) - mean(shopB)}}個多かった。これまでと同じような日が続くとして、毎日平均の数だけ用意すると、売り切れる日と残る日の差は、店Bの方が店Aよりずっと大きくなりそうである（来週も同じとは限らないので、見込みには前提が要る。第8章8.10）。
+平均はどちらも{{val:mean(shopA)}}個で、合計も同じ{{val:sum(shopA)}}個である。しかし、店Aは最少{{val:min(shopA)}}個から最多{{val:max(shopA)}}個までで、店Bは{{val:min(shopB)}}個の日も{{val:max(shopB)}}個の日もある。仕入れを決める人にとって、2つの店の様子はまったく違う。この7日間で、いちばん多い日は平均より、店Aで{{val:max(shopA) - mean(shopA)}}個、店Bで{{val:max(shopB) - mean(shopB)}}個多かった。この7日間に、どちらの店も毎日平均と同じ{{val:mean(shopA)}}個を用意していたら、1日に足りない数や残る数は、店Aでは多くても{{val:max(max(shopA) - mean(shopA), mean(shopA) - min(shopA))}}個、店Bでは多くても{{val:max(max(shopB) - mean(shopB), mean(shopB) - min(shopB))}}個だった。来週も同じような日が続くなら、足りない数や残る数は店Bの方が大きく出そうだと見込める（来週も同じとは限らないので、見込みには前提が要る。第8章8.10）。
 
 平均は「合計を均した値」なので、どの日がどれだけ外れたかは消える（第8章8.9）。ここでは、そのうち、平均からどれくらい離れた値があるかに注目する。こうした値の広がりを**散らばり**（ばらつき）といい、この章ではそれを1つの数で表す方法を考える。
 
