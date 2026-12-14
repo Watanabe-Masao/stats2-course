@@ -517,7 +517,7 @@
    "データの分散→TERM-data-var": 9,
    "データの標準偏差→TERM-data-sd": 12,
    "データの標準化→TERM-data-std": 1,
-   "不偏分散→TERM-unbvar": 4,
+   "不偏分散→TERM-unbvar": 6,
    "中央値→TERM-median": 5,
    "代表値→TERM-center": 3,
    "偏差→TERM-dev": 10,

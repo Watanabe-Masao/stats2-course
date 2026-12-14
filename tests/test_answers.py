@@ -459,8 +459,8 @@ def o_ch09_q5(q, a):
 
 
 def o_ch09_q8(q, a):
-    tm, ts = map(int, re.search(r"平均(\d+)℃、標準偏差(\d+)℃", q).groups())
-    cm, cs = map(int, re.search(r"平均(\d+)人、標準偏差(\d+)人", q).groups())
+    tm, ts = map(int, re.search(r"平均(\d+)℃、不偏分散の平方根s＝(\d+)℃", q).groups())
+    cm, cs = map(int, re.search(r"平均(\d+)人、s＝(\d+)人", q).groups())
     return [f"平均{tm}℃は", f"（{ts}÷{tm}＝{num(F(ts, tm))}）", f"{cs}÷{cm}＝{num(F(cs, cm))}"]
 
 
