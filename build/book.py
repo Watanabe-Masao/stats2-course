@@ -26,6 +26,7 @@
 from __future__ import annotations
 
 import json
+import functools
 import re
 from pathlib import Path
 
@@ -364,16 +365,25 @@ def silent_counts(c: Course, book: dict) -> list[str]:
     return out
 
 
-def strip_refs(t: str) -> str:
-    """章・節の番号の参照を外した文（答えの数を数えるため）。参照の読み方は ref_errors と同じ _SECNUM の1つ（独立審査 2026-12-14 の
-    S1-05：前は _SEC_REF が「小数＋（・、の」を全部外し、答えの「sは2.5、」の 2.5 も外した）。単独の「N.M」は教科書に第N章があるときだけ外す"""
-    chapters = {int(re.sub(r"\D", "", ch["id"]) or 0) for ch in (load_book() or {}).get("chapters", [])
-                if ch.get("status") != "planned"}
+_REF_STRIP = re.compile(r"第\d+章\s?\d+\.\d+|第\d+章の?\d+節|(?<![\d.＝=≒約])(\d+\.\d+)(?=[）)])|(?<=[（(・])(\d+\.\d+)(?=[・、の])")
 
-    def drop(m):
-        cn, _, bare = _secnum(m)
-        return m.group(0) if bare and cn not in chapters else " "
-    return _SECNUM.sub(drop, t)
+
+@functools.lru_cache(maxsize=1)
+def _section_numbers() -> frozenset:
+    return frozenset(str(x.get("number")) for ch in (load_book() or {}).get("chapters", []) for x in ch.get("sections") or [])
+
+
+def strip_refs(t: str) -> str:
+    """章・節の番号の参照を外した文（答えの数を数えるため）。外すのは「第N章N.M」「第N章のM節」と、かっこの中の教科書にある節の番号
+    （「…。8.5）」「（8.9の…」「（9.6・9.7）」）の形だけ
+    （独立審査その2 の S1C-03：参照の読み方 _SECNUM を共有すると、今ある節の番号と同じ形の値〔5.6・8.5・9.5〕が答えの数から外れた。
+    単独の「N.M」は値として数える。前は _SEC_REF が小数＋（・、の を全部外した。S1-05）"""
+    secs = _section_numbers()
+
+    def drop(m):   # かっこの形の「N.M」は、教科書にある節の番号のときだけ外す（値の「（9.9）」は数える）
+        n = m.group(1) or m.group(2)
+        return " " if n is None or n in secs else m.group(0)
+    return _REF_STRIP.sub(drop, t)
 
 
 def answer_new_numbers(q: str, a: str) -> set[str]:

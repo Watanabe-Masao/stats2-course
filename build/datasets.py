@@ -160,28 +160,61 @@ def expand_text(s: str, where: str = "") -> str:
 
 
 # {{say:式|文}} の文と式を照らす（独立審査 2026-12-14 の S1-01。issue 868）。
-# 1. 文の数が式に出る。単位で読み方を決める：「8割」は 8 か 0.8、「20%」は 20 か 0.2、単位のない数はその数だけ（前は単位を見ず、
+# 1. 文の数が式に出る。単位で読み方を決める：「8割」は 0.8、「20%」は 0.2（Fraction(20, 100) の値でよい）、単位のない数はその数か Fraction の分母・分子（前は単位を見ず、
 #    どの数も n・n/10・n/100 のどれかに合えばよく、「8割」→「8%」や、式の「×2」に「20%」が合った）
-# 2. 不等号に写せる言葉（渡辺さん 2026-12-14：超える・以上・未満・以下）が数のすぐ後ろにあれば、その数を片側に持つ比べが、
+# 2. 不等号に写せる言葉（渡辺さん 2026-12-14：超える・以上・未満・以下。満たない・下回る・上回る・より大きい・より小さいも）が数のすぐ後ろにあれば、その数を片側に持つ比べが、
 #    同じ向きで式にある（「8割を超える」→ … > 0.8）。数のない言葉（「半分以下」）は、その向きの比べが式のどこかにある
 # 3. 計算のない、数どうしだけの比べ（0.8 == 0.8）は止める（式が文を支えていない）
 # 確かめられないこと：写せない強さの言葉（だけ・ほとんど・ずっと。レビューの目に残す）、「届かない」「方が大きい」などの言い方、
 # 漢数字、式が文の言うデータを使っているか（別のデータの式）
-_SAY_NUM = re.compile(r"(\d+(?:\.\d+)?)\s?(割|%|％)?")
-_SAY_DIR = {"を超える": ">", "を超え": ">", "超": ">", "以上": ">=", "未満": "<", "以下": "<="}
-_SAY_WORD = re.compile(r"(?:(\d+(?:\.\d+)?)\s?(割|%|％)?\s?)?(を超え(?:る)?|以上|未満|以下)")
+_SAY_NUM = re.compile(r"(\d+(?:\.\d+)?)\s?(割|%|％|パーセント)?")
+_SAY_DIR = {"を超える": ">", "を超え": ">", "以上": ">=", "未満": "<", "以下": "<=", "に満たない": "<", "を下回る": "<", "を上回る": ">",
+            "より大きい": ">", "より小さい": "<"}
+_SAY_WORD = re.compile(r"(?:(\d+(?:\.\d+)?)\s?(割|%|％|パーセント)?\s?)?(を超え(?:る)?|以上|未満|以下|に満たない|を下回る|を上回る|より大きい|より小さい)")
+# 向きの言葉のすぐ後ろの否定（「8割を超えない」「以上ではない」）。式の向きと文の向きが逆になるので止める（独立審査その2 の S1C-01）。
+# 否定の文は、否定しない向きの言葉で書く（「8割以下」）
+_SAY_NEG = ("ない", "なかっ", "ず", "ことはな", "ことがな", "ではな", "でな", "とはいえな", "とは言えな")
+# 文より強い式は通す（「8割以上」の文に > の式。ちょうど 8割の場合を式が外しているだけで、文は成り立つ）
+_WEAKER = {">=": {">=", ">"}, "<=": {"<=", "<"}, ">": {">"}, "<": {"<"}}
 _MIRROR = {">": "<", ">=": "<=", "<": ">", "<=": ">="}
 _OPS = {ast.Gt: ">", ast.GtE: ">=", ast.Lt: "<", ast.LtE: "<="}
 
 
 def _say_values(x: str, unit: str | None) -> tuple[float, ...]:
     v = float(x)
-    return (v, v / 10) if unit == "割" else (v, v / 100) if unit in ("%", "％") else (v,)
+    return (v / 10,) if unit == "割" else (v / 100,) if unit in ("%", "％", "パーセント") else (v,)
 
 
-def _consts(node) -> set[float]:
+def _bare(node) -> set[float]:
+    """式の中の、Fraction の外に書いた数（「20 * Fraction('1.05') == 21」の 20）"""
+    inside = {id(a) for n in ast.walk(node) if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Fraction"
+              for a in n.args}
+    out = {float(n.value) for n in ast.walk(node) if isinstance(n, ast.Constant) and isinstance(n.value, (int, float))
+           and not isinstance(n.value, bool) and id(n) not in inside}
+    for n in ast.walk(node):   # Fraction('3.4') は1つの数（「100 − 96.6 ＝ 3.4」のポイントの計算）
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Fraction" and len(n.args) == 1
+                and isinstance(n.args[0], ast.Constant) and isinstance(n.args[0].value, str)):
+            try:
+                out.add(float(n.args[0].value))
+            except ValueError:
+                pass
+    return out
+
+
+def _consts(node, whole: bool = False) -> set[float]:
+    """式の中の数。whole：Fraction(a, b) を1つの値 a/b としてだけ読む（割・% の数を照らすとき。分母と分子を別の数として読むと、
+    「9%未満」が Fraction(9, 1) の 9 に乗った。S1C-01）。whole でないときは a・b・a/b のどれでもよい（「34÷20」の文）"""
     out = set()
+    skip = set()
     for n in ast.walk(node):
+        if (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "Fraction" and len(n.args) == 2
+                and all(isinstance(a, ast.Constant) and isinstance(a.value, int) for a in n.args)):
+            out.add(n.args[0].value / n.args[1].value)
+            if whole:
+                skip.update(id(a) for a in n.args)
+    for n in ast.walk(node):
+        if id(n) in skip:
+            continue
         if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
             out.add(float(n.value))
         elif isinstance(n, ast.Constant) and isinstance(n.value, str):
@@ -195,29 +228,51 @@ def _consts(node) -> set[float]:
 def say_errors(arg: str, spec: str, where: str) -> None:
     """{{say:式|文}} の文と式の照らし（上の 1〜3）。誤りなら ValueError"""
     tree = ast.parse(arg, mode="eval")
-    lits = _consts(tree)
+    lits, wholes, bare = _consts(tree), _consts(tree, whole=True), _bare(tree)
     for m in _SAY_NUM.finditer(re.sub(r"(?<=\d),(?=\d{3})", "", spec)):
-        if not any(abs(c - w) < 1e-9 for w in lits for c in _say_values(m.group(1), m.group(2))):
+        # 割・% の数は、0.1 倍・0.01 倍の値か、その数そのもの（Fraction の分母・分子は数えない）。単位のない数は、分母・分子も数える
+        # 割・% の数は、0.1 倍・0.01 倍の値か、Fraction の外に書いたその数そのもの（「20 * 1.05 == 21」のポイントの計算）
+        if m.group(2):
+            pool = {abs(w) for w in wholes}
+            cand = _say_values(m.group(1), m.group(2)) + ((float(m.group(1)),) if float(m.group(1)) in {abs(b) for b in bare} else ())
+        else:
+            pool, cand = lits, _say_values(m.group(1), m.group(2))
+        if not any(abs(c - w) < 1e-9 for w in pool | ({float(m.group(1))} if m.group(2) else set()) for c in cand):
             raise ValueError(f"{where}：「{spec}」の数 {m.group(0).strip()} が式に出ない（文の数を替えたら式も替える。"
                              f"割は 0.1 倍、% は 0.01 倍で読む）→ {arg}")
-    pairs = []   # 式の比べ：（左の数の集まり, 向き, 右の数の集まり）
-    for n in ast.walk(tree):
+    pairs = []   # 式の比べ：（左の数の集まり, 向き, 右の数の集まり）。数えるのは、式の全体か、いちばん外の and でつないだ項の比べだけ
+    # （or の中や、別の計算の中の比べは、式の真偽を決めないので、文の向きを支えない。「… > 0.8 or … <= 0.8」が通った。S1C-01）
+
+    def top(n):
+        if isinstance(n, ast.BoolOp) and isinstance(n.op, ast.And):
+            for v in n.values:
+                yield from top(v)
+        else:
+            yield n
+    for n in top(tree.body):
         if isinstance(n, ast.Compare):
             sides = [n.left] + list(n.comparators)
             for op, l, r in zip(n.ops, sides, sides[1:]):
                 if type(op) in _OPS:
                     pairs.append((_consts(l), _OPS[type(op)], _consts(r), l, r))
+    def live(n):   # 比べの相手の側が、データか計算を含む（「0.8 > 0 * 1」のように、数どうしの比べは文の向きを支えない）
+        return any(isinstance(x, (ast.Name, ast.Call, ast.Subscript)) for x in ast.walk(n))
     for m in _SAY_WORD.finditer(spec):
-        want = _SAY_DIR[m.group(3)]
+        want = _SAY_DIR[re.sub(r"^を超え$", "を超える", m.group(3))]
+        if spec[m.end():].startswith(_SAY_NEG):
+            raise ValueError(f"{where}：「{spec}」の「{m.group(0)}」のすぐ後ろが否定で、文の向きが式と逆になる。否定しない向きの言葉で書く"
+                             f"（「を超えない」→「以下」、「以上ではない」→「未満」）→ {arg}")
+        ok_ops = _WEAKER[want]
         if m.group(1):
             vs = _say_values(m.group(1), m.group(2))
             hit = lambda side: any(abs(c - w) < 1e-9 for c in vs for w in side)  # noqa: E731
-            ok = any((hit(rc) and not hit(lc) and op == want) or (hit(lc) and not hit(rc) and op == _MIRROR[want])
-                     for lc, op, rc, _, _ in pairs)
+            ok = any((hit(rc) and not hit(lc) and live(ln) and op in ok_ops) or (hit(lc) and not hit(rc) and live(rn) and _MIRROR[op] in ok_ops)
+                     for lc, op, rc, ln, rn in pairs)
             if not ok:
                 raise ValueError(f"{where}：「{spec}」の「{m.group(0)}」の向き（{want} {m.group(1)}{m.group(2) or ''}）の比べが式にない → {arg}")
-        elif not any(op in (want, _MIRROR[want]) for _, op, _, _, _ in pairs):
-            raise ValueError(f"{where}：「{spec}」の「{m.group(3)}」の向きの比べ（{want}）が式にない → {arg}")
+        elif not any(op in ok_ops and live(ln) for _, op, _, ln, _ in pairs):
+            # 数のない言葉（「半分以下」）は、文の言う量を式の左に書く（逆向きの比べも通すと「半分以上」に替えても通った。S1C-01）
+            raise ValueError(f"{where}：「{spec}」の「{m.group(3)}」の向きの比べ（文の言う量を左に、{want}）が式にない → {arg}")
     if not any(isinstance(n, (ast.BinOp, ast.Call, ast.Name, ast.UnaryOp)) for n in ast.walk(tree)):
         raise ValueError(f"{where}：「{spec}」の式は計算のない数どうしの比べで、文を支えていない → {arg}")
 

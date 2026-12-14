@@ -2599,6 +2599,12 @@ class TestBookCommonStops(unittest.TestCase):
             ("式の弱い数に合わせる", None, lambda t: t.replace(") > 0.8|8割を超える}}", ") > 0.08|8割を超える}}"), "の数 8割 が式に出ない"),
             ("向きを逆にする", None, lambda t: t.replace("|8割を超える}}", "|8割以下}}"), "の向き（<= 8割）の比べが式にない"),
             ("計算のない比べ", None, lambda t: t + "\n{{say:0.8 == 0.8|8割である}}\n", "計算のない数どうしの比べ"),
+            # 否定・or・定数の側・数のない語の向き（独立審査その2の S1C-01・2026-12-14）。前は4つとも通った
+            ("向きの語のすぐ後ろの否定", None, lambda t: t.replace("|8割を超える}}", "|8割を超えない}}"), "否定"),
+            ("or で足した比べで数を合わせる", None, lambda t: t.replace(") > 0.8|8割を超える}}", ") > 0.5 or (max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > 0.8|8割を超える}}"), "の向き（> 8割）の比べが式にない"),
+            ("定数どうしの比べで数を合わせる", None, lambda t: t + "\n{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) < 0.95 and 0.9 > 0 * 1|9割未満}}\n", "の向き（< 9割）の比べが式にない"),
+            ("% を Fraction の整数で合わせる", None, lambda t: t + "\n{{say:(max(buy10) - mean(buy10)) ** 2 / sum((x - mean(buy10)) ** 2 for x in buy10) > Fraction(9, 1) / 1000|9%を超える}}\n", "の数 9% が式に出ない"),
+            ("数のない語の向きが逆", None, lambda t: t + "\n{{say:mean(buy10) > min(buy10)|最小は平均より小さい}}\n", "の向きの比べ（文の言う量を左に"),
             # 章の YAML の文（図の説明・goal・lead）も本文と同じ止めに通す（独立審査 2026-12-14 の S1-06・B9・C7。issue 868）。
             # 図の説明が使うデータは、説明の {{val}} と図の spec の dataset から決める
             ("図の説明にデータの最大を手で書く", ("yaml", lambda d: self._fig(d, "FIG-CH09-buy-dev").update(caption="いちばん多い人は17千円。")), None,
@@ -2636,6 +2642,12 @@ class TestBookCommonStops(unittest.TestCase):
         def num(line, key):
             return int(_re.search(key + r" (\d+)", line).group(1))
         base = counts()
+        # 今の数を固定する（増えたら落ちる。数を変える直しは、その数を見て、ここを同じ PR で書き直す。独立審査その2の S1C-07・10 §0 の型4）
+        self.assertEqual(base[:2], [
+            "統計量の語と式（stat_words）：{{val}} 1156 のうち、語のすぐ後ろの形 39、照らした 24。照らさなかった 15："
+            "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
+            "式が並びの統計量の形でない（部分の並び・添字） 1・式のデータが1つでない 2・途中の式の1段目（すぐ後ろが÷・＝など） 8",
+            "答えの中で節の番号として数から外した所（strip_refs）23、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
@@ -2690,13 +2702,14 @@ class TestBookCommonStops(unittest.TestCase):
 
 class TestLinkLock(unittest.TestCase):
     """結んだ語の台帳（docs/book-links.json。06 §8・独立審査 2026-12-14 の R9C-01・02・issue 868）。
-    確かめる対象：節に新しく結んだ「語→概念」（台帳より数が増えたもの）で build が止まり、減っただけなら止めずに知らせる。
+    確かめる対象：節の「語→概念」の数が台帳と違えば build が止まる（増えた＝見ていない新しい結び。減った＝台帳が古く、あとで結び直しても
+    通る穴になる。減った方も止めるのは独立審査その2の S1C-06・2026-12-14）。
     想定する故障：直した文に新しく入った語（「平均」「倍率」）が、字の一致で別の量のカードを開いても通る（3回続いた）。
     見つけ方：台帳と書き出しの結びの数を節ごとに比べる。検出の確かめ（2026-12-14）：第9章の R9C-01・02 の直しを戻すと
     「倍率→TERM-growth（0→1）」「平均→TERM-mean（2→3）」で止まることを見た
     既存との違い：TestBookTerms は辞書の重なりと結び方。ここは「見ていない新しい結び」を残さないこと"""
 
-    def test_new_link_stops_and_fewer_is_notice(self):
+    def test_ledger_must_equal_output(self):
         import json as _json
 
         import book_terms
@@ -2707,11 +2720,11 @@ class TestLinkLock(unittest.TestCase):
             f.write_text(_json.dumps({"CH-09": {"s-x": {"平均→TERM-mean": 1}}}), encoding="utf-8")
             book_terms.LINKS = f
             self.addCleanup(setattr, book_terms, "LINKS", None)
-            err, less = book_terms.link_lock_errors(data)
-            self.assertEqual(err, ["CH-09 s-x：新しく結んだ「倍率→TERM-growth」（0→1）"])
+            self.assertEqual(book_terms.link_lock_errors(data), ["CH-09 s-x：新しく結んだ「倍率→TERM-growth」（0→1）"])
             f.write_text(_json.dumps(book_terms.link_counts(data) | {"CH-08": {"s-y": {"範囲→TERM-range": 2}}}), encoding="utf-8")
-            err, less = book_terms.link_lock_errors(data)
-            self.assertEqual((err, less), ([], ["CH-08 s-y「範囲→TERM-range」"]))
+            self.assertEqual(book_terms.link_lock_errors(data), ["CH-08 s-y：台帳より減った「範囲→TERM-range」（2→0）"])
+            f.write_text(_json.dumps(book_terms.link_counts(data)), encoding="utf-8")
+            self.assertEqual(book_terms.link_lock_errors(data), [])
 
 
 class TestCalcErrorIsPlaced(unittest.TestCase):
@@ -2834,10 +2847,12 @@ class TestExactOneSource(unittest.TestCase):
 
     def test_round_self_compare_stops(self):
         from model import _guard
-        for e in ["x == round(x)", "round(x, 2) != x", "round(s ** 0.5, 2) != s ** 0.5", "round(a / b) == a / b"]:
+        # 比べの形を替えても止める（独立審査その2の S1C-05：前は「＝・≠ の1つの比べの両辺」だけを見て、abs(…) < 1e-9 と連なりは通った）
+        for e in ["x == round(x)", "round(x, 2) != x", "round(s ** 0.5, 2) != s ** 0.5", "round(a / b) == a / b",
+                  "abs(round(x, 1) - x) < 1e-9", "x <= round(x, 2) <= x", "round(f(x), 1) - f(x) == 0"]:
             with self.assertRaises(ValueError, msg=e):
                 _guard(e)
-        for e in ["exact(x, 2)", "round(x, 2) == 0.32", "round(a) != round(b)", "round(x) ** 2 == y"]:
+        for e in ["exact(x, 2)", "round(x, 2) == 0.32", "round(a) != round(b)", "round(x) ** 2 == y", "x > 0 and round(x, 1) == 2.3"]:
             _guard(e)
 
     def test_one_source(self):

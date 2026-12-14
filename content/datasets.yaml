@@ -147,7 +147,7 @@ shopB:
   unit: 個
   values: [10, 90, 20, 80, 50, 30, 70]
   assumptions:
-    - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる, used_in: [CH-08 s-summary, CH-09 s-range・FIG-CH09-shops-dev]}
+    - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる（9.1 の「足りない数や残る数は店Bの方が大きく出そう」も、幅が2倍より大きければ最大のずれも大きいので、これに頼る。R9D-02）, used_in: [CH-08 s-summary, CH-09 s-why-spread・s-range・FIG-CH09-shops-dev]}
 alloc3:
   name: 均等に分ける例の3つの値
   values: [2, 4, 9]

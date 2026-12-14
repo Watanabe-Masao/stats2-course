@@ -145,12 +145,10 @@ def main(argv: list[str]) -> int:
         if "--lock-links" in argv:   # 結んだ語の台帳（意味を確かめたあとで更新する。06 §8・issue 868）
             (ROOT / "docs" / "book-links.json").write_text(json.dumps(book_terms.link_counts(book_data), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             print("教科書の語の結びの台帳を更新した：docs/book-links.json")
-        link_err, link_less = book_terms.link_lock_errors(book_data)
+        link_err = book_terms.link_lock_errors(book_data)
         if link_err:
-            return fail("教科書の語の結び（新しく結んだ語。カードの意味がその文に合うかを確かめ、合えば python3 build/build.py --lock-links、"
-                        "合わなければ文を直すか章の link_as。06 §8）", link_err)
-        if link_less:
-            print(f"  教科書の語の結び：台帳より減った結び {len(link_less)}（python3 build/build.py --lock-links で台帳を詰める）")
+            return fail("教科書の語の結び（台帳 docs/book-links.json との違い。新しい結びはカードの意味がその文に合うかを確かめ、合えば "
+                        "python3 build/build.py --lock-links、合わなければ文を直すか章の link_as。減った結びも台帳を詰める。06 §8）", link_err)
     if book_data and book.leftover_errors(book_data):
         return fail("教科書の書き出し（部品の記号の残り）", book.leftover_errors(book_data))
     if book_data:
