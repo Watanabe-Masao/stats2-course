@@ -21,7 +21,7 @@ $$
 ::: example 例題
 {{val:len(cv_h)}}人の身長{{data:cv_h}}（cm）と体重{{data:cv_w}}（kg）の変動係数を求め、どちらの散らばりが大きいか答えよ。
 
-平均は身長{{val:mean(cv_h)}} cm、体重{{val:mean(cv_w)}} kg。偏差平方和はどちらも{{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}なので、sはどちらも √({{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}÷{{val:len(cv_h) - 1}})≒{{val:round(statistics.stdev(cv_h), 2)}}（cmとkg）。変動係数は身長が √({{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}÷{{val:len(cv_h) - 1}})÷{{val:mean(cv_h)}}≒**{{val:round(statistics.stdev(cv_h) / mean(cv_h), 3)}}**、体重が √({{val:sum((x - mean(cv_w)) ** 2 for x in cv_w)}}÷{{val:len(cv_w) - 1}})÷{{val:mean(cv_w)}}≒**{{val:round(statistics.stdev(cv_w) / mean(cv_w), 3)}}**。標準偏差の数は同じでも、平均に対する散らばりは**{{say:statistics.stdev(cv_h) == statistics.stdev(cv_w) and statistics.stdev(cv_w) / mean(cv_w) > statistics.stdev(cv_h) / mean(cv_h)|体重の方が大きい}}**。
+平均は身長{{val:mean(cv_h)}} cm、体重{{val:mean(cv_w)}} kg。偏差平方和はどちらも{{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}なので、sはどちらも √({{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}÷{{val:len(cv_h) - 1}})≒{{val:round(statistics.stdev(cv_h), 2)}}（cmとkg）。変動係数は身長が √({{val:sum((x - mean(cv_h)) ** 2 for x in cv_h)}}÷{{val:len(cv_h) - 1}})÷{{val:mean(cv_h)}}≒**{{val:round(statistics.stdev(cv_h) / mean(cv_h), 3)}}**、体重が √({{val:sum((x - mean(cv_w)) ** 2 for x in cv_w)}}÷{{val:len(cv_w) - 1}})÷{{val:mean(cv_w)}}≒**{{val:round(statistics.stdev(cv_w) / mean(cv_w), 3)}}**。sの数は同じでも、平均に対する散らばりは**{{say:statistics.stdev(cv_h) == statistics.stdev(cv_w) and statistics.stdev(cv_w) / mean(cv_w) > statistics.stdev(cv_h) / mean(cv_h)|体重の方が大きい}}**。
 :::
 
 {{fig:FIG-CH09-cv}}

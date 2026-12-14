@@ -480,7 +480,7 @@
    "不偏分散→TERM-unbvar": 17,
    "偏差→TERM-dev": 5,
    "変動係数→TERM-cv": 1,
-   "平均→TERM-mean": 3,
+   "平均→TERM-mean": 4,
    "期待値→TERM-expect": 2,
    "標本→TERM-sample": 14,
    "標本平均→TERM-sample-mean": 2,
