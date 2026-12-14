@@ -24,7 +24,9 @@ from fractions import Fraction as F
 # 「いちばん多い」「いちばん少ない」は、すぐ後ろの1字の名詞〔日・人・店・月・値・回〕まで読む）
 PAT = re.compile(r"(データの分散|データの標準偏差|不偏分散|標準偏差|中央値|最頻値|平均|(?<!分位)範囲|合計|最大値|最小値|最大|最小|"
                  r"いちばん多い(?:日|人|店|月|値|回)?|いちばん少ない(?:日|人|店|月|値|回)?)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
-STEP = tuple("÷×−＋-+/（(＝=")
+# 値のすぐ後ろがこの字なら、途中の式の1段目として照らさない。「（」は入れない（「平均は5（人）」の単位の括弧で照らしを飛ばしていた。
+# 独立審査その2の S1C-07・2026-12-14）
+STEP = tuple("÷×−＋-+/＝=")
 
 
 def _f(v) -> F:
@@ -99,6 +101,12 @@ def errors(raw: str, where: str, skipped=None) -> list[str]:
             tree = ast.parse(inner, mode="eval").body
         except SyntaxError:
             _skip(skipped, "式が読めない")
+            continue
+        if (isinstance(tree, ast.BinOp) and isinstance(tree.op, (ast.Mult, ast.Div))
+                and isinstance(tree.right, ast.Constant) and tree.right.value != 1):
+            # 単位を替えたデータの統計量（「円で表すと、データの分散は … * 1000000」）。替えたあとのデータは原本にないので照らせない。
+            # 前は後ろの「（円²）」の「（」で途中の式として飛ばしていた（S1C-07 で「（」を外した）。数は silent_counts に出す
+            _skip(skipped, "単位を替えた値（式の最後が定数の×・÷）")
             continue
         names = {n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id in ds}
         if len(names) != 1:

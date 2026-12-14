@@ -32,7 +32,7 @@ $$
 
 となる。率を足したr₁＋r₂ には、最後のr₁r₂ が抜けている。上の例では{{val:(straw3[1] - straw3[0]) / straw3[0]}}×({{val:(straw3[2] - straw3[1]) / straw3[1]}})＝{{val:(straw3[1] - straw3[0]) / straw3[0] * (straw3[2] - straw3[1]) / straw3[1]}}で、これが{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 100}}%と{{val:(straw3[2] - straw3[0]) * 100 / straw3[0]}}%の差の{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1] - (straw3[2] - straw3[0]) / straw3[0]) * 100}}ポイントにあたる。2つの率の大きさ（0からの離れ方）が小さいほどr₁r₂ は小さくなり、足し算でもほぼ合う。率が大きいほど、足し算は大きく外れる。
 
-**同じ率で上がって下がっても、元に戻らない。** 100が10%増えると110、そこから10%減ると、{{say:Fraction(110, 10) == 11 and 110 - 11 == 99 and Fraction('1.1') * Fraction('0.9') == Fraction('0.99') and 1 - Fraction('0.99') == Fraction(1, 100)|減る量は110の10%の11なので99になる。倍率で書くと1.1×0.9＝0.99で、全体は1%減である}}。上がるときと下がるときで、基準（100と110）が違うからである。元の値に戻すには、倍率の積が1になればよい。{{val:straw3[0]}}パックが{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増えて{{val:straw3[1]}}パックになったとき、{{val:straw3[0]}}パックに戻すには、倍率1÷{{val:straw3[1] / straw3[0]}}＝{{val:straw3[0] / straw3[1]}}、つまり{{val:(straw3[1] - straw3[0]) * 100 / straw3[1]}}%減でよい。
+**同じ率で上がって下がっても、元に戻らない。** 100が10%増えると110、そこから10%減ると、{{say:110 * Fraction(10, 100) == 11 and 110 - 11 == 99 and Fraction('1.1') * Fraction('0.9') == Fraction('0.99') and 1 - Fraction('0.99') == Fraction(1, 100)|減る量は110の10%の11なので99になる。倍率で書くと1.1×0.9＝0.99で、全体は1%減である}}。上がるときと下がるときで、基準（100と110）が違うからである。元の値に戻すには、倍率の積が1になればよい。{{val:straw3[0]}}パックが{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増えて{{val:straw3[1]}}パックになったとき、{{val:straw3[0]}}パックに戻すには、倍率1÷{{val:straw3[1] / straw3[0]}}＝{{val:straw3[0] / straw3[1]}}、つまり{{val:(straw3[1] - straw3[0]) * 100 / straw3[1]}}%減でよい。
 
 {{lab:LAB-ratio@ch06-chain}}
 

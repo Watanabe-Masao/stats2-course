@@ -202,11 +202,12 @@ def link_counts(data: dict) -> dict:
     return out
 
 
-def link_lock_errors(data: dict) -> tuple[list[str], list[str]]:
+def link_lock_errors(data: dict) -> list[str]:
     """節に新しく結んだ語（台帳 docs/book-links.json より数が増えた「語→概念」）を止める（06 §8。独立審査 2026-12-14 の R9C-01・02：
     直した文に新しく入った「平均」「倍率」が、別の量のカードを開いた。R9Z-14・R9A-11・17 に続く3回目）。
     結びは字の一致で決まるので、意味が合うかは目で見るしかない。ここは「見ていない新しい結び」を残さない。
-    返す形：（止める文, 知らせる文〔台帳より減った結び〕）。直し方：意味が合えば python3 build/build.py --lock-links で台帳を更新する。
+    台帳より減った結びも止める（台帳は書き出しと等しいことで守る。減った分を残すと、あとで同じ数だけ結び直しても「増えていない」で
+    通るため。独立審査その2の S1C-06・2026-12-14）。直し方：意味が合えば python3 build/build.py --lock-links で台帳を更新する。
     合わなければ文を直すか、章の link_as で読み替える"""
     import json
     from pathlib import Path
@@ -215,7 +216,7 @@ def link_lock_errors(data: dict) -> tuple[list[str], list[str]]:
         return [f"教科書の語の結び：台帳 {f.name} がない（python3 build/build.py --lock-links で作る）"], []
     lock = json.loads(f.read_text(encoding="utf-8"))
     now = link_counts(data)
-    err, less = [], []
+    err = []
     for cid, secs in now.items():
         for sid, ws in secs.items():
             old = (lock.get(cid) or {}).get(sid) or {}
@@ -226,8 +227,8 @@ def link_lock_errors(data: dict) -> tuple[list[str], list[str]]:
         for sid, ws in secs.items():
             for w, n in ws.items():
                 if n > ((now.get(cid) or {}).get(sid) or {}).get(w, 0):
-                    less.append(f"{cid} {sid}「{w}」")
-    return err, less
+                    err.append(f"{cid} {sid}：台帳より減った「{w}」（{n}→{((now.get(cid) or {}).get(sid) or {}).get(w, 0)}）")
+    return err
 
 
 def chapter_words(c, words: list[tuple[str, str]], link_as: dict, chid: str) -> tuple[list[tuple[str, str]], list[str]]:

@@ -92,16 +92,22 @@ def _guard(expr: str):
             isinstance(node, ast.Name) and node.id.startswith("__"))
         if bad:
             raise ValueError(f"検算の式に _ で始まる属性・__ で始まる名前は使えない：{ast.unparse(node)}")
-        if isinstance(node, ast.Compare) and len(node.ops) == 1 and isinstance(node.ops[0], (ast.Eq, ast.NotEq)):
-            # x == round(x)・round(x, k) != x：浮動小数のまま比べると、計算の誤差で割り切れる数を割り切れないと読む（R9C-03。
-            # 1, 2, 5, 5, 9 の √7.84）。割り切れるかは1か所の exact で決める（build/rounding.py。issue 868）
-            a, b = node.left, node.comparators[0]
-            for r, o in ((a, b), (b, a)):
-                if (isinstance(r, ast.Call) and isinstance(r.func, ast.Name) and r.func.id == "round" and r.args
-                        and ast.dump(r.args[0]) == ast.dump(o)):
-                    k = ast.unparse(r.args[1]) if len(r.args) > 1 else "0"
-                    raise ValueError(f"式で round の前と後を比べている：{ast.unparse(node)}。"
-                                     f"割り切れるかは exact({ast.unparse(o)}, {k}) で書く（build/rounding.py）")
+        if isinstance(node, ast.Compare):
+            # x == round(x)・round(x, k) != x・abs(round(x, 1) - x) < 1e-9 など：1つの比べの中で round の前と後を比べると、
+            # 浮動小数の誤差で割り切れる数を割り切れないと読む（R9C-03。1, 2, 5, 5, 9 の √7.84）。比べの形は問わず、round の
+            # 中の式が同じ比べの中にもう一度出たら止める（S1C-05）。割り切れるかは1か所の exact で決める（build/rounding.py。issue 868）
+            def _same(sub, d):
+                return sum(1 for n in ast.walk(sub) if ast.dump(n) == d)
+            for r in ast.walk(node):
+                if (isinstance(r, ast.Call) and isinstance(r.func, ast.Name) and r.func.id == "round" and r.args):
+                    o = r.args[0]
+                    if isinstance(o, ast.Constant):
+                        continue
+                    d = ast.dump(o)
+                    if _same(node, d) > _same(r, d):
+                        k = ast.unparse(r.args[1]) if len(r.args) > 1 else "0"
+                        raise ValueError(f"式で round の前と後を比べている：{ast.unparse(node)}。"
+                                         f"割り切れるかは exact({ast.unparse(o)}, {k}) で書く（build/rounding.py）")
     return compile(tree, "<check>", "eval")
 
 
