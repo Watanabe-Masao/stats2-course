@@ -133,17 +133,42 @@ def rendered(ch: str, section: str, changes: dict) -> str:
         return D.expand_text((ROOT / "content" / "textbook" / ch / f"{section}.md").read_text(encoding="utf-8"))
 
 
+# 直った組を止めるはずの条件（止まった理由にこの文が入っていること）。外の試験の点検（2026-12-13）：前は「理由が空でない」だけを見たので、
+# 狙った条件を外しても、別の条件で止まれば合格した（R9Z-02a の日数の条件を外しても、分散の条件で止まって通った）。
+# 検出の確かめ（2026-12-14）：datasets.yaml の len(shopA) == len(shopB) == 7 を外すと、R9Z-02a が「狙った条件で止まらない」で落ちることを見た
+WANT = {
+    "R9Z-02a 個数（店B を9日）": "len(shopA) == len(shopB) == 7",
+    "R9Z-02b 個数（体重を9人）": "len(cv_h) == len(cv_w) == 5",
+    "R9Z-12a 約・≒（店A）": "条件 shopA：not exact(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2)",
+    "R9Z-12b 平均（twin）": "データの標準偏差は40と同じになる",   # この say の式が mean(twin) == 50 を持つ
+    "R9A-03a 平均が0（体重）": "条件 cv_h：min(cv_h) > 0 and min(cv_w) > 0",
+    "R9A-03b 表示が同じ（体重）": "round(statistics.stdev(cv_h) / mean(cv_h), 3) < round(statistics.stdev(cv_w) / mean(cv_w), 3)",
+    "R9A-14a 問7 の値（22→32）": "条件 q7a：exact(statistics.stdev(q7a))",
+    "R9A-14c 問9 の最長（40→10）": "条件 q9：sum(1 for x in q9 if x > ",
+    "R9A-18 販売数が負（q5）": "条件 q5：all(exact(x) and x >= 0 for x in q5)",
+    "R9B-07 割り切れる（q5 を 0,3,5,5,11）": "条件 q5：not exact((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2)",
+    "R9C-03 割り切れる（q5 を 1,2,5,5,9）": "条件 q5：not exact((sum((x - mean(q5)) ** 2 for x in q5) / len(q5)) ** 0.5, 2)",
+}
+
+
 def _make(name):
     ch, changes, broken = CASES[name]
 
     def test(self):
-        self.assertTrue(stops(ch, changes), f"{name}：文の条件が止めない（崩れた文：{broken}）")
+        why = stops(ch, changes)
+        self.assertTrue(why, f"{name}：文の条件が止めない（崩れた文：{broken}）")
+        if name in WANT:
+            self.assertTrue(any(WANT[name] in w for w in why), f"{name}：狙った条件で止まらない（止めた理由：{why}）")
     if name in FIXED:
         return test
     return unittest.expectedFailure(test)   # 今は通ってしまう（issue 821 の段0）。止まるようになったら FIXED へ
 
 
 class TestReviewVariants(unittest.TestCase):
+    def test_every_fixed_case_names_its_condition(self):
+        """直った組は、どれも止めるはずの条件を WANT に書く（書き忘れると、別の理由の停止を検出に数える形に戻る）"""
+        self.assertEqual(sorted(FIXED - set(WANT)), [])
+
     def test_cases_still_apply(self):
         """組が今の原本に当てはまること（データの名前が残り、1つだけ替える値が今のデータにある）。これが落ちたら、その組は作り直す"""
         for name, (ch, changes, _) in CASES.items():

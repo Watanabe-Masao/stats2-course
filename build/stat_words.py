@@ -20,7 +20,10 @@ import math
 import re
 from fractions import Fraction as F
 
-PAT = re.compile(r"(データの分散|データの標準偏差|不偏分散|標準偏差|中央値|最頻値|平均|(?<!分位)範囲)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
+# 合計・最大・最小と「いちばん多い〇は」（外の試験の点検 2026-12-13 の N03：第1章の「合計は{{val:sum(…)}}人」を max にしても通った。
+# 「いちばん多い」「いちばん少ない」は、すぐ後ろの1字の名詞〔日・人・店・月・値・回〕まで読む）
+PAT = re.compile(r"(データの分散|データの標準偏差|不偏分散|標準偏差|中央値|最頻値|平均|(?<!分位)範囲|合計|最大値|最小値|最大|最小|"
+                 r"いちばん多い(?:日|人|店|月|値|回)?|いちばん少ない(?:日|人|店|月|値|回)?)(?:は|が)(?:\*\*)?\{\{val:([^{}|]+?)(?:\|[^{}]+)?\}\}")
 STEP = tuple("÷×−＋-+/（(＝=")
 
 
@@ -62,6 +65,9 @@ WORDS = {
     "中央値": lambda x: [_median(x)],
     "最頻値": _mode,
     "範囲": lambda x: [_f(max(x)) - _f(min(x))],
+    "合計": lambda x: [sum(_f(v) for v in x)],
+    "最大": lambda x: [_f(max(x))],
+    "最小": lambda x: [_f(min(x))],
     "データの分散": lambda x: [_ss(x) / len(x)],
     "不偏分散": lambda x: [_ss(x) / (len(x) - 1)] if len(x) > 1 else [],
     "データの標準偏差": lambda x: [math.sqrt(_ss(x) / len(x))],   # n で割る方だけ（第9章が分けたい区別。独立審査 2026-12-14 の E1・S1-07）
@@ -77,11 +83,18 @@ def errors(raw: str, where: str, skipped=None) -> list[str]:
     err = []
     for m in PAT.finditer(raw):
         word, expr = m.group(1), m.group(2).strip()
+        said = word
+        word = {"最大値": "最大", "最小値": "最小"}.get(word, "最大" if word.startswith("いちばん多い") else "最小" if word.startswith("いちばん少ない") else word)
         if raw[m.end():m.end() + 4].lstrip("*").startswith(STEP):
             _skip(skipped, "途中の式の1段目（すぐ後ろが÷・＝など）")
             continue
         r = datasets._outer_round(expr)
         inner, nd = (r[0], r[1]) if r else (expr, None)
+        if word in ("合計", "最大", "最小") and not re.fullmatch(r"[a-z_.]+\(\s*[a-z][a-z0-9_]*\s*\)", inner):
+            # 合計・最大・最小は、1つのデータの関数（sum(x)・max(x) など）のときだけ照らす。仮の場面の計算
+            # （「全員が最小なら、合計は min(x) * len(x)」）はデータの合計ではない
+            _skip(skipped, "合計・最大・最小が1つのデータの関数でない（仮の場面の計算など）")
+            continue
         try:
             tree = ast.parse(inner, mode="eval").body
         except SyntaxError:
@@ -110,6 +123,6 @@ def errors(raw: str, where: str, skipped=None) -> list[str]:
         want = WORDS[word](list(xs))
         if want and not any(abs((round(float(c), nd) if nd is not None else float(c)) - float(val)) < 1e-9 for c in want):
             line = raw[:m.start()].count("\n") + 1
-            err.append(f"{where}:{line}：「{word}は」の数 {datasets._fmt0(val, None)} が、式のデータ（{arg}）の{word}"
+            err.append(f"{where}:{line}：「{said}は」の数 {datasets._fmt0(val, None)} が、式のデータ（{arg}）の{word}"
                        f"（{'・'.join(f'{float(c):g}' for c in want)}）と違う（式が別の統計量を指している。{{{{val:{expr}}}}}）")
     return err
