@@ -179,6 +179,13 @@ def main(argv: list[str]) -> int:
         if order:   # 語の順（教える節より前の使用。試験の照らし表の順5）。止めない
             print(f"⚠ 教科書：教える節より前の節に出る語 {len(order)}（予告・案内なら行に節の番号か「次の節」を添える）：" + "／".join(x.split("：")[0] for x in order[:8]))
         stale = book.stale_supplements(book.load_book())
+        unl = book.unlisted_requires(book.load_book(), book_terms.link_counts(book_data))
+        if unl:   # 本文で結んだ語の概念を、前の章が教えているのに requires にない（issue 901）。止めない
+            per: dict = {}
+            for cid, tid, _, _ in unl:
+                per.setdefault(cid, []).append(tid.replace("TERM-", ""))
+            print(f"⚠ 教科書：本文で使う前の章の概念が requires にない所 {len(unl)}（必須で使うなら by を書く。予告・一言の言及なら残してよい）："
+                  + "／".join(f"{k}（{'・'.join(v)}）" for k, v in per.items()))
         if stale:   # 前の公開済みの章が教える概念を、まだ補っている（issue 901）。止めない
             print(f"⚠ 教科書：前の公開済みの章が教える概念を補っている所 {len(stale)}（by に替えるか、補いを残す理由を why に）：" + "／".join(stale))
         # 太字なのに概念に結ばれない語（#723）。直し方で分けて、全部を出す（包括レビュー ST-03）。止めない
