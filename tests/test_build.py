@@ -2608,6 +2608,8 @@ class TestBookCommonStops(unittest.TestCase):
             ("ない節を「第N章のM節」で指す", None, lambda t: t + "\n第9章の20節を見る。\n", "の節が第9章にない"),
             ("ほかの章のない節を番号だけで指す", None, lambda t: t + "\n8.30で見た。\n", "「8.30」の節が第8章にない"),
             ("予告の話題を受ける所がない", None, lambda t: t + "\nくわしくは魔法の章で扱う。\n", "「魔法」を受ける単元・語がない"),
+            # 節の番号のない「第N章」も、目次（planned を含む）の章を指す（TK-01。issue 901）。前は知らせるだけで、目次にない章を書いても通った
+            ("目次にない章を「第N章」で指す", None, lambda t: t + "\nくわしくは第30章で扱う。\n", "「第30章」が目次"),
             ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9割 が式に出ない"),
             # 文の数の単位と向き（独立審査 2026-12-14 の S1-01 の A2・A3・A7・A8。issue 868）。前は単位を見ず、どの数も n・n/10・n/100 で合った
             ("割を%に替える", None, lambda t: t.replace("|8割を超える}}", "|8%を超える}}"), "の数 8% が式に出ない"),
@@ -2634,6 +2636,39 @@ class TestBookCommonStops(unittest.TestCase):
             with self.subTest(name):
                 errs = self._errs(eb, em)
                 self.assertTrue(any(want in e for e in errs), (name, errs[:5]))
+
+    def test_orphan_chapter_files_stop(self):
+        """目次（index.yaml）にない章の原本を止める（issue 901）。
+        確かめる対象：content/textbook/ の CH-xx.yaml と CH-xx/ が目次にあること。
+        想定する故障：章の YAML と原稿を置いて index.yaml に書き忘れると、load_book が読まないので生成されず、どの止めも通らない。
+        見つけ方：今の原本は通り、目次にない名前（CH-30.yaml・CH-30/）を足すと止まり、目次にある章・ほかのファイルでは止まらない。
+        既存との違い：ほかの止めは目次にある章だけを読むので、目次の外は見ない。
+        検出の確かめ（2026-12-15）：orphan_errors を空のリストを返す形にすると、この試験の CH-30 の2行で落ちる"""
+        import book
+        data = book.load_book()
+        self.assertEqual(book.orphan_errors(data), [])
+        errs = book.orphan_errors(data, ["index.yaml", "CH-09.yaml", "CH-09", "CH-30.yaml", "CH-30", "README.md"])
+        self.assertEqual(len(errs), 2, errs)
+        self.assertTrue(all("CH-30" in e for e in errs), errs)
+
+    def test_stale_supplement_notice(self):
+        """前の公開済みの章がもう教える概念を補っている所を知らせる（止めない。issue 901）。
+        確かめる対象：requires の supplement の概念が、前の公開済みの章の teaches にあるとき、その章を名指しで知らせること。
+        想定する故障：第4章（Σ）を公開したあとも第8・9章が Σ を補ったままになり、同じ説明が2か所に残る。何も落ちない。
+        見つけ方：第9章に、第8章が教える平均の補いを足すと知らせ、補う概念を後ろの章が教える形（第5章の平均）は知らせない。
+        既存との違い：errors は前提が足りない所を止めるだけで、補いが要らなくなった所は見ない。
+        検出の確かめ（2026-12-15）：_published の条件を外す・by の章を探さない形にすると、足した行か第5章の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        base = book.stale_supplements(data)
+        self.assertFalse(any(x.startswith("CH-05 TERM-mean") for x in base), base)   # 平均を教えるのは後ろの第8章
+        ch9 = next(x for x in data["chapters"] if x["id"] == "CH-09")
+        ch9["requires"].append({"concept": "TERM-mean", "supplement": "s-why-spread", "why": "x"})
+        now = set(book.stale_supplements(data)) - set(base)
+        self.assertEqual(now, {"CH-09 TERM-mean：CH-08 が教えている（by CH-08 に替えるか、補いを残す理由を why に書く）"})
+        planned = copy.deepcopy(data)
+        next(x for x in planned["chapters"] if x["id"] == "CH-08")["status"] = "planned"
+        self.assertFalse(any(x.startswith("CH-09 TERM-mean") for x in book.stale_supplements(planned)))   # 前の章が公開前なら補いのまま
 
     def test_number_that_is_a_value_is_not_a_section(self):
         """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。

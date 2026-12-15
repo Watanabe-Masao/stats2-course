@@ -172,15 +172,15 @@ def main(argv: list[str]) -> int:
     if book_data:
         print(f"教科書：{book.write(book_data)}（章 {len(book_data['chapters'])}・書いた章 {sum(1 for x in book_data['chapters'] if x['status'] != 'planned')}）")
         miss = book_terms.unlinked_groups(course, book_data)
-        noch = book_terms.missing_chapters(book_data)
         join = book_terms.joined(course, book_data)
         if join:   # 複合語の前の部分だけを結んだかもしれない（レビュー v0.6）。止めない
             print(f"⚠ 教科書：結んだ語のすぐ後ろに漢字が続く所 {len(join)}：{'・'.join(join[:20])}（語の意味のままなら shared.yaml の book_link_joined_ok、複合語なら book_link_compounds へ）")
         order = book.order_notices(course, book.load_book())
         if order:   # 語の順（教える節より前の使用。試験の照らし表の順5）。止めない
             print(f"⚠ 教科書：教える節より前の節に出る語 {len(order)}（予告・案内なら行に節の番号か「次の節」を添える）：" + "／".join(x.split("：")[0] for x in order[:8]))
-        if noch:   # 目次に並べると自動でつながる（#723）。止めない
-            print(f"⚠ 教科書：目次にない章を指す参照 {len(noch)}：{'・'.join(noch)}")
+        stale = book.stale_supplements(book.load_book())
+        if stale:   # 前の公開済みの章が教える概念を、まだ補っている（issue 901）。止めない
+            print(f"⚠ 教科書：前の公開済みの章が教える概念を補っている所 {len(stale)}（by に替えるか、補いを残す理由を why に）：" + "／".join(stale))
         # 太字なのに概念に結ばれない語（#723）。直し方で分けて、全部を出す（包括レビュー ST-03）。止めない
         if miss["missing"]:
             n = sum(len(v) for v in miss["missing"].values())

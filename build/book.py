@@ -15,7 +15,10 @@
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
 - 例のデータから決まる数（最大・最小・データの名前の個数）を手で書く（data_label_errors。issue 846 の A3。例外は shared.yaml の data_label_ok）
 - 「第8章8.8」「（9.6）」の節がない・「推定の章で」「後の章（相関）」の話題を受ける単元・語がない（ref_errors。試験の照らし表の K12）
+- 本文の「第N章」が目次（index.yaml）にない。まだ書いていない章は status: planned で目次に足す（ref_errors。TK-01。issue 901）
+- content/textbook/ にある章の YAML・原稿のフォルダが、目次にない（書いても生成されず、何も落ちなかった。orphan_errors。issue 901）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
+  章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
@@ -186,6 +189,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     err += text_errors(c, book)
     err += data_label_errors(book)   # 例のデータから決まる数を手で書かない（issue 846 の A3）
     err += ref_errors(c, book)   # 節の番号・予告の行き先（試験の照らし表の K12）
+    err += orphan_errors(book)   # 目次にない章の原本（issue 901）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -202,6 +206,37 @@ def _cols(line: str) -> int:
 
 
 _FWD = re.compile(r"次の節|あとの節|このあと|のちの節")
+
+
+def orphan_errors(book: dict, names: list[str] | None = None) -> list[str]:
+    """content/textbook/ の章の YAML（CH-xx.yaml）と原稿のフォルダ（CH-xx/）が、目次（index.yaml）にあるか（issue 901）。
+    目次にない章は load_book が読まないので、書いても生成されず、どの止めも通らなかった。names は試験で替える入口"""
+    if names is None:
+        names = [f.name for f in BOOK.iterdir()] if BOOK.exists() else []
+    listed = {ch["id"] for ch in book["chapters"]} | {str(ch.get("file", "")) for ch in book["chapters"]}
+    out = []
+    for n in sorted(names):
+        m = re.fullmatch(r"(CH-\d+)(\.yaml)?", n)
+        if m and n not in listed and m.group(1) not in listed:
+            out.append(f"教科書：content/textbook/{n} が目次（index.yaml）にない（まだ書いていない章も status: planned で足す。issue 901）")
+    return out
+
+
+def stale_supplements(book: dict) -> list[str]:
+    """章が補う（supplement）概念を、前の公開済みの章がもう教えている所（issue 901）。止めない：補いを残す判断もある
+    （その章から読み始める人のため）。前の章を公開したあとに、補いを by に替え、補いの文を縮めるかを決める入口"""
+    out = []
+    chs = book["chapters"]
+    for i, ch in enumerate(chs):
+        if ch.get("status") == "planned":
+            continue
+        for r in ch.get("requires") or []:
+            if not r.get("supplement"):
+                continue
+            by = next((o["id"] for o in chs[:i] if _published(o) and r["concept"] in _teaches(o)), None)
+            if by:
+                out.append(f"{ch['id']} {r['concept']}：{by} が教えている（by {by} に替えるか、補いを残す理由を why に書く）")
+    return out
 
 
 def order_notices(c: Course, book: dict) -> list[str]:
@@ -424,6 +459,7 @@ def ref_errors(c: Course, book: dict) -> list[str]:
         topics += [t.get("name", "")] + list(t.get("aliases") or [])
     titles = [str(ch.get("title", "")) for ch in book["chapters"]]
     skip = {"次", "前", "後", "この", "あと", "その", "同じ", "別"}
+    listed = {ch["id"] for ch in book["chapters"]}
     err = []
     for ch, sid, place, raw, _ in book_texts(book):
         t = re.sub(r"\$\$.*?\$\$|\$[^$]*\$", "", re.sub(r"\{\{[^{}]*\}\}", "", raw), flags=re.S)
@@ -436,6 +472,9 @@ def ref_errors(c: Course, book: dict) -> list[str]:
                 err.append(f"{where}：「{m.group(0)}」の節の番号が第{cn}章の番号でない")
             elif cn in nums and sn not in nums[cn]:
                 err.append(f"{where}：「{m.group(0)}」の節が第{cn}章にない（節の番号を確かめる）")
+        for m in re.finditer(r"第(\d+)章", t):   # 節の番号のない「第2章」も、目次（planned を含む）の章を指す（TK-01。issue 901）
+            if f"CH-{int(m.group(1)):02d}" not in listed:
+                err.append(f"{where}：「{m.group(0)}」が目次（content/textbook/index.yaml）にない（まだ書いていない章は status: planned で足す）")
         for m in _FWDTOPIC.finditer(t):
             words = re.split(r"[・、や]", m.group(1) or m.group(2))
             for w in (x.strip() for x in words):
