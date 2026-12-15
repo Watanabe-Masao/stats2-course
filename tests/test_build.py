@@ -2727,6 +2727,28 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertTrue(any("no.3" in e and "CH-99 が目次" in e for e in errs), errs)
         self.assertEqual(range_table.errors(set(self.c.terms)), [])
 
+    def test_temae_finds_later_prerequisites(self):
+        """手前の表（docs/production/11 の Z3。book.temae）が、予定の章も入れて前提の置き場所の食い違いを出す。
+        確かめる対象：章が教える概念の前提が、後ろの章で教えられていれば「後ろの章」、どこでも教えなければ「どこにも無い」、
+        補えば「章の中で補う」になること。
+        想定する故障：予定の章が errors の外なので、本文を書く前に置き場所の食い違いを見落とす（擬相関 ← 交絡・標準誤差 ← 推定量が Z1 の割り当てに残っていた）。
+        見つけ方：相関（擬相関の前提）を後ろの第35章へ移すと「後ろの章」に、teaches から消すと「どこにも無い」に、第12章で補うと「章の中で補う」になる。
+        既存との違い：errors は書いた章だけを止める。unlisted_requires は本文の側から見る。
+        検出の確かめ（2026-12-16）：状態を前後で分けない形（いつも「前の章」）にすると、この試験の「同じ章」「後ろの章」の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        lo = [{"from": "stats2:TERM-corr", "to": "stats2:TERM-spurious"}]
+        row = lambda d: next(r for r in book.temae(d, lo) if r["概念"] == "TERM-spurious")   # noqa: E731
+        self.assertEqual(row(data)["状態"], "同じ章")   # 今は第12章が相関も擬相関も教える
+        ch12 = next(x for x in data["chapters"] if x["id"] == "CH-12")
+        ch35 = next(x for x in data["chapters"] if x["id"] == "CH-35")
+        ch12["teaches"] = [x for x in ch12["teaches"] if x != "TERM-corr"]
+        self.assertEqual(row(data)["状態"], "どこにも無い")
+        ch35["teaches"] = list(ch35.get("teaches") or []) + ["TERM-corr"]
+        self.assertEqual((row(data)["状態"], row(data)["教える章"]), ("後ろの章", "CH-35"))
+        ch12["requires"] = [{"concept": "TERM-corr", "supplement": "（予定）", "why": "x"}]
+        self.assertEqual(row(data)["状態"], "章の中で補う")
+
     def test_number_that_is_a_value_is_not_a_section(self):
         """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。
         想定する故障：参照を広く読むと、値の小数で build が止まる。見つけ方：値の形（前が「は・＝・約」、後ろが単位・演算・上付き）を足しても止まらない"""
