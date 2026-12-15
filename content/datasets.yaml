@@ -163,6 +163,27 @@ shopB:
   assumptions:
     - {expr: 'sorted(shopB) == sorted(2 * mean(shopB) - x for x in shopB) and sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 3 for x in shopB) / len(shopB) == 0 and 1 < sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 4 for x in shopB) / len(shopB) < 3 and 1 < sum(((x - mean(shopA)) / statistics.pstdev(shopA)) ** 4 for x in shopA) / len(shopA) < 3 and exact(sum(((x - mean(shopA)) / statistics.pstdev(shopA)) ** 4 for x in shopA) / len(shopA), 2) and not exact(sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 4 for x in shopB) / len(shopB), 2)', why: 店Bは平均のまわりで左右対称なので歪度は0。尖度は2店とも1と3の間で、店Aは小数第2位で割り切れ（「＝」）、店Bは割り切れない（「約」）（10.4・10.5）, used_in: [CH-10 s-skew・s-kurt]}
     - {expr: 'max(shopB) - min(shopB) > 10 * (max(shopA) - min(shopA))', why: 店Bの方がずっと散らばる（9.1 の「足りない数や残る数は店Bの方が大きく出そう」も、幅が2倍より大きければ最大のずれも大きいので、これに頼る。R9D-02）, used_in: [CH-08 s-summary, CH-09 s-why-spread・s-range・FIG-CH09-shops-dev]}
+sales3:
+  name: 3日間の販売数（第4章の書き下しの例。単元 U02 の入口と同じ数）
+  unit: 個
+  values: [2, 4, 6]
+  assumptions:
+    - {expr: 'len(sales3) == 3', why: 「3日間」と、x₁・x₂・x₃ の3項に書き下す言い方, used_in: [CH-04 s-sigma]}
+    - {expr: 'all(x > 0 for x in sales3) and len(set(sales3)) == len(sales3)', why: 正方形の図を区切れる正の値で、3日とも違う値（項を取り違えると答えが変わる）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
+    - {expr: 'sum(x * x for x in sales3) < sum(sales3) ** 2', why: 「2乗してから足す」は「足してから2乗する」より小さい（正の値が2つ以上あれば、組の積の分だけ小さい）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
+sales3_y:
+  name: 同じ3日間の、別の品の販売数（第4章の Σ(xᵢ＋yᵢ) の例）
+  unit: 個
+  values: [3, 1, 2]
+  assumptions:
+    - {expr: 'len(sales3_y) == len(sales3)', why: 同じ3日間の販売数（日ごとに足せる）, used_in: [CH-04 s-sigma]}
+    - {expr: 'sum(x * y for x, y in zip(sales3, sales3_y)) != sum(sales3) * sum(sales3_y)', why: 「積は分けられない」の例が成り立つ, used_in: [CH-04 s-sigma]}
+sales4:
+  name: 4日間の販売数（第4章 4.2 の理解の確認）
+  unit: 個
+  values: [1, 3, 5, 7]
+  assumptions:
+    - {expr: 'len(sales4) == 4 and all(x > 0 for x in sales4)', why: 「4日間」の言い方, used_in: [CH-04 s-sigma]}
 alloc3:
   name: 均等に分ける例の3つの値
   values: [2, 4, 9]
