@@ -61,5 +61,14 @@
   "s-prob",
   "s-review",
   "s-word"
+ ],
+ "CH-10": [
+  "s-chisq",
+  "s-kurt",
+  "s-outlier",
+  "s-review",
+  "s-skew",
+  "s-z",
+  "s-zprop"
  ]
 }
