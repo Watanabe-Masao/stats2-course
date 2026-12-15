@@ -21,6 +21,7 @@
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
   本文で結んだ語の概念を、前の章が教えているのに requires にない所（unlisted_requires。必須で使うなら by を書く。issue 901）
+手前の表を出す：python3 build/book.py --temae（docs/production/11 の Z3。予定の章も入れて、前提の置き場所の食い違いを出す）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
@@ -237,6 +238,36 @@ def term_chapter_errors(term_ids: set[str], book: dict) -> list[str]:
            for t in sorted(term_ids - set(where))]
     err += [f"教科書：概念 {t} を {'・'.join(chs)} の2つ以上の章が教える（1つの章にする）" for t, chs in sorted(where.items()) if len(chs) > 1]
     return err
+
+
+def temae(book: dict, learning_order: list[dict]) -> list[dict]:
+    """手前の表（docs/production/11 の Z3）：章ごとに、教える概念の学ぶ順の前の概念（前提知識）が、読む順でどこにあるか。
+    予定の章（planned）も入れる。errors は書いた章だけを止めるが、ここは全部の章を並べて、本文を書く前に置き場所の食い違いを出す。
+    返す行：{章, 概念, 前提, 状態, 教える章}。状態は「前の章」「同じ章」「章の中で補う」「後ろの章」「どこにも無い」。
+    確かめられないこと：本文が使うのに teaches の前提でない概念（unlisted_requires が本文の側から見る）、名前を使わない言い方"""
+    pre: dict[str, set[str]] = {}
+    for e in learning_order:
+        pre.setdefault(e["to"].split(":")[-1], set()).add(e["from"].split(":")[-1])
+    chs = book["chapters"]
+    at = {t: i for i, ch in enumerate(chs) for t in _teaches(ch)}
+    rows = []
+    for i, ch in enumerate(chs):
+        sup = {r.get("concept") for r in ch.get("requires") or [] if r.get("supplement")}
+        for t in _teaches(ch):
+            for p in sorted(pre.get(t, ())):
+                j = at.get(p)
+                if p in sup:
+                    st = "章の中で補う"
+                elif j is None:
+                    st = "どこにも無い"
+                elif j < i:
+                    st = "前の章"
+                elif j == i:
+                    st = "同じ章"
+                else:
+                    st = "後ろの章"
+                rows.append({"章": ch["id"], "概念": t, "前提": p, "状態": st, "教える章": chs[j]["id"] if j is not None else "—"})
+    return rows
 
 
 def stale_supplements(book: dict) -> list[str]:
@@ -882,6 +913,14 @@ def write(data: dict) -> str:
 
 if __name__ == "__main__":
     import sys
+    if "--temae" in sys.argv:   # 手前の表（docs/production/11 の Z3）。食い違い（後ろの章・どこにも無い）を先に出す
+        net = json.loads((ROOT / "out" / "site" / "net" / "stats2.json").read_text(encoding="utf-8"))
+        rows = temae(load_book(), net["learning_order"])
+        bad = [r for r in rows if r["状態"] in ("後ろの章", "どこにも無い")]
+        print(f"手前の表：{len(rows)} 行（食い違い {len(bad)}）。build/build.py のあとで読む")
+        for r in bad + [r for r in rows if r not in bad]:
+            print(f"{r['状態']}\t{r['章']}\t{r['概念']} ← {r['前提']}（{r['教える章']}）")
+        sys.exit(0)
     if "--lock-ids" in sys.argv:
         lock_ids()
         print(f"節の印を固定した：{IDS.relative_to(ROOT)}")

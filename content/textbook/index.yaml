@@ -7,8 +7,9 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   # 第2〜4章と第11章より後ろは予定（planned）。番号・題・teaches は docs/production/11 の Z1 の案（渡辺さん 2026-12-15 23:43「おすすめで進行」）。
   # まだ本文のない章の番号は、公開済みの本文から指されていない間は動かせる。題・teaches は各塊の G0 で決め直す
   - {id: CH-01, title: 統計とは何か, status: published, file: CH-01.yaml}
-  - {id: CH-02, title: 母集団と標本・母数と統計量, status: planned, teaches: [TERM-population, TERM-sample, TERM-parameter]}
-  - {id: CH-03, title: データの集め方：観察・実験・調査, status: planned, teaches: [TERM-frame]}
+  - {id: CH-02, title: 母集団と標本・母数と統計量, status: planned, teaches: [TERM-population, TERM-sample, TERM-parameter],
+      requires: [{concept: TERM-individual, supplement: （予定）, why: 個体は第5章 5.1 で教える。標本を定めるときに「調べる対象の1つ1つ」と5.1 と同じ言い方で補う（#901 の F3）}]}
+  - {id: CH-03, title: データの集め方：観察・実験・調査, status: planned, teaches: [TERM-frame, TERM-confound]}
   - {id: CH-04, title: 式を読む, status: planned, teaches: [TERM-sigma, TERM-function, TERM-eqtransform]}
   - {id: CH-05, title: データの種類と測定尺度, status: published, file: CH-05.yaml}
   - {id: CH-06, title: 比・割合・率・指数, status: published, file: CH-06.yaml}
@@ -26,18 +27,18 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   - {id: CH-18, title: 確率変数と期待値・分散, status: planned, teaches: [TERM-rv, TERM-dist, TERM-expect, TERM-var, TERM-sd, TERM-cov, TERM-uncorr, TERM-pop-mean, TERM-pop-var]}
   - {id: CH-19, title: 離散型の確率分布, status: planned, teaches: [TERM-bernoulli, TERM-binom, TERM-poisson, TERM-geom, TERM-negbinom, TERM-hyper]}
   - {id: CH-20, title: 連続型の確率分布と正規分布, status: planned, teaches: [TERM-pdf, TERM-uniform, TERM-expo, TERM-normal, TERM-std, TERM-std-normal]}
-  - {id: CH-21, title: 標本と標本平均の分布, status: planned, teaches: [TERM-statistic, TERM-random-sampling, TERM-sampdist, TERM-sample-mean, TERM-se]}
+  - {id: CH-21, title: 標本と標本平均の分布, status: planned, teaches: [TERM-statistic, TERM-estimator, TERM-random-sampling, TERM-sampdist, TERM-sample-mean, TERM-se]}
   - {id: CH-22, title: 大数の法則と中心極限定理, status: planned, teaches: [TERM-lln, TERM-clt, TERM-cc]}
   - {id: CH-23, title: t分布・カイ二乗分布・F分布, status: planned, teaches: [TERM-df, TERM-t, TERM-chi2, TERM-f]}
-  - {id: CH-24, title: 点推定, status: planned, teaches: [TERM-estimator, TERM-point-est, TERM-bias, TERM-unbiased, TERM-consistency, TERM-efficiency, TERM-mse]}
+  - {id: CH-24, title: 点推定, status: planned, teaches: [TERM-point-est, TERM-bias, TERM-unbiased, TERM-consistency, TERM-efficiency, TERM-mse]}
   - {id: CH-25, title: 平均と割合の区間推定, status: planned, teaches: [TERM-interval-est, TERM-ci, TERM-conf-level, TERM-sample-prop]}
-  - {id: CH-26, title: 分散と2つの集団の区間推定, status: planned, teaches: [TERM-paired-t, TERM-welch]}
+  - {id: CH-26, title: 分散と2つの集団の区間推定, status: planned}
   - {id: CH-27, title: 標本調査, status: planned, teaches: [TERM-sampling-error, TERM-nonsampling-error, TERM-strat-sampling, TERM-cluster-sampling, TERM-systematic-sampling, TERM-multistage-sampling]}
   - {id: CH-28, title: 仮説検定の考え方, status: planned, teaches: [TERM-test, TERM-h0, TERM-h1, TERM-test-stat, TERM-pvalue, TERM-alpha, TERM-reject, TERM-sides, TERM-type1, TERM-type2, TERM-power]}
-  - {id: CH-29, title: 平均の検定, status: planned}
+  - {id: CH-29, title: 平均の検定, status: planned, teaches: [TERM-paired-t, TERM-welch]}
   - {id: CH-30, title: 割合と分散の検定, status: planned, teaches: [TERM-pool]}
   - {id: CH-31, title: カイ二乗検定（適合度・独立性）, status: planned, teaches: [TERM-expected, TERM-gof, TERM-indep-test, TERM-indep-ctx, TERM-homog-ctx]}
   - {id: CH-32, title: 回帰の推測, status: planned, teaches: [TERM-ms]}
   - {id: CH-33, title: 重回帰, status: planned, teaches: [TERM-mreg, TERM-dummy, TERM-adjr2, TERM-multicol]}
-  - {id: CH-34, title: 実験計画と分散分析, status: planned, teaches: [TERM-randomize, TERM-confound, TERM-anova, TERM-multcomp]}
+  - {id: CH-34, title: 実験計画と分散分析, status: planned, teaches: [TERM-randomize, TERM-anova, TERM-multcomp]}
   - {id: CH-35, title: 統計で問題を解く, status: planned}
