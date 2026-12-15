@@ -397,15 +397,20 @@ def zscale(sp: dict) -> str:
         ys.append(yy)
         col = colors[k % len(colors)]
         unit = sp.get("unit", "")
-        c.text(8, yy - 12, f'{r["label"]}（{unit}平均{_num(r["mean"])}・標準偏差{_num(r["sd"])}）', 12, INK, weight="bold")
+        # sd_decimals：標準偏差が割り切れないとき、本文と同じ桁で見せる（「約1.20」を 1.195 と書かない。第10章 10.1）
+        sdd = sp.get("sd_decimals")
+        sd_s = _num(r["sd"]) if sdd is None else f'{r["sd"]:.{int(sdd)}f}'
+        c.text(8, yy - 12, f'{r["label"]}（{unit}平均{_num(r["mean"])}・標準偏差{"約" if sdd is not None else ""}{sd_s}）', 12, INK, weight="bold")
         c.line(16, yy, W - 16, yy, INK2, 1)
         for z in range(zlo, zhi + 1):
             c.line(X(z), yy - 4, X(z), yy + 4, INK2, 1)
-        for z in zs:
+        for z in sp.get("row_marks", zs):         # 元の目盛りに値を書く z（割り切れない標準偏差では平均だけにする）
             c.text(X(z), yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "middle")
         if "x" in r:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), yy, 6, col)
+            if sp.get("show_x"):                  # 点の上に元の値（第10章 10.1：目盛りに平均しか書かないとき）
+                c.text(X(zx), yy - 10, _num(r["x"]), 11.5, INK, "middle", "bold")
     zy = top + 26 + len(rows) * 52
     c.text(8, zy - 12, "z（平均から標準偏差いくつ分か）", 12, INK, weight="bold")
     c.line(16, zy, W - 16, zy, INK2, 1.5)

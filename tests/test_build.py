@@ -2648,7 +2648,8 @@ class TestBookCommonStops(unittest.TestCase):
             "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 39、照らした 24。照らさなかった 15："
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
             "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 8",
-            "答えの中で節の番号として数から外した所（strip_refs）24、そのうち教科書にない節の番号 0"])
+            # 25：第10章 10.1 の「Excel・R・Pythonで確かめる」の「（9.4）」（折りたたみの中も答えと同じく数える。issue 890）
+            "答えの中で節の番号として数から外した所（strip_refs）25、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
@@ -3103,6 +3104,20 @@ class TestBookCode(unittest.TestCase):
             self.B.run_r(f"x <- c({x})\nrange(x)")
         with self.assertRaises(ValueError):   # 表にない書き方（添字・print）は止める
             self.B.run_r(f"x <- c({x})\nx[1]")
+
+    def test_standardize_table(self):
+        # z得点（第10章 10.1。issue 890）：x＝[1, 2, 2, 5] は平均 5/2、n で割る標準偏差 3/2、n−1 で割る標準偏差 √3。
+        # 5 の z は (5−5/2)÷(3/2)＝5/3→1.67、n−1 なら (5/2)÷√3＝1.443…→1.44。
+        # 想定する故障：STANDARDIZE が標準偏差の引数を使わず自分で n−1 の標準偏差を出す・R の形で分母を取り違える・
+        #   標準偏差0（全部が同じ値）を Excel の #NUM! と違って通す
+        x = "1,2,2,5"
+        self.assertEqual(self.B.run_excel(f"=ROUND(STANDARDIZE(5,AVERAGE({{{x}}}),STDEV.P({{{x}}})),2)"), [1.67])
+        self.assertEqual(self.B.run_excel(f"=ROUND(STANDARDIZE(5,AVERAGE({{{x}}}),STDEV.S({{{x}}})),2)"), [1.44])
+        self.assertEqual(self.B.run_r(f"x <- c({x})\nround((5 - mean(x)) / sqrt(mean((x - mean(x))^2)), 2)"), [1.67])
+        with self.assertRaises(ValueError):
+            self.B.run_excel("=ROUND(STANDARDIZE(3,AVERAGE({3,3}),STDEV.P({3,3})),2)")
+        with self.assertRaises(ValueError):   # 丸めない STANDARDIZE は載せてよい形でない（どの塊も丸めて照らす）
+            self.B.run_excel(f"=STANDARDIZE(5,AVERAGE({{{x}}}),STDEV.P({{{x}}}))")
 
     def test_mode_table(self):
         # 最頻値（レビューの受入例）：同率なら R は全部を返す（1つの値でないので止める＝同率の例は載せない）、Excel の表も止める。

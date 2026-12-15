@@ -538,5 +538,19 @@
    "範囲→TERM-range": 5,
    "間隔尺度→TERM-scale": 1
   }
+ },
+ "CH-10": {
+  "s-z": {
+   "データの標準偏差→TERM-data-sd": 13,
+   "不偏分散→TERM-unbvar": 1,
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 1,
+   "尖度→TERM-kurt": 1,
+   "平均→TERM-mean": 22,
+   "歪度→TERM-skew": 1,
+   "第5章→CH-05": 1,
+   "第8章→CH-08": 2,
+   "第9章→CH-09": 2
+  }
  }
 }
