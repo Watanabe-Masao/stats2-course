@@ -9,6 +9,7 @@
 """
 from __future__ import annotations
 
+import math
 import sys
 from fractions import Fraction
 from pathlib import Path
@@ -392,6 +393,12 @@ def zscale(sp: dict) -> str:
     top = y + 14
     colors = [BLUE, ORANGE]
     ys = []
+    rows = [dict(r) for r in rows]
+    for r in rows:                            # data：平均とデータの標準偏差（n で割る）を図を作るときに計算する（丸めない。第10章 R10A-25）
+        if "data" in r:
+            d = [Fraction(str(v)) for v in r["data"]]
+            m = sum(d) / len(d)
+            r["mean"], r["sd"] = float(m), math.sqrt(float(sum((v - m) ** 2 for v in d) / len(d)))
     for k, r in enumerate(rows):
         yy = top + 26 + k * 52
         ys.append(yy)
@@ -405,10 +412,12 @@ def zscale(sp: dict) -> str:
         for z in range(zlo, zhi + 1):
             c.line(X(z), yy - 4, X(z), yy + 4, INK2, 1)
         for z in sp.get("row_marks", zs):         # 元の目盛りに値を書く z（割り切れない標準偏差では平均だけにする）
+            v = r["mean"] + z * r["sd"]
+            vs = _num(v) if (sdd is None or z == 0) else f"{v:.{int(sdd)}f}".replace("-", "−")
             if "row_marks" in sp and z in zs:     # 点線と重ならないよう、線の右に寄せて書く（第10章 10.1 の図。G3）
-                c.text(X(z) + 4, yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "start")
+                c.text(X(z) + 4, yy + 17, vs, 11.5, INK2, "start")
             else:
-                c.text(X(z), yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "middle")
+                c.text(X(z), yy + 17, vs, 11.5, INK2, "middle")
         if "x" in r:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), yy, 6, col)
@@ -427,6 +436,8 @@ def zscale(sp: dict) -> str:
         if "x" in r:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), zy - 9 * k, 6, colors[k % len(colors)])
+            if sp.get("z_labels"):                # z の目盛りの上の点に、どの行の点かを添える（第10章 R10A-14）
+                c.text(X(zx) + 9, zy - 9 * k - 6, r["label"], 11, INK, "start")
     y = zy + 30
     if sp.get("note"):
         y = c.para(8, y + 4, sp["note"], 344, 12.5, INK2)

@@ -25,7 +25,7 @@ $$
 
 店Aはz＝({{val:max(shopA)}}−{{val:mean(shopA)}})÷{{val:statistics.pstdev(shopA)|.2f}}≒**{{val:(max(shopA) - mean(shopA)) / statistics.pstdev(shopA)|.2f}}**、店Bはz＝({{val:max(shopB)}}−{{val:mean(shopB)}})÷{{val:statistics.pstdev(shopB)|.2f}}≒**{{val:(max(shopB) - mean(shopB)) / statistics.pstdev(shopB)|.2f}}**（割る数は丸める前のデータの標準偏差を使う）。
 
-平均との差は店Bの方が大きいが、その店のふだんの散らばりで測ると、**{{say:(max(shopA) - mean(shopA)) / statistics.pstdev(shopA) > (max(shopB) - mean(shopB)) / statistics.pstdev(shopB) and max(shopB) - mean(shopB) > max(shopA) - mean(shopA)|店Aの日の方が平均から遠い}}**。店Aにとっての{{val:max(shopA)}}個の日の方が、店Bにとっての{{val:max(shopB)}}個の日より、ふだんと違う多い日だった。
+平均との差は店Bの方が大きいが、その店のふだんの散らばりで測ると、**{{say:(max(shopA) - mean(shopA)) / statistics.pstdev(shopA) > (max(shopB) - mean(shopB)) / statistics.pstdev(shopB) and max(shopB) - mean(shopB) > max(shopA) - mean(shopA)|店Aの日の方が平均から遠い}}**。その店の標準偏差を物差しにすると、店Aの{{val:max(shopA)}}個の日の方が、店Bの{{val:max(shopB)}}個の日より、平均から上へ遠い日だった（どれくらい珍しい日かは、zだけでは決まらない。下の注意）。
 :::
 
 {{fig:FIG-CH10-z}}
@@ -68,5 +68,5 @@ print(round(({{val:max(shopA)}} - np.mean(a)) / np.std(a), 2))
 :::
 
 ::: toggle 答え
-店Aはz＝({{val:min(shopA)}}−{{val:mean(shopA)}})÷{{val:statistics.pstdev(shopA)|.2f}}≒**{{val:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA)|.2f}}**、店Bはz＝({{val:min(shopB)}}−{{val:mean(shopB)}})÷{{val:statistics.pstdev(shopB)|.2f}}≒**{{val:(min(shopB) - mean(shopB)) / statistics.pstdev(shopB)|.2f}}**。平均との差は店Bの方が大きい（{{val:mean(shopB) - min(shopB)}}個と{{val:mean(shopA) - min(shopA)}}個）が、zは**{{say:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA) < (min(shopB) - mean(shopB)) / statistics.pstdev(shopB) < 0|店Aの方が負に大きく}}**、店Aの{{val:min(shopA)}}個の日の方が、その店にとって少ない日だった。
+店Aはz＝({{val:min(shopA)}}−{{val:mean(shopA)}})÷{{val:statistics.pstdev(shopA)|.2f}}≒**{{val:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA)|.2f}}**、店Bはz＝({{val:min(shopB)}}−{{val:mean(shopB)}})÷{{val:statistics.pstdev(shopB)|.2f}}≒**{{val:(min(shopB) - mean(shopB)) / statistics.pstdev(shopB)|.2f}}**。平均との差は店Bの方が大きい（{{val:mean(shopB) - min(shopB)}}個と{{val:mean(shopA) - min(shopA)}}個）が、zは**{{say:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA) < (min(shopB) - mean(shopB)) / statistics.pstdev(shopB) < 0|店Aの方が小さく}}**、店Aの{{val:min(shopA)}}個の日の方が、その店の標準偏差を物差しにすると、平均から下へより遠い日だった。
 :::

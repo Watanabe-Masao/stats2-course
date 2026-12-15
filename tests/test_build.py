@@ -435,6 +435,21 @@ class TestVisuals(unittest.TestCase):
         q["figure"] = dict(q["figure"], stat=["標本の不良率 1/20＝7.3%"])
         self.assertTrue(any("ない数" in e for e in figures.validate_figures(c)))
 
+    def test_zscale_from_data(self):
+        # z の目盛りの図（第10章 10.1。R10A-25）：data から平均とデータの標準偏差を丸めずに計算し、点の位置に使う。表示だけ丸める。
+        # 想定する故障：丸めた標準偏差で点の位置を計算する（本文の z と図の z が別の計算になる）・表示の桁が本文と違う。
+        # 見つけ方：店A の7日（平均50・データの標準偏差 √(10/7)≒1.195）で 52 の z は 2÷√(10/7)≒1.673。丸めた 1.20 で割ると 1.667 で、
+        #   点の x 座標が 0.3 ほどずれる。点の x 座標を、丸めない z から求めた値と照らす（丸めてから渡す形に戻すと落ちることを確かめた）
+        import re as _re
+        import figures
+        sp = {"type": "zscale", "rows": [{"label": "A", "data": [48, 50, 52, 49, 51, 50, 50], "x": 52}], "marks": [0, 1], "row_marks": [0], "sd_decimals": 2}
+        svg = figures.zscale(sp)
+        self.assertIn("標準偏差約1.20", svg)
+        W = figures.W
+        want = 24 + (2 / (10 / 7) ** 0.5 + 3) / 6 * (W - 48)
+        cx = [float(m) for m in _re.findall(r'<circle cx="([\d.]+)"', svg)]
+        self.assertTrue(any(abs(c - float(want)) < 0.06 for c in cx), (cx, float(want)))
+
     def test_dist_figure(self):
         import figures
         svg = figures.dist({"type": "dist", "family": "poisson", "lam": 2, "kmax": 6, "unit": "件"})
@@ -2649,8 +2664,8 @@ class TestBookCommonStops(unittest.TestCase):
             "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 43、照らした 28。照らさなかった 15："
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
             "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 8",
-            # 28：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」「（10.6）」。issue 890）
-            "答えの中で節の番号として数から外した所（strip_refs）28、そのうち教科書にない節の番号 0"])
+            # 29：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」×2「（10.6）」。issue 890・R10A-05）
+            "答えの中で節の番号として数から外した所（strip_refs）29、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
