@@ -19,6 +19,7 @@
 - content/textbook/ にある章の YAML・原稿のフォルダが、目次にない（書いても生成されず、何も落ちなかった。orphan_errors。issue 901）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
+  本文で結んだ語の概念を、前の章が教えているのに requires にない所（unlisted_requires。必須で使うなら by を書く。issue 901）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
 
@@ -236,6 +237,30 @@ def stale_supplements(book: dict) -> list[str]:
             by = next((o["id"] for o in chs[:i] if _published(o) and r["concept"] in _teaches(o)), None)
             if by:
                 out.append(f"{ch['id']} {r['concept']}：{by} が教えている（by {by} に替えるか、補いを残す理由を why に書く）")
+    return out
+
+
+def unlisted_requires(book: dict, links: dict) -> list[tuple[str, str, str, str]]:
+    """本文で結んだ語の概念を、前の章が教えているのに、その章の requires にない所（issue 901）。止めない。
+    ⑥ の止め（errors）は、章が教える概念の前提と requires の行き先だけを見るので、本文が使う概念が requires になくても通る
+    （第7〜9章が母集団・標本を前提欄なしで使っていた）。必須で使うなら by を書き、予告や一言の言及なら残してよい。
+    links は語の結びの台帳と同じ形（book_terms.link_counts：{章: {節: {"語→概念": 数}}}）。
+    確かめられないこと：結ばない語（link_as の null・book_link_skip）と、名前を使わずに同じ考えを言う所（1.2 の「客全体」）。
+    返す形：（章, 概念, 教える前の章, 初めて結んだ節）"""
+    out = []
+    chs = book["chapters"]
+    for i, ch in enumerate(chs):
+        if ch.get("status") == "planned":
+            continue
+        listed = {r.get("concept") for r in ch.get("requires") or []} | set(_teaches(ch))
+        earlier = {t: o["id"] for o in chs[:i] if o.get("status") != "planned" for t in _teaches(o)}
+        seen = set()
+        for sec in ch.get("sections") or []:
+            for key in (links.get(ch["id"]) or {}).get(sec.get("id"), {}):
+                cid = key.split("→")[-1]
+                if cid in earlier and cid not in listed and cid not in seen:
+                    seen.add(cid)
+                    out.append((ch["id"], cid, earlier[cid], sec["id"]))
     return out
 
 

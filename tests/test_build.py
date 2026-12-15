@@ -2670,6 +2670,23 @@ class TestBookCommonStops(unittest.TestCase):
         next(x for x in planned["chapters"] if x["id"] == "CH-08")["status"] = "planned"
         self.assertFalse(any(x.startswith("CH-09 TERM-mean") for x in book.stale_supplements(planned)))   # 前の章が公開前なら補いのまま
 
+    def test_unlisted_requires_notice(self):
+        """本文で結んだ語の概念を、前の章が教えているのに requires にない所を知らせる（止めない。issue 901）。
+        確かめる対象：章の本文で結んだ概念が、前の章（planned を除く）の teaches にあり、その章の requires にも teaches にもないとき知らせること。
+        想定する故障：第2章が母集団を教えたあとも、第7〜9章が前提欄なしで母集団を使い、学ぶ順の止めに載らない（今の第7〜9章と同じ形）。
+        見つけ方：第9章で第8章の平均を結んでも requires に書いてあれば知らせず、requires から外すと知らせる。前の章を planned にすると知らせない。
+        既存との違い：errors は教える概念の前提と requires の行き先を見るだけで、本文が使う概念は見ない。stale_supplements は補いの残りを見る。
+        検出の確かめ（2026-12-15）：requires を見ない形・前の章を見ない形にすると、それぞれ「載っていれば知らせない」「後ろの章」の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        links = {"CH-09": {"s-sd": {"平均→TERM-mean": 1, "変動係数→TERM-cv": 1}}, "CH-05": {"s-data": {"中央値→TERM-median": 1}}}
+        self.assertEqual(book.unlisted_requires(data, links), [])   # 平均は by CH-08、変動係数は自分の章、中央値は後ろの第8章
+        ch9 = next(x for x in data["chapters"] if x["id"] == "CH-09")
+        ch9["requires"] = [r for r in ch9["requires"] if r["concept"] != "TERM-mean"]
+        self.assertEqual(book.unlisted_requires(data, links), [("CH-09", "TERM-mean", "CH-08", "s-sd")])
+        next(x for x in data["chapters"] if x["id"] == "CH-08")["status"] = "planned"
+        self.assertEqual(book.unlisted_requires(data, links), [])
+
     def test_number_that_is_a_value_is_not_a_section(self):
         """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。
         想定する故障：参照を広く読むと、値の小数で build が止まる。見つけ方：値の形（前が「は・＝・約」、後ろが単位・演算・上付き）を足しても止まらない"""
