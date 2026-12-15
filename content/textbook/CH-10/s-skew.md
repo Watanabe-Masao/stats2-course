@@ -15,7 +15,7 @@ $$
 
 z得点は、平均{{val:mean(buy10)}}を引いてデータの標準偏差 √{{val:sum((x - mean(buy10)) ** 2 for x in buy10) / len(buy10)}}≒{{val:statistics.pstdev(buy10)|.2f}}で割った値である。{{val:max(buy10)}}千円の1人のzは約{{val:(max(buy10) - mean(buy10)) / statistics.pstdev(buy10)|.2f}}（丸める前の標準偏差で割った値）で、3乗すると約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 3|.1f}}になる（丸める前のzを3乗した値）。ほかの{{val:len(buy10) - 1}}人のzは、{{say:all(abs((x - mean(buy10)) / statistics.pstdev(buy10)) < 1 for x in sorted(buy10)[:-1])|どれも絶対値が1より小さく}}、3乗はさらに小さい。全部を足して{{val:len(buy10)}}で割ると、歪度は約**{{val:sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 3 for x in buy10) / len(buy10)|.2f}}**。
 
-この歪度は、{{say:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 3 > sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 3 for x in buy10) / len(buy10) * len(buy10)|ほとんど}}{{val:max(buy10)}}千円の1人の分である。ほかの値は{{val:min(buy10)}}〜{{val:sorted(buy10)[-2]}}千円に集まり、右に1人だけ飛び出している。右に裾が長い形が、正の大きな歪度になって表れた。右に裾が長いと、歪度は多くは正になる。
+この歪度は、{{val:max(buy10)}}千円の1人の分でほぼ決まる。この1人の分（3乗を{{val:len(buy10)}}で割った値）は約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 3 / len(buy10)|.2f}}で、{{say:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 3 / len(buy10) > sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 3 for x in buy10) / len(buy10) and sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 3 for x in sorted(buy10)[:-1]) < 0|歪度そのものより少し大きく、ほかの}}{{val:len(buy10) - 1}}人の分は合わせて少し負である。ほかの値は{{val:min(buy10)}}〜{{val:sorted(buy10)[-2]}}千円に集まり、右に1人だけ飛び出している。右に裾が長い形が、正の大きな歪度になって表れた。右に裾が長いと、歪度は多くは正になる。
 
 {{fig:FIG-CH10-buy}}
 :::
