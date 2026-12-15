@@ -596,7 +596,7 @@ ORACLES = {
     "CH-08/s-review#問7（応用）": o_ch08_q7,
     "CH-09/s-review#問5（比較）": o_ch09_q5,
     "CH-09/s-review#問8（判断）": o_ch09_q8,
-    "CH-10/s-z#問1（計算・比較）": o_ch10_q1,
+    "CH-10/s-z#問（計算・比較）": o_ch10_q1,
     "CH-10/s-review#問2（計算）": o_ch10_r2,
     "CH-10/s-review#問3（計算・判断）": o_ch10_r3,
     "CH-10/s-review#問4（反例）": o_ch10_r4,
