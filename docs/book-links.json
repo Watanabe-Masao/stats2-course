@@ -551,6 +551,67 @@
    "第5章→CH-05": 1,
    "第8章→CH-08": 2,
    "第9章→CH-09": 2
+  },
+  "s-zprop": {
+   "データの標準偏差→TERM-data-sd": 12,
+   "平均→TERM-mean": 14,
+   "標準化→TERM-data-std": 1,
+   "第5章→CH-05": 1
+  },
+  "s-outlier": {
+   "データの標準偏差→TERM-data-sd": 6,
+   "不偏分散→TERM-unbvar": 2,
+   "四分位数→TERM-quartile": 2,
+   "四分位範囲→TERM-iqr": 1,
+   "外れ値→TERM-outlier": 8,
+   "平均→TERM-mean": 7,
+   "第9章→CH-09": 2,
+   "箱ひげ図→TERM-boxplot": 1
+  },
+  "s-skew": {
+   "データの標準偏差→TERM-data-sd": 4,
+   "不偏分散→TERM-unbvar": 1,
+   "偏差→TERM-dev": 2,
+   "外れ値→TERM-outlier": 1,
+   "平均→TERM-mean": 11,
+   "歪度→TERM-skew": 21,
+   "第5章→CH-05": 1,
+   "第7章→CH-07": 2,
+   "第8章→CH-08": 1,
+   "第9章→CH-09": 1
+  },
+  "s-kurt": {
+   "データの標準偏差→TERM-data-sd": 3,
+   "不偏分散→TERM-unbvar": 1,
+   "尖度→TERM-kurt": 13,
+   "平均→TERM-mean": 10,
+   "正規分布→TERM-normal": 1,
+   "歪度→TERM-skew": 2,
+   "第5章→CH-05": 1
+  },
+  "s-chisq": {
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 2,
+   "尖度→TERM-kurt": 1,
+   "度数→TERM-freq": 9,
+   "棒グラフ→TERM-bar": 1,
+   "歪度→TERM-skew": 1,
+   "第7章→CH-07": 1,
+   "質的変数→TERM-qual": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "s-review": {
+   "データの標準偏差→TERM-data-sd": 11,
+   "不偏分散→TERM-unbvar": 1,
+   "偏差→TERM-dev": 2,
+   "割合→TERM-ratio": 1,
+   "四分位範囲→TERM-iqr": 2,
+   "外れ値→TERM-outlier": 5,
+   "尖度→TERM-kurt": 10,
+   "平均→TERM-mean": 19,
+   "度数→TERM-freq": 3,
+   "歪度→TERM-skew": 11,
+   "第9章→CH-09": 1
   }
  }
 }
