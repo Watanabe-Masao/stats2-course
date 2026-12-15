@@ -2725,6 +2725,40 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertTrue(any("CH-35：予定の章の中心の問い" in e for e in errs), errs)
         self.assertFalse(any("CH-10" in e for e in errs), errs)   # 公開済みの章は question がなくてよい
 
+    def test_every_chapter_in_one_block(self):
+        """全部の章が、ちょうど1つの塊に入る（docs/production/11 の Z5）。
+        確かめる対象：どの塊にも入らない章・2つの塊に入る章・目標のない塊を止めること。
+        想定する故障：章を足したのに塊に入れない（外部レビューの束 build/review_pack.py に入らず、塊の通しの確かめから漏れる）。
+        見つけ方：今の原本は通る。塊から1章外す・別の塊にも入れる・塊の目標を消す、で理由が1つずつ出る。
+        検出の確かめ（2026-12-16）：止めを外すと、この試験の3つの壊し方の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        self.assertEqual(book.block_errors(data), [])
+        a = next(b for b in data["blocks"] if b["id"] == "BLK-A")
+        a["chapters"].remove("CH-04")
+        self.assertTrue(any("CH-04 がどの塊にも入っていない" in e for e in book.block_errors(data)))
+        a["chapters"].append("CH-11")
+        self.assertTrue(any("CH-11 が塊 BLK-B にも" in e or "CH-11 が塊 BLK-A にも" in e for e in book.block_errors(data)))
+        a["goal"] = ""
+        self.assertTrue(any("BLK-A：目標（goal）がない" in e for e in book.block_errors(data)))
+
+    def test_review_pack_separates_answers(self):
+        """外部レビューの束（build/review_pack.py）が、問いの答えを本文から抜いて答えの側へ移す（docs/production/11 の Z5）。
+        確かめる対象：書き出しの章を本文と答えに分けたとき、答えの toggle の中身が本文に残らず、答えの側にあること。
+        想定する故障：初読役・適用役に答えが渡る（役の独立が崩れる。第10章の R10A で起きた形）。
+        見つけ方：第10章の書き出しで、章末の問2 の答えの1文が本文になく、答えの側にあることを見る。
+        検出の確かめ（2026-12-16）：答えを抜く条件を外すと、本文に答えが残って落ちる"""
+        import json as _json
+        import review_pack
+        src = ROOT / "out" / "site" / "book" / "stats2.json"
+        if not src.exists():
+            self.skipTest("生成物がない（build のあとで走る）")
+        ch = next(c for c in _json.loads(src.read_text(encoding="utf-8"))["chapters"] if c["id"] == "CH-10")
+        body, ans = review_pack.chapter_text(ch, set(), [])
+        self.assertIn("偏差平方和は", ans)   # 問2 の答えの1文
+        self.assertNotIn("偏差平方和は", body.split("10.7")[-1])
+        self.assertIn("02_答え.md", body)
+
     def test_range_entries_need_a_chapter(self):
         """範囲表の写しの全部の語に、扱う章がある（docs/production/11 の Z1）。
         確かめる対象：扱う章がない語を止め、「扱わない（理由）」は通すこと。

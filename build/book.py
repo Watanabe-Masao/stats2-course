@@ -18,6 +18,7 @@
 - 本文の「第N章」が目次（index.yaml）にない。まだ書いていない章は status: planned で目次に足す（ref_errors。TK-01。issue 901）
 - 概念が、どの章（planned を含む）の teaches にもない・2つの章の teaches にある（term_chapter_errors。docs/production/11 の Z1）
 - 章に目標（goal）がない・予定の章に中心の問い（question）がない（goal_errors。docs/production/11 の Z2）
+- 章がどの塊にも入っていない・2つの塊に入る・塊に目標がない（block_errors。docs/production/11 の Z5）
 - content/textbook/ にある章の YAML・原稿のフォルダが、目次にない（書いても生成されず、何も落ちなかった。orphan_errors。issue 901）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
@@ -197,6 +198,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     err += orphan_errors(book)   # 目次にない章の原本（issue 901）
     err += term_chapter_errors(set(c.terms), book)   # 全部の概念に、教える章がちょうど1つ（docs/production/11 の Z1）
     err += goal_errors(book)   # 全部の章に目標（予定の章は中心の問いも。docs/production/11 の Z2）
+    err += block_errors(book)   # 全部の章が、ちょうど1つの塊に入る（docs/production/11 の Z5）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -299,6 +301,29 @@ def words_notices(book: dict, ledger: dict | None = None) -> list[str]:
                 if m:
                     out.append(f"{ch['id']} {place}：「{m.group(0)}」（{w['word']}：{av.get('why', '')}）")
     return out
+
+def block_errors(book: dict) -> list[str]:
+    """塊（index.yaml の blocks。docs/production/11 の Z5）：全部の章がちょうど1つの塊に入り、塊が目次にある章だけを指し、
+    塊に目標（goal）があるか。塊は、書く・整合を見る・外部レビューに出す単位（build/review_pack.py が読む）"""
+    blocks = book.get("blocks") or []
+    if not blocks:
+        return []
+    ids = [ch["id"] for ch in book["chapters"]]
+    seen: dict[str, str] = {}
+    err = []
+    for b in blocks:
+        if not str(b.get("goal") or "").strip():
+            err.append(f"教科書の塊 {b.get('id')}：目標（goal）がない")
+        for cid in b.get("chapters") or []:
+            if cid not in ids:
+                err.append(f"教科書の塊 {b.get('id')}：章 {cid} が目次にない")
+            elif cid in seen:
+                err.append(f"教科書の塊 {b.get('id')}：章 {cid} が塊 {seen[cid]} にも入っている")
+            else:
+                seen[cid] = b.get("id")
+    err += [f"教科書：章 {cid} がどの塊にも入っていない（index.yaml の blocks）" for cid in ids if cid not in seen]
+    return err
+
 
 def goal_errors(book: dict) -> list[str]:
     """全部の章に目標（goal）があり、予定の章（planned）には中心の問い（question）もあるか（docs/production/11 の Z2。2026-12-16）。
