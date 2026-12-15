@@ -261,21 +261,6 @@ def joined(c, data: dict) -> list[str]:
     return sorted(found)
 
 
-def missing_chapters(data: dict) -> list[str]:
-    """本文が指すのに目次（index.yaml）にない章（全部の章を目次に並べると自動でつながる。#723）。"""
-    ids = {ch["id"] for ch in data["chapters"]}
-    found: set[int] = set()
-    for ch in data["chapters"]:
-        for sec in ch.get("sections") or []:
-            def look(md):
-                for m in _CHREF.finditer(re.sub(r"\[\[[^\]]*\]\]", "", md)):
-                    if f"CH-{int(m.group(1)):02d}" not in ids:
-                        found.add(int(m.group(1)))
-                return md
-            _walk_md(sec["blocks"], look)
-    return [f"第{n}章" for n in sorted(found)]
-
-
 _NOT_TERM = re.compile(r"[0-9０-９=＝≦≧<>＜＞、。：:！？!?「」()（）{}\[\]$]")
 
 
