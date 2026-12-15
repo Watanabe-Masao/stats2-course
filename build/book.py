@@ -17,6 +17,7 @@
 - 「第8章8.8」「（9.6）」の節がない・「推定の章で」「後の章（相関）」の話題を受ける単元・語がない（ref_errors。試験の照らし表の K12）
 - 本文の「第N章」が目次（index.yaml）にない。まだ書いていない章は status: planned で目次に足す（ref_errors。TK-01。issue 901）
 - 概念が、どの章（planned を含む）の teaches にもない・2つの章の teaches にある（term_chapter_errors。docs/production/11 の Z1）
+- 章に目標（goal）がない・予定の章に中心の問い（question）がない（goal_errors。docs/production/11 の Z2）
 - content/textbook/ にある章の YAML・原稿のフォルダが、目次にない（書いても生成されず、何も落ちなかった。orphan_errors。issue 901）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
@@ -194,6 +195,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     err += ref_errors(c, book)   # 節の番号・予告の行き先（試験の照らし表の K12）
     err += orphan_errors(book)   # 目次にない章の原本（issue 901）
     err += term_chapter_errors(set(c.terms), book)   # 全部の概念に、教える章がちょうど1つ（docs/production/11 の Z1）
+    err += goal_errors(book)   # 全部の章に目標（予定の章は中心の問いも。docs/production/11 の Z2）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -268,6 +270,18 @@ def temae(book: dict, learning_order: list[dict]) -> list[dict]:
                     st = "後ろの章"
                 rows.append({"章": ch["id"], "概念": t, "前提": p, "状態": st, "教える章": chs[j]["id"] if j is not None else "—"})
     return rows
+
+
+def goal_errors(book: dict) -> list[str]:
+    """全部の章に目標（goal）があり、予定の章（planned）には中心の問い（question）もあるか（docs/production/11 の Z2。2026-12-16）。
+    目標は本文より先に、後ろの章から書く。目標のない章は、手前の表（Z3）でその章が何を渡すかを決められない"""
+    err = []
+    for ch in book["chapters"]:
+        if not str(ch.get("goal") or "").strip():
+            err.append(f"教科書 {ch['id']}：目標（goal）がない（予定の章も、章の YAML に goal を書く。docs/production/11 の Z2）")
+        if ch.get("status") == "planned" and not str(ch.get("question") or "").strip():
+            err.append(f"教科書 {ch['id']}：予定の章の中心の問い（question）がない")
+    return err
 
 
 def stale_supplements(book: dict) -> list[str]:

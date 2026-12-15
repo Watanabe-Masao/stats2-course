@@ -2703,6 +2703,24 @@ class TestBookCommonStops(unittest.TestCase):
         ch2["teaches"].append("TERM-mean")
         self.assertTrue(any("TERM-mean を CH-02・CH-08" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
 
+    def test_every_chapter_has_a_goal(self):
+        """全部の章に目標があり、予定の章には中心の問いもある（docs/production/11 の Z2）。
+        確かめる対象：goal のない章・question のない予定の章を止めること。
+        想定する故障：予定の章を目次に足したが目標を書かない（手前の表で、その章が何を渡すかを決められない）。
+        見つけ方：今の原本は通る。予定の章の goal・question を消すと、それぞれの理由で止まる。公開済みの章には question を求めない。
+        既存との違い：term_chapter_errors は概念の割り当てを見る。ここは章の目標を見る。
+        検出の確かめ（2026-12-16）：止めを外すと、この試験の2つの壊し方の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        self.assertEqual(book.goal_errors(data), [])
+        ch35 = next(x for x in data["chapters"] if x["id"] == "CH-35")
+        ch35.pop("goal")
+        ch35.pop("question")
+        errs = book.goal_errors(data)
+        self.assertTrue(any("CH-35：目標（goal）がない" in e for e in errs), errs)
+        self.assertTrue(any("CH-35：予定の章の中心の問い" in e for e in errs), errs)
+        self.assertFalse(any("CH-10" in e for e in errs), errs)   # 公開済みの章は question がなくてよい
+
     def test_range_entries_need_a_chapter(self):
         """範囲表の写しの全部の語に、扱う章がある（docs/production/11 の Z1）。
         確かめる対象：扱う章がない語を止め、「扱わない（理由）」は通すこと。
