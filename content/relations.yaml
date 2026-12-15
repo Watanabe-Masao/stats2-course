@@ -2358,14 +2358,6 @@ relations:
     basis:
       units: [U32]
 
-  - id: REL-indep-confound
-    from: TERM-indep
-    to: TERM-confound
-    version: 1
-    type: 定める
-    description: 交絡は、処理と別の要因が独立でない（群によって別の要因の分布が違う）ために、差が分けられないこと。独立が定義に直接出る（影響の部分は統計の外の判断）。
-    basis:
-      units: [U32]
   - id: REL-frame-samplingerror
     from: TERM-frame
     to: TERM-sampling-error
