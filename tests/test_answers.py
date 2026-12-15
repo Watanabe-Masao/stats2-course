@@ -275,7 +275,7 @@ def o_ch10_q1(q, a):
     low = min(zs, key=zs.get)
     ga, gb = mean(D("shopA")) - fr(m.group(1)), mean(D("shopB")) - fr(m.group(2))
     out.append(f"平均との差は店{'B' if gb > ga else 'A'}の方が大きい（{num(max(ga, gb))}個と{num(min(ga, gb))}個）")
-    out.append(f"zは**店{low}の方が負に大きく**")
+    out.append(f"zは**店{low}の方が小さく**")
     return out
 
 
@@ -315,7 +315,7 @@ def o_ch10_r3(q, a):
     fence = q3 + F(3, 2) * (q3 - q1)
     n = len(x)
     assert max(z0, z1) < 3 and max(x) > fence, "問3 の結論（z では外れ値にならず、柵では外れ値）が崩れる"
-    return [f"平均は{num(mean(x))}日", f"約{f2(math.sqrt(ss(x) / n))}日", f"約{f2(math.sqrt(ss(x) / (n - 1)))}日", f"z≒**{f2(z0)}**", f"z≒**{f2(z1)}**", "**外れ値にならない**", f"√{n - 1}＝{num(F(math.isqrt(n - 1)))}" if math.isqrt(n - 1) ** 2 == n - 1 else "√",
+    return [f"平均は{num(mean(x))}日", f"約{f2(math.sqrt(ss(x) / n), 4)}日", f"約{f2(math.sqrt(ss(x) / (n - 1)), 4)}日", f"z≒**{f2(z0)}**", f"z≒**{f2(z1)}**", "**外れ値にならない**", f"√{n - 1}＝{num(F(math.isqrt(n - 1)))}" if math.isqrt(n - 1) ** 2 == n - 1 else "√",
             f"約{f2((n - 1) / math.sqrt(n))}", f"Q₃＝{num(q3)}", f"四分位範囲{num(q3 - q1)}", f"上の柵は{num(fence)}", "**外れ値になる**"]
 
 
@@ -328,20 +328,24 @@ def o_ch10_r4(q, a):
 
 
 def o_ch10_r5(q, a):
-    p, qq = D("twin"), D("shape5")
-    assert mean(p) == mean(qq) and ss(p) / len(p) == ss(qq) / len(qq)
-    sd = math.sqrt(ss(p) / len(p))
-    return [f"平均{num(mean(p))}", f"データの標準偏差{num(F(round(sd)))}", f"歪度**{num(F(round(_gk(p, 3), 10)).limit_denominator(100))}**",
-            f"尖度**{num(F(_gk(p, 4)).limit_denominator(100))}**", f"歪度**{num(F(_gk(qq, 3)).limit_denominator(100))}**",
-            f"尖度**{num(F(_gk(qq, 4)).limit_denominator(100))}**",
-            f"z得点は{', '.join(num(v) for v in sorted({(fr(x) - mean(qq)) / F(round(sd)) for x in qq}))}", f"{qq.count(min(qq))}つの値が同じ{num(min(qq))}"]
-
+    # 平均・データの分散・歪度・尖度が同じ2つ（R10A-05）。歪度は偏差の3乗の和、尖度は (4乗の平均)÷(2乗の平均)² を分数で
+    p, qq = D("pair6a"), D("pair6b")
+    n = len(p)
+    m = mean(p)
+    v = ss(p) / n
+    m4 = sum((x - m) ** 4 for x in p) / n
+    assert mean(qq) == m and ss(qq) / n == v and sum((x - m) ** 3 for x in p) == 0 == sum((x - m) ** 3 for x in qq)
+    assert sum((x - m) ** 4 for x in qq) / n == m4 and sorted(qq) == sorted(2 * m - x for x in p) and sorted(p) != sorted(qq)
+    return [f"どちらも平均{num(m)}", f"偏差はPが{', '.join(num(x - m) for x in p)}", f"Qが{', '.join(num(x - m) for x in qq)}",
+            f"データの分散はどちらも{num(v)}", f"偏差の3乗の和はどちらも{num(sum((x - m) ** 3 for x in p))}",
+            f"偏差の4乗の平均はどちらも{num(m4)}", f"尖度は{num(m4)}÷{num(v)}²＝**{num(m4 / v ** 2)}**",
+            f"平均{num(m)}のまわりで左右に折り返した", f"左に{num(m - min(p))}離れた値が1つ", f"右に{num(max(p) - m)}離れた値が2つ"]
 
 def o_ch10_r6(q, a):
     g, e = D("cat4g"), D("cat4a")
     assert all(x == 2 * y for x, y in zip(g, e))
     e0 = sum(g) / len(g)
-    return [f"E＝{num(sum(g))}÷{len(g)}＝{num(e0)}", f"差は{', '.join(num(x - e0) for x in g)}", f"2乗して足すと{num(sum((x - e0) ** 2 for x in g))}", f"**{num(_chi(g))}**", f"店Eの{num(_chi(e))}の2倍",
+    return [f"E＝{num(sum(g))}÷{len(g)}＝{num(e0)}", f"差は{', '.join(num(x - e0) for x in g)}", f"2乗して足すと{num(sum((x - e0) ** 2 for x in g))}", f"**{num(_chi(g))}**", f"店Kの{num(_chi(e))}の2倍",
             "**かたよっているとは言えない**"]
 
 
@@ -605,6 +609,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
     "CH-08/s-review#問8（つながり）": "「第9章」の章の番号",
     "CH-09/s-review#問1（知識）": "「2つの値」の数え方で、計算した数ではない",
     "CH-09/s-review#問4（説明）": "「2乗する」の言葉の中の数で、計算した数ではない",
+    "CH-10/s-review#問1（知識）": "「3乗」の言葉の中の数で、計算した数ではない（R10A-04 の直し）",
 }
 
 
@@ -630,6 +635,7 @@ EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-08/s-review#問8（つながり）": {"9"},
     "CH-09/s-review#問1（知識）": {"2"},
     "CH-09/s-review#問4（説明）": {"2"},
+    "CH-10/s-review#問1（知識）": {"3"},
 }
 
 

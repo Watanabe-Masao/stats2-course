@@ -144,6 +144,7 @@ shopA:
   unit: 個
   values: [48, 50, 52, 49, 51, 50, 50]
   assumptions:
+    - {expr: 'sum(((x - mean(shopA)) / statistics.pstdev(shopA)) ** 4 for x in shopA) / len(shopA) > sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 4 for x in shopB) / len(shopB)', why: 尖度は店Aの方が店Bより大きい（10.5 の注意「上の表の店Aが店Bより大きい」。R10C-数-10）, used_in: [CH-10 s-kurt]}
     - {expr: 'mean(shopA) == mean(shopB)', why: 2店の平均が同じ（「平均は同じでも販売の様子は違う」）, used_in: [CH-08 s-summary, FIG-CH08-shops, CH-09 s-why-spread・s-variance]}
     - {expr: 'len(shopA) == len(shopB) == 7', why: 2店とも7日（「7日間」「合計も同じ」「どちらも7日で割る」「n−1＝6」。R9Z-02：片方だけ9日にしても止まらなかった）, used_in: [CH-09 s-why-spread・s-range・s-variance・s-unbiased]}
     - {expr: 'not exact(sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1), 2) and not exact(sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1), 1) and not exact((sum((x - mean(shopA)) ** 2 for x in shopA) / (len(shopA) - 1)) ** 0.5, 2) and not exact((sum((x - mean(shopB)) ** 2 for x in shopB) / (len(shopB) - 1)) ** 0.5, 1)', why: 不偏分散とその平方根が、店Aは小数第2位・店Bは第1位で割り切れない（9.5 の例題で「約」を付ける。R9A-08）, used_in: [CH-09 s-unbiased]}
@@ -377,6 +378,7 @@ quiz8:
   unit: 点
   values: [2, 4, 4, 4, 5, 5, 7, 9]
   assumptions:
+    - {expr: 'all(exact(x) and 0 <= x <= 10 for x in quiz8)', why: 10点満点の小テストの点（0〜10の整数。R10A-22：全員に10を足しても通っていた）, used_in: [CH-10 s-zprop]}
     - {expr: 'exact(mean(quiz8)) and exact(statistics.pstdev(quiz8)) and all(exact((x - mean(quiz8)) / statistics.pstdev(quiz8), 1) for x in quiz8)', why: 平均とデータの標準偏差が整数で、どの z も小数第1位で割り切れる（10.2 で z を「＝」で並べ、平均0・標準偏差1 を手で確かめられる）, used_in: [CH-10 s-zprop]}
     - {expr: '(max(quiz8) - mean(quiz8)) / statistics.pstdev(quiz8) == 2 and len(quiz8) == 8', why: いちばん高い点の z が2（偏差値70）。「8人」, used_in: [CH-10 s-zprop]}
 buy10_huge:
@@ -390,28 +392,44 @@ ret6:
   unit: 個
   values: [0, 0, 5, 5, 5, 9]
   assumptions:
+    - {expr: 'ret6.count(min(ret6)) == 2 and ret6.count(max(ret6)) == 1', why: 10.4・問4 の「左には…離れた値が2つ、右には…離れた値が1つ」（R10C-数-02）, used_in: [CH-10 s-skew・s-review 問4]}
+    - {expr: 'len(ret6) == 6 and all(exact(x) and x >= 0 for x in ret6)', why: 6日の返品数（0以上の整数。R10A-23：全部から1を引いても通っていた）, used_in: [CH-10 s-skew・s-review 問4]}
     - {expr: 'sum((x - mean(ret6)) ** 3 for x in ret6) == 0 and exact(mean(ret6))', why: 偏差の3乗の和がちょうど0（歪度0）。平均が整数で偏差を整数で書ける, used_in: [CH-10 s-skew]}
     - {expr: 'sorted(ret6) != sorted(2 * mean(ret6) - x for x in ret6)', why: 平均のまわりで左右対称でない（折り返すと並びが変わる）, used_in: [CH-10 s-skew]}
 cat4a:
-  name: 店Eの100人が、いちばんよく使う売場（4つ。第10章 10.6）
+  name: 店Kの100人が、いちばんよく使う売場（4つ。第10章 10.6）
   unit: 人
   values: [31, 24, 25, 20]
   assumptions:
+    - {expr: 'len(set(cat4a)) > 1 and len(set(cat4b)) > 1', why: どちらの店も一様ではない（カイ二乗値が0でなく、「2倍の…」が0にならない。R10C-数-06）, used_in: [CH-10 s-chisq]}
+    - {expr: 'all(exact(x) and x >= 0 for x in cat4a + cat4b + cat4g) and sum(cat4a) > 0', why: 度数は人数なので0以上の整数で、総数は正（カイ二乗値の定義域。R10A-20：店L の1つを −10 にしても通っていた）, used_in: [CH-10 s-chisq・s-review 問6]}
     - {expr: 'sum(cat4a) == sum(cat4b) and sum(cat4a) % len(cat4a) == 0 and len(cat4a) == len(cat4b) == 4', why: 2店とも同じ人数で、4つの売場に同じ数ずつ分けると整数になる（一様のときの度数が整数）, used_in: [CH-10 s-chisq]}
-    - {expr: 'sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a) < sum((x - sum(cat4b) / 4) ** 2 / (sum(cat4b) / 4) for x in cat4b) and exact(sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a), 2)', why: 店Eの方がずれが小さく、カイ二乗値が小数第2位で割り切れる, used_in: [CH-10 s-chisq]}
+    - {expr: 'sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a) < sum((x - sum(cat4b) / 4) ** 2 / (sum(cat4b) / 4) for x in cat4b) and exact(sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a), 2)', why: 店Kの方がずれが小さく、カイ二乗値が小数第2位で割り切れる, used_in: [CH-10 s-chisq]}
 cat4b:
-  name: 店Fの100人が、いちばんよく使う売場（4つ。第10章 10.6）
+  name: 店Lの100人が、いちばんよく使う売場（4つ。第10章 10.6）
   unit: 人
   values: [40, 30, 20, 10]
-shape5:
-  name: 1つの値だけが飛び出した5つの値（第10章 問5：2山の twin と平均・データの標準偏差が同じ）
-  values: [30, 30, 30, 30, 130]
+pair6a:
+  name: 平均・データの標準偏差・歪度・尖度がどれも同じ2つのデータの片方（第10章 問5。R10A-05）
+  values: [0, 4, 4, 4, 9, 9]
   assumptions:
-    - {expr: 'mean(shape5) == mean(twin) and statistics.pstdev(shape5) == statistics.pstdev(twin) and exact(sum(((x - mean(shape5)) / statistics.pstdev(shape5)) ** 3 for x in shape5) / len(shape5), 2) and exact(sum(((x - mean(shape5)) / statistics.pstdev(shape5)) ** 4 for x in shape5) / len(shape5), 2)', why: 2つのデータの平均もデータの標準偏差も同じで、歪度・尖度が小数第2位で割り切れる（問5 の答えを「＝」で書く）, used_in: [CH-10 s-review 問5, FIG-CH10-shapes]}
-    - {expr: 'sum(((x - mean(shape5)) / statistics.pstdev(shape5)) ** 3 for x in shape5) > 0 and sum(((x - mean(shape5)) / statistics.pstdev(shape5)) ** 4 for x in shape5) / len(shape5) > 3', why: 右に1つ飛び出す形で、歪度は正、尖度は3より大きい, used_in: [CH-10 s-review 問5]}
+    - {expr: 'pair6a.count(min(pair6a)) == 1 and pair6a.count(max(pair6a)) == 2 and mean(pair6a) - min(pair6a) > max(pair6a) - mean(pair6a)', why: 問5 の答え「Pは平均の左に…離れた値が1つ、右に…離れた値が2つ」の個数と、左の方が遠いこと（R10C-数-01：P と Q を入れ替えても止まらなかった）, used_in: [CH-10 s-review 問5]}
+    - {expr: 'len(pair6a) == len(pair6b) and all(sum(x ** k for x in pair6a) == sum(x ** k for x in pair6b) for k in (1, 2, 3, 4)) and sorted(pair6a) != sorted(pair6b)', why: 個数が同じで、値の1乗〜4乗の和が全部同じなので、平均・データの分散・歪度・尖度がどれも同じ。けれども違うデータ（問5：4つの数では形が決まらない。R10A-05）, used_in: [CH-10 s-review 問5, FIG-CH10-shapes]}
+    - {expr: 'sorted(pair6b) == sorted(2 * mean(pair6a) - x for x in pair6a) and sorted(pair6a) != sorted(2 * mean(pair6a) - x for x in pair6a)', why: 片方は、もう片方を平均のまわりで左右に折り返した形で、どちらも左右対称ではない（問5 の答え「左右が逆」。R10A-24：形を直接確かめる）, used_in: [CH-10 s-review 問5, FIG-CH10-shapes]}
+    - {expr: 'exact(mean(pair6a)) and exact(sum((x - mean(pair6a)) ** 2 for x in pair6a) / len(pair6a)) and not exact(statistics.pstdev(pair6a), 2) and exact((sum((x - mean(pair6a)) ** 4 for x in pair6a) / len(pair6a)) / (sum((x - mean(pair6a)) ** 2 for x in pair6a) / len(pair6a)) ** 2, 2)', why: 平均とデータの分散が整数、データの標準偏差は割り切れない（√ で書く）、尖度は小数第2位で割り切れる, used_in: [CH-10 s-review 問5]}
+pair6b:
+  name: 平均・データの標準偏差・歪度・尖度がどれも同じ2つのデータのもう片方（第10章 問5）
+  values: [1, 1, 6, 6, 6, 10]
 cat4g:
-  name: 店Gの200人が、いちばんよく使う売場（第10章 問6：店Eと同じ割合で人数が2倍）
+  name: 店Mの200人が、いちばんよく使う売場（第10章 問6：店Kと同じ割合で人数が2倍）
   unit: 人
   values: [62, 48, 50, 40]
   assumptions:
-    - {expr: 'len(cat4g) == len(cat4a) and all(g == 2 * a for g, a in zip(cat4g, cat4a))', why: 店Eと同じ割合で、どの売場も人数がちょうど2倍（問6 の「割合は同じ」）, used_in: [CH-10 s-review 問6]}
+    - {expr: 'len(cat4g) == len(cat4a) and all(g == 2 * a for g, a in zip(cat4g, cat4a))', why: 店Kと同じ割合で、どの売場も人数がちょうど2倍（問6 の「割合は同じ」）, used_in: [CH-10 s-review 問6]}
+tail23:
+  name: 山から右の方が長くのびるのに、歪度が負になる23個の値（第10章 10.4。R10Z-10・R10C-整-03）
+  values: [0, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 7]
+  assumptions:
+    - {expr: 'len(tail23) == 23 and all(exact(x) and x >= 0 for x in tail23) and sum(1 for v in set(tail23) if tail23.count(v) == tail23.count(mode(tail23))) == 1', why: 23個の0以上の整数で、いちばん多い値（山）が1つに決まる, used_in: [CH-10 s-skew・FIG-CH10-tail]}
+    - {expr: 'all(tail23.count(v) * 2 <= tail23.count(mode(tail23)) for v in set(tail23) if v != mode(tail23)) and all(tail23.count(v) >= 1 for v in range(min(tail23), max(tail23) + 1)) and max(tail23) - mode(tail23) > mode(tail23) - min(tail23)', why: 山の柱の半分以下の低い柱が、山の右へ左より長くのびる（第7章7.5 の「山から離れた低い柱が、どちら側へ長くのびているか」で右に裾が長い）。間に空の柱がない, used_in: [CH-10 s-skew・FIG-CH10-tail]}
+    - {expr: 'sum((x - mean(tail23)) ** 3 for x in tail23) < 0 and not exact(sum(((x - mean(tail23)) / statistics.pstdev(tail23)) ** 3 for x in tail23) / len(tail23), 2)', why: それでも偏差の3乗の和が負で歪度は負（「右に裾が長くても正とは限らない」）。割り切れない（「約」）, used_in: [CH-10 s-skew]}
