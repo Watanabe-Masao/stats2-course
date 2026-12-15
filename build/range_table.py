@@ -5,6 +5,7 @@
 ここでは指す先が無いものを止める（意味が合っているかは見ない。それは人が見る段。issue 821）。
 - 概念：terms.yaml にある id か
 - 扱う章：目次（index.yaml）にある章か。節 id は、その章の sections か planned_sections（まだ原稿のない節。CH-01）にあるか
+- 扱う章がない語（docs/production/11 の Z1。扱わない語は「扱わない（理由）」と書く）
 """
 import re
 from pathlib import Path
@@ -34,7 +35,10 @@ def errors(term_ids: set[str], index: dict | None = None) -> list[str]:
                 if t not in term_ids:
                     err.append(f"{where}：概念 {t} が terms.yaml にない")
             w = e.get("扱う章")
-            if not w:
+            if not w:   # 全部の語に扱う章を書く（docs/production/11 の Z1。扱わない語は「扱わない（理由）」と書く）
+                err.append(f"{where}：扱う章がない（「CH-xx …」か、扱わないなら「扱わない（理由）」と書く）")
+                continue
+            if str(w).startswith("扱わない（"):
                 continue
             m = WHERE.match(str(w))
             if not m:

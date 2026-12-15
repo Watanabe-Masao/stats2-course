@@ -2609,7 +2609,7 @@ class TestBookCommonStops(unittest.TestCase):
             ("ほかの章のない節を番号だけで指す", None, lambda t: t + "\n8.30で見た。\n", "「8.30」の節が第8章にない"),
             ("予告の話題を受ける所がない", None, lambda t: t + "\nくわしくは魔法の章で扱う。\n", "「魔法」を受ける単元・語がない"),
             # 節の番号のない「第N章」も、目次（planned を含む）の章を指す（TK-01。issue 901）。前は知らせるだけで、目次にない章を書いても通った
-            ("目次にない章を「第N章」で指す", None, lambda t: t + "\nくわしくは第30章で扱う。\n", "「第30章」が目次"),
+            ("目次にない章を「第N章」で指す", None, lambda t: t + "\nくわしくは第90章で扱う。\n", "「第90章」が目次"),
             ("言い切る文の数だけを替える", None, lambda t: t.replace("|8割を超える}}", "|9割を超える}}"), "の数 9割 が式に出ない"),
             # 文の数の単位と向き（独立審査 2026-12-14 の S1-01 の A2・A3・A7・A8。issue 868）。前は単位を見ず、どの数も n・n/10・n/100 で合った
             ("割を%に替える", None, lambda t: t.replace("|8割を超える}}", "|8%を超える}}"), "の数 8% が式に出ない"),
@@ -2641,15 +2641,15 @@ class TestBookCommonStops(unittest.TestCase):
         """目次（index.yaml）にない章の原本を止める（issue 901）。
         確かめる対象：content/textbook/ の CH-xx.yaml と CH-xx/ が目次にあること。
         想定する故障：章の YAML と原稿を置いて index.yaml に書き忘れると、load_book が読まないので生成されず、どの止めも通らない。
-        見つけ方：今の原本は通り、目次にない名前（CH-30.yaml・CH-30/）を足すと止まり、目次にある章・ほかのファイルでは止まらない。
+        見つけ方：今の原本は通り、目次にない名前（CH-90.yaml・CH-90/）を足すと止まり、目次にある章・ほかのファイルでは止まらない。
         既存との違い：ほかの止めは目次にある章だけを読むので、目次の外は見ない。
-        検出の確かめ（2026-12-15）：orphan_errors を空のリストを返す形にすると、この試験の CH-30 の2行で落ちる"""
+        検出の確かめ（2026-12-15）：orphan_errors を空のリストを返す形にすると、この試験の CH-90 の2行で落ちる"""
         import book
         data = book.load_book()
         self.assertEqual(book.orphan_errors(data), [])
-        errs = book.orphan_errors(data, ["index.yaml", "CH-09.yaml", "CH-09", "CH-30.yaml", "CH-30", "README.md"])
+        errs = book.orphan_errors(data, ["index.yaml", "CH-09.yaml", "CH-09", "CH-90.yaml", "CH-90", "README.md"])
         self.assertEqual(len(errs), 2, errs)
-        self.assertTrue(all("CH-30" in e for e in errs), errs)
+        self.assertTrue(all("CH-90" in e for e in errs), errs)
 
     def test_stale_supplement_notice(self):
         """前の公開済みの章がもう教える概念を補っている所を知らせる（止めない。issue 901）。
@@ -2686,6 +2686,46 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertEqual(book.unlisted_requires(data, links), [("CH-09", "TERM-mean", "CH-08", "s-sd")])
         next(x for x in data["chapters"] if x["id"] == "CH-08")["status"] = "planned"
         self.assertEqual(book.unlisted_requires(data, links), [])
+
+    def test_every_term_has_one_teaching_chapter(self):
+        """全部の概念に、教える章（planned を含む）がちょうど1つある（docs/production/11 の Z1）。
+        確かめる対象：terms.yaml の全部の概念が、目次のどれか1つの章の teaches にあること。
+        想定する故障：概念を足したのに教える章を決めない（手前の表で「どこにも無い物」になる）。2つの章の teaches に同じ概念を書く（同じ説明が2か所）。
+        見つけ方：今の原本は通る。予定の章の teaches から1つ外すと「教える章がない」、別の章にも足すと「2つ以上の章」で止まる。
+        既存との違い：errors は章が教える概念の前提を見るだけで、教えない概念は見ない。
+        検出の確かめ（2026-12-15）：止めを外すと、この試験の2つの壊し方の行で落ちる"""
+        import book
+        data = copy.deepcopy(book.load_book())
+        self.assertEqual(book.term_chapter_errors(set(self.c.terms), data), [])
+        ch2 = next(x for x in data["chapters"] if x["id"] == "CH-02")
+        ch2["teaches"] = [x for x in ch2["teaches"] if x != "TERM-population"]
+        self.assertTrue(any("TERM-population を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        ch2["teaches"].append("TERM-mean")
+        self.assertTrue(any("TERM-mean を CH-02・CH-08" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+
+    def test_range_entries_need_a_chapter(self):
+        """範囲表の写しの全部の語に、扱う章がある（docs/production/11 の Z1）。
+        確かめる対象：扱う章がない語を止め、「扱わない（理由）」は通すこと。
+        想定する故障：範囲表の語を章に割り当て忘れる（前は扱う章が空でも通り、161語のうち154語が空のままだった）。
+        見つけ方：一時のフォルダに写しを1行ずつ置き、空・扱わない・目次にない章・ある章の4つで止まり方を見る。
+        既存との違い：今の range_table は、書いた扱う章の行き先だけを見ていた。
+        検出の確かめ（2026-12-15）：空のときの止めを外すと、空の行で落ちる"""
+        import tempfile
+        import range_table
+        rows = [{"no": 1, "語": "a"}, {"no": 2, "語": "b", "扱う章": "扱わない（範囲外の語）"},
+                {"no": 3, "語": "c", "扱う章": "CH-99（予定）"}, {"no": 4, "語": "d", "扱う章": "CH-02（予定）"}]
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "x.yaml").write_text(yaml.safe_dump(rows, allow_unicode=True), encoding="utf-8")
+            orig = range_table.RANGE
+            range_table.RANGE = Path(d)
+            try:
+                errs = range_table.errors(set(self.c.terms))
+            finally:
+                range_table.RANGE = orig
+        self.assertEqual(len(errs), 2, errs)
+        self.assertTrue(any("no.1" in e and "扱う章がない" in e for e in errs), errs)
+        self.assertTrue(any("no.3" in e and "CH-99 が目次" in e for e in errs), errs)
+        self.assertEqual(range_table.errors(set(self.c.terms)), [])
 
     def test_number_that_is_a_value_is_not_a_section(self):
         """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。

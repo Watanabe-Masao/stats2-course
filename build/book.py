@@ -16,6 +16,7 @@
 - 例のデータから決まる数（最大・最小・データの名前の個数）を手で書く（data_label_errors。issue 846 の A3。例外は shared.yaml の data_label_ok）
 - 「第8章8.8」「（9.6）」の節がない・「推定の章で」「後の章（相関）」の話題を受ける単元・語がない（ref_errors。試験の照らし表の K12）
 - 本文の「第N章」が目次（index.yaml）にない。まだ書いていない章は status: planned で目次に足す（ref_errors。TK-01。issue 901）
+- 概念が、どの章（planned を含む）の teaches にもない・2つの章の teaches にある（term_chapter_errors。docs/production/11 の Z1）
 - content/textbook/ にある章の YAML・原稿のフォルダが、目次にない（書いても生成されず、何も落ちなかった。orphan_errors。issue 901）
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
@@ -191,6 +192,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     err += data_label_errors(book)   # 例のデータから決まる数を手で書かない（issue 846 の A3）
     err += ref_errors(c, book)   # 節の番号・予告の行き先（試験の照らし表の K12）
     err += orphan_errors(book)   # 目次にない章の原本（issue 901）
+    err += term_chapter_errors(set(c.terms), book)   # 全部の概念に、教える章がちょうど1つ（docs/production/11 の Z1）
     for ch in book["chapters"]:   # 章の checks は使わない（文と離れた式は、文を替えても止まらなかった。issue 846）
         if "checks" in ch:
             err.append(f"教科書 {ch['id']}：章の checks は使わない。言い切る文は本文に {{{{say:式|文}}}} で式と一緒に書き、"
@@ -221,6 +223,20 @@ def orphan_errors(book: dict, names: list[str] | None = None) -> list[str]:
         if m and n not in listed and m.group(1) not in listed:
             out.append(f"教科書：content/textbook/{n} が目次（index.yaml）にない（まだ書いていない章も status: planned で足す。issue 901）")
     return out
+
+
+def term_chapter_errors(term_ids: set[str], book: dict) -> list[str]:
+    """全部の概念に、教える章（planned を含む teaches）がちょうど1つあるか（docs/production/11 の Z1。2026-12-15）。
+    ゴールから逆算する計画では、章の本文より先に、どの概念をどの章で教えるかを決める。教える章のない概念は、手前の表（Z3）で
+    「どこにも無い物」になり、2つの章で教える概念は、同じ説明を2か所に持つことになる"""
+    where: dict[str, list[str]] = {}
+    for ch in book["chapters"]:
+        for t in _teaches(ch):
+            where.setdefault(t, []).append(ch["id"])
+    err = [f"教科書：概念 {t} を教える章がない（content/textbook/index.yaml の planned の章の teaches か、章の teaches に書く）"
+           for t in sorted(term_ids - set(where))]
+    err += [f"教科書：概念 {t} を {'・'.join(chs)} の2つ以上の章が教える（1つの章にする）" for t, chs in sorted(where.items()) if len(chs) > 1]
+    return err
 
 
 def stale_supplements(book: dict) -> list[str]:
