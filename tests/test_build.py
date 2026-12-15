@@ -2871,11 +2871,12 @@ class TestBookComplete(unittest.TestCase):
             f.write_text(_json.dumps(data), encoding="utf-8")
             self.assertEqual(book_complete.missing(f), [])
             gone = data["chapters"].pop(0)["id"]
-            data["chapters"][0]["sections"].pop()
+            cut = next(ch for ch in data["chapters"] if ch.get("sections"))   # 予定の章（planned）は節を持たないので、節のある章で見る
+            cut["sections"].pop()
             f.write_text(_json.dumps(data), encoding="utf-8")
             e = book_complete.missing(f)
             self.assertIn(f"生成物に章 {gone} がない", e)
-            self.assertTrue(any(x.startswith(f"生成物の {data['chapters'][0]['id']} に節") for x in e), e)
+            self.assertTrue(any(x.startswith(f"生成物の {cut['id']} に節") for x in e), e)
             self.assertIn("がない", book_complete.missing(Path(d) / "none.json")[0])
 
 
