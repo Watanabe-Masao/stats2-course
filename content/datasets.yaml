@@ -169,6 +169,7 @@ sales3:
   values: [2, 4, 6]
   assumptions:
     - {expr: 'len(sales3) == 3', why: 「3日間」と、x₁・x₂・x₃ の3項に書き下す言い方, used_in: [CH-04 s-sigma]}
+    - {expr: 'all(x % 1 == 0 for x in sales3)', why: 販売数（個）は整数, used_in: [CH-04 s-sigma]}
     - {expr: 'all(x > 0 for x in sales3) and len(set(sales3)) == len(sales3)', why: 正方形の図を区切れる正の値で、3日とも違う値（項を取り違えると答えが変わる）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
     - {expr: 'sum(x * x for x in sales3) < sum(sales3) ** 2', why: 「2乗してから足す」は「足してから2乗する」より小さい（正の値が2つ以上あれば、組の積の分だけ小さい）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
 sales3_y:
@@ -177,13 +178,23 @@ sales3_y:
   values: [3, 1, 2]
   assumptions:
     - {expr: 'len(sales3_y) == len(sales3)', why: 同じ3日間の販売数（日ごとに足せる）, used_in: [CH-04 s-sigma]}
+    - {expr: 'all(y >= 0 and y % 1 == 0 for y in sales3_y)', why: 販売数（個）は0以上の整数, used_in: [CH-04 s-sigma]}
     - {expr: 'sum(x * y for x, y in zip(sales3, sales3_y)) != sum(sales3) * sum(sales3_y)', why: 「積は分けられない」の例が成り立つ, used_in: [CH-04 s-sigma]}
 sales4:
   name: 4日間の販売数（第4章 4.2 の理解の確認）
   unit: 個
   values: [1, 3, 5, 7]
   assumptions:
-    - {expr: 'len(sales4) == 4 and all(x > 0 for x in sales4)', why: 「4日間」の言い方, used_in: [CH-04 s-sigma]}
+    - {expr: 'len(sales4) == 4 and all(x > 0 and x % 1 == 0 for x in sales4)', why: 「4日間」の言い方。販売数（個）は正の整数, used_in: [CH-04 s-sigma]}
+    - {expr: 'len({sum(sales4), sum(x * x for x in sales4), sum(sales4) ** 2, sum(sales4) + 2 * len(sales4), sum(sales4) + 2}) == 5', why: 問いの4つの答えと、取り違えた答え（＋2を1回）がどれも違う値（取り違えが答えに出る）, used_in: [CH-04 s-sigma]}
+sales3_eq:
+  name: 3日間のうち1日だけ売れた販売数（第4章 4.2。Σxᵢ² と (Σxᵢ)² が同じになる例）
+  unit: 個
+  values: [0, 0, 6]
+  assumptions:
+    - {expr: 'len(sales3_eq) == 3 and all(x >= 0 and x % 1 == 0 for x in sales3_eq)', why: 3日間の販売数（0以上の整数）, used_in: [CH-04 s-sigma]}
+    - {expr: 'sum(1 for x in sales3_eq if x != 0) == 1', why: 売れたのが1日だけ（違う日どうしの積がどれも0）, used_in: [CH-04 s-sigma]}
+    - {expr: 'sum(x * x for x in sales3_eq) == sum(sales3_eq) ** 2', why: 2つの式が同じ値になる, used_in: [CH-04 s-sigma]}
 alloc3:
   name: 均等に分ける例の3つの値
   values: [2, 4, 9]
