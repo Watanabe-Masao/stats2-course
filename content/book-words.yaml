@@ -1,0 +1,54 @@
+# 語と記号の台帳（docs/production/11 の Z4。2026-12-16）
+# 本文を書く前に、意味が2つ以上ある語・章で呼び名が分かれる語・記号を、1か所に置く。各章はここを引いて書き、新しい言い方は先にここへ足す。
+# 定義は写さない（概念の id で指す）。意味の判断の正本は製本（① 概念・② 式と記号）。ここは章ごとの言い方と使い始めだけを持つ。
+# avoid：本文で使わない言い方（正規表現）。build が知らせる（止めない。説明のために挙げる所は allow に「CH-xx s-節」を書く）。
+#   scope を書けば、その章だけを見る（予定の章は、本文ができてから見る）。
+# 出どころ：入口の塊の語の台帳（issue 901 の 4-1）、手前の表（渡辺さん 2026-12-15）の注1・注2、第9・10章の link_as の記録。
+words:
+  - word: 偏り
+    senses:
+      - {say: 選ばれ方の偏り, concept: null, chapters: [CH-01, CH-02, CH-03, CH-07], note: 日常語。標本の選ばれ方が、知りたい全体と違うこと。カードに結ばない}
+      - {say: 推定量の偏り（バイアス）, concept: TERM-bias, chapters: [CH-24, CH-27], note: 推定量の期待値と母数の差}
+      - {say: 偏りがない（不偏）, concept: TERM-unbiased, chapters: [CH-09, CH-24], note: 9.5 は予告}
+    avoid:
+      - {re: '(?<!選ばれ方の)(?<!推定量の)(?<!聞き方の)(?<!答える人の)偏り(?!がない)', scope: [CH-02, CH-03], why: 第2・3章では必ず何の偏りかを添える（手前の表の注2。3つの意味が混ざる）}
+  - word: 母集団の平均
+    senses:
+      - {say: 母平均（母集団の平均）, concept: TERM-pop-mean, chapters: [CH-02, CH-08, CH-09, CH-18], note: 8.6 は「母平均」、9.5 は「母集団の平均 μ」。第2章で両方を1度並べる。教える（見出し）のは第18章}
+  - word: 分散・標準偏差
+    senses:
+      - {say: データの分散・データの標準偏差（n で割る）, concept: TERM-data-var, chapters: [CH-09, CH-10], note: 名前だけの「分散」「標準偏差」は結ばない（第9・10章の link_as）}
+      - {say: 不偏分散・不偏分散の平方根 s（n−1 で割る）, concept: TERM-unbvar, chapters: [CH-09, CH-21, CH-23], note: null}
+      - {say: 確率変数の分散・標準偏差, concept: TERM-var, chapters: [CH-18], note: null}
+    avoid:
+      - {re: 標本分散, allow: [CH-09 s-unbiased], why: 本や道具でnで割るものもn−1で割るものも指す。名前の違いを説明する 9.5 の注意だけで使う}
+      - {re: 不偏標準偏差, why: この本は「不偏分散の平方根 s」と呼ぶ（s の期待値は σ 以下で、不偏ではない。9.5 の注意）}
+  - word: 推定・推し量る
+    senses:
+      - {say: 推し量る, concept: null, chapters: [CH-01, CH-02, CH-09], note: 1.2・9.5 の日常の言い方}
+      - {say: 推定・推定量・推定値, concept: TERM-estimator, chapters: [CH-21, CH-24, CH-25], note: 推定量は第21章で教える（docs/production/11 の 7）}
+    avoid:
+      - {re: '推定(?!の章)', scope: [CH-02, CH-03, CH-04], why: 推定は後ろの章の語。入口の塊では「推し量る」を使う}
+  - word: 確率点
+    senses:
+      - {say: 上側確率点（上側 α 点）, concept: null, chapters: [CH-20, CH-23, CH-25, CH-28], note: 表の向きは上側にそろえる。ソフトの左側累積との読み替えは、その都度書く}
+  - word: 信頼区間の 95%
+    senses:
+      - {say: 同じ作り方をくり返すと、その割合で母数を含む, concept: TERM-conf-level, chapters: [CH-25], note: 作り方の性質}
+    avoid:
+      - {re: '95\s?%の確率で(母|真)', why: 1つの区間が母数を含む確率と読み違える（U22 の目標）}
+  - word: p 値
+    senses:
+      - {say: 帰無仮説のもとで、今回以上に極端な結果が出る確率, concept: TERM-pvalue, chapters: [CH-28], note: null}
+    avoid:
+      - {re: 仮説が正しい確率, why: p 値を仮説の確率と読み違える（U24 の目標）。誤りとして挙げる所は allow に書く}
+symbols:
+  - {sym: n, means: 標本の大きさ・データの個数, chapters: [CH-02, CH-04, CH-08], note: 母集団の大きさは N}
+  - {sym: N, means: 母集団の大きさ, chapters: [CH-02, CH-21, CH-27], note: null}
+  - {sym: x̄, means: データの平均・標本平均, chapters: [CH-04, CH-08, CH-21], note: 第8章はデータの平均、第21章から標本平均（確率変数 X̄）}
+  - {sym: μ, means: 母平均, chapters: [CH-04, CH-09, CH-18], note: 母集団の側はギリシャ文字（第4章で記号の約束として言う）}
+  - {sym: σ², means: 母分散, chapters: [CH-09, CH-18], note: σ は母標準偏差}
+  - {sym: v, means: データの分散（n で割る）, chapters: [CH-09, CH-10], note: √v がデータの標準偏差}
+  - {sym: s², means: 不偏分散（n−1 で割る）, chapters: [CH-09, CH-21, CH-23], note: s はその平方根}
+  - {sym: 'E(X)・V(X)', means: 確率変数の期待値・分散, chapters: [CH-18], note: null}
+  - {sym: 'Oᵢ・E', means: 分類ごとの度数・一様（帰無仮説）のときの度数, chapters: [CH-10, CH-31], note: 第10章は一様、第31章は帰無仮説のもとの期待度数}

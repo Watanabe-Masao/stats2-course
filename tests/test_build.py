@@ -2749,6 +2749,26 @@ class TestBookCommonStops(unittest.TestCase):
         ch12["requires"] = [{"concept": "TERM-corr", "supplement": "（予定）", "why": "x"}]
         self.assertEqual(row(data)["状態"], "章の中で補う")
 
+    def test_words_ledger_notices(self):
+        """語と記号の台帳（content/book-words.yaml。docs/production/11 の Z4）の避ける言い方を、本文から知らせる。
+        確かめる対象：avoid の正規表現が本文に当たれば知らせ、allow の節と scope の外は知らせないこと。今の原本では0件。
+        想定する故障：「標本分散」「不偏標準偏差」のように、本や道具で意味の分かれる呼び名を、説明の所以外で使う（9.5 の注意だけが名前の違いを説明する）。
+        見つけ方：台帳の写しで、allow を外す・scope を当たる章にする・当たらない章にする、の3つで知らせ方を見る。
+        既存との違い：link_as と語の結びの台帳は、結ぶ先（カード）を見る。ここは結ばない言い方そのものを見る。
+        検出の確かめ（2026-12-16）：allow を見ない形にすると、今の原本の0件の行で落ちる"""
+        import book
+        data = book.load_book()
+        ledger = yaml.safe_load(book.WORDS.read_text(encoding="utf-8"))
+        self.assertEqual(book.words_notices(data, ledger), [])
+        w = copy.deepcopy(ledger)
+        av = next(a for x in w["words"] for a in x.get("avoid") or [] if a["re"] == "標本分散")
+        av["allow"] = []
+        self.assertTrue(any("CH-09" in e and "標本分散" in e for e in book.words_notices(data, w)))
+        av["scope"] = ["CH-08"]
+        self.assertEqual(book.words_notices(data, w), [])
+        av["scope"] = ["CH-09"]
+        self.assertTrue(book.words_notices(data, w))
+
     def test_number_that_is_a_value_is_not_a_section(self):
         """節でない小数を節の番号と読まない（独立審査 2026-12-14 の C9：「残りの平均は9.9、」を節として止めた）。
         想定する故障：参照を広く読むと、値の小数で build が止まる。見つけ方：値の形（前が「は・＝・約」、後ろが単位・演算・上付き）を足しても止まらない"""
