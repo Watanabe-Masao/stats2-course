@@ -546,7 +546,7 @@
    "偏差→TERM-dev": 1,
    "割合→TERM-ratio": 1,
    "尖度→TERM-kurt": 1,
-   "平均→TERM-mean": 30,
+   "平均→TERM-mean": 31,
    "歪度→TERM-skew": 1,
    "第5章→CH-05": 1,
    "第8章→CH-08": 2,
@@ -582,7 +582,7 @@
    "平均→TERM-mean": 14,
    "歪度→TERM-skew": 23,
    "第5章→CH-05": 1,
-   "第7章→CH-07": 2,
+   "第7章→CH-07": 3,
    "第8章→CH-08": 1,
    "第9章→CH-09": 1
   },
@@ -592,7 +592,6 @@
    "不偏分散→TERM-unbvar": 1,
    "尖度→TERM-kurt": 19,
    "平均→TERM-mean": 12,
-   "正規分布→TERM-normal": 1,
    "歪度→TERM-skew": 2,
    "第5章→CH-05": 1,
    "第9章→CH-09": 1

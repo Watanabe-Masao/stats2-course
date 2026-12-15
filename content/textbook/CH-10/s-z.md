@@ -2,7 +2,7 @@
 
 第8章・第9章の2つの店の{{val:len(shopA)}}日間の販売数を、もう一度使う。店Aは{{data:shopA}}、店Bは{{data:shopB}}（個）で、平均はどちらも{{val:mean(shopA)}}個だった。それぞれの店でいちばん多く売れた日は、店Aが{{val:max(shopA)}}個、店Bが{{val:max(shopB)}}個である。その店にとって「多い日」だったのは、どちらの日か。
 
-平均との差で比べると、店Aは{{val:max(shopA) - mean(shopA)}}個、店Bは{{val:max(shopB) - mean(shopB)}}個多い。差だけを見ると、店Bの日の方がずっと多い。ところが店Bは、ふだんから日によって大きく上下する店だった。データの標準偏差は、店Aが約{{val:statistics.pstdev(shopA)|.2f}}個、店Bが約{{val:statistics.pstdev(shopB)|.2f}}個である（9.4）。店Bで平均より{{val:max(shopB) - mean(shopB)}}個多い日は、店Aで{{val:max(shopA) - mean(shopA)}}個多い日ほど、ふだんと違う日とは限らない。
+平均との差で比べると、店Aは{{val:max(shopA) - mean(shopA)}}個、店Bは{{val:max(shopB) - mean(shopB)}}個多い。差だけを見ると、店Bの日の方がずっと多い。ところが店Bは、ふだんから日によって大きく上下する店だった。データの標準偏差は、店Aが約{{val:statistics.pstdev(shopA)|.2f}}個、店Bが約{{val:statistics.pstdev(shopB)|.2f}}個である（9.4では小数第1位まで、約{{val:statistics.pstdev(shopB)|.1f}}個と書いた）。店Bで平均より{{val:max(shopB) - mean(shopB)}}個多い日は、店Aで{{val:max(shopA) - mean(shopA)}}個多い日ほど、ふだんと違う日とは限らない。
 
 そこで、平均との差を、その店のデータの標準偏差で割って測り直す。
 
@@ -59,7 +59,8 @@ print(round(({{val:max(shopA)}} - np.mean(a)) / np.std(a), 2))
 ::: caution z得点で気をつけること
 - **どのデータの平均と標準偏差で測ったzかを添える。** 同じ{{val:max(shopB)}}個でも、店Aの物差しで測れば、店Bの物差しで測ったときとまったく違うzになる。zは値そのものではなく、「そのデータの中での位置」である。
 - **nで割るかn−1で割るかをそろえる。** 比べる2つのzで割り方が違うと、同じ物差しにならない。
-- **比べたい値が外れた値なら、zの大小は当てにならない。** 外れた値は自分の平均と標準偏差を引っ張り、zは個数で決まる上限に近づく（10.3）。個数が違うデータどうしでは上限も違う。外れた値を除いた平均と標準偏差で測ったzも並べる。向きが逆の2つのz（＋と−）の離れ方を比べるときは、絶対値で比べる。
+- **比べたい値が外れた値なら、zの大小は当てにならない。** 外れた値は自分の平均と標準偏差を引っ張るので、zは大きくなりにくい。データの個数で決まる上限もある（10.3で確かめる）。個数が違うデータどうしでは上限も違う。外れた値を除いた平均と標準偏差で測ったzも並べる。
+- **向きが逆の2つのzは、絶対値で比べる。** 平均より上へ遠いか下へ遠いかを問わずに離れ方を比べるときは、＋と−を外した大きさで比べる。
 - **値の差に意味がないデータでは使わない。** 満足度の段階に付けた点では、段階の間の幅が決まっていない。幅の取り方（点の付け方）を替えると、zも変わる（第5章5.4）。1〜5点を10〜50点にするように全部に同じ数を掛けるだけならzは変わらない（10.2）が、段階の間の幅を変えるとzが変わる。
 - **zが同じでも、同じくらい珍しいとは限らない。** zは平均と標準偏差だけで決まる。分布の形（山の数・裾の向き）が違えば、そのzより上にある値の割合は違うことがある。形は、この章の後の節で歪度・尖度として数にする。
 :::
@@ -69,5 +70,5 @@ print(round(({{val:max(shopA)}} - np.mean(a)) / np.std(a), 2))
 :::
 
 ::: toggle 答え
-店Aはz＝({{val:min(shopA)}}−{{val:mean(shopA)}})÷{{val:statistics.pstdev(shopA)|.2f}}≒**{{val:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA)|.2f}}**、店Bはz＝({{val:min(shopB)}}−{{val:mean(shopB)}})÷{{val:statistics.pstdev(shopB)|.2f}}≒**{{val:(min(shopB) - mean(shopB)) / statistics.pstdev(shopB)|.2f}}**。平均との差は店Bの方が大きい（{{val:mean(shopB) - min(shopB)}}個と{{val:mean(shopA) - min(shopA)}}個）が、zは**{{say:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA) < (min(shopB) - mean(shopB)) / statistics.pstdev(shopB) < 0|店Aの方が小さく}}**、店Aの{{val:min(shopA)}}個の日の方が、その店の標準偏差を物差しにすると、平均から下へより遠い日だった。
+店Aはz＝({{val:min(shopA)}}−{{val:mean(shopA)}})÷{{val:statistics.pstdev(shopA)|.2f}}≒**{{val:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA)|.2f}}**、店Bはz＝({{val:min(shopB)}}−{{val:mean(shopB)}})÷{{val:statistics.pstdev(shopB)|.2f}}≒**{{val:(min(shopB) - mean(shopB)) / statistics.pstdev(shopB)|.2f}}**。平均との差は店Bの方が大きい（{{val:mean(shopB) - min(shopB)}}個と{{val:mean(shopA) - min(shopA)}}個）が、zは**{{say:(min(shopA) - mean(shopA)) / statistics.pstdev(shopA) < (min(shopB) - mean(shopB)) / statistics.pstdev(shopB) < 0|店Aの方が小さく}}**（どちらも負なので、絶対値では店Aの方が大きい）、店Aの{{val:min(shopA)}}個の日の方が、その店の標準偏差を物差しにすると、平均から下へより遠い日だった。
 :::

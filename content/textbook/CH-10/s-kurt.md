@@ -17,7 +17,7 @@ $$
 | 店A{{data:shopA}} | {{val:sum(((x - mean(shopA)) / statistics.pstdev(shopA)) ** 4 for x in shopA) / len(shopA)}} | 平均の近くに多く集まり、両端に少し離れた値がある |
 | 購入額{{data:buy10}} | 約{{val:sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 4 for x in buy10) / len(buy10)|.2f}} | 1つの値だけが遠くに飛び出している |
 
-購入額の尖度が大きいのは、{{val:max(buy10)}}千円の1人のzが約{{val:(max(buy10) - mean(buy10)) / statistics.pstdev(buy10)|.2f}}で、4乗すると約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 4|.0f}}になるからである。{{val:len(buy10)}}人で割っても、この1人の分だけで約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 4 / len(buy10)|.1f}}ある。尖度は、山のとがり方よりも、遠い値（裾）がどれだけ出るかで決まる。
+購入額の尖度が大きいのは、{{val:max(buy10)}}千円の1人のzが約{{val:(max(buy10) - mean(buy10)) / statistics.pstdev(buy10)|.2f}}で、4乗すると約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 4|.0f}}になるからである。{{val:len(buy10)}}人で割っても、この1人の分だけで約{{val:((max(buy10) - mean(buy10)) / statistics.pstdev(buy10)) ** 4 / len(buy10)|.1f}}ある。尖度は、山のとがり方よりも、標準偏差で測って遠い値（zの絶対値が大きい値。裾）がどれだけ出るかで決まる。
 
 ::: toggle RとPythonで確かめる
 下のコードは、購入額{{val:len(buy10)}}件の尖度を、この本の決め方（データの標準偏差で割ったzの4乗の平均）で求める。どちらでも{{val:sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 4 for x in buy10) / len(buy10)|.2f}}（小数第2位に丸めた値）になることを確かめよう。
