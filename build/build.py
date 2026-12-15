@@ -179,6 +179,9 @@ def main(argv: list[str]) -> int:
         if order:   # 語の順（教える節より前の使用。試験の照らし表の順5）。止めない
             print(f"⚠ 教科書：教える節より前の節に出る語 {len(order)}（予告・案内なら行に節の番号か「次の節」を添える）：" + "／".join(x.split("：")[0] for x in order[:8]))
         stale = book.stale_supplements(book.load_book())
+        wn = book.words_notices(book.load_book())
+        if wn:   # 語と記号の台帳の避ける言い方（docs/production/11 の Z4）。止めない
+            print(f"⚠ 教科書：語と記号の台帳（content/book-words.yaml）で避ける言い方 {len(wn)}：" + "／".join(wn[:8]))
         unl = book.unlisted_requires(book.load_book(), book_terms.link_counts(book_data))
         if unl:   # 本文で結んだ語の概念を、前の章が教えているのに requires にない（issue 901）。止めない
             per: dict = {}

@@ -22,6 +22,7 @@
 知らせるもの：節の teaches の語が、教える節より前の節の本文・図の説明に出る所（order_notices。試験の照らし表の順5。予告・案内は数えない）
   章が補う（supplement）概念を、前の公開済みの章がもう教えている所（stale_supplements。補いを by に替え、補いの文を縮める候補。issue 901）
   本文で結んだ語の概念を、前の章が教えているのに requires にない所（unlisted_requires。必須で使うなら by を書く。issue 901）
+語と記号の台帳（content/book-words.yaml）の避ける言い方が本文にある所（words_notices。docs/production/11 の Z4）
 手前の表を出す：python3 build/book.py --temae（docs/production/11 の Z3。予定の章も入れて、前提の置き場所の食い違いを出す）
 答えに問いにない手書きの数は、tests/test_answers.py が計算し直しの一覧に載せることを求める（answer_new_numbers。issue 846）
 後の章への予告や参照は止めない。章の並びを ⑥ と全く同じにする必要はない。
@@ -271,6 +272,33 @@ def temae(book: dict, learning_order: list[dict]) -> list[dict]:
                 rows.append({"章": ch["id"], "概念": t, "前提": p, "状態": st, "教える章": chs[j]["id"] if j is not None else "—"})
     return rows
 
+
+WORDS = ROOT / "content" / "book-words.yaml"
+
+
+def words_notices(book: dict, ledger: dict | None = None) -> list[str]:
+    """語と記号の台帳（content/book-words.yaml。docs/production/11 の Z4）の avoid に当たる言い方が、本文にある所（止めない）。
+    avoid は正規表現。scope があればその章だけ、allow の「CH-xx s-節」は説明のために使う所として数えない。
+    確かめられないこと：言い方が台帳にない語（台帳に足すまで見ない）、正規表現で書けない言い換え"""
+    if ledger is None:
+        ledger = load_yaml(WORDS) if WORDS.exists() else {}
+    out = []
+    texts = book_texts(book)
+    for w in ledger.get("words") or []:
+        for av in w.get("avoid") or []:
+            rx = re.compile(av["re"])
+            scope = set(av.get("scope") or [])
+            allow = {str(x) for x in av.get("allow") or []}
+            for ch, sid, place, raw, _ in texts:
+                if scope and ch["id"] not in scope:
+                    continue
+                if f"{ch['id']} {sid}" in allow:
+                    continue
+                plain = re.sub(r"\{\{[^{}]*\}\}|\$\$.*?\$\$|\$[^$]*\$", "", raw, flags=re.S)
+                m = rx.search(plain)
+                if m:
+                    out.append(f"{ch['id']} {place}：「{m.group(0)}」（{w['word']}：{av.get('why', '')}）")
+    return out
 
 def goal_errors(book: dict) -> list[str]:
     """全部の章に目標（goal）があり、予定の章（planned）には中心の問い（question）もあるか（docs/production/11 の Z2。2026-12-16）。
