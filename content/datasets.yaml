@@ -395,15 +395,15 @@ ret6:
     - {expr: 'sum((x - mean(ret6)) ** 3 for x in ret6) == 0 and exact(mean(ret6))', why: 偏差の3乗の和がちょうど0（歪度0）。平均が整数で偏差を整数で書ける, used_in: [CH-10 s-skew]}
     - {expr: 'sorted(ret6) != sorted(2 * mean(ret6) - x for x in ret6)', why: 平均のまわりで左右対称でない（折り返すと並びが変わる）, used_in: [CH-10 s-skew]}
 cat4a:
-  name: 店Eの100人が、いちばんよく使う売場（4つ。第10章 10.6）
+  name: 店Kの100人が、いちばんよく使う売場（4つ。第10章 10.6）
   unit: 人
   values: [31, 24, 25, 20]
   assumptions:
-    - {expr: 'all(exact(x) and x >= 0 for x in cat4a + cat4b + cat4g) and sum(cat4a) > 0', why: 度数は人数なので0以上の整数で、総数は正（カイ二乗値の定義域。R10A-20：店F の1つを −10 にしても通っていた）, used_in: [CH-10 s-chisq・s-review 問6]}
+    - {expr: 'all(exact(x) and x >= 0 for x in cat4a + cat4b + cat4g) and sum(cat4a) > 0', why: 度数は人数なので0以上の整数で、総数は正（カイ二乗値の定義域。R10A-20：店L の1つを −10 にしても通っていた）, used_in: [CH-10 s-chisq・s-review 問6]}
     - {expr: 'sum(cat4a) == sum(cat4b) and sum(cat4a) % len(cat4a) == 0 and len(cat4a) == len(cat4b) == 4', why: 2店とも同じ人数で、4つの売場に同じ数ずつ分けると整数になる（一様のときの度数が整数）, used_in: [CH-10 s-chisq]}
-    - {expr: 'sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a) < sum((x - sum(cat4b) / 4) ** 2 / (sum(cat4b) / 4) for x in cat4b) and exact(sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a), 2)', why: 店Eの方がずれが小さく、カイ二乗値が小数第2位で割り切れる, used_in: [CH-10 s-chisq]}
+    - {expr: 'sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a) < sum((x - sum(cat4b) / 4) ** 2 / (sum(cat4b) / 4) for x in cat4b) and exact(sum((x - sum(cat4a) / 4) ** 2 / (sum(cat4a) / 4) for x in cat4a), 2)', why: 店Kの方がずれが小さく、カイ二乗値が小数第2位で割り切れる, used_in: [CH-10 s-chisq]}
 cat4b:
-  name: 店Fの100人が、いちばんよく使う売場（4つ。第10章 10.6）
+  name: 店Lの100人が、いちばんよく使う売場（4つ。第10章 10.6）
   unit: 人
   values: [40, 30, 20, 10]
 pair6a:
@@ -417,8 +417,14 @@ pair6b:
   name: 平均・データの標準偏差・歪度・尖度がどれも同じ2つのデータのもう片方（第10章 問5）
   values: [1, 1, 6, 6, 6, 10]
 cat4g:
-  name: 店Gの200人が、いちばんよく使う売場（第10章 問6：店Eと同じ割合で人数が2倍）
+  name: 店Mの200人が、いちばんよく使う売場（第10章 問6：店Kと同じ割合で人数が2倍）
   unit: 人
   values: [62, 48, 50, 40]
   assumptions:
-    - {expr: 'len(cat4g) == len(cat4a) and all(g == 2 * a for g, a in zip(cat4g, cat4a))', why: 店Eと同じ割合で、どの売場も人数がちょうど2倍（問6 の「割合は同じ」）, used_in: [CH-10 s-review 問6]}
+    - {expr: 'len(cat4g) == len(cat4a) and all(g == 2 * a for g, a in zip(cat4g, cat4a))', why: 店Kと同じ割合で、どの売場も人数がちょうど2倍（問6 の「割合は同じ」）, used_in: [CH-10 s-review 問6]}
+tail14:
+  name: 山から右の方が長くのびるのに、歪度が負になる14個の値（第10章 10.4。R10Z-10）
+  values: [0, 1, 1, 2, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5]
+  assumptions:
+    - {expr: 'mode(tail14) == 2 and max(tail14) - mode(tail14) > mode(tail14) - min(tail14) and sum((x - mean(tail14)) ** 3 for x in tail14) < 0 and all(exact(x) and x >= 0 for x in tail14)', why: いちばん多い値（山）から右へ3、左へ2のびる（目で見ると右に裾が長い）のに、偏差の3乗の和が負で歪度は負（「右に裾が長くても正とは限らない」の例）, used_in: [CH-10 s-skew]}
+    - {expr: 'not exact(sum(((x - mean(tail14)) / statistics.pstdev(tail14)) ** 3 for x in tail14) / len(tail14), 2)', why: 歪度は割り切れない（「約」）, used_in: [CH-10 s-skew]}

@@ -407,7 +407,8 @@ def zscale(sp: dict) -> str:
         # sd_decimals：標準偏差が割り切れないとき、本文と同じ桁で見せる（「約1.20」を 1.195 と書かない。第10章 10.1）
         sdd = sp.get("sd_decimals")
         sd_s = _num(r["sd"]) if sdd is None else f'{r["sd"]:.{int(sdd)}f}'
-        c.text(8, yy - 12, f'{r["label"]}（{unit}平均{_num(r["mean"])}・標準偏差{"約" if sdd is not None else ""}{sd_s}）', 12, INK, weight="bold")
+        sdn = sp.get("sd_name", "標準偏差")     # 何で割った標準偏差か（第10章：データの標準偏差。R10Z-35）
+        c.text(8, yy - 12, f'{r["label"]}（{unit}平均{_num(r["mean"])}・{sdn}{"約" if sdd is not None else ""}{sd_s}）', 12, INK, weight="bold")
         c.line(16, yy, W - 16, yy, INK2, 1)
         for z in range(zlo, zhi + 1):
             c.line(X(z), yy - 4, X(z), yy + 4, INK2, 1)
@@ -422,7 +423,10 @@ def zscale(sp: dict) -> str:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), yy, 6, col)
             if sp.get("show_x"):                  # 点の上に元の値（第10章 10.1：目盛りに平均しか書かないとき）
-                c.text(X(zx), yy - 10, _num(r["x"]), 11.5, INK, "middle", "bold")
+                if sp.get("x_right"):              # 見出しに掛からないよう、点の右に書く（第10章 R10Z-15）
+                    c.text(X(zx) + 9, yy + 4, _num(r["x"]), 11.5, INK, "start", "bold")
+                else:
+                    c.text(X(zx), yy - 10, _num(r["x"]), 11.5, INK, "middle", "bold")
     zy = top + 26 + len(rows) * 52
     c.text(8, zy - 12, "z（平均から標準偏差いくつ分か）", 12, INK, weight="bold")
     c.line(16, zy, W - 16, zy, INK2, 1.5)
@@ -431,13 +435,18 @@ def zscale(sp: dict) -> str:
         if z in zs:
             c.text(X(z), zy + 18, _num(z), 12, INK, "middle", "bold")
     for z in zs:
-        c.line(X(z), top + 22, X(z), zy, INK2, 1, "4 3")
+        if sp.get("short_guides"):            # 点線を各段の線の近くだけにし、見出しの字に掛けない（第10章 R10Z-15）
+            for yy in ys + [zy]:
+                c.line(X(z), yy - 6, X(z), yy + 6, INK2, 1, "4 3")
+        else:
+            c.line(X(z), top + 22, X(z), zy, INK2, 1, "4 3")
     for k, r in enumerate(rows):                              # z の目盛りの上にも、各集団の値の点を重ねて打つ
         if "x" in r:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), zy - 9 * k, 6, colors[k % len(colors)])
             if sp.get("z_labels"):                # z の目盛りの上の点に、どの行の点かを添える（第10章 R10A-14）
-                c.text(X(zx) + 9, zy - 9 * k - 6, r["label"], 11, INK, "start")
+                lab = r["label"] + (f'（{_num(r["x"])}{sp.get("x_unit", "")}）' if sp.get("x_unit") else "")
+                c.text(X(zx) + 9, zy - 14 * k - 6, lab, 11, INK, "start")
     y = zy + 30
     if sp.get("note"):
         y = c.para(8, y + 4, sp["note"], 344, 12.5, INK2)

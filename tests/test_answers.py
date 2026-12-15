@@ -315,7 +315,7 @@ def o_ch10_r3(q, a):
     fence = q3 + F(3, 2) * (q3 - q1)
     n = len(x)
     assert max(z0, z1) < 3 and max(x) > fence, "問3 の結論（z では外れ値にならず、柵では外れ値）が崩れる"
-    return [f"平均は{num(mean(x))}日", f"約{f2(math.sqrt(ss(x) / n))}日", f"約{f2(math.sqrt(ss(x) / (n - 1)))}日", f"z≒**{f2(z0)}**", f"z≒**{f2(z1)}**", "**外れ値にならない**", f"√{n - 1}＝{num(F(math.isqrt(n - 1)))}" if math.isqrt(n - 1) ** 2 == n - 1 else "√",
+    return [f"平均は{num(mean(x))}日", f"約{f2(math.sqrt(ss(x) / n), 4)}日", f"約{f2(math.sqrt(ss(x) / (n - 1)), 4)}日", f"z≒**{f2(z0)}**", f"z≒**{f2(z1)}**", "**外れ値にならない**", f"√{n - 1}＝{num(F(math.isqrt(n - 1)))}" if math.isqrt(n - 1) ** 2 == n - 1 else "√",
             f"約{f2((n - 1) / math.sqrt(n))}", f"Q₃＝{num(q3)}", f"四分位範囲{num(q3 - q1)}", f"上の柵は{num(fence)}", "**外れ値になる**"]
 
 
@@ -345,7 +345,7 @@ def o_ch10_r6(q, a):
     g, e = D("cat4g"), D("cat4a")
     assert all(x == 2 * y for x, y in zip(g, e))
     e0 = sum(g) / len(g)
-    return [f"E＝{num(sum(g))}÷{len(g)}＝{num(e0)}", f"差は{', '.join(num(x - e0) for x in g)}", f"2乗して足すと{num(sum((x - e0) ** 2 for x in g))}", f"**{num(_chi(g))}**", f"店Eの{num(_chi(e))}の2倍",
+    return [f"E＝{num(sum(g))}÷{len(g)}＝{num(e0)}", f"差は{', '.join(num(x - e0) for x in g)}", f"2乗して足すと{num(sum((x - e0) ** 2 for x in g))}", f"**{num(_chi(g))}**", f"店Kの{num(_chi(e))}の2倍",
             "**かたよっているとは言えない**"]
 
 
