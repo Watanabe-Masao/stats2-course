@@ -1314,6 +1314,15 @@ relations:
       units:
       - U08
     version: 2
+  - id: REL-freq-chisq-uniform
+    from: TERM-freq
+    to: TERM-chisq-uniform
+    type: 定める
+    description: 一様な頻度からのずれのカイ二乗値は、分類ごとの度数と、どの分類も同じ数ずつのときの度数との差から決まる。
+    basis:
+      units:
+      - U08
+    version: 1
   - id: REL-sd-kurt
     from: TERM-data-sd
     to: TERM-kurt

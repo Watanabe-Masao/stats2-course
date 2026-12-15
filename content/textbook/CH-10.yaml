@@ -27,9 +27,9 @@ sections:
   - {id: s-outlier, number: "10.3", title: zで見た外れ値と柵, lead: 外れた値は物差しも動かす}
   - {id: s-skew, number: "10.4", title: 歪度, lead: 偏りを1つの数にする, teaches: [TERM-skew]}
   - {id: s-kurt, number: "10.5", title: 尖度, lead: 裾の重さを1つの数にする, teaches: [TERM-kurt]}
-  - {id: s-chisq, number: "10.6", title: 分類の度数のかたより, lead: 一様な頻度からのずれを1つの数にする}
+  - {id: s-chisq, number: "10.6", title: 分類の度数のかたより, lead: 一様な頻度からのずれを1つの数にする, teaches: [TERM-chisq-uniform]}
   - {id: s-review, number: "10.7", title: まとめと理解の確認, lead: 知識・計算・説明・比較・反例・応用}
-# 10.6 のカイ二乗値は、まだ概念にしていない（G2。概念にするかは製本 ① の同一性で判断し、issue 890 に書く）
+# 10.6 のカイ二乗値は概念 TERM-chisq-uniform（渡辺さん 2026-12-15「おすすめで」。issue 890 の G2 の判断 A）
 practice: U08
 figures:
   - id: FIG-CH10-z

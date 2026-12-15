@@ -405,7 +405,10 @@ def zscale(sp: dict) -> str:
         for z in range(zlo, zhi + 1):
             c.line(X(z), yy - 4, X(z), yy + 4, INK2, 1)
         for z in sp.get("row_marks", zs):         # 元の目盛りに値を書く z（割り切れない標準偏差では平均だけにする）
-            c.text(X(z), yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "middle")
+            if "row_marks" in sp and z in zs:     # 点線と重ならないよう、線の右に寄せて書く（第10章 10.1 の図。G3）
+                c.text(X(z) + 4, yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "start")
+            else:
+                c.text(X(z), yy + 17, _num(r["mean"] + z * r["sd"]), 11.5, INK2, "middle")
         if "x" in r:
             zx = (r["x"] - r["mean"]) / r["sd"]
             c.circle(X(zx), yy, 6, col)

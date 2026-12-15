@@ -121,6 +121,7 @@ add("TERM-cv", T("σ", 24, 20, 14) + P("M14 25h20") + T("μ", 24, 40, 14), "記�
 add("TERM-std", AX() + P(bell(24, 12, 12, 40)) + P("M24 12v28", stroke_dasharray="2 2.5") + T("0", 24, 47, 8) + T("z", 38, 15, 10))
 add("TERM-skew", AX() + P("M6 40 C10 40 12 12 17 12 S30 34 42 38"))
 add("TERM-kurt", AX() + P(bell(24, 13, 22, 40), stroke_opacity=".45") + P(bell(24, 6, 8, 40)))
+add("TERM-chisq-uniform", AX() + bars([24, 14, 10, 4], x0=10, gap=8, w=5) + P("M7 27h35", stroke_dasharray="3 2.5"))   # 分類ごとの度数と、同じ数ずつの高さ（点線）。issue 890
 add("TERM-expect", P("M6 32h36") + bars([8, 14, 20, 14, 8, 4], 7, 6, 4, 32) + f'<path d="M24 34l-4 7h8z" fill="currentColor"/>')
 add("TERM-geomean", P("M6 27l4-2 5 11 6-22h21") + T("×", 32, 32, 13) + T("n", 9, 18, 8, 600), "記号")
 add("TERM-center", AX() + "".join(D(x, 34, 2.2) for x in (8, 14, 19, 29, 34, 40)) + P("M24 12v26", stroke_dasharray="2 2.5") + D(24, 12, 3.2))   # 散らばる値の中心を1つの値で（第8章。#726）

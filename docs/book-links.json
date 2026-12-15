@@ -590,6 +590,7 @@
    "第5章→CH-05": 1
   },
   "s-chisq": {
+   "カイ二乗値→TERM-chisq-uniform": 5,
    "偏差→TERM-dev": 1,
    "割合→TERM-ratio": 2,
    "尖度→TERM-kurt": 1,
@@ -601,6 +602,7 @@
    "量的変数→TERM-quant": 1
   },
   "s-review": {
+   "カイ二乗値→TERM-chisq-uniform": 5,
    "データの標準偏差→TERM-data-sd": 11,
    "不偏分散→TERM-unbvar": 1,
    "偏差→TERM-dev": 2,
