@@ -52,7 +52,7 @@ figures:
       sd_name: データの標準偏差
       unit: 個。
   - id: FIG-CH10-buy
-    caption: '{{val:len(buy10)}}人の購入額。点1つが1人、縦の線が平均{{val:mean(buy10)}}千円、点線が偏差。{{val:max(buy10)}}千円の1人だけが右に遠く飛び出していて、この1人の偏差の3乗が、正の大きな歪度のほとんどを作る'
+    caption: '{{val:len(buy10)}}人の購入額。点1つが1人、縦の線が平均{{val:mean(buy10)}}千円、点線が偏差。{{val:max(buy10)}}千円の1人だけが右に遠く飛び出していて、この1人の偏差の3乗で、正の大きな歪度がほぼ決まる（ほかの人の分は合わせて少し負）'
     spec:
       type: dev
       plain: true
