@@ -82,6 +82,33 @@ def _ss(xs):
     return sum((x - m) ** 2 for x in xs)
 
 
+def _zsum(xs, k: int, ddof: int) -> float:
+    """標準化した値の k 乗の和。ddof＝0 は n で割る標準偏差、1 は n−1（第10章 10.4・10.5）。標準偏差0は Excel では #DIV/0!"""
+    n = len(xs)
+    if n - ddof <= 0 or _ss(xs) == 0:
+        _no("標準偏差が0か、値が足りない（Excel では #DIV/0!）")
+    m, s = _mean(xs), math.sqrt(_ss(xs) / (n - ddof))
+    return sum(((x - m) / s) ** k for x in xs)
+
+
+def _skew_s(xs):
+    """Excel の SKEW：n/((n−1)(n−2))×Σ((x−x̄)/s)³（s は n−1 で割る。3個未満は #DIV/0!）。式は Microsoft の SKEW 関数の説明の図。
+    scipy.stats.skew(bias=False) と pandas の skew と同じ値になる（第10章 G2 で数で照らした）"""
+    n = len(xs)
+    if n < 3:
+        _no("SKEW は3個以上（Excel では #DIV/0!）")
+    return n / ((n - 1) * (n - 2)) * _zsum(xs, 3, 1)
+
+
+def _kurt_s(xs):
+    """Excel の KURT：n(n＋1)/((n−1)(n−2)(n−3))×Σ((x−x̄)/s)⁴ − 3(n−1)²/((n−2)(n−3))。3を引き、補正した値（4個未満は #DIV/0!）。
+    scipy.stats.kurtosis(bias=False) と pandas の kurt と同じ値になる（第10章 G2 で数で照らした）"""
+    n = len(xs)
+    if n < 4:
+        _no("KURT は4個以上（Excel では #DIV/0!）")
+    return n * (n + 1) / ((n - 1) * (n - 2) * (n - 3)) * _zsum(xs, 4, 1) - 3 * (n - 1) ** 2 / ((n - 2) * (n - 3))
+
+
 def _mode1(xs):
     """最頻値（1つに決まらなければ止める。Excel の MODE.SNGL は最初に出た値を返すが、本文はその場合を例にしない）"""
     cnt = {x: xs.count(x) for x in xs}
@@ -152,6 +179,10 @@ EXCEL = {
     "ABS": lambda x: abs(x),
     # STANDARDIZE(x, 平均, 標準偏差)＝(x−平均)÷標準偏差。標準偏差が0以下なら Excel は #NUM!（Microsoft の STANDARDIZE 関数の説明）。
     # 標準偏差は引数で受け取るので、n で割るか n−1 で割るかは渡した側で決まる（第10章 10.1）
+    # 歪度・尖度（第10章 10.4・10.5）。SKEW.P は n で割る標準偏差の z の3乗の平均（この本の歪度）。Excel に3を引かない尖度の関数はない
+    "SKEW.P": lambda xs: _zsum(_vec(xs), 3, 0) / len(_vec(xs)) if len(_vec(xs)) >= 3 else _no("SKEW.P は3個以上（Excel では #DIV/0!）"),
+    "SKEW": lambda xs: _skew_s(_vec(xs)),
+    "KURT": lambda xs: _kurt_s(_vec(xs)),
     "STANDARDIZE": lambda x, m, s: (x - m) / s if s > 0 else _no("STANDARDIZE の標準偏差が0以下（Excel では #NUM!）"),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
@@ -249,7 +280,8 @@ def _scalar(v, line: str) -> float:
 # 形は、数を N、配列を A、名前を X、表の集計関数（1つの値を返す）を F に置き換えた文字。新しい形が要るときは、ここに足し、
 # その形が実物の Excel・R で動くことを確かめる
 _AGG_EXCEL = {k for k in ("AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE.INC", "QUARTILE.EXC", "PERCENTILE.INC", "PERCENTILE.EXC",
-                          "VAR.S", "VAR.P", "STDEV.S", "STDEV.P", "MAX", "MIN", "SUM", "COUNT", "GEOMEAN")}
+                          "VAR.S", "VAR.P", "STDEV.S", "STDEV.P", "MAX", "MIN", "SUM", "COUNT", "GEOMEAN",
+                          "SKEW.P", "SKEW", "KURT")}
 _AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "length", "IQR"}
 SHAPES = {
     "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)",
@@ -259,7 +291,8 @@ SHAPES = {
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
-          "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)"},   # z得点（n で割るデータの標準偏差で割る。第10章 10.1）   # 平均成長率（第6章 6.5。issue 780）
+          "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",
+          "round(F(((X - F(X)) / sqrt(F((X - F(X)) ** N))) ** N), N)"},   # 歪度・尖度＝z の3乗・4乗の平均（第10章 10.4・10.5）   # z得点（n で割るデータの標準偏差で割る。第10章 10.1）   # 平均成長率（第6章 6.5。issue 780）
 }
 
 

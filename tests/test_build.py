@@ -2645,11 +2645,12 @@ class TestBookCommonStops(unittest.TestCase):
         # 今の数を固定する（増えたら落ちる。数を変える直しは、その数を見て、ここを同じ PR で書き直す。独立審査その2の S1C-07・10 §0 の型4）
         # {{val}} の総数は本文を書くたびに動くので固定しない（固定するのは、照らした・照らさなかった数）
         self.assertEqual([_re.sub(r"\{\{val\}\} \d+ のうち", "{{val}} N のうち", x) for x in base[:2]], [
-            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 39、照らした 24。照らさなかった 15："
+            # 43・28：第10章の「平均は{{val}}」などの4か所を照らした（照らさなかった数は変わらない。issue 890）
+            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 43、照らした 28。照らさなかった 15："
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
             "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 8",
-            # 25：第10章 10.1 の「Excel・R・Pythonで確かめる」の「（9.4）」（折りたたみの中も答えと同じく数える。issue 890）
-            "答えの中で節の番号として数から外した所（strip_refs）25、そのうち教科書にない節の番号 0"])
+            # 28：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」「（10.6）」。issue 890）
+            "答えの中で節の番号として数から外した所（strip_refs）28、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
@@ -3118,6 +3119,21 @@ class TestBookCode(unittest.TestCase):
             self.B.run_excel("=ROUND(STANDARDIZE(3,AVERAGE({3,3}),STDEV.P({3,3})),2)")
         with self.assertRaises(ValueError):   # 丸めない STANDARDIZE は載せてよい形でない（どの塊も丸めて照らす）
             self.B.run_excel(f"=STANDARDIZE(5,AVERAGE({{{x}}}),STDEV.P({{{x}}}))")
+
+    def test_skew_kurt_table(self):
+        # 歪度・尖度（第10章 10.4・10.5。issue 890）。x＝[1, 2, 2, 5]：平均 5/2、n で割る標準偏差 3/2 で z＝−1, −1/3, −1/3, 5/3。
+        # z³ の平均＝(−27−1−1＋125)/27÷4＝8/9→0.89、z⁴ の平均＝(81＋1＋1＋625)/81÷4＝59/27→2.19（この本の歪度・尖度）。
+        # Excel の SKEW（s で割り n/((n−1)(n−2)) を掛ける）は 1.54、KURT（補正して3を引く）は 2.89（手で出した値。scipy の
+        #   bias=False でも同じ値になることを 2026-12-15 に照らした）。
+        # 想定する故障：SKEW と SKEW.P の取り違え（補正の有無）・KURT が3を引かない・R の形で3乗と4乗を取り違える・
+        #   値が足りない（SKEW は3個、KURT は4個）・全部が同じ値を Excel の #DIV/0! と違って通す
+        x = "1,2,2,5"
+        self.assertEqual(self.B.run_excel(f"=ROUND(SKEW.P({{{x}}}),2)\n=ROUND(SKEW({{{x}}}),2)\n=ROUND(KURT({{{x}}}),2)"), [0.89, 1.54, 2.89])
+        r = f"x <- c({x})\nround(mean(((x - mean(x)) / sqrt(mean((x - mean(x))^2)))^3), 2)\nround(mean(((x - mean(x)) / sqrt(mean((x - mean(x))^2)))^4), 2)"
+        self.assertEqual(self.B.run_r(r), [0.89, 2.19])
+        for bad in ("=ROUND(SKEW({1,2}),2)", "=ROUND(KURT({1,2,3}),2)", "=ROUND(SKEW.P({3,3,3}),2)", "=ROUND(KURT({3,3,3,3}),2)"):
+            with self.assertRaises(ValueError, msg=bad):
+                self.B.run_excel(bad)
 
     def test_mode_table(self):
         # 最頻値（レビューの受入例）：同率なら R は全部を返す（1つの値でないので止める＝同率の例は載せない）、Excel の表も止める。

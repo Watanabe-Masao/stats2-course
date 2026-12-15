@@ -279,6 +279,72 @@ def o_ch10_q1(q, a):
     return out
 
 
+def _zf(d, x, ddof=0):
+    """z得点（分数の ss から math.sqrt。ddof＝1 は不偏分散の平方根で割る）"""
+    return float(fr(x) - mean(d)) / math.sqrt(ss(d) / (len(d) - ddof))
+
+
+def _gk(d, k):
+    """この本の歪度（k＝3）・尖度（k＝4）。z を分数のまま扱うため、(偏差^k の和÷n)÷(ss÷n)^(k/2)"""
+    n = len(d)
+    mk = sum((fr(v) - mean(d)) ** k for v in d) / n
+    return float(mk) / (float(ss(d) / n) ** (k / 2))
+
+
+def _chi(d):
+    e = sum(d) / len(d)
+    return sum((fr(v) - e) ** 2 for v in d) / e
+
+
+def f2(v, k=2) -> str:
+    return f"{v:.{k}f}".replace("-", "−")
+
+
+def o_ch10_r2(q, a):
+    x = listed(q, r"5つの値([\d, ]+)で")
+    z = _zf(x, max(x))
+    return [f"平均は{num(mean(x))}", f"偏差平方和は{num(ss(x))}", f"≒{f2(math.sqrt(ss(x) / len(x)))}",
+            f"≒**{f2(z, 1)}**", f"偏差値は50＋10z≒**{f2(50 + 10 * z, 1)}**"]
+
+
+def o_ch10_r3(q, a):
+    x = listed(q, r"在院日数（日）は([\d, ]+)だった")
+    z0, z1 = _zf(x, max(x)), _zf(x, max(x), 1)
+    lo, hi = sorted(x)[: len(x) // 2], sorted(x)[len(x) // 2:]
+    q1, q3 = median(lo), median(hi)
+    fence = q3 + F(3, 2) * (q3 - q1)
+    n = len(x)
+    assert max(z0, z1) < 3 and max(x) > fence, "問3 の結論（z では外れ値にならず、柵では外れ値）が崩れる"
+    return [f"平均は{num(mean(x))}日", f"約{f2(math.sqrt(ss(x) / n))}日", f"約{f2(math.sqrt(ss(x) / (n - 1)))}日", f"z≒**{f2(z0)}**", f"z≒**{f2(z1)}**", "**外れ値にならない**", f"√{n - 1}＝{num(F(math.isqrt(n - 1)))}" if math.isqrt(n - 1) ** 2 == n - 1 else "√",
+            f"約{f2((n - 1) / math.sqrt(n))}", f"Q₃＝{num(q3)}", f"四分位範囲{num(q3 - q1)}", f"上の柵は{num(fence)}", "**外れ値になる**"]
+
+
+def o_ch10_r4(q, a):
+    x = D("ret6")
+    m = mean(x)
+    assert sum((v - m) ** 3 for v in x) == 0 and sorted(x) != sorted(2 * m - v for v in x)
+    return [f"{len(x)}つの値{', '.join(map(num, x))}", f"平均{num(m)}", f"偏差{', '.join(num(v - m) for v in x)}", f"3乗の和が{num(sum((v - m) ** 3 for v in x))}",
+            f"左には{num(m - min(x))}離れた値が2つ", f"右には{num(max(x) - m)}離れた値が1つ"]
+
+
+def o_ch10_r5(q, a):
+    p, qq = D("twin"), D("shape5")
+    assert mean(p) == mean(qq) and ss(p) / len(p) == ss(qq) / len(qq)
+    sd = math.sqrt(ss(p) / len(p))
+    return [f"平均{num(mean(p))}", f"データの標準偏差{num(F(round(sd)))}", f"歪度**{num(F(round(_gk(p, 3), 10)).limit_denominator(100))}**",
+            f"尖度**{num(F(_gk(p, 4)).limit_denominator(100))}**", f"歪度**{num(F(_gk(qq, 3)).limit_denominator(100))}**",
+            f"尖度**{num(F(_gk(qq, 4)).limit_denominator(100))}**",
+            f"z得点は{', '.join(num(v) for v in sorted({(fr(x) - mean(qq)) / F(round(sd)) for x in qq}))}", f"{qq.count(min(qq))}つの値が同じ{num(min(qq))}"]
+
+
+def o_ch10_r6(q, a):
+    g, e = D("cat4g"), D("cat4a")
+    assert all(x == 2 * y for x, y in zip(g, e))
+    e0 = sum(g) / len(g)
+    return [f"E＝{num(sum(g))}÷{len(g)}＝{num(e0)}", f"差は{', '.join(num(x - e0) for x in g)}", f"2乗して足すと{num(sum((x - e0) ** 2 for x in g))}", f"**{num(_chi(g))}**", f"店Eの{num(_chi(e))}の2倍",
+            "**かたよっているとは言えない**"]
+
+
 def pct(x) -> str:
     return num(fr(x) * 100)
 
@@ -527,6 +593,11 @@ ORACLES = {
     "CH-09/s-review#問5（比較）": o_ch09_q5,
     "CH-09/s-review#問8（判断）": o_ch09_q8,
     "CH-10/s-z#問1（計算・比較）": o_ch10_q1,
+    "CH-10/s-review#問2（計算）": o_ch10_r2,
+    "CH-10/s-review#問3（計算・判断）": o_ch10_r3,
+    "CH-10/s-review#問4（反例）": o_ch10_r4,
+    "CH-10/s-review#問5（比較：2つの図を並べる）": o_ch10_r5,
+    "CH-10/s-review#問6（応用）": o_ch10_r6,
 }
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
