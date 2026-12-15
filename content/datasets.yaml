@@ -148,6 +148,9 @@ shopA:
     - {expr: 'exact(mean(shopA))', why: 平均が整数（9.3 の「2乗の平均（約…）から平均の2乗…を引いて約…」で、平均の2乗が丸めなしの整数になり、丸めた2乗の平均から引いた表示と、丸める前に引いた表示が同じになる。R9Z-03）, used_in: [CH-09 s-variance]}
     - {expr: 'not exact(sum((x - mean(shopA)) ** 2 for x in shopA) / len(shopA), 2) and not exact(sum((x - mean(shopB)) ** 2 for x in shopB) / len(shopB), 1)', why: データの分散が、店Aは小数第2位・店Bは第1位で割り切れない（9.3 の表と 9.4 で「約」を付ける。R9Z-12：店Aを替えると「約4」になった）, used_in: [CH-09 s-variance・s-sd]}
     - {expr: 'len(shopA) % 2 == 1 and len(shopB) % 2 == 1', why: 奇数個なので、四分位数は中央値を除いた下半分・上半分の中央値で求める, used_in: [CH-08 s-limits]}
+    - {expr: 'max(shopB) - mean(shopB) > max(shopA) - mean(shopA) > 0 and (max(shopA) - mean(shopA)) / statistics.pstdev(shopA) > (max(shopB) - mean(shopB)) / statistics.pstdev(shopB) > 0', why: いちばん多い日は、平均との差なら店Bの方が大きいが、z（データの標準偏差で割る）なら店Aの方が大きい（10.1 の「差では店B、その店の中の位置では店A」）, used_in: [CH-10 s-z, FIG-CH10-z]}
+    - {expr: 'mean(shopA) - min(shopA) < mean(shopB) - min(shopB) and (min(shopA) - mean(shopA)) / statistics.pstdev(shopA) < (min(shopB) - mean(shopB)) / statistics.pstdev(shopB) < 0', why: いちばん少ない日も同じ向き（10.1 の問1。平均との差は店Bの方が大きいが、z は店Aの方が負に大きい）, used_in: [CH-10 s-z 問1]}
+    - {expr: 'not exact(statistics.pstdev(shopA), 2) and not exact(statistics.pstdev(shopB), 2) and not exact((max(shopA) - mean(shopA)) / statistics.pstdev(shopA), 2) and not exact((max(shopB) - mean(shopB)) / statistics.pstdev(shopB), 2)', why: データの標準偏差と z が小数第2位で割り切れない（10.1 で「約」を付ける）, used_in: [CH-10 s-z]}
 shopB:
   name: 店Bの7日間の販売数（個）
   unit: 個

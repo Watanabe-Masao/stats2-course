@@ -150,6 +150,9 @@ EXCEL = {
     "GEOMEAN": lambda xs: _geomean(_vec(xs)),
     "SQRT": lambda x: _sqrt(x),
     "ABS": lambda x: abs(x),
+    # STANDARDIZE(x, 平均, 標準偏差)＝(x−平均)÷標準偏差。標準偏差が0以下なら Excel は #NUM!（Microsoft の STANDARDIZE 関数の説明）。
+    # 標準偏差は引数で受け取るので、n で割るか n−1 で割るかは渡した側で決まる（第10章 10.1）
+    "STANDARDIZE": lambda x, m, s: (x - m) / s if s > 0 else _no("STANDARDIZE の標準偏差が0以下（Excel では #NUM!）"),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
@@ -250,11 +253,13 @@ _AGG_EXCEL = {k for k in ("AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE.INC", "QUA
 _AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "length", "IQR"}
 SHAPES = {
     "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)",
-              "ROUND(F(A) - N, N)"},   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
+              "ROUND(F(A) - N, N)",
+              "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "names(which(table(X) == F(table(X))))",
-          "round(prod(X) ** (N / F(X)) - N, N)"},   # 平均成長率（第6章 6.5。issue 780）
+          "round(prod(X) ** (N / F(X)) - N, N)",
+          "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)"},   # z得点（n で割るデータの標準偏差で割る。第10章 10.1）   # 平均成長率（第6章 6.5。issue 780）
 }
 
 

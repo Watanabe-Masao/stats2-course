@@ -262,6 +262,23 @@ def o_ch09_q9(q, a):
             f"「1人は{num(max(x))}日」"] + ([] if max(x) > fence else ["（外れ値の条件が崩れる）"])
 
 
+def o_ch10_q1(q, a):
+    # z得点は n で割るデータの標準偏差で割る（第10章 10.1）。標準偏差は分数の ss から math.sqrt で（build の statistics.pstdev を使わない）
+    m = re.search(r"店Aが(\d+)個、店Bが(\d+)個", q)
+    out, zs = [], {}
+    for name, x in (("A", fr(m.group(1))), ("B", fr(m.group(2)))):
+        d = D("shop" + name)
+        mu, sd = mean(d), math.sqrt(ss(d) / len(d))
+        zs[name] = float(x - mu) / sd
+        f2 = lambda v: f"{v:.2f}".replace("-", "−")  # noqa: E731
+        out.append(f"店{name}はz＝({num(x)}−{num(mu)})÷{f2(sd)}≒**{f2(zs[name])}**")
+    low = min(zs, key=zs.get)
+    ga, gb = mean(D("shopA")) - fr(m.group(1)), mean(D("shopB")) - fr(m.group(2))
+    out.append(f"平均との差は店{'B' if gb > ga else 'A'}の方が大きい（{num(max(ga, gb))}個と{num(min(ga, gb))}個）")
+    out.append(f"zは**店{low}の方が負に大きく**")
+    return out
+
+
 def pct(x) -> str:
     return num(fr(x) * 100)
 
@@ -509,6 +526,7 @@ ORACLES = {
     "CH-08/s-review#問7（応用）": o_ch08_q7,
     "CH-09/s-review#問5（比較）": o_ch09_q5,
     "CH-09/s-review#問8（判断）": o_ch09_q8,
+    "CH-10/s-z#問1（計算・比較）": o_ch10_q1,
 }
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
