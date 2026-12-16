@@ -690,7 +690,7 @@ ORACLES = {
     "CH-04/s-subscript#問（添字を読む）": o_ch04_subscript,
     "CH-04/s-range#問（何について足すか）": o_ch04_range,
     "CH-04/s-function#問（関数と絶対値）": o_ch04_function,
-    "CH-04/s-transform#問（式を変形する）": o_ch04_transform,
+    "CH-04/s-transform#問（式を変形する・展開する）": o_ch04_transform,
     "CH-04/s-review#問1（書き下して計算する）": o_ch04_r1,
     "CH-04/s-review#問2（取り違えを見つける）": o_ch04_r2,
     "CH-04/s-review#問3（関数として読む）": o_ch04_r3,
