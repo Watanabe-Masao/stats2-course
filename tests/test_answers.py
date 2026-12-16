@@ -101,6 +101,15 @@ def o_ch01_q1(q, a):
     return [f"約{float(mean(v)):.1f}人", f"{num(min(v))}人から{num(max(v))}人", f"先月の{len(v)}日"]
 
 
+def o_ch04_q1(q, a):
+    # Σ を書き下す（第4章 4.2）。値は問いの文から読み、datasets を使わない。Σ(xᵢ＋2) は 2 も n回足す
+    m = re.search(r"販売数が(.+?)個だった", q)
+    x = [fr(v) for v in re.findall(r"\d+", m.group(1))]
+    s, s2, n = sum(x), sum(v * v for v in x), len(x)
+    return [f"＝**{num(s)}**。", "＋".join(num(v * v) for v in x) + f"＝**{num(s2)}**（2乗してから足す）", f"{num(s)}²＝**{num(s * s)}**（足してから2乗する）",
+            f"{num(s)}＋2×{n}＝**{num(s + 2 * n)}**", f"{num(s)}＋2＝{num(s + 2)}ではない"]
+
+
 def o_ch06_q1(q, a):
     w = [fr(x) for x in re.findall(r"(\d+)パック", q)[:3]]
     r1, r2 = w[1] / w[0], w[2] / w[1]
@@ -553,6 +562,7 @@ def o_ch09_q8(q, a):
 
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
+    "CH-04/s-sigma#問（計算・取り違え）": o_ch04_q1,
     "CH-06/s-review#問1（入口の問い）": o_ch06_q1,
     "CH-07/s-qual#問（人数で比べるか、割合で比べるか）": o_ch07_qual,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,

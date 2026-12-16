@@ -648,11 +648,17 @@ def text_errors(c: Course, book: dict) -> list[str]:
         no = int(re.sub(r"\D", "", cid) or 0)
         if ch.get("practice") and ch["practice"] not in c.index:
             err.append(f"{where}：practice の単元 {ch['practice']} が一覧にない")
+        # 番号は、まだ原稿のない節（planned_sections）も含めた章全体の並びで振る（第4章の G1 で、見本の 4.2 だけを先に書いた。
+        # 原稿がそろって planned_sections から sections へ移しても、番号が変わらない）。予定の節がなければ、今までどおり並びの順
+        nums = sorted([str(s.get("number", "")) for s in (ch.get("sections") or []) + (ch.get("planned_sections") or [])],
+                      key=lambda x: [int(p) if p.isdigit() else 0 for p in x.split(".")])
+        if nums != [f"{no}.{k + 1}" for k in range(len(nums))]:
+            err.append(f"{where}：節の番号（予定の節を含む）が {no}.1 から1つずつの並びでない（{'・'.join(nums)}）")
+        order = [nums.index(str(s.get("number", ""))) for s in ch.get("sections") or []]
+        if order != sorted(order):
+            err.append(f"{where}：sections が番号の順に並んでいない（並びの順が読む順）")
         for i, sec in enumerate(ch.get("sections") or []):
             sid = sec.get("id", "")
-            want = f"{no}.{i + 1}"
-            if str(sec.get("number", "")) != want:
-                err.append(f"{where}：節 {sid} の number「{sec.get('number')}」は並びの順の「{want}」にする（章の番号.並びの順）")
             if ch.get("status") == "published" and locked and sid not in locked.get(cid, []):
                 err.append(f"{where}：公開した章の節 {sid} が台帳 docs/book-ids.json にない（python3 build/book.py --lock-ids で載せる。R-01）")
             if sec.get("from"):

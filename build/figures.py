@@ -1534,9 +1534,9 @@ def sqsplit(sp: dict) -> str:
         acc += v
     c.text(ox - 6, oy + side / 2 + 4, f"{_num(tot)}", 11.5, INK2, "end")
     y = oy + side + 22
-    c.text(8, y, f"正方形の全体＝(Σx)²＝{_num(tot)}²＝{_num(tot * tot)}", 12.5, INK)
+    c.text(8, y, f"正方形の全体＝(Σxᵢ)²＝{_num(tot)}²＝{_num(tot * tot)}", 12.5, INK)
     y += 20
-    c.text(8, y, f"対角の正方形＝Σx²＝{'＋'.join(_num(v * v) for v in vals)}＝{_num(sum(v * v for v in vals))}", 12.5, BLUE, weight="bold")
+    c.text(8, y, f"対角の正方形＝Σxᵢ²＝{'＋'.join(_num(v * v) for v in vals)}＝{_num(sum(v * v for v in vals))}", 12.5, BLUE, weight="bold")
     y += 22
     for ln in sp.get("lines") or []:
         y = c.para(8, y, ln, 344, 12.5, INK2)

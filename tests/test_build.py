@@ -2583,7 +2583,11 @@ class TestBookCommonStops(unittest.TestCase):
             ("問いの印の形", None, lambda t: t + "\n::: check 問 {#a1}\nいくつか。\n:::\n::: toggle 答え\na\n:::\n", "は q と数"),
             ("表の列", None, lambda t: t + "\n| a | b | c | d |\n| --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 |\n", "列（3列まで"),
             # 章の YAML
-            ("節の number", lambda d: self._ch(d)["sections"][1].update(number="9.9"), None, "並びの順の「9.2」"),
+            ("節の number", lambda d: self._ch(d)["sections"][1].update(number="9.99"), None, "9.1 から1つずつの並びでない"),
+            # 番号は予定の節（planned_sections）も含めて振る（第4章の G1。見本の 4.2 だけを先に書くため）。
+            # 想定する故障：予定の節と番号が重なる・飛ぶ、sections の並びと番号の順が食い違う（読む順が番号とずれる）
+            ("予定の節と番号が重なる", lambda d: self._ch(d).setdefault("planned_sections", []).append({"id": "s-later", "number": "9.1", "title": "x"}), None, "9.1 から1つずつの並びでない"),
+            ("sections の並びが番号の順でない", lambda d: self._ch(d)["sections"].reverse(), None, "sections が番号の順に並んでいない"),
             ("practice の単元", lambda d: self._ch(d).update(practice="U99"), None, "practice の単元 U99"),
             ("公開した章の節が台帳にない", lambda d: self._ch(d, "CH-08")["sections"].append({"id": "s-new", "number": f"8.{len(self._ch(d, 'CH-08')['sections']) + 1}", "title": "x"}), None, "台帳 docs/book-ids.json にない"),
             # 止めだけだった所（照らし表の L1）
