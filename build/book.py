@@ -678,6 +678,15 @@ def text_errors(c: Course, book: dict) -> list[str]:
             for k, line in enumerate(raw.splitlines(), 1):
                 if line.startswith("|") and not re.fullmatch(r"\|[\s\-:|]+\|", line.strip()) and _cols(line) > 3:
                     err.append(f"{rel}:{k}：表が {_cols(line)} 列（3列まで。スマホで読むため）")
+            lines, fence = raw.splitlines(), False
+            for k, line in enumerate(lines, 1):   # 行頭の「|」は画面が表の行として読む。表は見出しの次の行が区切り（| --- |）（第4章 4.4 の G3 で、|xᵢ−a| で始まる段落が表になった。2026-12-16）
+                if line.startswith("```"):
+                    fence = not fence
+                if fence or not line.startswith("|") or (k > 1 and lines[k - 2].startswith("|")):
+                    continue
+                nxt = lines[k] if k < len(lines) else ""
+                if not re.match(r"\|\s*:?-{3,}", nxt):
+                    err.append(f"{rel}:{k}：行頭が「|」だが表の区切りの行（| --- |）が続かない（画面が表として読む。段落なら「|」で始めない）")
             top = [b for b in blocks if not (b.kind == "line" and not b.text.strip())]
             seen_q: dict[str, int] = {}
             for b in top:   # 問いの印（issue 868 の S2-01）：どの問いにもあり、節の中で重ならない。番号を振り直しても替えない
