@@ -22,11 +22,32 @@
   }
  },
  "CH-03": {
+  "s-obs-exp": {
+   "個体→TERM-individual": 1,
+   "実験研究→TERM-experiment": 11,
+   "第1章→CH-01": 1,
+   "第34章→CH-34": 1,
+   "観察研究→TERM-obs-study": 10
+  },
   "s-confound": {
    "交絡→TERM-confound": 13,
-   "割合→TERM-ratio": 1,
    "第1章→CH-01": 1,
-   "第34章→CH-34": 3
+   "第34章→CH-34": 3,
+   "観察研究→TERM-obs-study": 1
+  },
+  "s-survey": {
+   "抽出枠→TERM-frame": 4,
+   "標本→TERM-sample": 2,
+   "母集団→TERM-population": 3,
+   "第21章→CH-21": 1,
+   "第2章→CH-02": 1
+  },
+  "s-review": {
+   "交絡→TERM-confound": 5,
+   "実験研究→TERM-experiment": 5,
+   "抽出枠→TERM-frame": 1,
+   "第34章→CH-34": 2,
+   "観察研究→TERM-obs-study": 3
   }
  },
  "CH-04": {

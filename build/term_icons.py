@@ -104,6 +104,8 @@ add("TERM-multistage-sampling", R(6, 6, 36, 36, 4) + R(12, 12, 24, 24, 3) + R(18
 add("TERM-sampling-error", target() + D(19, 17) + D(31, 27) + D(22, 33) + D(33, 19))
 add("TERM-nonsampling-error", R(10, 8, 28, 32, 3) + P("M15 16h18 M15 23h18 M15 30h9") + P("M29 28l8 8 M37 28l-8 8", stroke_width="3"))
 add("TERM-randomize", C(10, 14, 3) + C(10, 24, 3, True) + C(10, 34, 3) + R(28, 8, 14, 12, 3) + R(28, 28, 14, 12, 3) + P("M14 14 L27 31 M14 24 L27 14 M14 34 L27 34", stroke_opacity=".7"))
+add("TERM-obs-study", P("M6 24 C14 12 34 12 42 24 C34 36 14 36 6 24Z") + C(24, 24, 5) + D(24, 24, 2))   # 起きたことを見て記録する（第3章 3.1。issue 903）
+add("TERM-experiment", D(9, 24, 3) + arrow(12, 22, 26, 14) + arrow(12, 26, 26, 34) + R(28, 8, 13, 11, 2, fill=True) + R(28, 29, 13, 11, 2))   # 調べる側が処理を割り当てる（第3章 3.1。issue 903）
 add("TERM-confound", T("X", 10, 37, 11) + T("Y", 38, 37, 11) + T("Z", 24, 16, 11) + arrow(20, 19, 13, 28) + arrow(28, 19, 35, 28) + P("M16 33h16", stroke_dasharray="2 2.5"))
 
 # ── 要約：数直線の上の印
