@@ -40,13 +40,13 @@ $$
 
 が出る。両辺をnで割ると、左辺は「各値と平均の差の2乗の平均」、右辺は「2乗の平均から平均の2乗を引いた数」で、9.3の2つの形が同じ値になることが分かる。{{data:sales3}}で確かめると、左辺は ({{val:sales3[0]}}−{{val:mean(sales3)}})²＋({{val:sales3[1]}}−{{val:mean(sales3)}})²＋({{val:sales3[2]}}−{{val:mean(sales3)}})²＝{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}、右辺は{{val:sum(x * x for x in sales3)}}−{{val:len(sales3)}}×{{val:mean(sales3)}}²＝{{val:sum(x * x for x in sales3)}}−{{val:len(sales3) * mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - len(sales3) * mean(sales3) ** 2}}で、同じになる。
 
-::: caution 変形で崩しやすい所
+::: caution 変形・展開で崩しやすい所
 - **0で割らない。** n＝Σxᵢ÷x̄ はx̄ が0のとき使えない。割る文字が0になりうるときは、0の場合を別に考える。
 - **両辺の全体に同じことをする。** 3x＋6＝21の両辺を3で割るとき、左辺は (3x＋6)÷3＝x＋2で、x＋6ではない。片側の一部の項だけを割ると、等式が崩れる。
 - **展開した項を落とさない。** Σ(xᵢ−x̄)² を Σxᵢ²−x̄² としてしまうと、{{data:sales3}}では{{val:sum(x * x for x in sales3)}}−{{val:mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - mean(sales3) ** 2}}になり、正しい{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}と合わない。x̄² はn回足されるのでn x̄² で、真ん中の −2x̄Σxᵢ も残る。
 :::
 
-::: check 問（式を変形する） {#q1}
+::: check 問（式を変形する・展開する） {#q1}
 (1) {{val:len(week5_q)}}日間の1日あたりの販売数（合計を日数で割った数）が{{val:mean(week5_q)}}個だった。Σxᵢ＝n x̄ を使って、{{val:len(week5_q)}}日間の合計を求めよ。(2) 販売数が{{data:sales4}}個のとき、Σ(xᵢ−x̄)² を、書き下す方法と Σxᵢ²−n x̄² の両方で求め、同じになることを確かめよ。
 :::
 
