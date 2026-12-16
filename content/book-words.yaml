@@ -29,6 +29,9 @@ words:
       - {say: 推定・推定量・推定値, concept: TERM-estimator, chapters: [CH-21, CH-24, CH-25], note: 推定量は第21章で教える（docs/production/11 の 7）}
     avoid:
       - {re: '推定(?!の章)', scope: [CH-02, CH-03, CH-04], why: 推定は後ろの章の語。入口の塊では「推し量る」を使う}
+  - word: 前提・見立て
+    senses:
+      - {say: 前提（データと知りたいものをつなぐ仮定）, concept: null, chapters: [CH-01, CH-02], note: 1.2「聞いた50人は客全体と同じような人たち、という前提」。2.1・2.4 の「見立て」は同じもので、2.1 で1度つなぐ（外部レビュー BLK-A の R30）}
   - word: 確率点
     senses:
       - {say: 上側確率点（上側 α 点）, concept: null, chapters: [CH-20, CH-23, CH-25, CH-28], note: 表の向きは上側にそろえる。ソフトの左側累積との読み替えは、その都度書く}
