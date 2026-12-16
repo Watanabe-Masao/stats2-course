@@ -260,6 +260,7 @@ pop5:
   assumptions:
     - {expr: 'len(pop5) == 5 and all(x >= 0 and x % 1 == 0 for x in pop5) and mean(pop5) % 1 == 0', why: 5店の廃棄数（個）は0以上の整数で、平均が整数, used_in: [CH-02 s-parameter]}
     - {expr: 'len({(pop5[0] + pop5[1]) / 2, (pop5[1] + pop5[3]) / 2, (pop5[3] + pop5[4]) / 2}) == 3', why: 表の3つの2店の平均がどれも違う（選び直すと変わる）, used_in: [CH-02 s-parameter]}
+    - {expr: '(pop5[1] + pop5[3]) / 2 == mean(pop5) and (pop5[0] + pop5[1]) / 2 != mean(pop5) and (pop5[3] + pop5[4]) / 2 != mean(pop5)', why: 表の2行目だけが、たまたま母数と同じ（外部レビュー BLK-A3-23）, used_in: [CH-02 s-parameter]}
 pop4:
   name: ある地域の4店の昨日の廃棄数（第2章 2.2 の理解の確認。4店の全部が母集団）
   unit: 個

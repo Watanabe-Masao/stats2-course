@@ -23,13 +23,15 @@
   },
   "s-parameter": {
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 2,
-   "平均→TERM-mean": 15,
+   "割合→TERM-ratio": 3,
+   "平均→TERM-mean": 18,
    "標本→TERM-sample": 10,
    "母数→TERM-parameter": 15,
-   "母集団→TERM-population": 14,
+   "母集団→TERM-population": 16,
    "第1章→CH-01": 1,
-   "第9章→CH-09": 1
+   "第21章→CH-21": 1,
+   "第8章→CH-08": 1,
+   "第9章→CH-09": 2
   },
   "s-census": {
    "個体→TERM-individual": 5,
@@ -67,7 +69,7 @@
  "CH-03": {
   "s-obs-exp": {
    "個体→TERM-individual": 1,
-   "実験研究→TERM-experiment": 11,
+   "実験研究→TERM-experiment": 12,
    "第1章→CH-01": 1,
    "第34章→CH-34": 1,
    "観察研究→TERM-obs-study": 10
@@ -112,8 +114,9 @@
    "第8章→CH-08": 2
   },
   "s-function": {
-   "第10章→CH-10": 1,
-   "第8章→CH-08": 2
+   "第8章→CH-08": 2,
+   "第9章→CH-09": 1,
+   "関数→TERM-function": 5
   },
   "s-transform": {
    "式の変形→TERM-eqtransform": 1,
@@ -121,17 +124,20 @@
    "第9章→CH-09": 1
   },
   "s-symbols": {
-   "標本→TERM-sample": 6,
-   "母集団→TERM-population": 12,
+   "標本→TERM-sample": 7,
+   "母集団→TERM-population": 13,
+   "第10章→CH-10": 1,
+   "第25章→CH-25": 1,
    "第2章→CH-02": 2,
    "第9章→CH-09": 3
   },
   "s-review": {
    "個体→TERM-individual": 1,
-   "式の変形→TERM-eqtransform": 2,
+   "式の変形→TERM-eqtransform": 1,
    "標本→TERM-sample": 1,
    "母集団→TERM-population": 2,
-   "第2章→CH-02": 1
+   "第2章→CH-02": 1,
+   "関数→TERM-function": 2
   }
  },
  "CH-05": {
