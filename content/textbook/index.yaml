@@ -7,8 +7,7 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   # 第2〜4章と第11章より後ろは予定（planned）。番号・題・teaches は docs/production/11 の Z1 の案（渡辺さん 2026-12-15 23:43「おすすめで進行」）。
   # まだ本文のない章の番号は、公開済みの本文から指されていない間は動かせる。題・teaches は各塊の G0 で決め直す
   - {id: CH-01, title: 統計とは何か, status: published, file: CH-01.yaml}
-  - {id: CH-02, title: 母集団と標本・母数と統計量, status: planned, file: CH-02.yaml, teaches: [TERM-population, TERM-sample, TERM-parameter],
-      requires: [{concept: TERM-individual, supplement: （予定）, why: 個体は第5章 5.1 で教える。標本を定めるときに「調べる対象の1つ1つ」と5.1 と同じ言い方で補う（#901 の F3）}]}
+  - {id: CH-02, title: 母集団と標本・母数と統計量, status: draft, file: CH-02.yaml, teaches: [TERM-population, TERM-sample, TERM-parameter]}
   - {id: CH-03, title: データの集め方：観察・実験・調査, status: draft, file: CH-03.yaml, teaches: [TERM-frame, TERM-confound]}
   - {id: CH-04, title: 式を読む, status: draft, file: CH-04.yaml, teaches: [TERM-sigma, TERM-function, TERM-eqtransform]}
   - {id: CH-05, title: データの種類と測定尺度, status: published, file: CH-05.yaml}

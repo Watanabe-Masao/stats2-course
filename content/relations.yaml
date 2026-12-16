@@ -446,6 +446,7 @@ relations:
     from: TERM-population
     to: TERM-sample
     type: 定める
+    to_form: number   # 標本のデータの見方（調べた一部の値の組）。母集団はどちらの姿でも定義に出るが、基準の定義の主は値の組（issue 904 の U2）
     description: 標本は、母集団から選んだ個体の値の組。母集団が定義に直接出る。
     basis:
       units:
@@ -466,6 +467,7 @@ relations:
     from: TERM-sample
     to: TERM-statistic
     type: 定める
+    from_form: rv   # 統計量は確率変数（① の 3）。無作為抽出で選ぶときの X₁, …, Xₙ から作る（issue 904 の U2）
     description: 統計量は、標本の値だけで決まる関数として作る確率変数。標本が定義に直接出る。
     basis:
       units:
@@ -925,6 +927,7 @@ relations:
     from: TERM-individual
     to: TERM-sample
     type: 定める
+    to_form: number   # 標本のデータの見方（選んだ個体の値の組。issue 904 の U2）
     description: 標本は、母集団から選んだ個体の、調べる変数の値を並べた組。選ぶものが個体で、定義に直接出る。
     basis: {units: [U17]}
     version: 1
