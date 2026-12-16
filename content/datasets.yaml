@@ -262,6 +262,51 @@ waste10:
     - {expr: 'all(0 < x < 100 for x in waste10)', why: 廃棄率（仕入れた額に対する、廃棄した額の割合）は0%と100%の間, used_in: [CH-02 s-whole-part]}
     - {expr: 'round(sum(waste10) / len(waste10), 6) == 2.4', why: 10店の平均がちょうど2.4%（入口の問いの数）, used_in: [CH-02 s-whole-part]}
     - {expr: 'len(set(waste10)) == len(waste10)', why: 店ごとに値が違う（店によって廃棄率が違う、の言い方）, used_in: [CH-02 s-whole-part]}
+club_n:
+  name: 会員の人数（第3章 3.3 の入口。知りたい全体）
+  unit: 人
+  values: [5000]
+  assumptions:
+    - {expr: 'club_app[0] < club_n[0] and club_sent[0] <= club_app[0] and club_ans[0] < club_sent[0] and club_sat[0] <= club_ans[0]', why: 会員＞アプリの登録者（一覧に載らない会員がいる）≧送った人＞答えた人（答えない人がいる）≧満足と答えた人, used_in: [CH-03 s-survey]}
+    - {expr: '(club_sat[0] * 100) % club_ans[0] == 0 and (club_app[0] * 10) % club_n[0] == 0 and (club_ans[0] * 10) % club_sent[0] == 0', why: 満足の割合（%）と、覆う割合・答えた割合がちょうどの数（「約」を付けない）, used_in: [CH-03 s-survey]}
+club_app:
+  name: アプリに登録している会員の人数（第3章 3.3。抽出枠）
+  unit: 人
+  values: [3000]
+club_sent:
+  name: アンケートを送った人数（第3章 3.3）
+  unit: 人
+  values: [300]
+club_ans:
+  name: アンケートに答えた人数（第3章 3.3）
+  unit: 人
+  values: [90]
+club_sat:
+  name: 答えた人のうち「満足」と答えた人数（第3章 3.3）
+  unit: 人
+  values: [72]
+tag_big_on:
+  name: 新しい棚札を入れた大きい店の、前の年からの売上の伸び（第3章 3.4。店が希望して入れた）
+  unit: 万円
+  values: [11, 12, 13]
+  assumptions:
+    - {expr: 'all(x % 1 == 0 for x in tag_big_on + tag_big_off + tag_small_on + tag_small_off) and all(len(g) > 0 for g in [tag_big_on, tag_big_off, tag_small_on, tag_small_off])', why: 伸び（万円）は整数で、4つの組のどれにも店がある（同じ大きさどうしで比べられる）, used_in: [CH-03 s-review]}
+    - {expr: 'len(tag_big_on) > len(tag_small_on) and len(tag_small_off) > len(tag_big_off)', why: 棚札を入れた店に大きい店が多い（決まり方が大きさと関わる）, used_in: [CH-03 s-review]}
+    - {expr: 'min(mean(tag_big_on), mean(tag_big_off)) > max(mean(tag_small_on), mean(tag_small_off))', why: 大きい店は、棚札を入れても入れなくても、小さい店より伸びが大きい, used_in: [CH-03 s-review]}
+    - {expr: '(sum(tag_big_on) + sum(tag_small_on)) / (len(tag_big_on) + len(tag_small_on)) - (sum(tag_big_off) + sum(tag_small_off)) / (len(tag_big_off) + len(tag_small_off)) > max(mean(tag_big_on) - mean(tag_big_off), mean(tag_small_on) - mean(tag_small_off))', why: 全体の比べた差が、同じ大きさどうしの差より大きい（大きさの違いの分が混ざる）, used_in: [CH-03 s-review]}
+    - {expr: 'all(mean(g) % 1 == 0 for g in [tag_big_on, tag_big_off, tag_small_on, tag_small_off]) and ((sum(tag_big_on) + sum(tag_small_on)) % (len(tag_big_on) + len(tag_small_on))) == 0 and ((sum(tag_big_off) + sum(tag_small_off)) % (len(tag_big_off) + len(tag_small_off))) == 0', why: 1店あたりの伸びが整数で書ける, used_in: [CH-03 s-review]}
+tag_big_off:
+  name: 新しい棚札を入れなかった大きい店の伸び（第3章 3.4）
+  unit: 万円
+  values: [10]
+tag_small_on:
+  name: 新しい棚札を入れた小さい店の伸び（第3章 3.4）
+  unit: 万円
+  values: [4]
+tag_small_off:
+  name: 新しい棚札を入れなかった小さい店の伸び（第3章 3.4）
+  unit: 万円
+  values: [1, 2, 3]
 taste_we:
   name: 試食をした土日の販売数（第3章 3.2。10日間の記録のうち、試食あり・土日の4日）
   unit: 個

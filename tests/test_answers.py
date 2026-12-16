@@ -101,6 +101,15 @@ def o_ch01_q1(q, a):
     return [f"約{float(mean(v)):.1f}人", f"{num(min(v))}人から{num(max(v))}人", f"先月の{len(v)}日"]
 
 
+def o_ch03_r2(q, a):
+    # 比べた差と、同じ大きさどうしの差（第3章 3.4 問2）。データは問いの前の表（tag_*）
+    bo, bf, so, sf = D("tag_big_on"), D("tag_big_off"), D("tag_small_on"), D("tag_small_off")
+    on, off = (sum(bo) + sum(so)) / (len(bo) + len(so)), (sum(bf) + sum(sf)) / (len(bf) + len(sf))
+    return [f"({num(sum(bo))}＋{num(sum(so))})÷{len(bo) + len(so)}＝{num(on)}", f"({num(sum(bf))}＋{num(sum(sf))})÷{len(bf) + len(sf)}＝{num(off)}",
+            f"比べた差は**{num(on - off)}**万円", f"{num(mean(bo))}−{num(mean(bf))}＝**{num(mean(bo) - mean(bf))}**",
+            f"{num(mean(so))}−{num(mean(sf))}＝**{num(mean(so) - mean(sf))}**", f"{len(bo) + len(so)}店のうち{len(bo)}店"]
+
+
 def o_ch04_q1(q, a):
     # Σ を書き下す（第4章 4.2）。値は問いの文から読み、datasets を使わない。Σ(xᵢ＋2) は 2 も n回足す
     m = re.search(r"販売数が(.+?)個だった", q)
@@ -645,6 +654,7 @@ def o_ch09_q8(q, a):
 
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
+    "CH-03/s-review#問2（比べた差を分ける）": o_ch03_r2,
     "CH-04/s-sigma#問（計算・取り違え）": o_ch04_q1,
     "CH-04/s-subscript#問（添字を読む）": o_ch04_subscript,
     "CH-04/s-range#問（何について足すか）": o_ch04_range,
@@ -707,6 +717,7 @@ ORACLES = {
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
+    "CH-03/s-review#問4（組み方を変える）": "「第34章」の章の番号（組み方を説明する問いで、計算はない）",
     "CH-04/s-review#問5（記号の約束）": "「第2章」の章の番号（記号の使い方を直す説明の問いで、計算はない）",
     "CH-08/s-review#問4（説明）": "「2乗の和」の言葉の中の数で、計算した数ではない",
     "CH-08/s-review#問8（つながり）": "「第9章」の章の番号",
@@ -734,6 +745,7 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-03/s-confound#問（場面を分ける）": {"34"},
+    "CH-03/s-review#問4（組み方を変える）": {"34"},
     "CH-04/s-review#問5（記号の約束）": {"2"},
     "CH-07/s-shape#問（形を言葉にする）": {"2"},
     "CH-08/s-review#問4（説明）": {"2"},
