@@ -18,7 +18,7 @@ requires:
   - {concept: TERM-sample-survey, by: CH-02, why: 3.3で、調査を組む前提（一部を選んで全体を推し量る調査）として使う}
 figures:
   - id: FIG-CH03-obsexp
-    caption: 同じ全体（1升が1店。上の行ほど大きい店）。青い升が処理を受けた店、薄い升が受けなかった店。観察研究では店が自分で決め、実験研究では本部がくじで決めた
+    caption: 同じ全体（1升が1店。上の行ほど大きい店）。青い升が処理を受けた店、薄い色の升が受けなかった店。観察研究では店が自分で決め、実験研究では本部がくじで決めた
     spec:
       type: grid
       rows: 10
@@ -27,9 +27,9 @@ figures:
       same_color: true
       panels:
         - {label: 観察研究（店が決めた）, pick: upper, rest: true}
-        - {label: 実験研究（くじで決めた）, pick: half, rest: true}
-      row_label: 1升が1店。上の行ほど大きい店。青い升が処理を受けた店、薄い升が受けなかった店
-      note: 店が自分で決めると、大きい店ほど処理を受け、大きさの違いが比べた差に混ざりうる。くじで決めると、決め方は大きさと関わらない
+        - {label: 実験研究（くじの場合）, pick: half, rest: true}
+      row_label: 1升が1店。上の行ほど大きい店。青い升が処理を受けた店、薄い色の升が受けなかった店
+      note: 店が自分で決めると、大きい店ほど処理を受け、大きさの違いが比べた差に混ざりうる。くじで決めると、決め方は大きさと関わらない。実験研究でも、調べる側が大きい店を選んで与えれば、左と同じように混ざる
 sections:
   - {id: s-obs-exp, number: "3.1", title: 観察と実験, lead: 比べるために、処理を割り当てたか, teaches: [TERM-obs-study, TERM-experiment]}
   - {id: s-confound, number: "3.2", title: 比べた差に混ざるもの, lead: 比べた差・処理の決め方・別の要因, teaches: [TERM-confound]}

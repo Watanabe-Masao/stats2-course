@@ -33,7 +33,7 @@ figures:
       note: 全数調査は、全部の値が正しく集まれば母数をそのまま計算できる。標本調査は手早いが、どの店が入ったか（選ばれ方）で数がずれうる
 sections:
   - {id: s-whole-part, number: "2.1", title: 全体か一部か, lead: その数は、誰（何）の数か, teaches: [TERM-population, TERM-sample]}
-  - {id: s-parameter, number: "2.2", title: 母数と、標本から計算する数, lead: 全体の値は1つ、一部の値は選び方で変わる, teaches: [TERM-parameter]}
+  - {id: s-parameter, number: "2.2", title: 母数と、標本から計算する数, lead: 全体の値は1つ、一部の値はどの個体が選ばれたかで変わる, teaches: [TERM-parameter]}
   - {id: s-census, number: "2.3", title: 全数調査と標本調査, lead: 全部を調べるか、一部を調べるか, teaches: [TERM-census, TERM-sample-survey]}
   - {id: s-extend, number: "2.4", title: 一部から全体へ広げるとき, lead: どの全体に・どう選ばれたか}
   - {id: s-review, number: "2.5", title: まとめと理解の確認, lead: 誰の数かを、問題文から言い当てる}
