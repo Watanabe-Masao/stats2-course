@@ -43,22 +43,25 @@
    "第3章→CH-03": 2
   },
   "s-extend": {
+   "個体→TERM-individual": 1,
    "全数調査→TERM-census": 1,
    "平均→TERM-mean": 10,
-   "標本→TERM-sample": 7,
-   "母集団→TERM-population": 2,
+   "標本→TERM-sample": 8,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1,
+   "確率変数→TERM-rv": 1,
    "第1章→CH-01": 1,
    "第21章→CH-21": 1,
-   "第9章→CH-09": 1
+   "第9章→CH-09": 2
   },
   "s-review": {
-   "個体→TERM-individual": 3,
+   "個体→TERM-individual": 5,
    "全数調査→TERM-census": 3,
    "平均→TERM-mean": 15,
-   "標本→TERM-sample": 12,
+   "標本→TERM-sample": 11,
    "標本調査→TERM-sample-survey": 1,
-   "母数→TERM-parameter": 7,
-   "母集団→TERM-population": 8
+   "母数→TERM-parameter": 6,
+   "母集団→TERM-population": 7
   }
  },
  "CH-03": {
@@ -71,23 +74,28 @@
   },
   "s-confound": {
    "交絡→TERM-confound": 13,
+   "実験研究→TERM-experiment": 1,
    "第1章→CH-01": 1,
    "第34章→CH-34": 3,
    "観察研究→TERM-obs-study": 1
   },
   "s-survey": {
+   "個体→TERM-individual": 2,
    "抽出枠→TERM-frame": 4,
-   "標本→TERM-sample": 2,
+   "標本→TERM-sample": 3,
+   "標本調査→TERM-sample-survey": 2,
    "母集団→TERM-population": 3,
    "第21章→CH-21": 1,
-   "第2章→CH-02": 1
+   "第27章→CH-27": 1,
+   "第2章→CH-02": 4,
+   "観察研究→TERM-obs-study": 1
   },
   "s-review": {
-   "交絡→TERM-confound": 5,
-   "実験研究→TERM-experiment": 5,
+   "交絡→TERM-confound": 8,
+   "実験研究→TERM-experiment": 6,
    "抽出枠→TERM-frame": 1,
    "第34章→CH-34": 2,
-   "観察研究→TERM-obs-study": 3
+   "観察研究→TERM-obs-study": 5
   }
  },
  "CH-04": {

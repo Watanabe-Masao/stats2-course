@@ -336,7 +336,7 @@ tag_big_on:
   values: [11, 12, 13]
   assumptions:
     - {expr: 'all(x % 1 == 0 for x in tag_big_on + tag_big_off + tag_small_on + tag_small_off) and all(len(g) > 0 for g in [tag_big_on, tag_big_off, tag_small_on, tag_small_off])', why: 伸び（万円）は整数で、4つの組のどれにも店がある（同じ大きさどうしで比べられる）, used_in: [CH-03 s-review]}
-    - {expr: 'len(tag_big_on) > len(tag_small_on) and len(tag_small_off) > len(tag_big_off)', why: 棚札を入れた店に大きい店が多い（決まり方が大きさと関わる）, used_in: [CH-03 s-review]}
+    - {expr: 'len(tag_big_on) > len(tag_small_on) and len(tag_small_off) > len(tag_big_off)', why: 棚札を入れた店に大きい店が多い（群で大きさが違う。決まり方と関わるかは、この表だけでは見立て）, used_in: [CH-03 s-review]}
     - {expr: 'min(mean(tag_big_on), mean(tag_big_off)) > max(mean(tag_small_on), mean(tag_small_off))', why: 大きい店は、棚札を入れても入れなくても、小さい店より伸びが大きい, used_in: [CH-03 s-review]}
     - {expr: '(sum(tag_big_on) + sum(tag_small_on)) / (len(tag_big_on) + len(tag_small_on)) - (sum(tag_big_off) + sum(tag_small_off)) / (len(tag_big_off) + len(tag_small_off)) > max(mean(tag_big_on) - mean(tag_big_off), mean(tag_small_on) - mean(tag_small_off))', why: 全体の比べた差が、同じ大きさどうしの差より大きい（大きさの違いの分が混ざる）, used_in: [CH-03 s-review]}
     - {expr: 'all(mean(g) % 1 == 0 for g in [tag_big_on, tag_big_off, tag_small_on, tag_small_off]) and ((sum(tag_big_on) + sum(tag_small_on)) % (len(tag_big_on) + len(tag_small_on))) == 0 and ((sum(tag_big_off) + sum(tag_small_off)) % (len(tag_big_off) + len(tag_small_off))) == 0', why: 1店あたりの伸びが整数で書ける, used_in: [CH-03 s-review]}

@@ -132,6 +132,12 @@ def o_ch03_r2(q, a):
             f"{num(mean(so))}−{num(mean(sf))}＝**{num(mean(so) - mean(sf))}**", f"{len(bo) + len(so)}店のうち{len(bo)}店"]
 
 
+def o_ch03_r3(q, a):
+    # 交絡かどうか（第3章 3.4 問3）。表のデータ（tag_*）から、入れた店の数と大きい店の数、全部の店の数
+    bo, bf, so, sf = D("tag_big_on"), D("tag_big_off"), D("tag_small_on"), D("tag_small_off")
+    return [f"{len(bo) + len(so)}店のうち{len(bo)}店", f"{len(bo) + len(bf) + len(so) + len(sf)}店の表だけでは"]
+
+
 def o_ch04_q1(q, a):
     # Σ を書き下す（第4章 4.2）。値は問いの文から読み、datasets を使わない。Σ(xᵢ＋2) は 2 も n回足す
     m = re.search(r"販売数が(.+?)個だった", q)
@@ -679,6 +685,7 @@ ORACLES = {
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
     "CH-02/s-review#問2（母数と統計量を計算する）": o_ch02_r2,
     "CH-03/s-review#問2（比べた差を分ける）": o_ch03_r2,
+    "CH-03/s-review#問3（交絡かどうか）": o_ch03_r3,
     "CH-04/s-sigma#問（計算・取り違え）": o_ch04_q1,
     "CH-04/s-subscript#問（添字を読む）": o_ch04_subscript,
     "CH-04/s-range#問（何について足すか）": o_ch04_range,
@@ -741,6 +748,7 @@ ORACLES = {
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
+    "CH-02/s-census#問（全数か標本か）": "節の番号（2.4・第3章3.3）を指すだけで、計算はない",
     "CH-02/s-review#問3（反例）": "2.4 の仮の数（協力店の数・全100店）を指すだけで、計算した数ではない",
     "CH-02/s-review#問4（報告を書き直す）": "2.1 の数（10店・平均・全100店）を書き直すだけで、計算はない",
     "CH-03/s-review#問4（組み方を変える）": "「第34章」の章の番号（組み方を説明する問いで、計算はない）",
@@ -771,6 +779,7 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-03/s-confound#問（場面を分ける）": {"34"},
+    "CH-02/s-census#問（全数か標本か）": {"2.4"},   # 節の番号
     "CH-02/s-review#問3（反例）": {"2.4", "10", "30", "100"},   # 2.4 は節の番号（「2.4の場面」）
     "CH-02/s-review#問4（報告を書き直す）": {"100"},
     "CH-03/s-review#問4（組み方を変える）": {"34"},
