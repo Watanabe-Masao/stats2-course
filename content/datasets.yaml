@@ -195,6 +195,15 @@ sales3_eq:
     - {expr: 'len(sales3_eq) == 3 and all(x >= 0 and x % 1 == 0 for x in sales3_eq)', why: 3日間の販売数（0以上の整数）, used_in: [CH-04 s-sigma]}
     - {expr: 'sum(1 for x in sales3_eq if x != 0) == 1', why: 売れたのが1日だけ（違う日どうしの積がどれも0）, used_in: [CH-04 s-sigma]}
     - {expr: 'sum(x * x for x in sales3_eq) == sum(sales3_eq) ** 2', why: 2つの式が同じ値になる, used_in: [CH-04 s-sigma]}
+waste10:
+  name: 協力してくれた10店の今月の廃棄率（第2章 2.1。全100店のうち、本部の呼びかけに応じた店）
+  unit: '%'
+  values: [1.8, 2.0, 2.1, 2.2, 2.3, 2.5, 2.6, 2.7, 2.8, 3.0]
+  assumptions:
+    - {expr: 'len(waste10) == 10', why: 「協力してくれた10店」の言い方, used_in: [CH-02 s-whole-part]}
+    - {expr: 'all(0 < x < 100 for x in waste10)', why: 廃棄率（仕入れた額に対する、廃棄した額の割合）は0%と100%の間, used_in: [CH-02 s-whole-part]}
+    - {expr: 'round(sum(waste10) / len(waste10), 6) == 2.4', why: 10店の平均がちょうど2.4%（入口の問いの数）, used_in: [CH-02 s-whole-part]}
+    - {expr: 'len(set(waste10)) == len(waste10)', why: 店ごとに値が違う（店によって廃棄率が違う、の言い方）, used_in: [CH-02 s-whole-part]}
 taste_we:
   name: 試食をした土日の販売数（第3章 3.2。10日間の記録のうち、試食あり・土日の4日）
   unit: 個

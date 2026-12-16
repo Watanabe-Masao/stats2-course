@@ -7,6 +7,21 @@
    "第5章→CH-05": 1
   }
  },
+ "CH-02": {
+  "s-whole-part": {
+   "個体→TERM-individual": 4,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 18,
+   "標本→TERM-sample": 15,
+   "母集団→TERM-population": 9,
+   "確率→TERM-prob": 2,
+   "第21章→CH-21": 1,
+   "第25章→CH-25": 1,
+   "第5章→CH-05": 1,
+   "第6章→CH-06": 1,
+   "第8章→CH-08": 1
+  }
+ },
  "CH-03": {
   "s-confound": {
    "交絡→TERM-confound": 12,
