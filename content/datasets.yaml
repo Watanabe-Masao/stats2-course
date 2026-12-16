@@ -171,6 +171,7 @@ sales3:
     - {expr: 'len(sales3) == 3', why: 「3日間」と、x₁・x₂・x₃ の3項に書き下す言い方, used_in: [CH-04 s-sigma]}
     - {expr: 'all(x % 1 == 0 for x in sales3)', why: 販売数（個）は整数, used_in: [CH-04 s-sigma]}
     - {expr: 'all(x > 0 for x in sales3) and len(set(sales3)) == len(sales3)', why: 正方形の図を区切れる正の値で、3日とも違う値（項を取り違えると答えが変わる）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
+    - {expr: 'mean(sales3) % 1 == 0 and sales3[1] == mean(sales3)', why: 4.3〜4.5 で a に入れる真ん中の値が平均と同じ整数（4.5 の Σ(xᵢ−x̄)² と 4.3・4.4 の L(4) が同じ値）, used_in: [CH-04 s-range・s-function・s-transform]}
     - {expr: 'sum(x * x for x in sales3) < sum(sales3) ** 2', why: 「2乗してから足す」は「足してから2乗する」より小さい（正の値が2つ以上あれば、組の積の分だけ小さい）, used_in: [CH-04 s-sigma・FIG-CH04-sq]}
 sales3_y:
   name: 同じ3日間の、別の品の販売数（第4章の Σ(xᵢ＋yᵢ) の例）
@@ -186,6 +187,7 @@ sales4:
   values: [1, 3, 5, 7]
   assumptions:
     - {expr: 'len(sales4) == 4 and all(x > 0 and x % 1 == 0 for x in sales4)', why: 「4日間」の言い方。販売数（個）は正の整数, used_in: [CH-04 s-sigma]}
+    - {expr: 'mean(sales4) % 1 == 0 and sales4[0] != mean(sales4)', why: 4.4・4.5 の問いで平均を整数のaに入れて書き下す。もう1つのaが平均と違う, used_in: [CH-04 s-function・s-transform]}
     - {expr: 'len({sum(sales4), sum(x * x for x in sales4), sum(sales4) ** 2, sum(sales4) + 2 * len(sales4), sum(sales4) + 2}) == 5', why: 問いの4つの答えと、取り違えた答え（＋2を1回）がどれも違う値（取り違えが答えに出る）, used_in: [CH-04 s-sigma]}
 sales3_eq:
   name: 3日間のうち1日だけ売れた販売数（第4章 4.2。Σxᵢ² と (Σxᵢ)² が同じになる例）
@@ -195,6 +197,62 @@ sales3_eq:
     - {expr: 'len(sales3_eq) == 3 and all(x >= 0 and x % 1 == 0 for x in sales3_eq)', why: 3日間の販売数（0以上の整数）, used_in: [CH-04 s-sigma]}
     - {expr: 'sum(1 for x in sales3_eq if x != 0) == 1', why: 売れたのが1日だけ（違う日どうしの積がどれも0）, used_in: [CH-04 s-sigma]}
     - {expr: 'sum(x * x for x in sales3_eq) == sum(sales3_eq) ** 2', why: 2つの式が同じ値になる, used_in: [CH-04 s-sigma]}
+week5:
+  name: 5日間の販売数（第4章 4.1 の添字の表）
+  unit: 個
+  values: [12, 9, 15, 8, 11]
+  assumptions:
+    - {expr: 'len(week5) == 5 and all(x > 0 and x % 1 == 0 for x in week5)', why: 表の5行（x₁ から x₅）と「xₙ＝x₅」の言い方。販売数（個）は正の整数, used_in: [CH-04 s-subscript]}
+    - {expr: 'week5[2] != 3 and week5[2] != 9 and week5[2] != 27', why: x₃ の値が、添字の3・3倍の3・3乗の27と取り違えて見えない（3x・x³ の読み違いを見せる）, used_in: [CH-04 s-subscript]}
+week5_q:
+  name: 5日間の販売数（第4章 4.1 の理解の確認。本文の表と違う数）
+  unit: 個
+  values: [7, 10, 6, 13, 9]
+  assumptions:
+    - {expr: 'len(week5_q) == 5 and all(x > 0 and x % 1 == 0 for x in week5_q)', why: 「xₙ は x₅」の答えと、販売数（個）は正の整数, used_in: [CH-04 s-subscript]}
+    - {expr: 'mean(week5_q) % 1 == 0 and mean(week5_q) != len(week5_q)', why: 4.5 の問い (1) で1日あたりの数が整数で、日数と違う数（n x̄ の2つの数を取り違えない）, used_in: [CH-04 s-transform]}
+    - {expr: 'week5_q[1] + week5_q[3] != 6 and week5_q != week5', why: x₂＋x₄ が「6x」と取り違えた数と見分けられ、本文の表を写しても答えにならない, used_in: [CH-04 s-subscript]}
+pts3:
+  name: 1回の来店で買った品の点数の種類（第4章 4.3 の表の行。人数は pts3_n）
+  unit: 点
+  values: [1, 2, 3]
+  assumptions:
+    - {expr: 'len(pts3) == 3 and len(pts3_n) == len(pts3)', why: 表の3行（j＝1 から k＝3）と、行ごとの人数, used_in: [CH-04 s-range]}
+    - {expr: 'all(x > 0 and x % 1 == 0 for x in pts3) and len(set(pts3)) == len(pts3)', why: 点数は正の整数で、行ごとに違う値（同じ値の人を1行にまとめた表）, used_in: [CH-04 s-range]}
+pts3_n:
+  name: pts3 の点数ごとの人数（第4章 4.3 の重み fⱼ）
+  unit: 人
+  values: [5, 3, 2]
+  assumptions:
+    - {expr: 'all(f > 0 and f % 1 == 0 for f in pts3_n)', why: 人数は正の整数, used_in: [CH-04 s-range]}
+    - {expr: 'sum(pts3) != sum(f * x for f, x in zip(pts3_n, pts3)) and sum(pts3_n) != len(pts3)', why: 重みを掛け忘れた Σxⱼ が合計と違い、足す項の数 k と人数 n が違う（注意の2つが成り立つ）, used_in: [CH-04 s-range]}
+price3:
+  name: 1日に売れた品の値段の種類（第4章 4.3 の理解の確認。個数は price3_n）
+  unit: 円
+  values: [100, 200, 300]
+  assumptions:
+    - {expr: 'len(price3) == 3 and len(price3_n) == 3 and all(x > 0 for x in price3)', why: 値段は3種類で正, used_in: [CH-04 s-range]}
+price3_n:
+  name: price3 の値段ごとに売れた個数（第4章 4.3）
+  unit: 個
+  values: [4, 1, 5]
+  assumptions:
+    - {expr: 'all(f > 0 and f % 1 == 0 for f in price3_n) and sum(price3) != sum(f * x for f, x in zip(price3_n, price3))', why: 個数は正の整数。Σxⱼ が売上金額と違う（問の (2) が成り立つ）, used_in: [CH-04 s-range]}
+cnt5:
+  name: 5日間の販売数（第4章 4.7 のまとめの問い）
+  unit: 個
+  values: [3, 1, 4, 2, 5]
+  assumptions:
+    - {expr: 'len(cnt5) == 5 and all(x > 0 and x % 1 == 0 for x in cnt5)', why: Σ(2xᵢ＋1) の上の5と、販売数（個）は正の整数, used_in: [CH-04 s-review]}
+    - {expr: 'mean(cnt5) % 1 == 0 and mean(cnt5) != 0', why: 平均が整数で、問3の L(x̄−1) と問2の書き下しが整数で書ける。0でない（問4と別の場面）, used_in: [CH-04 s-review]}
+    - {expr: 'sum(x * x for x in cnt5) - mean(cnt5) ** 2 != sum(x * x for x in cnt5) - len(cnt5) * mean(cnt5) ** 2', why: 問2の取り違えた答えが正しい答えと違う, used_in: [CH-04 s-review]}
+diff2:
+  name: 前日からの販売数の増減（第4章 4.7 の問6。(Σx)² が Σx² より小さくなる反例）
+  unit: 個
+  values: [-3, 3]
+  assumptions:
+    - {expr: 'len(diff2) == 2 and all(x % 1 == 0 for x in diff2)', why: 2日分の増減（個）は整数, used_in: [CH-04 s-review]}
+    - {expr: 'sum(diff2) ** 2 < sum(x * x for x in diff2) and diff2[0] * diff2[1] < 0', why: 正と負が打ち消し合い、足してから2乗した方が小さい（反例が成り立つ）, used_in: [CH-04 s-review]}
 waste10:
   name: 協力してくれた10店の今月の廃棄率（第2章 2.1。全100店のうち、本部の呼びかけに応じた店）
   unit: '%'

@@ -5,20 +5,23 @@ version: 1
 # 受け持ち（G0と手前の表g1_temaeの3の勧め。Z2〜Z4の結果。渡辺さん2026-12-16 00:57「判断は基本的におすすめで」）：
 # 添字・Σ（範囲の書き方・分類ごとの和を含む）・関数f(x)（文字を動かすL(a)）・絶対値・式の変形（9.3の展開の形）・記号の約束（μ・σ とx̄・s、≦・≧・≒）。
 # 持たないもの：階乗（第15章）、Π・対数・無限に続く和（使う章で）、ⁿ√a（第6章6.5の補いのまま）、平均・分散の意味（第8・9章。この章では名前の予告だけ）。
-# 章のteachesはindex.yamlの章の欄のまま（節のteachesは、全部の節の原稿がそろうG2で付ける。予定の節は _teachesに数えないため）。
+# 節のteaches（G2。全部の節の原稿がそろったので章の欄から節へ移した）：Σは4.2、関数は4.4、式の変形は4.5。添字・絶対値・記号の約束は概念にしない（本文の語）。
 # 「関数」は数学の関数（TERM-function）。表計算のSUMなどは「表計算の SUM」と書き、「関数」と呼ばない（G0のlink_asの案）。
-# 「平均」は第8章の予告で、まだ教えていないので結ばない。
+# 「平均」は第8章の予告で、まだ教えていないので結ばない。「データの分散」も、カードが未習の「偏差」で定めるので結ばない（外部レビュー BLK-A の R12。4.5 で同じ値になることを示す）。
 goal: 統計の式に出てくる添字（xᵢ）・Σ（全部足す）・関数f(x)・絶対値を、具体的な足し算・掛け算に書き下して計算でき、Σxᵢ² と (Σxᵢ)² が一般には違う値になることを、書き下して言える。式を、知りたい文字について変形できる（平均と個数から合計など）。毎日の販売数の2乗の和と、合計の2乗を取り違えない。
 question: この式は、何を何回足して（掛けて）、何で割っているか
-link_as: {平均: null, 分散: null}
+# 後ろの章の予告だけで出る語（散布図・度数分布表・歪度・尖度・標準偏差・確率変数）も結ばない。カードがこの章で未習の語で書かれている（外部レビュー BLK-A の R11・R12 と同じ型。issue 920）。
+link_as: {平均: null, 分散: null, データの分散: null, 散布図: null, 度数分布表: null, 歪度: null, 尖度: null, 標準偏差: null, 確率変数: null}
+requires:
+  - {concept: TERM-population, by: CH-02, why: 4.6の記号の約束で、母集団の側の数（μ・σ²・N）を書き分ける}
+  - {concept: TERM-sample, by: CH-02, why: 4.6の記号の約束で、標本の側の数（x̄・n）を書き分ける}
+  - {concept: TERM-individual, supplement: s-subscript, why: 添字を「表の何行目の個体の値か」と読むときに「調べる対象の1つ1つ」と5.1と同じ言い方で補う（教えるのは第5章5.1。第2章2.1と同じ補い）}
 sections:
-  - {id: s-sigma, number: "4.2", title: Σ：全部足す, lead: どこから・どこまで・何を足すか}
-planned_sections:
-  # まだ原稿のない節（G2で書く）。番号は仮。節の問いと受け持ちはissue 902のT01のD
   - {id: s-subscript, number: "4.1", title: 添字：何番目の値か, lead: x₁・xᵢ・nを表の行に置く}
-  - {id: s-range, number: "4.3", title: 何について足すか, lead: Σᵢ の省略・分類ごとの和・重みを掛けた和}
-  - {id: s-function, number: "4.4", title: 関数と絶対値, lead: 入れた数で決まる出力と、0からの距離}
-  - {id: s-transform, number: "4.5", title: 式を変形する, lead: 知りたい文字について解く・展開する}
+  - {id: s-sigma, number: "4.2", title: Σ：全部足す, lead: どこから・どこまで・何を足すか, teaches: [TERM-sigma]}
+  - {id: s-range, number: "4.3", title: 何について足すか, lead: Σᵢ の省略・表の行ごとの和・重みを掛けた和}
+  - {id: s-function, number: "4.4", title: 関数と絶対値, lead: 入れた数で決まる出力と、0からの距離, teaches: [TERM-function]}
+  - {id: s-transform, number: "4.5", title: 式を変形する, lead: 知りたい文字について解く・展開する, teaches: [TERM-eqtransform]}
   - {id: s-symbols, number: "4.6", title: 記号の約束, lead: ギリシャ文字とラテン文字、≦・≧・≒}
   - {id: s-review, number: "4.7", title: まとめと理解の確認, lead: 書き下す・計算する・取り違えを見つける}
 practice: U02
@@ -28,4 +31,5 @@ figures:
     spec:
       type: sqsplit
       values: {dataset: sales3}
+      products: true   # 対角以外の長方形に積を書き、合計（88）を1行で出す（外部レビュー BLK-A の R25）
       lines: ["対角以外の長方形は、違う日どうしの積"]
