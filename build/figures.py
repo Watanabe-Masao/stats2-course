@@ -844,6 +844,10 @@ def _grid_pick(kind: str, rows: int, cols: int) -> set:
         return {(r, cols // 3) for r in range(rows)}
     if kind == "half":                      # 全体の半分（くじで2群に分けた形。固定の並び）
         return {((i * 37 + 11) % (rows * cols) // cols, (i * 37 + 11) % cols) for i in range(rows * cols // 2)}
+    if kind == "all":                       # 全部（全数調査。第2章 2.3）
+        return {(r, q) for r in range(rows) for q in range(cols)}
+    if kind == "upper":                     # 上の半分の行を丸ごと（決まり方が行の性質と関わる形。観察研究で、大きい店ほど自分から始めた。第3章 3.1）
+        return {(r, q) for r in range(rows // 2) for q in range(cols)}
     if kind == "srs":                       # 全体からばらばらに（固定の並び）
         return {((i * 37 + 11) % (rows * cols) // cols, (i * 37 + 11) % cols) for i in range(rows)}
     raise ValueError(f"grid の pick が分からない：{kind}")
@@ -866,11 +870,11 @@ def grid(sp: dict) -> str:
         px = x0 + k * (pw + gap)
         c.text(px + pw / 2, top - 8, pn["label"], 12.5, INK, "middle", "bold")
         picked = _grid_pick(pn["pick"], rows, cols)
-        col = cols_c[k % 3]
+        col = cols_c[0] if sp.get("same_color") else cols_c[k % 3]   # same_color：どの枠も同じ色（同じ意味の升を枠ごとに違う色にしない。画面の原則 8）
         for r in range(rows):
             for q in range(cols):
                 on = (r, q) in picked
-                fill = col if on else (cols_c[(k + 1) % 3] if pn.get("rest") else SURFACE)
+                fill = col if on else ((cols_c[1] if sp.get("same_color") else cols_c[(k + 1) % 3]) if pn.get("rest") else SURFACE)
                 op = ' fill-opacity="0.45"' if (not on and pn.get("rest")) else ""
                 c.add(f'<rect x="{px + q * cell:.1f}" y="{top + r * cell:.1f}" width="{cell - 1.5:.1f}" height="{cell - 1.5:.1f}" rx="2" '
                       f'fill="{fill}"{op} stroke="{GRID}" stroke-width="0.8"/>')

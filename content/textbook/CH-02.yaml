@@ -17,9 +17,23 @@ requires:
   - {concept: TERM-ratio, supplement: s-whole-part, why: 廃棄率を「仕入れた額に対する、廃棄した額の割合」と一言で言う（くわしくは第6章）}
   - {concept: TERM-mean, supplement: s-whole-part, why: 「値を全部足して個数で割った値」と一言で言う（意味と性質は第8章。第5章と同じ書き方）}
   - {concept: TERM-statistic, supplement: s-parameter, why: 「標本から計算する数」と9.5と同じ言い方で補う（教えるのは標本分布の章。未決U1）}
+figures:
+  - id: FIG-CH02-census
+    caption: 同じ全体（1升が1店）。全数調査は全部の店を調べ、標本調査は一部の店を選んで調べる
+    spec:
+      type: grid
+      rows: 10
+      cols: 10
+      title: 全部を調べるか、一部を選んで調べるか
+      same_color: true
+      panels:
+        - {label: 全数調査, pick: all}
+        - {label: 標本調査, pick: srs}
+      row_label: 1升が1店。塗った升が調べる店
+      note: 全数調査は、全部の値が正しく集まれば母数をそのまま計算できる。標本調査は手早いが、どの店が入ったか（選ばれ方）で数がずれうる
 sections:
   - {id: s-whole-part, number: "2.1", title: 全体か一部か, lead: その数は、誰（何）の数か, teaches: [TERM-population, TERM-sample]}
-  - {id: s-parameter, number: "2.2", title: 母数と、標本から計算する数, lead: 全体の値は1つ、一部の値は選び方で変わる, teaches: [TERM-parameter]}
+  - {id: s-parameter, number: "2.2", title: 母数と、標本から計算する数, lead: 全体の値は1つ、一部の値はどの個体が選ばれたかで変わる, teaches: [TERM-parameter]}
   - {id: s-census, number: "2.3", title: 全数調査と標本調査, lead: 全部を調べるか、一部を調べるか, teaches: [TERM-census, TERM-sample-survey]}
   - {id: s-extend, number: "2.4", title: 一部から全体へ広げるとき, lead: どの全体に・どう選ばれたか}
   - {id: s-review, number: "2.5", title: まとめと理解の確認, lead: 誰の数かを、問題文から言い当てる}
