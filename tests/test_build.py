@@ -2582,6 +2582,7 @@ class TestBookCommonStops(unittest.TestCase):
             ("問いの印が重なる", None, lambda t: t + "\n::: check 問 {#q1}\nいくつか。\n:::\n::: toggle 答え\na\n:::\n" * 2, "と重なる"),
             ("問いの印の形", None, lambda t: t + "\n::: check 問 {#a1}\nいくつか。\n:::\n::: toggle 答え\na\n:::\n", "は q と数"),
             ("表の列", None, lambda t: t + "\n| a | b | c | d |\n| --- | --- | --- | --- |\n| 1 | 2 | 3 | 4 |\n", "列（3列まで"),
+            ("行頭の「|」の段落（第4章 4.4 の G3）", None, lambda t: t + "\n|x−a| は、xとaの距離である。\n", "表の区切りの行（| --- |）が続かない"),
             # 章の YAML
             ("節の number", lambda d: self._ch(d)["sections"][1].update(number="9.99"), None, "9.1 から1つずつの並びでない"),
             # 番号は予定の節（planned_sections）も含めて振る（第4章の G1。見本の 4.2 だけを先に書くため）。
