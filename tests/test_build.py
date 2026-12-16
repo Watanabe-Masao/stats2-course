@@ -2701,11 +2701,12 @@ class TestBookCommonStops(unittest.TestCase):
         import book
         data = copy.deepcopy(book.load_book())
         self.assertEqual(book.term_chapter_errors(set(self.c.terms), data), [])
-        ch2 = next(x for x in data["chapters"] if x["id"] == "CH-02")
-        ch2["teaches"] = [x for x in ch2["teaches"] if x != "TERM-population"]
-        self.assertTrue(any("TERM-population を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
-        ch2["teaches"].append("TERM-mean")
-        self.assertTrue(any("TERM-mean を CH-02・CH-08" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        # 予定の章（章の欄に teaches を持つ）で壊す。第2章は G2 で節の teaches に移した（issue 904）
+        ch11 = next(x for x in data["chapters"] if x["id"] == "CH-11")
+        ch11["teaches"] = [x for x in ch11["teaches"] if x != "TERM-crosstab"]
+        self.assertTrue(any("TERM-crosstab を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        ch11["teaches"].append("TERM-mean")
+        self.assertTrue(any("TERM-mean を CH-08・CH-11" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
 
     def test_every_chapter_has_a_goal(self):
         """全部の章に目標があり、予定の章には中心の問いもある（docs/production/11 の Z2）。
@@ -2857,8 +2858,8 @@ class TestBookCommonStops(unittest.TestCase):
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
             "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 10",
             # 29：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」×2「（10.6）」。issue 890・R10A-05）
-            # 30：第3章 3.1 の問の答えの「（3.2）」（issue 903）
-            "答えの中で節の番号として数から外した所（strip_refs）30、そのうち教科書にない節の番号 0"])
+            # 30：第3章 3.1 の問の答えの「（3.2）」（issue 903）。32：第2章の答えの節の番号2か所（2.3・2.5。issue 904）
+            "答えの中で節の番号として数から外した所（strip_refs）32、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")

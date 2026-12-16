@@ -253,6 +253,51 @@ diff2:
   assumptions:
     - {expr: 'len(diff2) == 2 and all(x % 1 == 0 for x in diff2)', why: 2日分の増減（個）は整数, used_in: [CH-04 s-review]}
     - {expr: 'sum(diff2) ** 2 < sum(x * x for x in diff2) and diff2[0] * diff2[1] < 0', why: 正と負が打ち消し合い、足してから2乗した方が小さい（反例が成り立つ）, used_in: [CH-04 s-review]}
+pop5:
+  name: ある地域の5店の昨日の廃棄数（第2章 2.2。5店の全部が母集団）
+  unit: 個
+  values: [3, 5, 7, 9, 11]
+  assumptions:
+    - {expr: 'len(pop5) == 5 and all(x >= 0 and x % 1 == 0 for x in pop5) and mean(pop5) % 1 == 0', why: 5店の廃棄数（個）は0以上の整数で、平均が整数, used_in: [CH-02 s-parameter]}
+    - {expr: 'len({(pop5[0] + pop5[1]) / 2, (pop5[1] + pop5[3]) / 2, (pop5[3] + pop5[4]) / 2}) == 3', why: 表の3つの2店の平均がどれも違う（選び直すと変わる）, used_in: [CH-02 s-parameter]}
+pop4:
+  name: ある地域の4店の昨日の廃棄数（第2章 2.2 の理解の確認。4店の全部が母集団）
+  unit: 個
+  values: [2, 4, 6, 8]
+  assumptions:
+    - {expr: 'len(pop4) == 4 and all(x >= 0 and x % 1 == 0 for x in pop4)', why: 4店の廃棄数（個）は0以上の整数, used_in: [CH-02 s-parameter]}
+    - {expr: '(pop4[0] + pop4[1]) / 2 != (pop4[2] + pop4[3]) / 2', why: 2つの選び方で2店の平均が違う, used_in: [CH-02 s-parameter]}
+pop3r:
+  name: ある地域の3店の昨日の来店客の数（百人。第2章 2.5 の問2。3店の全部が母集団）
+  unit: 百人
+  values: [4, 7, 10]
+  assumptions:
+    - {expr: 'len(pop3r) == 3 and all(x > 0 for x in pop3r)', why: 3店の来店客の数は正, used_in: [CH-02 s-review]}
+    - {expr: '(pop3r[0] + pop3r[2]) / 2 == mean(pop3r) and (pop3r[0] + pop3r[1]) / 2 != mean(pop3r) and (pop3r[1] + pop3r[2]) / 2 != mean(pop3r)', why: 「1番目と3番目を選んだときだけ母数と同じになる」の答えが成り立つ, used_in: [CH-02 s-review]}
+eager_n:
+  name: 全100店のうち、廃棄の管理に熱心な店の数（第2章 2.4 の仮の数）
+  unit: 店
+  values: [40]
+  assumptions:
+    - {expr: 'eager_n[0] + other_n[0] == 100 and len(waste10) < coop_big[0] < eager_n[0]', why: 全100店を2つに分け、協力店を増やした数も熱心な店の数より少ない（増えるのは熱心な店だけ、の言い方）, used_in: [CH-02 s-extend・s-review]}
+    - {expr: 'eager_rate[0] < other_rate[0] and abs(eager_rate[0] - sum(waste10) / len(waste10)) < 0.05', why: 熱心な店の廃棄率は低く、2.1の協力店の平均と同じくらい, used_in: [CH-02 s-extend]}
+    - {expr: 'exact((eager_n[0] * eager_rate[0] + other_n[0] * other_rate[0]) / 100, 1)', why: 全100店の平均が小数第1位で割り切れる（「約」を付けない。本文は .1f で出す）, used_in: [CH-02 s-extend]}
+eager_rate:
+  name: 熱心な店の平均の廃棄率（第2章 2.4 の仮の数）
+  unit: '%'
+  values: [2.4]
+other_n:
+  name: 熱心でない店の数（第2章 2.4 の仮の数）
+  unit: 店
+  values: [60]
+other_rate:
+  name: 熱心でない店の平均の廃棄率（第2章 2.4 の仮の数）
+  unit: '%'
+  values: [3.4]
+coop_big:
+  name: 協力店を増やしたときの店の数（第2章 2.4 の仮の数）
+  unit: 店
+  values: [30]
 waste10:
   name: 協力してくれた10店の今月の廃棄率（第2章 2.1。全100店のうち、本部の呼びかけに応じた店）
   unit: '%'

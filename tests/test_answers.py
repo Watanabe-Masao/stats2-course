@@ -101,6 +101,28 @@ def o_ch01_q1(q, a):
     return [f"約{float(mean(v)):.1f}人", f"{num(min(v))}人から{num(max(v))}人", f"先月の{len(v)}日"]
 
 
+def o_ch02_parameter(q, a):
+    # 母数（全部の値の平均）と、選んだ2店の平均（第2章 2.2）。値は問いの文から読む
+    x = listed(q, r"廃棄数は([\d, ]+)個")
+    out = [f"({'＋'.join(num(v) for v in x)})÷{len(x)}＝{num(sum(x))}÷{len(x)}＝**{num(mean(x))}個**"]
+    for i, j in ((0, 1), (2, 3)):
+        out.append(f"({num(x[i])}＋{num(x[j])})÷2＝**{num((x[i] + x[j]) / 2)}個**")
+    return out
+
+
+def o_ch02_r2(q, a):
+    # 3店の母数と、2店の選び方の全部（第2章 2.5 問2）。母数と同じになる組を数える
+    x = listed(q, r"（百人）は([\d, ]+)で")
+    m = mean(x)
+    pairs_ = [(0, 1), (0, 2), (1, 2)]
+    out = [f"({'＋'.join(num(v) for v in x)})÷{len(x)}＝**{num(m)}**（百人）"]
+    out += [f"{num(x[i])}と{num(x[j])}なら**{num((x[i] + x[j]) / 2)}**" for i, j in pairs_]
+    same = [(i, j) for i, j in pairs_ if (x[i] + x[j]) / 2 == m]
+    assert len(same) == 1
+    out.append(f"{num(x[same[0][0]])}と{num(x[same[0][1]])}を選んだときだけ同じになる")
+    return out
+
+
 def o_ch03_r2(q, a):
     # 比べた差と、同じ大きさどうしの差（第3章 3.4 問2）。データは問いの前の表（tag_*）
     bo, bf, so, sf = D("tag_big_on"), D("tag_big_off"), D("tag_small_on"), D("tag_small_off")
@@ -654,6 +676,8 @@ def o_ch09_q8(q, a):
 
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
+    "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
+    "CH-02/s-review#問2（母数と統計量を計算する）": o_ch02_r2,
     "CH-03/s-review#問2（比べた差を分ける）": o_ch03_r2,
     "CH-04/s-sigma#問（計算・取り違え）": o_ch04_q1,
     "CH-04/s-subscript#問（添字を読む）": o_ch04_subscript,
@@ -717,6 +741,8 @@ ORACLES = {
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
+    "CH-02/s-review#問3（反例）": "2.4 の仮の数（協力店の数・全100店）を指すだけで、計算した数ではない",
+    "CH-02/s-review#問4（報告を書き直す）": "2.1 の数（10店・平均・全100店）を書き直すだけで、計算はない",
     "CH-03/s-review#問4（組み方を変える）": "「第34章」の章の番号（組み方を説明する問いで、計算はない）",
     "CH-04/s-review#問5（記号の約束）": "「第2章」の章の番号（記号の使い方を直す説明の問いで、計算はない）",
     "CH-08/s-review#問4（説明）": "「2乗の和」の言葉の中の数で、計算した数ではない",
@@ -745,6 +771,8 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-03/s-confound#問（場面を分ける）": {"34"},
+    "CH-02/s-review#問3（反例）": {"2.4", "10", "30", "100"},   # 2.4 は節の番号（「2.4の場面」）
+    "CH-02/s-review#問4（報告を書き直す）": {"100"},
     "CH-03/s-review#問4（組み方を変える）": {"34"},
     "CH-04/s-review#問5（記号の約束）": {"2"},
     "CH-07/s-shape#問（形を言葉にする）": {"2"},

@@ -14,11 +14,51 @@
    "平均→TERM-mean": 19,
    "標本→TERM-sample": 15,
    "母集団→TERM-population": 9,
+   "第1章→CH-01": 1,
    "第21章→CH-21": 1,
    "第25章→CH-25": 1,
    "第5章→CH-05": 1,
    "第6章→CH-06": 2,
    "第8章→CH-08": 1
+  },
+  "s-parameter": {
+   "個体→TERM-individual": 2,
+   "割合→TERM-ratio": 2,
+   "平均→TERM-mean": 15,
+   "標本→TERM-sample": 10,
+   "母数→TERM-parameter": 15,
+   "母集団→TERM-population": 14,
+   "第1章→CH-01": 1,
+   "第9章→CH-09": 1
+  },
+  "s-census": {
+   "個体→TERM-individual": 5,
+   "全数調査→TERM-census": 8,
+   "割合→TERM-ratio": 1,
+   "標本→TERM-sample": 3,
+   "標本調査→TERM-sample-survey": 5,
+   "母数→TERM-parameter": 4,
+   "母集団→TERM-population": 6,
+   "第1章→CH-01": 1,
+   "第3章→CH-03": 2
+  },
+  "s-extend": {
+   "全数調査→TERM-census": 1,
+   "平均→TERM-mean": 10,
+   "標本→TERM-sample": 7,
+   "母集団→TERM-population": 2,
+   "第1章→CH-01": 1,
+   "第21章→CH-21": 1,
+   "第9章→CH-09": 1
+  },
+  "s-review": {
+   "個体→TERM-individual": 3,
+   "全数調査→TERM-census": 3,
+   "平均→TERM-mean": 15,
+   "標本→TERM-sample": 12,
+   "標本調査→TERM-sample-survey": 1,
+   "母数→TERM-parameter": 7,
+   "母集団→TERM-population": 8
   }
  },
  "CH-03": {
