@@ -30,9 +30,39 @@
   }
  },
  "CH-04": {
+  "s-subscript": {
+   "個体→TERM-individual": 5,
+   "第12章→CH-12": 1
+  },
   "s-sigma": {
-   "データの分散→TERM-data-var": 2,
    "第9章→CH-09": 1
+  },
+  "s-range": {
+   "第10章→CH-10": 1,
+   "第7章→CH-07": 1,
+   "第8章→CH-08": 2
+  },
+  "s-function": {
+   "第10章→CH-10": 1,
+   "第8章→CH-08": 2
+  },
+  "s-transform": {
+   "式の変形→TERM-eqtransform": 1,
+   "第8章→CH-08": 1,
+   "第9章→CH-09": 1
+  },
+  "s-symbols": {
+   "標本→TERM-sample": 6,
+   "母集団→TERM-population": 12,
+   "第2章→CH-02": 2,
+   "第9章→CH-09": 3
+  },
+  "s-review": {
+   "個体→TERM-individual": 1,
+   "式の変形→TERM-eqtransform": 2,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 2,
+   "第2章→CH-02": 1
   }
  },
  "CH-05": {

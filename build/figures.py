@@ -1532,12 +1532,27 @@ def sqsplit(sp: dict) -> str:
                   f'stroke="{BG}" stroke-width="3" paint-order="stroke">{esc(_num(v * v))}</text>')
         c.text(x + v * k / 2, oy - 4, _num(v), 11.5, INK2, "middle")
         acc += v
-    c.text(ox - 6, oy + side / 2 + 4, f"{_num(tot)}", 11.5, INK2, "end")
+    if not sp.get("products"):
+        c.text(ox - 6, oy + side / 2 + 4, f"{_num(tot)}", 11.5, INK2, "end")
+    cross = sum(vals) ** 2 - sum(v * v for v in vals)   # 対角以外の長方形の面積の和（違う番号どうしの積の和の2倍）
+    if sp.get("products"):   # 対角以外の長方形に積を書き、左の辺にも区切りの値を書く（第4章 4.2。外部レビュー BLK-A の R25）
+        ax = 0
+        for i, vi in enumerate(vals):
+            ay = 0
+            for j, vj in enumerate(vals):
+                if i != j and vi * k >= 16 and vj * k >= 16:
+                    c.text(ox + ax * k + vi * k / 2, oy + ay * k + vj * k / 2 + 4, _num(vi * vj), 11, INK2, "middle")
+                ay += vj
+            c.text(ox - 6, oy + ax * k + vi * k / 2 + 4, _num(vi), 11.5, INK2, "end")
+            ax += vi
     y = oy + side + 22
     c.text(8, y, f"正方形の全体＝(Σxᵢ)²＝{_num(tot)}²＝{_num(tot * tot)}", 12.5, INK)
     y += 20
     c.text(8, y, f"対角の正方形＝Σxᵢ²＝{'＋'.join(_num(v * v) for v in vals)}＝{_num(sum(v * v for v in vals))}", 12.5, BLUE, weight="bold")
     y += 22
+    if sp.get("products"):
+        c.text(8, y, f"対角以外の長方形＝{_num(tot * tot)}−{_num(sum(v * v for v in vals))}＝{_num(cross)}", 12.5, INK)
+        y += 22
     for ln in sp.get("lines") or []:
         y = c.para(8, y, ln, 344, 12.5, INK2)
     return c.done(y + 6)

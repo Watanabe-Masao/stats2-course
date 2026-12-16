@@ -110,6 +110,89 @@ def o_ch04_q1(q, a):
             f"{num(s)}＋2×{n}＝**{num(s + 2 * n)}**", f"{num(s)}＋2＝{num(s + 2)}ではない"]
 
 
+def _plus(xs) -> str:
+    return "＋".join(num(v) for v in xs)
+
+
+def o_ch04_subscript(q, a):
+    # 添字を読む（第4章 4.1）。値は問いの文から読む。x₂＋x₄ を 6x と取り違えない
+    x = listed(q, r"値は([\d, ]+)個")
+    n = len(x)
+    return [f"n＝**{n}**", f"2日目の値で**{num(x[1])}**", f"4日目の値で**{num(x[3])}**", f"x₂＋x₄＝{num(x[1])}＋{num(x[3])}＝**{num(x[1] + x[3])}**",
+            "6xではない", f"n＝{n}番目の値で", f"＝**{num(x[-1])}**"]
+
+
+def o_ch04_range(q, a):
+    # 表の行ごとの和（第4章 4.3）。重み fⱼ を掛けてから足す。Σxⱼ は合計ではない
+    x = listed(q, r"値段xⱼ が([\d, ]+)円")
+    f = listed(q, r"fⱼ＝([\d, ]+)個")
+    tot = sum(fi * xi for fi, xi in zip(f, x))
+    return [f"Σfⱼ＝{_plus(f)}＝**{num(sum(f))}個**", "＋".join(f"{num(fi)}×{num(xi)}" for fi, xi in zip(f, x)) + f"＝**{num(tot)}円**",
+            f"Σxⱼ＝{_plus(x)}＝**{num(sum(x))}円**"]
+
+
+def o_ch04_function(q, a):
+    # 関数に入れる・絶対値の和（第4章 4.4）。f(x)＝3x−2 と販売数は問いの文から読む
+    m = re.search(r"f\(x\)＝(\d+)x−(\d+)", q)
+    c, d = int(m.group(1)), int(m.group(2))
+    x = listed(q, r"販売数([\d, ]+)個")
+    aa = [fr(v) for v in re.findall(r"a＝(\d+)", q)]
+    out = [f"f(4)＝{c}×4−{d}＝**{num(c * 4 - d)}**", f"f(0)＝{c}×0−{d}＝**{num(-d)}**"]
+    for k, av in enumerate(aa):
+        ds = [abs(v - av) for v in x]
+        out.append(("＋".join(f"|{num(v)}−{num(av)}|" for v in x) + "＝" if k == 0 else "") + f"{_plus(ds)}＝**{num(sum(ds))}**")
+    return out
+
+
+def o_ch04_transform(q, a):
+    # 合計＝個数×平均と、Σ(xᵢ−x̄)²＝Σxᵢ²−n x̄²（第4章 4.5）
+    m = re.search(r"(\d+)日間の1日あたりの販売数（合計を日数で割った数）が(\d+)個", q)
+    n1, m1 = int(m.group(1)), int(m.group(2))
+    x = listed(q, r"販売数が([\d, ]+)個のとき")
+    xb, n = mean(x), len(x)
+    sq = [(v - xb) ** 2 for v in x]
+    s2 = sum(v * v for v in x)
+    return [f"Σxᵢ＝n x̄＝{n1}×{m1}＝**{num(n1 * m1)}個**", f"x̄＝{num(xb)}なので", "＋".join(f"({num(v)}−{num(xb)})²" for v in x) + f"＝{_plus(sq)}＝**{num(sum(sq))}**",
+            f"Σxᵢ²＝{num(s2)}なので", f"{num(s2)}−{n}×{num(xb)}²＝{num(s2)}−{num(n * xb * xb)}＝**{num(s2 - n * xb * xb)}**"]
+
+
+def o_ch04_r1(q, a):
+    # 書き下して計算する（第4章 4.7 問1）。Σ(2xᵢ＋1)＝2Σxᵢ＋n
+    x = listed(q, r"販売数が([\d, ]+)個")
+    n, s1 = len(x), sum(x)
+    return [f"Σxᵢ＝{_plus(x)}＝**{num(s1)}**", f"Σxᵢ²＝{_plus(v * v for v in x)}＝**{num(sum(v * v for v in x))}**", f"(Σxᵢ)²＝{num(s1)}²＝**{num(s1 * s1)}**",
+            f"2Σxᵢ＋{n}＝2×{num(s1)}＋{n}＝**{num(2 * s1 + n)}**", f"1は{n}回足される", f"x̄＝Σxᵢ÷n＝{num(s1)}÷{n}＝**{num(mean(x))}個**"]
+
+
+def o_ch04_r2(q, a):
+    # 取り違えを見つける（第4章 4.7 問2）。データは問1（cnt5）。誤った Σxᵢ²−x̄² と正しい Σxᵢ²−n x̄²
+    x = D("cnt5")
+    n, xb, s2 = len(x), mean(x), sum(v * v for v in x)
+    d = [v - xb for v in x]
+    return [f"{num(s2)}−{num(xb)}²＝{num(s2 - xb * xb)}と計算した", f"n＝{n}回足される", f"Σxᵢ²−n x̄²＝{num(s2)}−{n}×{num(xb)}²＝**{num(s2 - n * xb * xb)}**",
+            f"x̄＝{num(xb)}からの差は" + ", ".join(num(v) for v in d), f"{_plus(v * v for v in d)}＝**{num(sum(v * v for v in d))}**"]
+
+
+def o_ch04_r3(q, a):
+    # L(a)・M(a) に入れる（第4章 4.7 問3）。データは問1（cnt5）
+    x = D("cnt5")
+    xb = mean(x)
+    l2 = [(v - xb + 1) ** 2 for v in x]
+    ab = [abs(v - xb) for v in x]
+    return [f"L({num(xb)})＝**{num(ss(x))}**", f"L({num(xb - 1)})＝{_plus(l2)}＝**{num(sum(l2))}**", f"M({num(xb)})＝{_plus(ab)}＝**{num(sum(ab))}**"]
+
+
+def o_ch04_r6(q, a):
+    # (Σx)² が Σx² より小さくなる反例（第4章 4.7 問6）。値は問いの文から読む（負の数を含む）
+    m = re.search(r"増減が([−\d, ]+)個", q)
+    x = [fr(v.replace("−", "-")) for v in re.findall(r"−?\d+", m.group(1))]
+    out = [f"(Σxᵢ)²＝({'＋'.join(num(v) for v in x)})²＝**{num(sum(x) ** 2)}**", f"Σxᵢ²＝{_plus(v * v for v in x)}＝**{num(sum(v * v for v in x))}**",
+           f"ここでは{num(x[0])}×{num(x[1])}"]
+    assert sum(x) ** 2 < sum(v * v for v in x)
+    out.append("足してから2乗した方が小さい")
+    return out
+
+
 def o_ch06_q1(q, a):
     w = [fr(x) for x in re.findall(r"(\d+)パック", q)[:3]]
     r1, r2 = w[1] / w[0], w[2] / w[1]
@@ -563,6 +646,14 @@ def o_ch09_q8(q, a):
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-04/s-sigma#問（計算・取り違え）": o_ch04_q1,
+    "CH-04/s-subscript#問（添字を読む）": o_ch04_subscript,
+    "CH-04/s-range#問（何について足すか）": o_ch04_range,
+    "CH-04/s-function#問（関数と絶対値）": o_ch04_function,
+    "CH-04/s-transform#問（式を変形する）": o_ch04_transform,
+    "CH-04/s-review#問1（書き下して計算する）": o_ch04_r1,
+    "CH-04/s-review#問2（取り違えを見つける）": o_ch04_r2,
+    "CH-04/s-review#問3（関数として読む）": o_ch04_r3,
+    "CH-04/s-review#問6（反例）": o_ch04_r6,
     "CH-06/s-review#問1（入口の問い）": o_ch06_q1,
     "CH-07/s-qual#問（人数で比べるか、割合で比べるか）": o_ch07_qual,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
@@ -616,6 +707,7 @@ ORACLES = {
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
+    "CH-04/s-review#問5（記号の約束）": "「第2章」の章の番号（記号の使い方を直す説明の問いで、計算はない）",
     "CH-08/s-review#問4（説明）": "「2乗の和」の言葉の中の数で、計算した数ではない",
     "CH-08/s-review#問8（つながり）": "「第9章」の章の番号",
     "CH-09/s-review#問1（知識）": "「2つの値」の数え方で、計算した数ではない",
@@ -642,6 +734,7 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-03/s-confound#問（場面を分ける）": {"34"},
+    "CH-04/s-review#問5（記号の約束）": {"2"},
     "CH-07/s-shape#問（形を言葉にする）": {"2"},
     "CH-08/s-review#問4（説明）": {"2"},
     "CH-08/s-review#問8（つながり）": {"9"},
