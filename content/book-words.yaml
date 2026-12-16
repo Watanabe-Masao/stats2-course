@@ -47,8 +47,9 @@ words:
     avoid:
       - {re: 仮説が正しい確率, why: p 値を仮説の確率と読み違える（U24 の目標）。誤りとして挙げる所は allow に書く}
 symbols:
-  - {sym: n, means: 標本の大きさ・データの個数, chapters: [CH-02, CH-04, CH-08], note: 母集団の大きさは N}
-  - {sym: N, means: 母集団の大きさ, chapters: [CH-02, CH-21, CH-27], note: null}
+  - {sym: n, means: 標本の大きさ・データの個数, chapters: [CH-04, CH-08], note: 母集団の大きさは N}
+  - {sym: N, means: 母集団の大きさ, chapters: [CH-04, CH-21, CH-27], note: 第10章10.6は度数の総数をNと書く（4.6で断る。外部レビュー BLK-A3-16）}
+  - {sym: 'p・p̂', means: 母集団の割合・標本の割合, chapters: [CH-04, CH-25], note: 割合はラテン文字で書く例外（4.6。BLK-A3-15）}
   - {sym: x̄, means: データの平均・標本平均, chapters: [CH-04, CH-08, CH-21], note: 第8章はデータの平均、第21章から標本平均（確率変数 X̄）}
   - {sym: μ, means: 母平均, chapters: [CH-04, CH-09, CH-18], note: 母集団の側はギリシャ文字（第4章で記号の約束として言う）}
   - {sym: σ², means: 母分散, chapters: [CH-04, CH-09, CH-18], note: σ は母標準偏差}
