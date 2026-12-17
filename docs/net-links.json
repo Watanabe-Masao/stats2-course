@@ -1,0 +1,4211 @@
+{
+ "stats2:TERM-acf": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "相関係数→TERM-corr": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 2,
+   "相関係数→TERM-corr": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "相関係数→TERM-corr": 2
+  },
+  "misconceptions.1": {
+   "標準誤差→TERM-se": 2,
+   "独立→TERM-indep": 3
+  }
+ },
+ "stats2:TERM-addition": {
+  "gist": {
+   "確率→TERM-prob": 2
+  },
+  "short": {
+   "事象→TERM-event": 1,
+   "確率→TERM-prob": 3
+  },
+  "definition": {
+   "事象→TERM-event": 1,
+   "確率→TERM-prob": 3
+  },
+  "principle": {
+   "排反→TERM-exclusive": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "事象→TERM-event": 2,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "排反→TERM-exclusive": 1,
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-adjr2": {
+  "gist": {
+   "変数→TERM-variable": 1,
+   "決定係数→TERM-r2": 1
+  },
+  "short": {
+   "決定係数→TERM-r2": 1,
+   "自由度→TERM-df": 1
+  },
+  "definition": {
+   "残差→TERM-resid": 1,
+   "決定係数→TERM-r2": 1,
+   "自由度→TERM-df": 2
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "変数→TERM-variable": 1,
+   "残差→TERM-resid": 1,
+   "自由度→TERM-df": 3
+  },
+  "counterexample": {
+   "残差→TERM-resid": 1,
+   "自由度→TERM-df": 1
+  },
+  "misconceptions.0": {
+   "変数→TERM-variable": 1
+  }
+ },
+ "stats2:TERM-alpha": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "帰無仮説→TERM-h0": 2,
+   "確率→TERM-prob": 2
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "棄却域→TERM-reject": 1,
+   "第1種の過誤→TERM-type1": 1,
+   "第2種の過誤→TERM-type2": 1
+  },
+  "misconceptions.0": {
+   "帰無仮説→TERM-h0": 2,
+   "検出力→TERM-power": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-anova": {
+  "short": {
+   "F 分布→TERM-f": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均平方→TERM-ms": 3,
+   "母平均→TERM-pop-mean": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 5,
+   "平均平方→TERM-ms": 2,
+   "母平均→TERM-pop-mean": 2
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "母平均→TERM-pop-mean": 1,
+   "自由度→TERM-df": 2
+  },
+  "counterexample": {
+   "F 分布→TERM-f": 1,
+   "有意水準→TERM-alpha": 1,
+   "独立→TERM-indep": 2,
+   "自由度→TERM-df": 1
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.1": {
+   "多重比較→TERM-multcomp": 1,
+   "平均→TERM-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  }
+ },
+ "stats2:TERM-band": {
+  "definition": {
+   "割合→TERM-ratio": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 2
+  },
+  "example": {
+   "割合→TERM-ratio": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 2
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 2,
+   "棒グラフ→TERM-bar": 1
+  }
+ },
+ "stats2:TERM-bar": {
+  "short": {
+   "度数→TERM-freq": 1
+  },
+  "principle": {
+   "比例尺度→TERM-scale": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.2": {
+   "ヒストグラム→TERM-hist": 2,
+   "度数→TERM-freq": 1,
+   "量的変数→TERM-quant": 1,
+   "階級→TERM-class": 1
+  }
+ },
+ "stats2:TERM-bayes": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2
+  },
+  "principle": {
+   "乗法定理→TERM-multiplication": 1,
+   "全確率の公式→TERM-total-prob": 1,
+   "確率→TERM-prob": 3
+  },
+  "example": {
+   "確率→TERM-prob": 3
+  },
+  "counterexample": {
+   "事前確率→TERM-prior": 2,
+   "事後確率→TERM-posterior": 1,
+   "尤度→TERM-likelihood": 1
+  },
+  "misconceptions.0": {
+   "事前確率→TERM-prior": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-bernoulli": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "short": {
+   "確率→TERM-prob": 2
+  },
+  "definition": {
+   "確率→TERM-prob": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "二項分布→TERM-binom": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-bias": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 2,
+   "標準誤差→TERM-se": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母集団→TERM-population": 1
+  },
+  "counterexample": {
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 2,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 2
+  }
+ },
+ "stats2:TERM-binom": {
+  "short": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 1,
+   "組合せ→TERM-comb": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2,
+   "超幾何分布→TERM-hyper": 1
+  },
+  "misconceptions.0": {
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-boxplot": {
+  "short": {
+   "中央値→TERM-median": 1,
+   "四分位数→TERM-quartile": 2
+  },
+  "definition": {
+   "中央値→TERM-median": 2,
+   "四分位数→TERM-quartile": 2,
+   "外れ値→TERM-outlier": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 2
+  },
+  "example": {
+   "中央値→TERM-median": 1
+  },
+  "counterexample": {
+   "中央値→TERM-median": 1
+  },
+  "misconceptions.0": {
+   "中央値→TERM-median": 1
+  }
+ },
+ "stats2:TERM-cc": {
+  "gist": {
+   "正規分布→TERM-normal": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "正規分布→TERM-normal": 1,
+   "確率→TERM-prob": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "二項分布→TERM-binom": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "正規分布→TERM-normal": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-census": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "個体→TERM-individual": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 2,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "個体→TERM-individual": 1,
+   "母集団→TERM-population": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "個体→TERM-individual": 1,
+   "母数→TERM-parameter": 1
+  }
+ },
+ "stats2:TERM-center": {
+  "gist": {
+   "中央値→TERM-median": 1,
+   "算術平均→TERM-mean": 1
+  },
+  "short": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 1,
+   "最頻値→TERM-mode": 1
+  },
+  "definition": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 1,
+   "最頻値→TERM-mode": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 1,
+   "幾何平均→TERM-geomean": 1,
+   "最頻値→TERM-mode": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "example": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 1,
+   "最頻値→TERM-mode": 1
+  },
+  "counterexample": {
+   "中央値→TERM-median": 2,
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.0": {
+   "中央値→TERM-median": 1,
+   "外れ値→TERM-outlier": 1,
+   "平均→TERM-mean": 3,
+   "最頻値→TERM-mode": 1
+  }
+ },
+ "stats2:TERM-chi2": {
+  "gist": {
+   "標準正規分布→TERM-std-normal": 1,
+   "独立→TERM-indep": 1
+  },
+  "short": {
+   "標準正規分布→TERM-std-normal": 1,
+   "独立→TERM-indep": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "definition": {
+   "不偏分散→TERM-unbvar": 1,
+   "分散→TERM-var": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "独立→TERM-indep": 1,
+   "確率変数→TERM-rv": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "中心極限定理→TERM-clt": 1,
+   "分散→TERM-var": 2,
+   "期待値→TERM-expect": 2,
+   "正規分布→TERM-normal": 1,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 2
+  }
+ },
+ "stats2:TERM-chisq-uniform": {
+  "short": {
+   "度数→TERM-freq": 1
+  },
+  "definition": {
+   "度数→TERM-freq": 4,
+   "質的変数→TERM-qual": 1
+  },
+  "principle": {
+   "度数→TERM-freq": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1
+  }
+ },
+ "stats2:TERM-ci": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "信頼係数→TERM-conf-level": 1,
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 2,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "標本→TERM-sample": 2,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "信頼係数→TERM-conf-level": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "正規分布→TERM-normal": 1,
+   "母数→TERM-parameter": 1,
+   "確率→TERM-prob": 2,
+   "確率変数→TERM-rv": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "標準誤差→TERM-se": 1
+  },
+  "misconceptions.1": {
+   "母平均→TERM-pop-mean": 1,
+   "母数→TERM-parameter": 1
+  }
+ },
+ "stats2:TERM-class": {
+  "short": {
+   "度数分布表→TERM-freqtable": 1
+  },
+  "definition": {
+   "度数分布表→TERM-freqtable": 1
+  },
+  "principle": {
+   "ヒストグラム→TERM-hist": 1,
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1
+  },
+  "counterexample": {
+   "度数→TERM-freq": 1
+  }
+ },
+ "stats2:TERM-classmark": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級の幅→TERM-class": 1
+  },
+  "short": {
+   "階級→TERM-class": 2
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 2
+  },
+  "principle": {
+   "平均→TERM-mean": 3,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 2
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "階級→TERM-class": 2
+  }
+ },
+ "stats2:TERM-clt": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "標本平均→TERM-sample-mean": 1,
+   "正規分布→TERM-normal": 1,
+   "独立→TERM-indep": 1
+  },
+  "definition": {
+   "分散→TERM-var": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "正規分布→TERM-normal": 1,
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "大数の法則→TERM-lln": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "歪度→TERM-skew": 3,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "指数分布→TERM-expo": 1,
+   "標準偏差→TERM-sd": 1,
+   "正規分布→TERM-normal": 2,
+   "歪度→TERM-skew": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "正規分布→TERM-normal": 1,
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "正規分布→TERM-normal": 2
+  }
+ },
+ "stats2:TERM-cluster-sampling": {
+  "short": {
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "抽出枠→TERM-frame": 1,
+   "母集団→TERM-population": 1
+  },
+  "example": {
+   "標準誤差→TERM-se": 1
+  },
+  "counterexample": {
+   "多段抽出→TERM-multistage-sampling": 1
+  }
+ },
+ "stats2:TERM-comb": {
+  "counterexample": {
+   "順列→TERM-perm": 1
+  }
+ },
+ "stats2:TERM-complement": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "short": {
+   "事象→TERM-event": 3,
+   "標本空間→TERM-sample-space": 1
+  },
+  "definition": {
+   "事象→TERM-event": 2,
+   "標本空間→TERM-sample-space": 1
+  },
+  "principle": {
+   "事象→TERM-event": 1,
+   "確率→TERM-prob": 3
+  },
+  "example": {
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-cond": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "short": {
+   "事象→TERM-event": 2,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "事象→TERM-event": 2,
+   "確率→TERM-prob": 3
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "標本空間→TERM-sample-space": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-conf-level": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "信頼区間→TERM-ci": 1,
+   "母数→TERM-parameter": 2,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "信頼区間→TERM-ci": 1,
+   "母数→TERM-parameter": 2,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 3,
+   "確率→TERM-prob": 2
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "母数→TERM-parameter": 2,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-confound": {
+  "definition": {
+   "割合→TERM-ratio": 1
+  }
+ },
+ "stats2:TERM-consistency": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 3
+  },
+  "short": {
+   "推定量→TERM-estimator": 1,
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "推定量→TERM-estimator": 1,
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 2,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "分散→TERM-var": 2,
+   "平均二乗誤差→TERM-mse": 1,
+   "推定量→TERM-estimator": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準誤差→TERM-se": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "推定量→TERM-estimator": 1,
+   "標準誤差→TERM-se": 1,
+   "母数→TERM-parameter": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-corr": {
+  "short": {
+   "量的変数→TERM-quant": 1
+  },
+  "definition": {
+   "共分散→TERM-cov": 1,
+   "変数→TERM-variable": 1,
+   "標準偏差→TERM-sd": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:TERM-cov": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "期待値→TERM-expect": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "無相関→TERM-uncorr": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.1": {
+   "分散→TERM-var": 2,
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:TERM-crosstab": {
+  "short": {
+   "度数→TERM-freq": 1,
+   "組合せ→TERM-comb": 1,
+   "質的変数→TERM-qual": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1,
+   "度数→TERM-freq": 1,
+   "質的変数→TERM-qual": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 2,
+   "変数→TERM-variable": 3,
+   "度数分布表→TERM-freqtable": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 2
+  }
+ },
+ "stats2:TERM-cumfreq": {
+  "gist": {
+   "度数→TERM-freq": 1
+  },
+  "short": {
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 1
+  },
+  "definition": {
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 4
+  },
+  "principle": {
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 2
+  },
+  "example": {
+   "度数分布表→TERM-freqtable": 1
+  },
+  "counterexample": {
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 1
+  }
+ },
+ "stats2:TERM-cumgraph": {
+  "gist": {
+   "割合→TERM-ratio": 2,
+   "累積度数→TERM-cumfreq": 1,
+   "累積相対度数→TERM-cumrelfreq": 1
+  },
+  "short": {
+   "累積度数→TERM-cumfreq": 1,
+   "累積相対度数→TERM-cumrelfreq": 1
+  },
+  "definition": {
+   "度数分布表→TERM-freqtable": 1,
+   "累積度数→TERM-cumfreq": 2,
+   "累積相対度数→TERM-cumrelfreq": 1,
+   "階級→TERM-class": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "割合→TERM-ratio": 2
+  },
+  "counterexample": {
+   "中央値→TERM-median": 2,
+   "階級→TERM-class": 1
+  }
+ },
+ "stats2:TERM-cumrelfreq": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "割合→TERM-ratio": 1,
+   "相対度数→TERM-relfreq": 1,
+   "累積度数→TERM-cumfreq": 1
+  },
+  "definition": {
+   "相対度数→TERM-relfreq": 1,
+   "累積度数→TERM-cumfreq": 1,
+   "階級→TERM-class": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "累積度数→TERM-cumfreq": 1,
+   "階級→TERM-class": 2
+  },
+  "counterexample": {
+   "中央値→TERM-median": 3,
+   "階級→TERM-class": 3
+  }
+ },
+ "stats2:TERM-cv": {
+  "gist": {
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 2
+  },
+  "short": {
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 1
+  },
+  "definition": {
+   "不偏分散→TERM-unbvar": 1,
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 2
+  },
+  "principle": {
+   "平均→TERM-mean": 4,
+   "標準偏差→TERM-sd": 3
+  },
+  "example": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 3
+  },
+  "counterexample": {
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:TERM-data-cov": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "definition": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "principle": {
+   "偏差→TERM-dev": 1,
+   "共分散→TERM-cov": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 3,
+   "散布図→TERM-scatter": 1,
+   "相関係数→TERM-corr": 2
+  },
+  "example": {
+   "偏差→TERM-dev": 1
+  },
+  "counterexample": {
+   "偏差→TERM-dev": 1,
+   "共分散→TERM-cov": 2
+  },
+  "misconceptions.0": {
+   "共分散→TERM-cov": 2,
+   "変数→TERM-variable": 1,
+   "標準偏差→TERM-sd": 1,
+   "相関係数→TERM-corr": 1
+  }
+ },
+ "stats2:TERM-data-sd": {
+  "gist": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "データの分散→TERM-data-var": 1
+  },
+  "definition": {
+   "データの分散→TERM-data-var": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 3
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 1,
+   "四分位範囲→TERM-iqr": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 4
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 4,
+   "標準偏差→TERM-sd": 3
+  }
+ },
+ "stats2:TERM-data-std": {
+  "gist": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 2
+  },
+  "short": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1
+  },
+  "definition": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1
+  },
+  "principle": {
+   "ヒストグラム→TERM-hist": 1,
+   "平均→TERM-mean": 4,
+   "期待値→TERM-expect": 1,
+   "標準偏差→TERM-sd": 6,
+   "標準化→TERM-std": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 2
+  },
+  "counterexample": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "misconceptions.0": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.1": {
+   "ヒストグラム→TERM-hist": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 1,
+   "正規分布→TERM-normal": 1
+  }
+ },
+ "stats2:TERM-data-var": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "不偏分散→TERM-unbvar": 1,
+   "偏差→TERM-dev": 1,
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 2,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 3
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:TERM-dev": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "平均→TERM-mean": 2
+  },
+  "definition": {
+   "平均→TERM-mean": 2
+  },
+  "principle": {
+   "平均→TERM-mean": 2
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 4
+  }
+ },
+ "stats2:TERM-df": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "F 分布→TERM-f": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "definition": {
+   "F 分布→TERM-f": 1,
+   "偏差→TERM-dev": 1,
+   "母数→TERM-parameter": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "principle": {
+   "t 分布→TERM-t": 1,
+   "偏差→TERM-dev": 2,
+   "標本平均→TERM-sample-mean": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 2,
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 3
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-dist": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "確率→TERM-prob": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "棒グラフ→TERM-bar": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.1": {
+   "事象→TERM-event": 3,
+   "確率→TERM-prob": 5
+  }
+ },
+ "stats2:TERM-dummy": {
+  "short": {
+   "変数→TERM-variable": 1,
+   "質的変数→TERM-qual": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 2,
+   "変数→TERM-variable": 1,
+   "質的変数→TERM-qual": 1
+  },
+  "principle": {
+   "最小二乗法→TERM-ols": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "変数→TERM-variable": 2
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 2
+  }
+ },
+ "stats2:TERM-efficiency": {
+  "gist": {
+   "平均→TERM-mean": 3
+  },
+  "short": {
+   "分散→TERM-var": 1,
+   "推定量→TERM-estimator": 1
+  },
+  "definition": {
+   "分散→TERM-var": 1,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 2,
+   "分散→TERM-var": 1,
+   "推定量→TERM-estimator": 1,
+   "標本平均→TERM-sample-mean": 2,
+   "母平均→TERM-pop-mean": 1
+  },
+  "example": {
+   "中央値→TERM-median": 1,
+   "標本平均→TERM-sample-mean": 2,
+   "標準誤差→TERM-se": 2
+  },
+  "counterexample": {
+   "分散→TERM-var": 2,
+   "標本平均→TERM-sample-mean": 2
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 1,
+   "平均二乗誤差→TERM-mse": 1,
+   "推定量→TERM-estimator": 2
+  }
+ },
+ "stats2:TERM-eqtransform": {
+  "principle": {
+   "割合→TERM-ratio": 2,
+   "標準化→TERM-std": 1
+  }
+ },
+ "stats2:TERM-estimator": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "definition": {
+   "標本→TERM-sample": 1,
+   "母平均→TERM-pop-mean": 1,
+   "母数→TERM-parameter": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "平均二乗誤差→TERM-mse": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母数→TERM-parameter": 1
+  },
+  "example": {
+   "中央値→TERM-median": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 1,
+   "確率変数→TERM-rv": 1
+  }
+ },
+ "stats2:TERM-event": {
+  "short": {
+   "標本空間→TERM-sample-space": 1
+  },
+  "definition": {
+   "標本空間→TERM-sample-space": 1
+  },
+  "principle": {
+   "余事象→TERM-complement": 1
+  }
+ },
+ "stats2:TERM-exclusive": {
+  "gist": {
+   "確率→TERM-prob": 2
+  },
+  "short": {
+   "事象→TERM-event": 1
+  },
+  "definition": {
+   "事象→TERM-event": 1
+  },
+  "principle": {
+   "加法定理→TERM-addition": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "事象→TERM-event": 1,
+   "余事象→TERM-complement": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-expect": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "大数の法則→TERM-lln": 1,
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "中央値→TERM-median": 1,
+   "最頻値→TERM-mode": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.1": {
+   "最頻値→TERM-mode": 2
+  }
+ },
+ "stats2:TERM-expected": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "割合→TERM-ratio": 1,
+   "帰無仮説→TERM-h0": 1,
+   "度数→TERM-freq": 1,
+   "独立→TERM-indep": 1
+  },
+  "definition": {
+   "クロス集計表→TERM-crosstab": 1,
+   "割合→TERM-ratio": 2,
+   "帰無仮説→TERM-h0": 1,
+   "度数→TERM-freq": 1,
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1,
+   "期待値→TERM-expect": 1,
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 4
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "帰無仮説→TERM-h0": 1,
+   "平均→TERM-mean": 1,
+   "度数→TERM-freq": 1,
+   "期待値→TERM-expect": 1
+  }
+ },
+ "stats2:TERM-experiment": {
+  "short": {
+   "個体→TERM-individual": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 1,
+   "観察研究→TERM-obs-study": 1
+  },
+  "counterexample": {
+   "観察研究→TERM-obs-study": 1
+  },
+  "misconceptions.1": {
+   "観察研究→TERM-obs-study": 1
+  }
+ },
+ "stats2:TERM-expo": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "ポアソン分布→TERM-poisson": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 2,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-extrap": {
+  "counterexample": {
+   "残差→TERM-resid": 1
+  },
+  "misconceptions.0": {
+   "決定係数→TERM-r2": 2
+  }
+ },
+ "stats2:TERM-f": {
+  "gist": {
+   "不偏分散→TERM-unbvar": 1,
+   "正規分布→TERM-normal": 1
+  },
+  "short": {
+   "カイ二乗分布→TERM-chi2": 1,
+   "独立→TERM-indep": 1,
+   "確率変数→TERM-rv": 1,
+   "自由度→TERM-df": 1
+  },
+  "definition": {
+   "不偏分散→TERM-unbvar": 1,
+   "分散→TERM-var": 2,
+   "標本→TERM-sample": 1,
+   "独立→TERM-indep": 2,
+   "確率変数→TERM-rv": 1,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "不偏分散→TERM-unbvar": 1
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "misconceptions.0": {
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:TERM-frame": {
+  "short": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 2
+  },
+  "principle": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1,
+   "無作為抽出→TERM-random-sampling": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "割合→TERM-ratio": 1,
+   "母集団→TERM-population": 2,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "母集団→TERM-population": 2
+  }
+ },
+ "stats2:TERM-freq": {
+  "gist": {
+   "階級→TERM-class": 3
+  },
+  "short": {
+   "階級→TERM-class": 1
+  },
+  "definition": {
+   "質的変数→TERM-qual": 1,
+   "量的変数→TERM-quant": 1,
+   "階級→TERM-class": 1
+  },
+  "principle": {
+   "相対度数→TERM-relfreq": 1
+  },
+  "counterexample": {
+   "階級→TERM-class": 1
+  },
+  "misconceptions.0": {
+   "度数密度→TERM-freqdens": 1,
+   "相対度数→TERM-relfreq": 1,
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1
+  }
+ },
+ "stats2:TERM-freqdens": {
+  "gist": {
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 1
+  },
+  "short": {
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1
+  },
+  "definition": {
+   "ヒストグラム→TERM-hist": 1,
+   "度数→TERM-freq": 2,
+   "階級→TERM-class": 2,
+   "階級の幅→TERM-class": 1
+  },
+  "principle": {
+   "度数→TERM-freq": 2,
+   "階級→TERM-class": 1
+  },
+  "example": {
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 1
+  },
+  "counterexample": {
+   "階級→TERM-class": 1
+  }
+ },
+ "stats2:TERM-freqtable": {
+  "short": {
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 1
+  },
+  "definition": {
+   "度数→TERM-freq": 2,
+   "相対度数→TERM-relfreq": 1,
+   "累積度数→TERM-cumfreq": 1,
+   "階級→TERM-class": 2
+  },
+  "principle": {
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1
+  },
+  "example": {
+   "階級→TERM-class": 1
+  },
+  "counterexample": {
+   "階級→TERM-class": 2
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 3,
+   "階級→TERM-class": 2,
+   "階級値→TERM-classmark": 1
+  }
+ },
+ "stats2:TERM-function": {
+  "principle": {
+   "確率変数→TERM-rv": 1,
+   "確率密度関数→TERM-pdf": 1
+  }
+ },
+ "stats2:TERM-geom": {
+  "definition": {
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3
+  },
+  "example": {
+   "期待値→TERM-expect": 1
+  },
+  "counterexample": {
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.1": {
+   "期待値→TERM-expect": 1
+  }
+ },
+ "stats2:TERM-geomean": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "倍率→TERM-growth": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "倍率→TERM-growth": 1,
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "倍率→TERM-growth": 5,
+   "平均→TERM-mean": 1,
+   "算術平均→TERM-mean": 1
+  },
+  "example": {
+   "算術平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "倍率→TERM-growth": 2,
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "倍率→TERM-growth": 1,
+   "平均→TERM-mean": 1,
+   "算術平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-gof": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "カイ二乗分布→TERM-chi2": 1,
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1
+  },
+  "definition": {
+   "カイ二乗分布→TERM-chi2": 1,
+   "割合→TERM-ratio": 2,
+   "期待度数→TERM-expected": 1,
+   "母数→TERM-parameter": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 3,
+   "度数→TERM-freq": 3,
+   "期待度数→TERM-expected": 2,
+   "母数→TERM-parameter": 2,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "期待度数→TERM-expected": 1,
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "有意水準→TERM-alpha": 1
+  },
+  "misconceptions.0": {
+   "ポアソン分布→TERM-poisson": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "度数→TERM-freq": 1,
+   "母数→TERM-parameter": 2,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:TERM-h0": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "検定統計量→TERM-test-stat": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "検出力→TERM-power": 1
+  }
+ },
+ "stats2:TERM-h1": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "帰無仮説→TERM-h0": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 2,
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "棄却域→TERM-reject": 2
+  },
+  "misconceptions.0": {
+   "帰無仮説→TERM-h0": 3,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-hist": {
+  "gist": {
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 3
+  },
+  "short": {
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1
+  },
+  "definition": {
+   "度数→TERM-freq": 2,
+   "度数分布表→TERM-freqtable": 1,
+   "相対度数→TERM-relfreq": 1,
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1
+  },
+  "principle": {
+   "度数→TERM-freq": 2,
+   "度数密度→TERM-freqdens": 1,
+   "階級→TERM-class": 4
+  },
+  "example": {
+   "度数分布表→TERM-freqtable": 1
+  },
+  "counterexample": {
+   "度数→TERM-freq": 1,
+   "相対度数→TERM-relfreq": 1,
+   "階級→TERM-class": 1
+  },
+  "misconceptions.0": {
+   "度数→TERM-freq": 1,
+   "棒グラフ→TERM-bar": 2,
+   "階級→TERM-class": 1
+  }
+ },
+ "stats2:TERM-homog-ctx": {
+  "correspondence": {
+   "クロス集計表のカイ二乗検定→TERM-indep-test": 1,
+   "標本→TERM-sample": 1
+  }
+ },
+ "stats2:TERM-hyper": {
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "独立→TERM-indep": 1,
+   "組合せ→TERM-comb": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "二項分布→TERM-binom": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "二項分布→TERM-binom": 2
+  }
+ },
+ "stats2:TERM-indep": {
+  "gist": {
+   "確率→TERM-prob": 2
+  },
+  "principle": {
+   "事象→TERM-event": 2,
+   "共分散→TERM-cov": 1,
+   "分散→TERM-var": 2,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "事象→TERM-event": 1,
+   "排反→TERM-exclusive": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "排反→TERM-exclusive": 2,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-indep-ctx": {
+  "correspondence": {
+   "クロス集計表のカイ二乗検定→TERM-indep-test": 1
+  }
+ },
+ "stats2:TERM-indep-test": {
+  "short": {
+   "カイ二乗分布→TERM-chi2": 1,
+   "クロス集計表→TERM-crosstab": 1,
+   "同質性の検定→TERM-homog-ctx": 1,
+   "期待度数→TERM-expected": 1,
+   "独立性検定→TERM-indep-ctx": 1
+  },
+  "definition": {
+   "カイ二乗分布→TERM-chi2": 2,
+   "クロス集計表→TERM-crosstab": 1,
+   "割合→TERM-ratio": 1,
+   "同質性の検定→TERM-homog-ctx": 1,
+   "変数→TERM-variable": 1,
+   "期待度数→TERM-expected": 1,
+   "標本→TERM-sample": 1,
+   "独立→TERM-indep": 3,
+   "独立性検定→TERM-indep-ctx": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 2,
+   "同質性の検定→TERM-homog-ctx": 2,
+   "期待度数→TERM-expected": 1,
+   "独立性検定→TERM-indep-ctx": 2,
+   "確率→TERM-prob": 4,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "割合→TERM-ratio": 1,
+   "同質性の検定→TERM-homog-ctx": 1,
+   "期待度数→TERM-expected": 1,
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "個体→TERM-individual": 1,
+   "独立性検定→TERM-indep-ctx": 1
+  },
+  "misconceptions.0": {
+   "変数→TERM-variable": 1,
+   "独立性検定→TERM-indep-ctx": 1
+  }
+ },
+ "stats2:TERM-index": {
+  "principle": {
+   "倍率→TERM-growth": 2,
+   "割合→TERM-ratio": 1
+  }
+ },
+ "stats2:TERM-individual": {
+  "definition": {
+   "クロス集計表→TERM-crosstab": 1,
+   "変数→TERM-variable": 1,
+   "度数分布表→TERM-freqtable": 1
+  },
+  "principle": {
+   "変数→TERM-variable": 2
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 2
+  }
+ },
+ "stats2:TERM-interval-est": {
+  "short": {
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "信頼係数→TERM-conf-level": 1,
+   "標本→TERM-sample": 2,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "信頼係数→TERM-conf-level": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標準誤差→TERM-se": 3,
+   "点推定→TERM-point-est": 1
+  },
+  "example": {
+   "信頼区間→TERM-ci": 1
+  }
+ },
+ "stats2:TERM-iqr": {
+  "short": {
+   "四分位数→TERM-quartile": 2
+  },
+  "definition": {
+   "四分位数→TERM-quartile": 2,
+   "箱ひげ図→TERM-boxplot": 1
+  },
+  "principle": {
+   "外れ値→TERM-outlier": 5
+  },
+  "misconceptions.0": {
+   "箱ひげ図→TERM-boxplot": 1
+  }
+ },
+ "stats2:TERM-kurt": {
+  "gist": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1
+  },
+  "short": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 2,
+   "正規分布→TERM-normal": 2
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 4
+  },
+  "counterexample": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 2,
+   "正規分布→TERM-normal": 3,
+   "母集団→TERM-population": 1
+  }
+ },
+ "stats2:TERM-likelihood": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "条件付き確率→TERM-cond": 1
+  },
+  "principle": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事前確率→TERM-prior": 1,
+   "事後確率→TERM-posterior": 1,
+   "確率分布→TERM-dist": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-line": {
+  "counterexample": {
+   "棒グラフ→TERM-bar": 1
+  }
+ },
+ "stats2:TERM-lln": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3,
+   "確率変数→TERM-rv": 1
+  },
+  "example": {
+   "中心極限定理→TERM-clt": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 2,
+   "標準誤差→TERM-se": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 2,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-ma": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.1": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-mean": {
+  "principle": {
+   "偏差→TERM-dev": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1
+  }
+ },
+ "stats2:TERM-median": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "外れ値→TERM-outlier": 1
+  },
+  "misconceptions.1": {
+   "代表値→TERM-center": 2,
+   "外れ値→TERM-outlier": 1,
+   "平均→TERM-mean": 4
+  }
+ },
+ "stats2:TERM-mode": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "度数→TERM-freq": 2,
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1,
+   "階級値→TERM-classmark": 1
+  },
+  "definition": {
+   "度数→TERM-freq": 2,
+   "度数分布表→TERM-freqtable": 1,
+   "度数密度→TERM-freqdens": 1,
+   "階級→TERM-class": 1,
+   "階級の幅→TERM-class": 1,
+   "階級値→TERM-classmark": 1
+  },
+  "principle": {
+   "名義尺度→TERM-scale": 1,
+   "外れ値→TERM-outlier": 1,
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 1
+  },
+  "counterexample": {
+   "代表値→TERM-center": 1,
+   "度数→TERM-freq": 1,
+   "階級→TERM-class": 2
+  }
+ },
+ "stats2:TERM-mreg": {
+  "short": {
+   "最小二乗法→TERM-ols": 1
+  },
+  "definition": {
+   "単回帰→TERM-slr": 1,
+   "最小二乗法→TERM-ols": 1
+  },
+  "principle": {
+   "回帰係数→TERM-regcoef": 1,
+   "変数→TERM-variable": 2,
+   "残差→TERM-resid": 1
+  },
+  "example": {
+   "単回帰→TERM-slr": 2
+  },
+  "misconceptions.0": {
+   "単回帰→TERM-slr": 2,
+   "変数→TERM-variable": 2
+  }
+ },
+ "stats2:TERM-ms": {
+  "gist": {
+   "単回帰→TERM-slr": 1,
+   "自由度→TERM-df": 2
+  },
+  "short": {
+   "分散分析→TERM-anova": 1,
+   "自由度→TERM-df": 1
+  },
+  "definition": {
+   "分散分析→TERM-anova": 1,
+   "残差→TERM-resid": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "標準偏差→TERM-sd": 1,
+   "残差→TERM-resid": 2,
+   "自由度→TERM-df": 2
+  },
+  "example": {
+   "残差→TERM-resid": 1
+  },
+  "counterexample": {
+   "単回帰→TERM-slr": 1,
+   "残差→TERM-resid": 2,
+   "自由度→TERM-df": 1
+  },
+  "misconceptions.0": {
+   "自由度→TERM-df": 2
+  }
+ },
+ "stats2:TERM-mse": {
+  "short": {
+   "分散→TERM-var": 1,
+   "推定量→TERM-estimator": 2,
+   "期待値→TERM-expect": 1,
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "分散→TERM-var": 1,
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "分散→TERM-var": 3,
+   "推定量→TERM-estimator": 1
+  },
+  "example": {
+   "分散→TERM-var": 2
+  },
+  "counterexample": {
+   "推定量→TERM-estimator": 1,
+   "母数→TERM-parameter": 2
+  },
+  "misconceptions.0": {
+   "推定量→TERM-estimator": 1
+  },
+  "misconceptions.1": {
+   "分散→TERM-var": 2,
+   "平均平方→TERM-ms": 2,
+   "推定量→TERM-estimator": 2,
+   "期待値→TERM-expect": 1,
+   "残差→TERM-resid": 3,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:TERM-multcomp": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 2,
+   "有意水準→TERM-alpha": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 3
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-multicol": {
+  "short": {
+   "回帰係数→TERM-regcoef": 1,
+   "重回帰分析→TERM-mreg": 1
+  },
+  "definition": {
+   "重回帰分析→TERM-mreg": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "標本→TERM-sample": 1,
+   "標準誤差→TERM-se": 2
+  },
+  "example": {
+   "標本→TERM-sample": 1,
+   "標準誤差→TERM-se": 1
+  },
+  "counterexample": {
+   "単回帰→TERM-slr": 1,
+   "標準誤差→TERM-se": 1
+  },
+  "misconceptions.0": {
+   "変数→TERM-variable": 2,
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:TERM-multiplication": {
+  "short": {
+   "事象→TERM-event": 1,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2
+  },
+  "definition": {
+   "事象→TERM-event": 1,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "条件付き確率→TERM-cond": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 3,
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "超幾何分布→TERM-hyper": 1
+  }
+ },
+ "stats2:TERM-multistage-sampling": {
+  "definition": {
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 2
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 3
+  },
+  "misconceptions.1": {
+   "標準誤差→TERM-se": 2
+  }
+ },
+ "stats2:TERM-negbinom": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "幾何分布→TERM-geom": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "二項分布→TERM-binom": 1
+  }
+ },
+ "stats2:TERM-nonsampling-error": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1
+  },
+  "definition": {
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 2
+  },
+  "principle": {
+   "標本→TERM-sample": 1
+  },
+  "example": {
+   "割合→TERM-ratio": 2
+  },
+  "counterexample": {
+   "抽出枠→TERM-frame": 1
+  },
+  "misconceptions.0": {
+   "無作為抽出→TERM-random-sampling": 1
+  },
+  "misconceptions.1": {
+   "全数調査→TERM-census": 2
+  }
+ },
+ "stats2:TERM-normal": {
+  "gist": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 2
+  },
+  "definition": {
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "中心極限定理→TERM-clt": 1,
+   "独立→TERM-indep": 1
+  },
+  "example": {
+   "二項分布→TERM-binom": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.1": {
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:TERM-obs-study": {
+  "principle": {
+   "交絡→TERM-confound": 1
+  },
+  "counterexample": {
+   "実験研究→TERM-experiment": 1
+  },
+  "misconceptions.0": {
+   "実験研究→TERM-experiment": 1
+  }
+ },
+ "stats2:TERM-ols": {
+  "short": {
+   "残差→TERM-resid": 1
+  },
+  "definition": {
+   "単回帰→TERM-slr": 1,
+   "残差→TERM-resid": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "残差→TERM-resid": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1,
+   "残差→TERM-resid": 2
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.1": {
+   "残差→TERM-resid": 1,
+   "相関係数→TERM-corr": 1
+  }
+ },
+ "stats2:TERM-outlier": {
+  "short": {
+   "四分位範囲→TERM-iqr": 1,
+   "箱ひげ図→TERM-boxplot": 1
+  },
+  "definition": {
+   "箱ひげ図→TERM-boxplot": 1
+  }
+ },
+ "stats2:TERM-paired-t": {
+  "short": {
+   "t 分布→TERM-t": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 2,
+   "標本→TERM-sample": 2,
+   "標準偏差→TERM-sd": 1
+  },
+  "principle": {
+   "信頼区間→TERM-ci": 1,
+   "標準誤差→TERM-se": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "misconceptions.0": {
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:TERM-parameter": {
+  "gist": {
+   "平均→TERM-mean": 3
+  },
+  "short": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 2,
+   "母集団→TERM-population": 2
+  },
+  "definition": {
+   "分散→TERM-var": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "母平均→TERM-pop-mean": 1,
+   "母集団→TERM-population": 4
+  },
+  "principle": {
+   "二項分布→TERM-binom": 1,
+   "標本→TERM-sample": 3,
+   "標本平均→TERM-sample-mean": 1,
+   "正規分布→TERM-normal": 1,
+   "母集団→TERM-population": 2,
+   "統計量→TERM-statistic": 2
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 4
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母集団→TERM-population": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "misconceptions.1": {
+   "分散→TERM-var": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 4,
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:TERM-partial-corr": {
+  "short": {
+   "変数→TERM-variable": 2,
+   "相関係数→TERM-corr": 1
+  },
+  "definition": {
+   "相関係数→TERM-corr": 2,
+   "量的変数→TERM-quant": 1
+  },
+  "principle": {
+   "残差→TERM-resid": 1,
+   "無相関→TERM-uncorr": 1,
+   "相関係数→TERM-corr": 3
+  },
+  "example": {
+   "相関係数→TERM-corr": 2
+  },
+  "misconceptions.0": {
+   "変数→TERM-variable": 1
+  }
+ },
+ "stats2:TERM-pdf": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "確率→TERM-prob": 1,
+   "確率分布→TERM-dist": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 2
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "一様分布→TERM-uniform": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 3
+  }
+ },
+ "stats2:TERM-perm": {
+  "misconceptions.0": {
+   "階乗→TERM-fact": 1
+  }
+ },
+ "stats2:TERM-pie": {
+  "short": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 2
+  },
+  "principle": {
+   "割合→TERM-ratio": 2,
+   "帯グラフ→TERM-band": 1,
+   "棒グラフ→TERM-bar": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 2,
+   "棒グラフ→TERM-bar": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 2,
+   "帯グラフ→TERM-band": 1,
+   "棒グラフ→TERM-bar": 1
+  },
+  "misconceptions.1": {
+   "割合→TERM-ratio": 1
+  }
+ },
+ "stats2:TERM-point": {
+  "short": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 2,
+   "百分率→TERM-ratio": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 3
+  },
+  "example": {
+   "割合→TERM-ratio": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1
+  }
+ },
+ "stats2:TERM-point-est": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "推定量→TERM-estimator": 1,
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "推定量→TERM-estimator": 1,
+   "標本→TERM-sample": 1,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "区間推定→TERM-interval-est": 1,
+   "標準誤差→TERM-se": 1
+  },
+  "example": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "平均→TERM-mean": 1,
+   "標準誤差→TERM-se": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "外れ値→TERM-outlier": 1,
+   "推定量→TERM-estimator": 2,
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "標準誤差→TERM-se": 1,
+   "母数→TERM-parameter": 2
+  }
+ },
+ "stats2:TERM-poisson": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "二項分布→TERM-binom": 1,
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 1,
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:TERM-pool": {
+  "short": {
+   "割合→TERM-ratio": 3,
+   "帰無仮説→TERM-h0": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 2,
+   "標本比率→TERM-sample-prop": 1
+  },
+  "principle": {
+   "区間推定→TERM-interval-est": 1,
+   "標準誤差→TERM-se": 1
+  },
+  "example": {
+   "標準誤差→TERM-se": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "区間推定→TERM-interval-est": 2,
+   "標準誤差→TERM-se": 1
+  }
+ },
+ "stats2:TERM-pop-mean": {
+  "correspondence": {
+   "期待値→TERM-expect": 1,
+   "母集団→TERM-population": 3,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-pop-var": {
+  "correspondence": {
+   "データの分散→TERM-data-var": 1,
+   "分散→TERM-var": 1,
+   "母集団→TERM-population": 2
+  }
+ },
+ "stats2:TERM-population": {
+  "short": {
+   "個体→TERM-individual": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1
+  },
+  "principle": {
+   "変数→TERM-variable": 1,
+   "平均→TERM-mean": 1,
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-posterior": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "ベイズの定理→TERM-bayes": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事前確率→TERM-prior": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "事前確率→TERM-prior": 2,
+   "尤度→TERM-likelihood": 1,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:TERM-power": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 2,
+   "第2種の過誤→TERM-type2": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "対立仮説→TERM-h1": 1,
+   "帰無仮説→TERM-h0": 1,
+   "標準誤差→TERM-se": 2,
+   "母数→TERM-parameter": 1
+  },
+  "example": {
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "母平均→TERM-pop-mean": 1
+  },
+  "misconceptions.0": {
+   "母数→TERM-parameter": 1
+  }
+ },
+ "stats2:TERM-prior": {
+  "short": {
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事後確率→TERM-posterior": 2,
+   "割合→TERM-ratio": 1
+  },
+  "example": {
+   "割合→TERM-ratio": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1
+  },
+  "misconceptions.0": {
+   "事後確率→TERM-posterior": 1
+  }
+ },
+ "stats2:TERM-prob": {
+  "short": {
+   "事象→TERM-event": 2,
+   "排反→TERM-exclusive": 1
+  },
+  "definition": {
+   "事象→TERM-event": 4,
+   "排反→TERM-exclusive": 1,
+   "標本空間→TERM-sample-space": 1
+  },
+  "principle": {
+   "余事象→TERM-complement": 1,
+   "割合→TERM-ratio": 1,
+   "加法定理→TERM-addition": 1,
+   "排反→TERM-exclusive": 1
+  },
+  "misconceptions.1": {
+   "割合→TERM-ratio": 1,
+   "大数の法則→TERM-lln": 1
+  }
+ },
+ "stats2:TERM-pvalue": {
+  "short": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "検定統計量→TERM-test-stat": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "帰無仮説→TERM-h0": 2,
+   "棄却域→TERM-reject": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "帰無仮説→TERM-h0": 3,
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-qual": {
+  "short": {
+   "変数→TERM-variable": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1,
+   "名義尺度→TERM-scale": 1,
+   "変数→TERM-variable": 1,
+   "尺度→TERM-scale": 1,
+   "順序尺度→TERM-scale": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "個体→TERM-individual": 1,
+   "割合→TERM-ratio": 2,
+   "平均→TERM-mean": 2,
+   "度数→TERM-freq": 1,
+   "順序尺度→TERM-scale": 1
+  },
+  "example": {
+   "中央値→TERM-median": 1,
+   "割合→TERM-ratio": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "量的変数→TERM-quant": 1
+  }
+ },
+ "stats2:TERM-quant": {
+  "short": {
+   "変数→TERM-variable": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1,
+   "変数→TERM-variable": 1,
+   "尺度→TERM-scale": 1,
+   "比例尺度→TERM-scale": 2,
+   "間隔尺度→TERM-scale": 1
+  },
+  "principle": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 2,
+   "比例尺度→TERM-scale": 1,
+   "間隔尺度→TERM-scale": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "比例尺度→TERM-scale": 1,
+   "間隔尺度→TERM-scale": 1
+  }
+ },
+ "stats2:TERM-quantile": {
+  "short": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 1
+  },
+  "principle": {
+   "中央値→TERM-median": 1,
+   "割合→TERM-ratio": 1,
+   "外れ値→TERM-outlier": 1
+  }
+ },
+ "stats2:TERM-quartile": {
+  "definition": {
+   "中央値→TERM-median": 4
+  },
+  "principle": {
+   "外れ値→TERM-outlier": 1
+  },
+  "example": {
+   "中央値→TERM-median": 2
+  },
+  "counterexample": {
+   "中央値→TERM-median": 2
+  }
+ },
+ "stats2:TERM-r2": {
+  "short": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 1,
+   "最小二乗法→TERM-ols": 1,
+   "残差→TERM-resid": 1
+  },
+  "principle": {
+   "偏差→TERM-dev": 2,
+   "単回帰→TERM-slr": 1,
+   "最小二乗法→TERM-ols": 1,
+   "残差→TERM-resid": 1,
+   "相関係数→TERM-corr": 1
+  },
+  "example": {
+   "相関係数→TERM-corr": 1
+  },
+  "misconceptions.0": {
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 1,
+   "標準偏差→TERM-sd": 1,
+   "残差→TERM-resid": 2,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.1": {
+   "割合→TERM-ratio": 1,
+   "変数→TERM-variable": 1
+  }
+ },
+ "stats2:TERM-random-sampling": {
+  "short": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 3
+  },
+  "principle": {
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 5
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-randomize": {
+  "definition": {
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 2,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
+  },
+  "example": {
+   "確率→TERM-prob": 2
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-range": {
+  "counterexample": {
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:TERM-ratio": {
+  "principle": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 2
+  }
+ },
+ "stats2:TERM-regcoef": {
+  "short": {
+   "個体→TERM-individual": 1
+  },
+  "definition": {
+   "単回帰→TERM-slr": 1,
+   "平均→TERM-mean": 1
+  },
+  "principle": {
+   "単回帰→TERM-slr": 2,
+   "変数→TERM-variable": 1,
+   "標準偏差→TERM-sd": 1,
+   "相関係数→TERM-corr": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1,
+   "標準偏差→TERM-sd": 1,
+   "相関係数→TERM-corr": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-reject": {
+  "short": {
+   "帰無仮説→TERM-h0": 1,
+   "検定統計量→TERM-test-stat": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "検定統計量→TERM-test-stat": 1
+  },
+  "principle": {
+   "対立仮説→TERM-h1": 1,
+   "帰無仮説→TERM-h0": 1,
+   "検定統計量→TERM-test-stat": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "p値→TERM-pvalue": 2,
+   "有意水準→TERM-alpha": 1,
+   "検定統計量→TERM-test-stat": 1
+  }
+ },
+ "stats2:TERM-relfreq": {
+  "short": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 2,
+   "度数→TERM-freq": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 2,
+   "度数→TERM-freq": 1
+  },
+  "example": {
+   "階級→TERM-class": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 2
+  },
+  "misconceptions.0": {
+   "度数→TERM-freq": 2
+  }
+ },
+ "stats2:TERM-resid": {
+  "definition": {
+   "散布図→TERM-scatter": 1
+  },
+  "principle": {
+   "標準偏差→TERM-sd": 1,
+   "決定係数→TERM-r2": 1
+  }
+ },
+ "stats2:TERM-rv": {
+  "definition": {
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 1,
+   "確率分布→TERM-dist": 1
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.1": {
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-sampdist": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "definition": {
+   "標本→TERM-sample": 2,
+   "確率分布→TERM-dist": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "principle": {
+   "標本→TERM-sample": 2,
+   "標本平均→TERM-sample-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準誤差→TERM-se": 1,
+   "母数→TERM-parameter": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "標本平均→TERM-sample-mean": 2,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "標本平均→TERM-sample-mean": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "misconceptions.0": {
+   "ヒストグラム→TERM-hist": 1,
+   "標本→TERM-sample": 4,
+   "標本平均→TERM-sample-mean": 1,
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:TERM-sample": {
+  "short": {
+   "個体→TERM-individual": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 3,
+   "変数→TERM-variable": 1,
+   "母集団→TERM-population": 1,
+   "無作為抽出→TERM-random-sampling": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "個体→TERM-individual": 3,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 4,
+   "無作為抽出→TERM-random-sampling": 1,
+   "確率→TERM-prob": 3,
+   "確率変数→TERM-rv": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "example": {
+   "標本平均→TERM-sample-mean": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 2,
+   "母集団→TERM-population": 1
+  }
+ },
+ "stats2:TERM-sample-mean": {
+  "gist": {
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 1
+  },
+  "short": {
+   "標本→TERM-sample": 1
+  },
+  "definition": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "principle": {
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標準偏差→TERM-sd": 1,
+   "独立→TERM-indep": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標準偏差→TERM-sd": 2,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:TERM-sample-prop": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "割合→TERM-ratio": 1,
+   "標本→TERM-sample": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1
+  },
+  "principle": {
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 2,
+   "標本平均→TERM-sample-mean": 1,
+   "標準誤差→TERM-se": 1,
+   "独立→TERM-indep": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "標準誤差→TERM-se": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 2
+  },
+  "misconceptions.0": {
+   "標準誤差→TERM-se": 2
+  }
+ },
+ "stats2:TERM-sample-space": {
+  "principle": {
+   "事象→TERM-event": 1,
+   "確率→TERM-prob": 3
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:TERM-sample-survey": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "標本→TERM-sample": 2,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "個体→TERM-individual": 3,
+   "標本→TERM-sample": 4,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "全数調査→TERM-census": 1
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 1
+  }
+ },
+ "stats2:TERM-sampling-error": {
+  "gist": {
+   "割合→TERM-ratio": 2
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "抽出枠→TERM-frame": 2,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準誤差→TERM-se": 1,
+   "集落抽出→TERM-cluster-sampling": 1
+  },
+  "example": {
+   "割合→TERM-ratio": 2,
+   "標本→TERM-sample": 1,
+   "標準誤差→TERM-se": 1,
+   "母集団→TERM-population": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 2,
+   "平均→TERM-mean": 1,
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
+   "標準誤差→TERM-se": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "非標本誤差→TERM-nonsampling-error": 1
+  }
+ },
+ "stats2:TERM-scale": {
+  "definition": {
+   "変数→TERM-variable": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:TERM-scatter": {
+  "short": {
+   "量的変数→TERM-quant": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 1,
+   "変数→TERM-variable": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "principle": {
+   "ヒストグラム→TERM-hist": 1,
+   "個体→TERM-individual": 1,
+   "共分散→TERM-cov": 1,
+   "変数→TERM-variable": 1,
+   "平均→TERM-mean": 2,
+   "相関係数→TERM-corr": 2,
+   "箱ひげ図→TERM-boxplot": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "変数→TERM-variable": 1,
+   "相関係数→TERM-corr": 1
+  }
+ },
+ "stats2:TERM-sd": {
+  "gist": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "分散→TERM-var": 1
+  },
+  "principle": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 1
+  },
+  "counterexample": {
+   "一様分布→TERM-uniform": 1,
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "正規分布→TERM-normal": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 4
+  },
+  "misconceptions.1": {
+   "標本平均→TERM-sample-mean": 1,
+   "標準誤差→TERM-se": 3
+  }
+ },
+ "stats2:TERM-se": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "推定量→TERM-estimator": 1,
+   "標本分布→TERM-sampdist": 1,
+   "標準偏差→TERM-sd": 1
+  },
+  "definition": {
+   "推定量→TERM-estimator": 1,
+   "標本分布→TERM-sampdist": 1,
+   "標本平均→TERM-sample-mean": 2,
+   "標準偏差→TERM-sd": 1,
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "不偏分散→TERM-unbvar": 1,
+   "平均→TERM-mean": 1,
+   "推定量→TERM-estimator": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "母数→TERM-parameter": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.1": {
+   "母集団→TERM-population": 2
+  }
+ },
+ "stats2:TERM-sides": {
+  "short": {
+   "対立仮説→TERM-h1": 1,
+   "棄却域→TERM-reject": 1,
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "対立仮説→TERM-h1": 1,
+   "棄却域→TERM-reject": 1
+  },
+  "misconceptions.0": {
+   "有意水準→TERM-alpha": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:TERM-sigma": {
+  "definition": {
+   "期待値→TERM-expect": 1,
+   "確率分布→TERM-dist": 1
+  }
+ },
+ "stats2:TERM-skew": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "平均→TERM-mean": 1,
+   "標準化→TERM-std": 1
+  },
+  "definition": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 2,
+   "標準化→TERM-std": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "標準化→TERM-std": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 2,
+   "平均→TERM-mean": 3
+  },
+  "counterexample": {
+   "偏差→TERM-dev": 2,
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "中央値→TERM-median": 2,
+   "平均→TERM-mean": 2
+  }
+ },
+ "stats2:TERM-slr": {
+  "definition": {
+   "最小二乗法→TERM-ols": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "決定係数→TERM-r2": 1,
+   "相関係数→TERM-corr": 1,
+   "重回帰分析→TERM-mreg": 1
+  },
+  "example": {
+   "平均→TERM-mean": 1,
+   "決定係数→TERM-r2": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "残差→TERM-resid": 1
+  }
+ },
+ "stats2:TERM-spurious": {
+  "short": {
+   "変数→TERM-variable": 2
+  },
+  "definition": {
+   "変数→TERM-variable": 2,
+   "相関係数→TERM-corr": 1
+  },
+  "principle": {
+   "偏相関係数→TERM-partial-corr": 1,
+   "変数→TERM-variable": 1,
+   "相関係数→TERM-corr": 2
+  },
+  "example": {
+   "相関係数→TERM-corr": 1
+  },
+  "counterexample": {
+   "相関係数→TERM-corr": 2
+  },
+  "misconceptions.0": {
+   "偏相関係数→TERM-partial-corr": 1,
+   "変数→TERM-variable": 1,
+   "相関係数→TERM-corr": 1
+  },
+  "misconceptions.1": {
+   "交絡→TERM-confound": 1
+  }
+ },
+ "stats2:TERM-statistic": {
+  "gist": {
+   "平均→TERM-mean": 3
+  },
+  "short": {
+   "不偏分散→TERM-unbvar": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1
+  },
+  "definition": {
+   "不偏分散→TERM-unbvar": 1,
+   "標本→TERM-sample": 2,
+   "標本平均→TERM-sample-mean": 1,
+   "母数→TERM-parameter": 1
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 2,
+   "標本分布→TERM-sampdist": 1,
+   "母数→TERM-parameter": 2,
+   "母集団→TERM-population": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "example": {
+   "標本平均→TERM-sample-mean": 1
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 2
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 1,
+   "確率変数→TERM-rv": 1
+  }
+ },
+ "stats2:TERM-std": {
+  "gist": {
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "definition": {
+   "期待値→TERM-expect": 2,
+   "標準偏差→TERM-sd": 2,
+   "確率変数→TERM-rv": 2
+  },
+  "principle": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "データの標準化→TERM-data-std": 1,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "正規分布→TERM-normal": 1,
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "期待値→TERM-expect": 2,
+   "標準偏差→TERM-sd": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1,
+   "指数分布→TERM-expo": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "正規分布→TERM-normal": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "misconceptions.0": {
+   "t 分布→TERM-t": 1,
+   "標本→TERM-sample": 2,
+   "標準偏差→TERM-sd": 2,
+   "正規分布→TERM-normal": 1
+  }
+ },
+ "stats2:TERM-std-normal": {
+  "gist": {
+   "平均→TERM-mean": 3,
+   "標準偏差→TERM-sd": 3,
+   "正規分布→TERM-normal": 2
+  },
+  "short": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 1,
+   "正規分布→TERM-normal": 2
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準化→TERM-std": 1,
+   "正規分布→TERM-normal": 3,
+   "確率→TERM-prob": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "t 分布→TERM-t": 2,
+   "カイ二乗分布→TERM-chi2": 1,
+   "中心極限定理→TERM-clt": 1,
+   "二項分布→TERM-binom": 1,
+   "標準化→TERM-std": 1,
+   "確率→TERM-prob": 1,
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "平均→TERM-mean": 2,
+   "指数分布→TERM-expo": 1,
+   "標準偏差→TERM-sd": 2,
+   "標準化→TERM-std": 1
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 1,
+   "標準偏差→TERM-sd": 2,
+   "標準化→TERM-std": 1
+  }
+ },
+ "stats2:TERM-stem": {
+  "gist": {
+   "ヒストグラム→TERM-hist": 2
+  },
+  "definition": {
+   "ヒストグラム→TERM-hist": 1
+  },
+  "principle": {
+   "ヒストグラム→TERM-hist": 1,
+   "中央値→TERM-median": 1,
+   "度数→TERM-freq": 1
+  },
+  "example": {
+   "中央値→TERM-median": 1
+  }
+ },
+ "stats2:TERM-strat-sampling": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "割合→TERM-ratio": 1,
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
+   "母集団→TERM-population": 2
+  },
+  "principle": {
+   "割合→TERM-ratio": 1,
+   "母集団→TERM-population": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2
+  },
+  "counterexample": {
+   "平均→TERM-mean": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 2,
+   "母集団→TERM-population": 1
+  }
+ },
+ "stats2:TERM-systematic-sampling": {
+  "definition": {
+   "抽出枠→TERM-frame": 1
+  },
+  "principle": {
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 2
+  },
+  "example": {
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "標本→TERM-sample": 1
+  }
+ },
+ "stats2:TERM-t": {
+  "gist": {
+   "標本平均→TERM-sample-mean": 1,
+   "標準化→TERM-std": 2,
+   "正規分布→TERM-normal": 1
+  },
+  "short": {
+   "不偏分散→TERM-unbvar": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準化→TERM-std": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "母分散→TERM-pop-var": 1,
+   "自由度→TERM-df": 1
+  },
+  "definition": {
+   "不偏分散→TERM-unbvar": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "標準化→TERM-std": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "標本→TERM-sample": 1,
+   "標準化→TERM-std": 1,
+   "標準正規分布→TERM-std-normal": 1,
+   "正規分布→TERM-normal": 1,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:TERM-test": {
+  "gist": {
+   "平均→TERM-mean": 2
+  },
+  "short": {
+   "母集団→TERM-population": 1
+  },
+  "definition": {
+   "対立仮説→TERM-h1": 1,
+   "帰無仮説→TERM-h0": 2,
+   "有意水準→TERM-alpha": 1,
+   "棄却域→TERM-reject": 1,
+   "検定統計量→TERM-test-stat": 1
+  },
+  "principle": {
+   "帰無仮説→TERM-h0": 1
+  }
+ },
+ "stats2:TERM-test-stat": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "帰無仮説→TERM-h0": 1,
+   "統計量→TERM-statistic": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 2
+  },
+  "principle": {
+   "帰無仮説→TERM-h0": 2,
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "標準誤差→TERM-se": 1
+  }
+ },
+ "stats2:TERM-total-prob": {
+  "short": {
+   "排反→TERM-exclusive": 1,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2
+  },
+  "definition": {
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 2
+  },
+  "principle": {
+   "乗法定理→TERM-multiplication": 1,
+   "平均→TERM-mean": 1,
+   "条件付き確率→TERM-cond": 1
+  },
+  "example": {
+   "確率→TERM-prob": 3
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "条件付き確率→TERM-cond": 1
+  }
+ },
+ "stats2:TERM-type1": {
+  "short": {
+   "帰無仮説→TERM-h0": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "帰無仮説→TERM-h0": 1,
+   "有意水準→TERM-alpha": 1,
+   "棄却域→TERM-reject": 1,
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 2
+  },
+  "example": {
+   "帰無仮説→TERM-h0": 1
+  },
+  "counterexample": {
+   "帰無仮説→TERM-h0": 2,
+   "母平均→TERM-pop-mean": 1
+  }
+ },
+ "stats2:TERM-type2": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "帰無仮説→TERM-h0": 1
+  },
+  "definition": {
+   "帰無仮説→TERM-h0": 1,
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "対立仮説→TERM-h1": 1,
+   "帰無仮説→TERM-h0": 1,
+   "母数→TERM-parameter": 1
+  },
+  "example": {
+   "検出力→TERM-power": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "counterexample": {
+   "母平均→TERM-pop-mean": 1
+  },
+  "misconceptions.0": {
+   "帰無仮説→TERM-h0": 1
+  }
+ },
+ "stats2:TERM-unbiased": {
+  "gist": {
+   "平均→TERM-mean": 3
+  },
+  "short": {
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "母数→TERM-parameter": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "母数→TERM-parameter": 2
+  },
+  "principle": {
+   "平均→TERM-mean": 1,
+   "推定量→TERM-estimator": 1,
+   "母平均→TERM-pop-mean": 1
+  },
+  "example": {
+   "不偏分散→TERM-unbvar": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母分散→TERM-pop-var": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "推定量→TERM-estimator": 1,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 1,
+   "母平均→TERM-pop-mean": 3
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 1,
+   "標準誤差→TERM-se": 1,
+   "母数→TERM-parameter": 2
+  }
+ },
+ "stats2:TERM-unbvar": {
+  "gist": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 2,
+   "標本→TERM-sample": 1,
+   "母分散→TERM-pop-var": 1,
+   "母集団→TERM-population": 1
+  },
+  "short": {
+   "偏差→TERM-dev": 1,
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 1,
+   "母分散→TERM-pop-var": 1,
+   "独立→TERM-indep": 1
+  },
+  "definition": {
+   "偏差→TERM-dev": 1,
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "母分散→TERM-pop-var": 1,
+   "独立→TERM-indep": 1
+  },
+  "principle": {
+   "偏差→TERM-dev": 3,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 2,
+   "期待値→TERM-expect": 1,
+   "標本→TERM-sample": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
+  },
+  "example": {
+   "偏差→TERM-dev": 1,
+   "平均→TERM-mean": 2,
+   "母分散→TERM-pop-var": 2,
+   "母集団→TERM-population": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "偏差→TERM-dev": 2,
+   "標本→TERM-sample": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 3
+  }
+ },
+ "stats2:TERM-uncorr": {
+  "gist": {
+   "共分散→TERM-cov": 1,
+   "確率→TERM-prob": 1
+  },
+  "short": {
+   "共分散→TERM-cov": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "definition": {
+   "共分散→TERM-cov": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "共分散→TERM-cov": 2,
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1,
+   "独立→TERM-indep": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 2,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  },
+  "misconceptions.0": {
+   "共分散→TERM-cov": 1,
+   "分散→TERM-var": 2,
+   "独立→TERM-indep": 2
+  }
+ },
+ "stats2:TERM-uniform": {
+  "gist": {
+   "確率→TERM-prob": 1
+  },
+  "principle": {
+   "確率→TERM-prob": 1
+  },
+  "example": {
+   "分散→TERM-var": 1,
+   "期待値→TERM-expect": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 2,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "正規分布→TERM-normal": 1
+  },
+  "misconceptions.0": {
+   "確率→TERM-prob": 3
+  }
+ },
+ "stats2:TERM-var": {
+  "gist": {
+   "期待値→TERM-expect": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "期待値→TERM-expect": 2,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "期待値→TERM-expect": 1
+  },
+  "counterexample": {
+   "共分散→TERM-cov": 1,
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "平均→TERM-mean": 4
+  },
+  "misconceptions.1": {
+   "標準偏差→TERM-sd": 2
+  }
+ },
+ "stats2:TERM-variable": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "個体→TERM-individual": 1
+  },
+  "definition": {
+   "個体→TERM-individual": 2
+  },
+  "principle": {
+   "個体→TERM-individual": 1,
+   "尺度→TERM-scale": 1,
+   "質的変数→TERM-qual": 1,
+   "量的変数→TERM-quant": 1
+  },
+  "example": {
+   "個体→TERM-individual": 1
+  },
+  "misconceptions.0": {
+   "個体→TERM-individual": 1,
+   "質的変数→TERM-qual": 1
+  }
+ },
+ "stats2:TERM-welch": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
+  "short": {
+   "t 分布→TERM-t": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1
+  },
+  "definition": {
+   "平均→TERM-mean": 1,
+   "母分散→TERM-pop-var": 1,
+   "独立→TERM-indep": 1,
+   "自由度→TERM-df": 1
+  },
+  "principle": {
+   "t 分布→TERM-t": 1,
+   "分散→TERM-var": 2,
+   "帰無仮説→TERM-h0": 1,
+   "標準誤差→TERM-se": 1,
+   "自由度→TERM-df": 1
+  },
+  "example": {
+   "平均→TERM-mean": 2,
+   "自由度→TERM-df": 1
+  },
+  "counterexample": {
+   "分散→TERM-var": 1,
+   "標準誤差→TERM-se": 1,
+   "独立→TERM-indep": 1
+  },
+  "misconceptions.0": {
+   "分散→TERM-var": 4,
+   "割合→TERM-ratio": 1,
+   "有意水準→TERM-alpha": 1,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:U01": {
+  "goal": {
+   "割合→TERM-ratio": 1,
+   "式の変形→TERM-eqtransform": 1
+  }
+ },
+ "stats2:U02": {
+  "goal": {
+   "階乗→TERM-fact": 1
+  }
+ },
+ "stats2:U03": {
+  "goal": {
+   "標本→TERM-sample": 2,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 1,
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:U04": {
+  "goal": {
+   "代表値→TERM-center": 1,
+   "尺度→TERM-scale": 1,
+   "平均→TERM-mean": 1
+  }
+ },
+ "stats2:U05": {
+  "goal": {
+   "ヒストグラム→TERM-hist": 1,
+   "外れ値→TERM-outlier": 1,
+   "度数分布表→TERM-freqtable": 1,
+   "箱ひげ図→TERM-boxplot": 1
+  }
+ },
+ "stats2:U05T": {
+  "goal": {
+   "増減率→TERM-growth": 1,
+   "幾何平均→TERM-geomean": 1,
+   "移動平均→TERM-ma": 1,
+   "自己相関→TERM-acf": 1
+  }
+ },
+ "stats2:U06": {
+  "goal": {
+   "中央値→TERM-median": 1,
+   "平均→TERM-mean": 1,
+   "最頻値→TERM-mode": 1
+  }
+ },
+ "stats2:U07": {
+  "goal": {
+   "分散→TERM-var": 1,
+   "変動係数→TERM-cv": 1,
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1
+  }
+ },
+ "stats2:U08": {
+  "goal": {
+   "外れ値→TERM-outlier": 1,
+   "尖度→TERM-kurt": 1,
+   "平均→TERM-mean": 2,
+   "標準偏差→TERM-sd": 1,
+   "歪度→TERM-skew": 1
+  }
+ },
+ "stats2:U09": {
+  "goal": {
+   "組合せ→TERM-comb": 1,
+   "順列→TERM-perm": 1
+  }
+ },
+ "stats2:U10": {
+  "goal": {
+   "排反→TERM-exclusive": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:U11": {
+  "goal": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:U12": {
+  "goal": {
+   "事前確率→TERM-prior": 1,
+   "割合→TERM-ratio": 1,
+   "確率→TERM-prob": 2
+  }
+ },
+ "stats2:U13": {
+  "goal": {
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 1,
+   "標準偏差→TERM-sd": 1,
+   "確率→TERM-prob": 1,
+   "確率分布→TERM-dist": 1
+  }
+ },
+ "stats2:U14": {
+  "goal": {
+   "二項分布→TERM-binom": 2,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:U15": {
+  "goal": {
+   "ポアソン分布→TERM-poisson": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:U16": {
+  "goal": {
+   "指数分布→TERM-expo": 1,
+   "標準化→TERM-std": 1,
+   "正規分布→TERM-normal": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:U17": {
+  "goal": {
+   "抽出枠→TERM-frame": 1,
+   "標本平均→TERM-sample-mean": 1,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1
+  }
+ },
+ "stats2:U18": {
+  "goal": {
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 1,
+   "標準誤差→TERM-se": 1,
+   "母分散→TERM-pop-var": 1
+  }
+ },
+ "stats2:U19": {
+  "goal": {
+   "中心極限定理→TERM-clt": 1,
+   "二項分布→TERM-binom": 1,
+   "大数の法則→TERM-lln": 1,
+   "平均→TERM-mean": 2,
+   "確率→TERM-prob": 1,
+   "連続修正→TERM-cc": 1
+  }
+ },
+ "stats2:U20": {
+  "goal": {
+   "分散→TERM-var": 2,
+   "平均→TERM-mean": 1,
+   "統計量→TERM-statistic": 1,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:U21": {
+  "goal": {
+   "一致性→TERM-consistency": 1,
+   "不偏性→TERM-unbiased": 1,
+   "分散→TERM-var": 1,
+   "推定量→TERM-estimator": 2,
+   "有効性→TERM-efficiency": 1
+  }
+ },
+ "stats2:U22": {
+  "goal": {
+   "信頼区間→TERM-ci": 1,
+   "標準誤差→TERM-se": 1,
+   "母平均→TERM-pop-mean": 1
+  }
+ },
+ "stats2:U23": {
+  "goal": {
+   "信頼区間→TERM-ci": 1,
+   "分散→TERM-var": 1,
+   "平均→TERM-mean": 1,
+   "母分散→TERM-pop-var": 1,
+   "独立→TERM-indep": 1
+  }
+ },
+ "stats2:U24": {
+  "goal": {
+   "検出力→TERM-power": 1,
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:U25": {
+  "goal": {
+   "標本→TERM-sample": 1,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:U26": {
+  "goal": {
+   "分散→TERM-var": 1,
+   "母分散→TERM-pop-var": 1,
+   "統計量→TERM-statistic": 1
+  }
+ },
+ "stats2:U27": {
+  "goal": {
+   "割合→TERM-ratio": 1,
+   "帯グラフ→TERM-band": 1,
+   "期待度数→TERM-expected": 1,
+   "独立→TERM-indep": 1,
+   "自由度→TERM-df": 1
+  }
+ },
+ "stats2:U28": {
+  "goal": {
+   "偏差→TERM-dev": 1,
+   "共分散→TERM-cov": 1,
+   "外れ値→TERM-outlier": 1,
+   "平均→TERM-mean": 1,
+   "散布図→TERM-scatter": 1,
+   "相関係数→TERM-corr": 1
+  }
+ },
+ "stats2:U29": {
+  "goal": {
+   "外挿→TERM-extrap": 1,
+   "散布図→TERM-scatter": 1,
+   "残差→TERM-resid": 3,
+   "決定係数→TERM-r2": 1
+  }
+ },
+ "stats2:U30": {
+  "goal": {
+   "ダミー変数→TERM-dummy": 1,
+   "変数→TERM-variable": 1,
+   "外挿→TERM-extrap": 1,
+   "多重共線性→TERM-multicol": 1,
+   "決定係数→TERM-r2": 1,
+   "自由度調整済み決定係数→TERM-adjr2": 1
+  }
+ },
+ "stats2:U31": {
+  "goal": {
+   "多段抽出→TERM-multistage-sampling": 1
+  }
+ },
+ "stats2:U32": {
+  "goal": {
+   "交絡→TERM-confound": 1,
+   "分散分析→TERM-anova": 1,
+   "平均→TERM-mean": 1,
+   "平均平方→TERM-ms": 1,
+   "無作為化→TERM-randomize": 1
+  }
+ }
+}

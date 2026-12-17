@@ -3478,3 +3478,57 @@ class TestGrowthMath(unittest.TestCase):
                 self.assertAlmostEqual(fg, v[2] * g ** 2, places=6)
                 self.assertAlmostEqual(again, v[2] * (v[1] / v[0]) * (v[2] / v[1]), places=6)
                 self.assertEqual(int(re.search(r"約(\d+)万円", t[t.index("2つの見込みの差"):]).group(1)), round(v[2] * (1 + a) ** 2 - v[2] * g ** 2))
+
+
+class TestNetWords(unittest.TestCase):
+    """確かめる対象：概念のページの文の下の札（net の words。build/book_terms.py の net_words。issue 934）。
+    想定する故障：字の一致に戻って「結論を広げたい範囲で」の「範囲」を統計量の〈範囲〉に結ぶ・概念の link_as が効かない・
+      辞書にない複合語（確率密度）が、それより長い辞書の語（確率密度関数）を止める・文脈の見出し（母平均）が札から消える・
+      台帳にない新しい札が黙って公開に出る。
+    見つけ方：本物の辞書（COURSE）と、手で書いた小さな net（文は期待の札が目で分かる形）で、出た id を見る。期待は手で書いた id。
+    既存との違い：画面のテスト（knowledge-net の words.spec）は画面が words を使うか。ここは build が words をどう決めるか
+    検出の確かめ（2026-12-17）：book_link_skip を辞書で見ないようにすると1つ目が、_link_plain の「辞書の語のほうが長ければ」を外すと
+      3つ目が、net_dictionary の見出しの足しを外すと4つ目が落ちることを見た"""
+
+    def net(self, **fields):
+        return {"course": {"id": "stats2", "units": []}, "concepts": [{"id": "stats2:TERM-population", **fields}]}
+
+    def words(self, course=COURSE, **fields):
+        import book_terms
+        n = self.net(**fields)
+        self.assertEqual(book_terms.net_words(course, n), [])
+        return n["concepts"][0].get("words", {})
+
+    def test_範囲は結ばない(self):
+        w = self.words(definition="結論を広げたい範囲で、標本から言う")
+        self.assertEqual(w["definition"], ["stats2:TERM-sample"])
+
+    def test_概念の_link_as(self):
+        c = copy.deepcopy(COURSE)
+        c.terms["TERM-population"]["link_as"] = {"範囲": "TERM-range", "標本": None}
+        w = self.words(course=c, definition="結論を広げたい範囲で、標本から言う")
+        self.assertEqual(w["definition"], ["stats2:TERM-range"])
+
+    def test_長い辞書の語は複合語より先(self):
+        w = self.words(principle="確率密度関数で面積を求める")
+        self.assertEqual(w["principle"], ["stats2:TERM-pdf"])
+
+    def test_文脈の見出しも札にする(self):
+        w = self.words(example="母平均を標本平均で推し量る")
+        self.assertEqual(w["example"], ["stats2:TERM-pop-mean", "stats2:TERM-sample-mean"])
+
+    def test_台帳にない札で止まる(self):
+        import book_terms
+        n = self.net(definition="標本から言う")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "net-links.json"
+            f.write_text(json.dumps(book_terms.net_link_counts(COURSE, n)), encoding="utf-8")
+            book_terms.NET_LINKS = f
+            try:
+                self.assertEqual(book_terms.net_link_lock_errors(COURSE, n), [])
+                n["concepts"][0]["definition"] = "標本と母数から言う"
+                self.assertTrue(any("新しく結んだ「母数→TERM-parameter」" in e for e in book_terms.net_link_lock_errors(COURSE, n)))
+                n["concepts"][0]["definition"] = "言う"
+                self.assertTrue(any("台帳より減った「標本→TERM-sample」" in e for e in book_terms.net_link_lock_errors(COURSE, n)))
+            finally:
+                book_terms.NET_LINKS = None

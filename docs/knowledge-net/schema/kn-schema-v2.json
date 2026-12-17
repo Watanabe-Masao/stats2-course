@@ -827,6 +827,16 @@
                 "$ref": "#/$defs/text",
                 "description": "この単元で分かるようになること（改訂9。issue 596）"
               },
+              "words": {
+                "type": "object",
+                "description": "goal の下に並べる語の札（概念の id。教材の build が決める。改訂24。issue 934）",
+                "additionalProperties": false,
+                "properties": {
+                  "goal": {
+                    "$ref": "#/$defs/gids"
+                  }
+                }
+              },
               "stages": {
                 "type": "array",
                 "description": "段ごとのゴールと到達の目安（初学〜創造。改訂9。issue 596）",
@@ -1321,6 +1331,41 @@
                     "分布の式"
                   ],
                   "description": "式の種類（製本 ② の 1）"
+                }
+              }
+            }
+          },
+          "words": {
+            "type": "object",
+            "description": "文の下に並べる語の札（欄ごとに、その文が指す概念の id。教材の build が決める。あれば画面は字の一致で拾わない。改訂24。stats2-course の issue 934）",
+            "additionalProperties": false,
+            "properties": {
+              "gist": {
+                "$ref": "#/$defs/gids"
+              },
+              "short": {
+                "$ref": "#/$defs/gids"
+              },
+              "definition": {
+                "$ref": "#/$defs/gids"
+              },
+              "correspondence": {
+                "$ref": "#/$defs/gids"
+              },
+              "principle": {
+                "$ref": "#/$defs/gids"
+              },
+              "example": {
+                "$ref": "#/$defs/gids"
+              },
+              "counterexample": {
+                "$ref": "#/$defs/gids"
+              },
+              "misconceptions": {
+                "type": "array",
+                "description": "誤解と訂正の組ごと（misconceptions と同じ順）",
+                "items": {
+                  "$ref": "#/$defs/gids"
                 }
               }
             }
@@ -3435,5 +3480,5 @@
     }
   },
   "$comment": "v2（2026-11-08、#263）。v1 から作った。設計：stats2-course docs/schema-v2-design.md",
-  "x-revision": 23
+  "x-revision": 24
 }
