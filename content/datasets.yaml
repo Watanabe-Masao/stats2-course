@@ -220,12 +220,12 @@ pts3:
     - {expr: 'len(pts3) == 3 and len(pts3_n) == len(pts3)', why: 表の3行（j＝1 から k＝3）と、行ごとの人数, used_in: [CH-04 s-range]}
     - {expr: 'all(x > 0 and x % 1 == 0 for x in pts3) and len(set(pts3)) == len(pts3)', why: 点数は正の整数で、行ごとに違う値（同じ値の人を1行にまとめた表）, used_in: [CH-04 s-range]}
 pts3_n:
-  name: pts3 の点数ごとの人数（第4章 4.3 の重み fⱼ）
+  name: pts3 の点数ごとの人数（第4章 4.3 の重み f_j）
   unit: 人
   values: [5, 3, 2]
   assumptions:
     - {expr: 'all(f > 0 and f % 1 == 0 for f in pts3_n)', why: 人数は正の整数, used_in: [CH-04 s-range]}
-    - {expr: 'sum(pts3) != sum(f * x for f, x in zip(pts3_n, pts3)) and sum(pts3_n) != len(pts3)', why: 重みを掛け忘れた Σxⱼ が合計と違い、足す項の数 k と人数 n が違う（注意の2つが成り立つ）, used_in: [CH-04 s-range]}
+    - {expr: 'sum(pts3) != sum(f * x for f, x in zip(pts3_n, pts3)) and sum(pts3_n) != len(pts3)', why: 重みを掛け忘れた Σx_j が合計と違い、足す項の数 k と人数 n が違う（注意の2つが成り立つ）, used_in: [CH-04 s-range]}
 price3:
   name: 1日に売れた品の値段の種類（第4章 4.3 の理解の確認。個数は price3_n）
   unit: 円
@@ -237,7 +237,7 @@ price3_n:
   unit: 個
   values: [4, 1, 5]
   assumptions:
-    - {expr: 'all(f > 0 and f % 1 == 0 for f in price3_n) and sum(price3) != sum(f * x for f, x in zip(price3_n, price3))', why: 個数は正の整数。Σxⱼ が売上金額と違う（問の (2) が成り立つ）, used_in: [CH-04 s-range]}
+    - {expr: 'all(f > 0 and f % 1 == 0 for f in price3_n) and sum(price3) != sum(f * x for f, x in zip(price3_n, price3))', why: 個数は正の整数。Σx_j が売上金額と違う（問の (2) が成り立つ）, used_in: [CH-04 s-range]}
 cnt5:
   name: 5日間の販売数（第4章 4.7 のまとめの問い）
   unit: 個

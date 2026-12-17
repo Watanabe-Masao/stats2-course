@@ -202,7 +202,9 @@ class TestForPhone(unittest.TestCase):
 
     def test_unicode_when_every_char_has_one(self):
         self.assertEqual(subscripts("x̄_st＝Σ(N_h/N)×x̄_h"), "x̄ₛₜ＝Σ(Nₕ/N)×x̄ₕ")
-        self.assertEqual(subscripts("t＝b_j÷SE(b_j)"), "t＝bⱼ÷SE(bⱼ)")
+        self.assertEqual(subscripts("t＝b_k÷SE(b_k)"), "t＝bₖ÷SE(bₖ)")
+        # j は ⱼ にしない（iPhone の字体にない。issue 932）。j のある行は数式
+        self.assertEqual(subscripts("t＝b_j÷SE(b_j)"), "t＝$b_{j}$÷SE($b_{j}$)")
         self.assertEqual(subscripts("b₁x₁＋…＋b_kx_k"), "b₁x₁＋…＋bₖxₖ")
 
     def test_math_for_the_whole_line_when_one_char_has_none(self):
