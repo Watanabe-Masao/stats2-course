@@ -834,6 +834,15 @@ def _plain_inline(c: Course, text: str) -> str:
     return re.sub(r"[ 　]+$", "", TOKEN.sub(tok, text))
 
 
+def _fig_alt(c: Course, fid: str) -> str | None:
+    """図の型が読み上げの代わりの文を作れれば、その文（figures.ALT。ない型は None で、画面は説明を読む）"""
+    from figures import fig_alt, specs
+    if "_fig_specs" not in c.__dict__:   # 図の設定は1回だけ集める（本文の図ごとに集め直すと遅い）
+        c.__dict__["_fig_specs"] = specs(c)
+    f = c.__dict__["_fig_specs"].get(fid)
+    return fig_alt(f["spec"]) if f else None
+
+
 def _fig_size(c: Course, fid: str) -> tuple[int, int] | None:
     """図の SVG の幅と高さ（width・height。なければ viewBox）"""
     from labs import fig_bytes
@@ -901,6 +910,9 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 dark = fig_url_dark(base, fid, c)
                 if dark:
                     item["dark"] = dark
+                alt = _fig_alt(c, fid)
+                if alt:   # 読み上げの代わりの文（図の中の数まで言う。外部レビュー R11。kn-book 改訂10。issue 945）
+                    item["alt"] = alt
                 size = _fig_size(c, fid)
                 if size:   # 図の大きさ（画面が読み込む前に場所をとる。遅れて届く図で読む所がずれない。#723・#724）
                     item["w"], item["h"] = size
