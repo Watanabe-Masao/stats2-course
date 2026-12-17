@@ -971,10 +971,10 @@ function drawLine(sp, theme = "file") {
 /** 分類の色の順（帯・円で共通。figures.py の bands の BLUE・SOFT・ORANGE・VIOLET に AQUA を足した） */
 const CAT_COLORS = [
 	"data-1",
-	"data-1-soft",
-	"data-hi",
 	"data-2",
-	"data-3"
+	"data-3",
+	"data-1-soft",
+	"ink-3"
 ];
 const catColor = (j) => CAT_COLORS[j % CAT_COLORS.length];
 /** 数に文字のふちを付けて書く（棒・帯の上でも読めるように） */
