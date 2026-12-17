@@ -10,7 +10,7 @@
 - 出現（文の中で語が当たった回数）。同じ id が1行に2回出ても札は1つ
 
 使い方：python3 build/net_words_diff.py [公開データ（既定 out/site/net/stats2.json）] [--csv 出力（既定 out/net-words-diff.csv）]
-CSV は審査票の形（#941 の 03 の欄）：owner・row・change・id・name・旧の当たった語・新の当たった語・文。判定と根拠は空で出す。
+CSV は審査票：番号・追加か削除・持ち主（id と名前）・札の行・当たった語・札の概念（id・名前・定義1文）・語のまわり・文全体。判定と根拠は空で出す。
 """
 from __future__ import annotations
 
@@ -55,24 +55,64 @@ def rows(net: dict, with_units: bool = True):
                 yield u["id"], "goal", u["goal"], (u.get("words") or {}).get("goal") or []
 
 
-def compare(net: dict, with_units: bool = True) -> dict:
+ROW_FIELDS = {"gist+definition": ("gist", "definition", "short"), "goal": ("goal",)}
+
+
+def new_surfaces(net: dict) -> dict:
+    """新の札が当たった語：{(owner, row): {id: {語}}}（build の net_parse。build と同じ辞書・決まり）"""
+    sys.path.insert(0, str(ROOT / "build"))
+    from model import load_course
+    import book_terms
+    parsed, errs = book_terms.net_parse(load_course(), net)
+    if errs:
+        raise SystemExit("\n".join(errs))
+    out: dict = {}
+    for p in parsed:
+        f = p["field"]
+        row = "gist+definition" if f in ROW_FIELDS["gist+definition"] else f
+        for s, g, _ in p["hits"]:
+            out.setdefault((p["owner"], row), {}).setdefault(g, set()).add(s)
+    return out
+
+
+def context(text: str, surfaces: set[str], width: int = 18) -> str:
+    """当たった語のまわり（最初の1か所。語を【】で囲む）"""
+    for s in sorted(surfaces, key=len, reverse=True):
+        i = text.find(s)
+        if i >= 0:
+            return f"{text[max(0, i - width):i]}【{s}】{text[i + len(s):i + len(s) + width]}"
+    return ""
+
+
+def lead(c: dict) -> str:
+    return c.get("short") or c.get("definition") or (c.get("heading_of") or {}).get("correspondence") or ""
+
+
+def compare(net: dict, with_units: bool = True, surfaces: dict | None = None) -> dict:
     names = sorted([(c["name"], c["id"]) for c in net["concepts"] if len(c["name"]) >= 2], key=lambda x: -len(x[0]))
     name = {c["id"]: c["name"] for c in net["concepts"]}
+    name.update({u["id"]: f"単元 {u.get('number', '')} {u.get('title', '')}".strip() for u in net["course"].get("units") or []})
+    defs = {c["id"]: lead(c) for c in net["concepts"]}
     out = {"added": [], "removed": [], "kept": 0, "old_occ": 0}
     for owner, row, text, new in rows(net, with_units):
-        self_id = owner if owner in name else None
+        self_id = owner if owner in defs else None
         hits = old_hits(names, text, self_id)
         out["old_occ"] += len(hits)
         old = list(dict.fromkeys(g for _, g in hits))
         new = [g for g in dict.fromkeys(new) if g != self_id]
+        base = {"owner": owner, "owner_name": name.get(owner, owner), "row": row, "text": text}
         for g in new:
             if g in old:
                 out["kept"] += 1
             else:
-                out["added"].append((owner, row, g, name.get(g, g), "", text))
+                sf = ((surfaces or {}).get((owner, row)) or {}).get(g, set())
+                out["added"].append({**base, "change": "追加", "id": g, "name": name.get(g, g), "def": defs.get(g, ""),
+                                     "surface": "・".join(sorted(sf)), "context": context(text, sf)})
         for g in old:
             if g not in new:
-                out["removed"].append((owner, row, g, name.get(g, g), "・".join(sorted({s for s, x in hits if x == g})), text))
+                sf = {s for s, x in hits if x == g}
+                out["removed"].append({**base, "change": "削除", "id": g, "name": name.get(g, g), "def": defs.get(g, ""),
+                                       "surface": "・".join(sorted(sf)), "context": context(text, sf)})
     return out
 
 
@@ -85,21 +125,22 @@ def main(argv: list[str]) -> int:
         del args[i:i + 2]
     src = Path(args[0]) if args else ROOT / "out" / "site" / "net" / "stats2.json"
     net = json.loads(src.read_text(encoding="utf-8"))
-    r = compare(net, with_units=False)
-    ru = compare(net, with_units=True)
+    sf = new_surfaces(net)
+    r = compare(net, with_units=False, surfaces=sf)
+    ru = compare(net, with_units=True, surfaces=sf)
     print(f"札の単位（概念の行だけ。PR 937 と同じ数え方）：追加 {len(r['added'])}・削除 {len(r['removed'])}・同じ {r['kept']}")
     print(f"札の単位（単元のゴールも）：追加 {len(ru['added'])}・削除 {len(ru['removed'])}・同じ {ru['kept']}")
     print(f"旧の出現（字の一致で当たった回数。単元のゴールも）：{ru['old_occ']}")
     for k, lab in (("added", "追加"), ("removed", "削除")):
-        top = Counter(x[3] for x in ru[k]).most_common(8)
+        top = Counter(x["name"] for x in ru[k]).most_common(8)
         print(f"  {lab}の多い語：" + "・".join(f"{n} {v}" for n, v in top))
+    cols = ["no", "change", "owner", "owner_name", "row", "surface", "id", "name", "def", "context", "text", "decision", "reason"]
     dst.parent.mkdir(parents=True, exist_ok=True)
-    with dst.open("w", encoding="utf-8", newline="") as f:
+    with dst.open("w", encoding="utf-8-sig", newline="") as f:
         wr = csv.writer(f)
-        wr.writerow(["owner", "row", "change", "id", "name", "old_surface", "text", "decision", "reason"])
-        for k, lab in (("added", "追加"), ("removed", "削除")):
-            for owner, row, g, n, s, text in ru[k]:
-                wr.writerow([owner, row, lab, g, n, s, text, "", ""])
+        wr.writerow(cols)
+        for n, x in enumerate(ru["added"] + ru["removed"], 1):
+            wr.writerow([n] + [x.get(k, "") for k in cols[1:]])
     print(f"審査票：{dst.relative_to(ROOT) if dst.is_relative_to(ROOT) else dst}")
     return 0
 
