@@ -3638,3 +3638,29 @@ class TestCrosstabFigure(unittest.TestCase):
             crosstab({**self.SP, "rows": [["20代", [25]], ["60代", [15, 30]]]})
         with self.assertRaises(ValueError):
             self.svg(focus={"cell": [1, 1], "by": "diag"})
+
+
+class TestReviewPack(unittest.TestCase):
+    """確かめる対象：外部レビューの束（build/review_pack.py）の依頼文と見つけ方の写し（docs/production/06 の決まり）。
+    想定する故障：読者役に答え・過去の指摘を渡す（初読・適用が 02_・05_ を開ける書き方）・指摘の種類と状態・「未」・終える条件が
+      依頼文から落ちる・見つけ方の写しに前の指摘の ID が混ざる・06 の表の行が写しから抜ける。
+    見つけ方：本物の 06 から写しを作り、ID の形と行の数を数える。依頼文は小さな塊で作り、決まりの句があるかを見る。
+    既存との違い：ほかの試験は教材の中身。ここは渡す物の作り（2026-12-17、手で作った束で決まりを外した）
+    検出の確かめ（2026-12-17）：写しで記録の列を残すと1つ目が、依頼文から「02_ と 05_ は開かない」を外すと2つ目が落ちることを見た"""
+
+    def test_見つけ方の写しに前の指摘の_ID_がなく行が抜けない(self):
+        import review_pack
+        t = review_pack.finding_ways()
+        self.assertIsNone(re.search(r"\bR\d[A-Z]{1,2}-\d|BLK-[A-Z]\d*-\d|#\d{3}", t))
+        doc = (ROOT / "docs" / "production" / "06_独立レビュー手順書.md").read_text(encoding="utf-8").split("### これまでのレビューで効いた見つけ方", 1)[1]
+        n = sum(1 for ln in doc.split("\n") if ln.startswith("| ") and ln.rstrip().rstrip("|").split("|")[-1].strip().isdigit())
+        self.assertEqual(t.count("\n| ") - 2, n)   # 見出しの行と区切りの行を除く
+
+    def test_依頼文に決まりがそろう(self):
+        import review_pack
+        t = review_pack.request({"id": "BLK-X", "title": "t"}, [{"id": "CH-99", "title": "x", "status": "draft"}], "abc", ["01_本文_CH-99.md"])
+        for w in ("`02_` と `05_` は開かない", "封印役", "**種類**", "状態（すべて open", "「未」",
+                  "終える条件", "06_見つけ方.md", "前のレビューの指摘の ID", "太字・見出し・図の説明"):
+            self.assertIn(w, t)
+        at = [t.index(f"**{r}") for r in ("初読役（R2）", "封印役", "適用役（R3", "数学役（R1）", "整合役（R4）")]   # 役の順（06 の 2）
+        self.assertEqual(at, sorted(at))
