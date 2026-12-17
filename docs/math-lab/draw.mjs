@@ -388,18 +388,25 @@ function wrap(text, width, size) {
 		}
 		const tw = [...tok].reduce((s, ch) => s + charW(ch), 0) * size;
 		if (cw + tw > width && cur) {
-			lines.push(cur);
-			cur = "";
-			cw = 0;
+			const cs = [...cur];
+			let at = -1;
+			for (let k = cs.length - 1; k > 0 && k >= cs.length - 8; k--) if ("、・）」".includes(cs[k - 1]) || "（「".includes(cs[k])) {
+				at = k;
+				break;
+			}
+			const rest = at > 0 ? cs.slice(at).join("") : "";
+			lines.push(at > 0 ? cs.slice(0, at).join("") : cur);
+			cur = rest;
+			cw = [...rest].reduce((s, ch) => s + charW(ch), 0) * size;
 		}
 		cur += tok;
 		cw += tw;
 	}
 	if (cur) lines.push(cur);
 	for (let i = 1; i < lines.length; i++) {
-		while (lines[i] && NO_HEAD.includes(lines[i][0]) && lines[i - 1]) {
-			lines[i - 1] += lines[i][0];
-			lines[i] = lines[i].slice(1);
+		while (lines[i] && NO_HEAD.includes(lines[i][0]) && lines[i - 1] && lines[i - 1].length > 1) {
+			lines[i] = lines[i - 1].slice(-1) + lines[i];
+			lines[i - 1] = lines[i - 1].slice(0, -1);
 		}
 		while (lines[i - 1] && NO_TAIL.includes(lines[i - 1].slice(-1))) {
 			lines[i] = lines[i - 1].slice(-1) + lines[i];
@@ -1081,6 +1088,7 @@ function drawBands(sp, theme = "file") {
 		vals.forEach((v, j) => {
 			const w = 280 * v / n;
 			c.rect(x, y, w, bh, catColor(j), 0, .85);
+			if (j > 0) c.line(x, y, x, y + bh, c.halo, 1.5);
 			if (w > 30) label(c, x + w / 2, y + bh / 2 + 5, `${num(Math.round(v / n * 1e3) / 10)}%`, 12.5, "ink", 3);
 			x += w;
 		});
