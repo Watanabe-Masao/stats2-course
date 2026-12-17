@@ -43,7 +43,7 @@ $$
 ::: caution 変形・展開で崩しやすい所
 - **0で割らない。** n＝Σxᵢ÷x̄ はx̄ が0のとき使えない。割る文字が0になりうるときは、0の場合を別に考える。
 - **両辺の全体に同じことをする。** 3x＋6＝21の両辺を3で割るとき、左辺は (3x＋6)÷3＝x＋2で、x＋6ではない。片側の一部の項だけを割ると、等式が崩れる。
-- **展開した項を落とさない。** Σ(xᵢ−x̄)² を Σxᵢ²−x̄² としてしまうと、{{data:sales3}}では{{val:sum(x * x for x in sales3)}}−{{val:mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - mean(sales3) ** 2}}になり、正しい{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}と合わない。x̄² はn回足されるのでn x̄² で、真ん中の −2x̄Σxᵢ も残る。
+- **まとめるときに、x̄² の個数を落とさない。** Σ(xᵢ−x̄)² を Σxᵢ²−x̄² としてしまうと、{{data:sales3}}では{{val:sum(x * x for x in sales3)}}−{{val:mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - mean(sales3) ** 2}}になり、正しい{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}と合わない。展開してまとめると Σxᵢ²−n x̄² で、引くのはn回分のx̄² である。誤った式は、これを1回分にしている。
 :::
 
 ::: check 問（式を変形する・展開する） {#q1}

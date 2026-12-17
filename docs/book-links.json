@@ -34,19 +34,18 @@
    "第9章→CH-09": 1
   },
   "s-census": {
-   "個体→TERM-individual": 5,
-   "全数調査→TERM-census": 8,
+   "個体→TERM-individual": 7,
+   "全数調査→TERM-census": 9,
    "割合→TERM-ratio": 1,
    "標本→TERM-sample": 3,
-   "標本調査→TERM-sample-survey": 5,
-   "母数→TERM-parameter": 4,
+   "標本調査→TERM-sample-survey": 6,
+   "母数→TERM-parameter": 5,
    "母集団→TERM-population": 6,
    "第1章→CH-01": 1,
    "第3章→CH-03": 2
   },
   "s-extend": {
    "個体→TERM-individual": 2,
-   "全数調査→TERM-census": 1,
    "平均→TERM-mean": 10,
    "標本→TERM-sample": 9,
    "母数→TERM-parameter": 1,
@@ -57,8 +56,8 @@
    "第9章→CH-09": 1
   },
   "s-review": {
-   "個体→TERM-individual": 5,
-   "全数調査→TERM-census": 3,
+   "個体→TERM-individual": 6,
+   "全数調査→TERM-census": 2,
    "平均→TERM-mean": 15,
    "標本→TERM-sample": 11,
    "標本調査→TERM-sample-survey": 1,
@@ -97,6 +96,7 @@
    "個体→TERM-individual": 1,
    "実験研究→TERM-experiment": 6,
    "抽出枠→TERM-frame": 1,
+   "第2章→CH-02": 1,
    "第34章→CH-34": 2,
    "観察研究→TERM-obs-study": 5
   }
@@ -125,7 +125,6 @@
    "第9章→CH-09": 1
   },
   "s-symbols": {
-   "カイ二乗値→TERM-chisq-uniform": 1,
    "標本→TERM-sample": 7,
    "母集団→TERM-population": 13,
    "第10章→CH-10": 2,

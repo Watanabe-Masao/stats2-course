@@ -207,7 +207,7 @@ def o_ch04_r2(q, a):
     x = D("cnt5")
     n, xb, s2 = len(x), mean(x), sum(v * v for v in x)
     d = [v - xb for v in x]
-    return [f"{num(s2)}−{num(xb)}²＝{num(s2 - xb * xb)}と計算した", f"n＝{n}回足される", f"Σxᵢ²−n x̄²＝{num(s2)}−{n}×{num(xb)}²＝**{num(s2 - n * xb * xb)}**",
+    return [f"{num(s2)}−{num(xb)}²＝{num(s2 - xb * xb)}と計算した", f"引くのはn＝{n}回分の", f"Σxᵢ²−n x̄²＝{num(s2)}−{n}×{num(xb)}²＝**{num(s2 - n * xb * xb)}**",
             f"x̄＝{num(xb)}からの差は" + ", ".join(num(v) for v in d), f"{_plus(v * v for v in d)}＝**{num(sum(v * v for v in d))}**"]
 
 
@@ -225,8 +225,8 @@ def o_ch04_r6(q, a):
     m = re.search(r"増減が([−\d, ]+)個", q)
     x = [fr(v.replace("−", "-")) for v in re.findall(r"−?\d+", m.group(1))]
     out = [f"(Σxᵢ)²＝({'＋'.join(num(v) for v in x)})²＝**{num(sum(x) ** 2)}**", f"Σxᵢ²＝{_plus(v * v for v in x)}＝**{num(sum(v * v for v in x))}**",
-           f"ここでは{num(x[0])}×{num(x[1])}"]
-    assert sum(x) ** 2 < sum(v * v for v in x)
+           f"違う日どうしの積（{num(x[0])}×{num(x[1])}）が{'負' if x[0] * x[1] < 0 else '負でない'}"]
+    assert len(x) == 2 and sum(x) ** 2 < sum(v * v for v in x)   # 答えの「値が2つで」
     out.append("足してから2乗した方が小さい")
     return out
 
