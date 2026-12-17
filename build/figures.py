@@ -1343,8 +1343,8 @@ def joint(sp: dict) -> str:
 
 def crosstab(sp: dict) -> str:
     """クロス集計表（第11章。issue 945）。行・列の合計と総数は図の中で計算する。本文の表は3列までなので、2次元の表はこの図で出す。
-    focus: {cell: [行の番号, 列の番号], by: row|col|total} で、割られる数（枠）と割る数（行・列の合計か総数。塗り）を示し、
-    下に「割られる数÷割る数＝割合」と、note（何を全体にした割合かの言葉）を出す。
+    focus: {cell: [行の番号, 列の番号], by: row|col|total} で、割られる数（枠）・割る数（行・列の合計か総数。濃い塗りと太字）・
+    全体にする行か列（薄い地）を示し、下に「割られる数÷割る数＝割合」と、note（何を全体にした割合かの言葉）と、印の意味の1行を出す。
     例：{type: crosstab, head: 年代, unit: 人, cats: [弁当, 惣菜], rows: [[20代, [25, 5]], [60代, [15, 30]]], focus: {cell: [1, 1], by: row}, note: 60代の客のうち惣菜}"""
     cats, rows = sp["cats"], sp["rows"]
     vals = [[float(v) for v in r[1]] for r in rows]
@@ -1389,7 +1389,8 @@ def crosstab(sp: dict) -> str:
                 c.rect(cx(j) - cw / 2 + 4, y + 4, cw - 8, rh - 8, WARM, opacity=0.55)
             if hot:
                 c.add(f'<rect x="{cx(j) - cw / 2 + 4:.1f}" y="{y + 4}" width="{cw - 8:.1f}" height="{rh - 8}" rx="4" fill="none" stroke="{WARM}" stroke-width="2.2"/>')
-            c.text(cx(j), y + rh / 2 + 5, _num(v), 13, INK if i < len(rows) else INK2, "middle", "bold" if (hot or div) else None)
+            # 塗りの上の字は濃い字（灰の字は濃い塗りの上で 4.5:1 に届かない。外部レビュー R12）
+            c.text(cx(j), y + rh / 2 + 5, _num(v), 13, INK if (i < len(rows) or div) else INK2, "middle", "bold" if (hot or div) else None)
     y = oy + nrow * rh + 20
     if f:
         num = vals[fr][fc]
@@ -1400,6 +1401,12 @@ def crosstab(sp: dict) -> str:
         pct = f"＝{_num(float(q))}%" if q.denominator == 1 else f"≒{round(float(q)):g}%"
         c.text(8, y, f"{_num(num)}÷{_num(den)}{pct}" + (f"（{sp['note']}）" if sp.get("note") else ""), 13, WARM, weight="bold")
         y += 20
+        # 印の意味を図の中に書く（色だけに頼らない。枠・塗り・地の3つを分ける。外部レビュー R05・BLKB-17・18）
+        rng = {"row": "薄い地＝全体にする行", "col": "薄い地＝全体にする列"}.get(by)
+        for t in ("枠＝割られる数　濃い塗り・太字＝割る数（合計）", rng):   # 1行に収まらないので、印ごとに行を分ける（語の途中で折らない）
+            if t:
+                c.text(8, y, t, 11.5, INK2)
+                y += 17
     if unit:
         c.text(8, y, f"表の数の単位：{unit}", 11.5, INK2)
         y += 18

@@ -258,7 +258,8 @@ def o_ch11_share(q, a):
     rate = {k: r[2] / sum(r) * 100 for k, r in rows.items()}
     top = max(rate, key=rate.get)
     return [f"{most}が{num(rows[most][2])}人で最も多い", f"約{round(float(rows[most][2] / col * 100))}%",
-            "・".join(f"{k}{num(v)}%" for k, v in rate.items()) + f" で、{top}が最も高い", f"パンを買った{num(col)}人"]
+            "・".join(f"{k}{num(v)}%" for k, v in rate.items()) + f" で、{top}が最も高い", f"パンを買った{num(col)}人",
+            "、".join(f"{k}は{num(sum(rows[k]))}人×{num(rate[k])}%＝{num(sum(rows[k]) * rate[k] / 100)}人" for k in (most, top))]   # (3) 人数＝客の数×割合
 
 
 def o_ch07_q2(q, a):
