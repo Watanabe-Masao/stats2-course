@@ -3664,3 +3664,10 @@ class TestReviewPack(unittest.TestCase):
             self.assertIn(w, t)
         at = [t.index(f"**{r}") for r in ("初読役（R2）", "封印役", "適用役（R3", "数学役（R1）", "整合役（R4）")]   # 役の順（06 の 2）
         self.assertEqual(at, sorted(at))
+        # 役ごとに開いてよい物の表（外部レビュー BLK-A5-37）：読者役の行は答え・台帳・見つけ方・制作票を開かない側に置く
+        rows = {ln.split("|")[1].strip(): ln for ln in t.split("\n") if ln.startswith("| ") and ln.split("|")[1].strip().endswith("役")}
+        for r in ("初読役", "適用役"):
+            opened, closed = rows[r].split("|")[2], rows[r].split("|")[3]
+            for f in ("`04_`", "`05_`", "`06_`"):
+                self.assertNotIn(f, opened, r)
+                self.assertIn(f, closed, r)

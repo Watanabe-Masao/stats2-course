@@ -23,7 +23,7 @@
 :::
 
 ::: toggle 答え
-x̄² は Σ の中の各項に入っているので、n＝{{val:len(cnt5)}}回足される。また展開した真ん中の項 −2x̄Σxᵢ も残る。正しくは Σ(xᵢ−x̄)²＝Σxᵢ²−n x̄²＝{{val:sum(x * x for x in cnt5)}}−{{val:len(cnt5)}}×{{val:mean(cnt5)}}²＝**{{val:sum(x * x for x in cnt5) - len(cnt5) * mean(cnt5) ** 2}}**。書き下すと、x̄＝{{val:mean(cnt5)}}からの差は{{list:[x - mean(cnt5) for x in cnt5]}}で、2乗して足すと{{val:(cnt5[0] - mean(cnt5)) ** 2}}＋{{val:(cnt5[1] - mean(cnt5)) ** 2}}＋{{val:(cnt5[2] - mean(cnt5)) ** 2}}＋{{val:(cnt5[3] - mean(cnt5)) ** 2}}＋{{val:(cnt5[4] - mean(cnt5)) ** 2}}＝**{{val:sum((x - mean(cnt5)) ** 2 for x in cnt5)}}**で、同じになる。
+展開してまとめた式は Σxᵢ²−n x̄² で、引くのはn＝{{val:len(cnt5)}}回分のx̄² である。誤りは、これを1回分のx̄² にしたこと。正しくは Σ(xᵢ−x̄)²＝Σxᵢ²−n x̄²＝{{val:sum(x * x for x in cnt5)}}−{{val:len(cnt5)}}×{{val:mean(cnt5)}}²＝**{{val:sum(x * x for x in cnt5) - len(cnt5) * mean(cnt5) ** 2}}**。書き下すと、x̄＝{{val:mean(cnt5)}}からの差は{{list:[x - mean(cnt5) for x in cnt5]}}で、2乗して足すと{{val:(cnt5[0] - mean(cnt5)) ** 2}}＋{{val:(cnt5[1] - mean(cnt5)) ** 2}}＋{{val:(cnt5[2] - mean(cnt5)) ** 2}}＋{{val:(cnt5[3] - mean(cnt5)) ** 2}}＋{{val:(cnt5[4] - mean(cnt5)) ** 2}}＝**{{val:sum((x - mean(cnt5)) ** 2 for x in cnt5)}}**で、同じになる。
 :::
 
 ::: check 問3（関数として読む） {#q3}
@@ -55,5 +55,5 @@ L({{val:mean(cnt5)}})＝**{{val:sum((x - mean(cnt5)) ** 2 for x in cnt5)}}**（�
 :::
 
 ::: toggle 答え
-正しくない。増減が{{list:diff2}}なら、(Σxᵢ)²＝({{val:diff2[0]}}＋{{val:diff2[1]}})²＝**{{val:sum(diff2) ** 2}}**、Σxᵢ²＝{{val:diff2[0] ** 2}}＋{{val:diff2[1] ** 2}}＝**{{val:sum(x * x for x in diff2)}}**で、足してから2乗した方が小さい。正の値と負の値が打ち消し合うと、違う日どうしの積（ここでは{{val:diff2[0]}}×{{val:diff2[1]}}）が負になり、足してから2乗した方が小さくなる。値がどれも正で2つ以上あるときは、足してから2乗した方が大きいと言える。値が0以上なら (Σxᵢ)²≧Σxᵢ²（等しいのは、0でない値が1つ以下のとき）。
+正しくない。増減が{{list:diff2}}なら、(Σxᵢ)²＝({{val:diff2[0]}}＋{{val:diff2[1]}})²＝**{{val:sum(diff2) ** 2}}**、Σxᵢ²＝{{val:diff2[0] ** 2}}＋{{val:diff2[1] ** 2}}＝**{{val:sum(x * x for x in diff2)}}**で、足してから2乗した方が小さい。(Σxᵢ)² は、Σxᵢ² に、違う日どうしの積を全部足して2倍した数を加えたものである。ここでは値が2つで符号が逆なので、違う日どうしの積（{{val:diff2[0]}}×{{val:diff2[1]}}）が負になり、足してから2乗した方が小さくなる。値が3つ以上なら、決め手はその積を全部足した数の符号で、正と負が混ざっていても、どちらが大きいかは値しだいである。値がどれも正で2つ以上あるときは、足してから2乗した方が大きいと言える。値が0以上なら (Σxᵢ)²≧Σxᵢ²（等しいのは、0でない値が1つ以下のとき）。
 :::

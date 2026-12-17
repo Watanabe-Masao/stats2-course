@@ -341,7 +341,7 @@
    "母集団→TERM-population": 1
   },
   "definition": {
-   "個体→TERM-individual": 2,
+   "個体→TERM-individual": 3,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 1
   },
