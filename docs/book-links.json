@@ -154,11 +154,11 @@
   "s-scale": {
    "名義尺度→TERM-scale": 3,
    "変数→TERM-variable": 14,
-   "尺度→TERM-scale": 5,
+   "尺度→TERM-scale": 6,
    "平均→TERM-mean": 12,
    "標準偏差→TERM-data-sd": 1,
    "比例尺度→TERM-scale": 8,
-   "間隔尺度→TERM-scale": 7,
+   "間隔尺度→TERM-scale": 8,
    "階級→TERM-class": 1,
    "順序尺度→TERM-scale": 5
   },
