@@ -664,6 +664,7 @@ buy_20:
     - {expr: 'max(range(3), key=lambda i: (buy_20, buy_40, buy_60)[i][2]) == 1 and max(range(3), key=lambda i: (buy_20, buy_40, buy_60)[i][2] / sum((buy_20, buy_40, buy_60)[i])) == 0 and len({buy_20[2], buy_40[2], buy_60[2]}) == 3 and len({buy_20[2] / sum(buy_20), buy_40[2] / sum(buy_40), buy_60[2] / sum(buy_60)}) == 3', why: パンは、人数（列ごとの割合）では40代が最も多く、行ごとの割合では20代が最も高い（11.2 の問い。同じ値はない）, used_in: [CH-11 s-share 問]}
     - {expr: 'buy_60[1] * sum(buy_40) == 2 * buy_40[1] * sum(buy_60) and sum(buy_40) == 2 * sum(buy_20) == 2 * sum(buy_60)', why: 惣菜の行ごとの割合は60代が40代のちょうど2倍、40代の客はほかの年代のちょうど2倍（本文の「2倍違う」「2倍いる」）, used_in: [CH-11 s-share]}
     - {expr: '(100 * buy_40[2]) % (buy_20[2] + buy_40[2] + buy_60[2]) != 0', why: パンを買った人のうちの40代の割合は割り切れないので「約」を付ける, used_in: [CH-11 s-share 問]}
+    - {expr: 'all((100 * buy_40[0]) % d == 0 for d in (sum(buy_40), buy_20[0] + buy_40[0] + buy_60[0], sum(buy_20) + sum(buy_40) + sum(buy_60))) and len({buy_40[0] / sum(buy_40), buy_40[0] / (buy_20[0] + buy_40[0] + buy_60[0]), buy_40[0] / (sum(buy_20) + sum(buy_40) + sum(buy_60))}) == 3', why: 40代の弁当の人数を、行・列・総数のどれで割っても整数の%で、3つとも違う（11.5 の問2）, used_in: [CH-11 s-review 問2]}
 buy_40:
   name: 同じ日の昼に同じ3品のどれか1つを買った40代の客（人）
   unit: 人
@@ -672,4 +673,92 @@ buy_60:
   name: 同じ日の昼に同じ3品のどれか1つを買った60代の客（人）
   unit: 人
   values: [15, 30, 5]
+rec8_age:
+  name: 11.1 の、昼に3品のどれか1つを買った初めの8人の年代（20・40・60）
+  unit: 代
+  values: [20, 40, 20, 60, 40, 20, 60, 40]
+  assumptions:
+    - {expr: 'len(rec8_age) == len(rec8_item) and set(rec8_age) <= {20, 40, 60} and set(rec8_item) <= {1, 2, 3}', why: 年代は3つ、品の番号は3つ（1＝弁当・2＝惣菜・3＝パン）, used_in: [CH-11 s-crosstab]}
+    - {expr: 'sum(1 for x, y in zip(rec8_age, rec8_item) if x == 20 and y == 2) == 0', why: 20代の惣菜が0人（注意の「度数が0の組も表に残す」の例）, used_in: [CH-11 s-crosstab]}
+    - {expr: 'rec8_item.count(1) > 1', why: 「弁当の何人が若い客なのか」は弁当が2人以上いるときの言い方, used_in: [CH-11 s-crosstab]}
+rec8_item:
+  name: 11.1 の、同じ8人が買った品の番号（1＝弁当・2＝惣菜・3＝パン）
+  unit: 番号
+  values: [1, 2, 3, 2, 1, 1, 2, 2]
+day_wk:
+  name: 11.3 の、同じ店の平日1日の昼に3品のどれか1つを買った客（人。弁当・惣菜・パン）
+  unit: 人
+  values: [50, 30, 20]
+  assumptions:
+    - {expr: 'len(day_wk) == len(day_sat) == 3 and all(x > 0 and exact(x) for x in day_wk + day_sat)', why: 3つの品の人数（正の整数。行と列の合計が0でない）, used_in: [CH-11 s-assoc]}
+    - {expr: 'all(day_wk[i] * sum(day_sat) == day_sat[i] * sum(day_wk) for i in range(3))', why: 平日と土曜で、行ごとの割合（日ごとの内訳）がちょうど同じ（関連が見られない表）, used_in: [CH-11 s-assoc, FIG-CH11-noassoc]}
+    - {expr: 'all(day_wk[i] > day_sat[i] for i in range(3))', why: 人数は平日の方がどの品も多い, used_in: [CH-11 s-assoc]}
+    - {expr: 'all((100 * x) % sum(r) == 0 for r in (day_wk, day_sat) for x in r)', why: 日ごとの内訳が整数の%, used_in: [CH-11 s-assoc]}
+    - {expr: '(100 * day_wk[0]) % (day_wk[0] + day_sat[0]) != 0', why: 品ごとの列の割合は割り切れないので「約」, used_in: [CH-11 s-assoc]}
+day_sat:
+  name: 同じ店の土曜1日の昼に3品のどれか1つを買った客（人）
+  unit: 人
+  values: [25, 15, 10]
+bag_yes:
+  name: 11.3 の問の、ある日の客のうちポイントカードを持つ人（人。レジ袋を買った・買わなかった）
+  unit: 人
+  values: [12, 48]
+  assumptions:
+    - {expr: 'len(bag_yes) == len(bag_no) == 2 and all(x > 0 and exact(x) for x in bag_yes + bag_no)', why: 2つの分類の人数（正の整数）, used_in: [CH-11 s-assoc 問]}
+    - {expr: '(100 * bag_yes[0]) % sum(bag_yes) == 0 and (100 * bag_no[0]) % sum(bag_no) == 0', why: レジ袋を買った人の割合が整数の%（答えの「＝」）, used_in: [CH-11 s-assoc 問]}
+    - {expr: 'bag_yes[0] * sum(bag_no) != bag_no[0] * sum(bag_yes) and bag_yes[0] < bag_no[0]', why: 割合が違う（関連が見られる）。人数もカードなしの方が多い（人数で決めない、の例）, used_in: [CH-11 s-assoc 問]}
+bag_no:
+  name: 同じ日の客のうちポイントカードを持たない人（人。レジ袋を買った・買わなかった）
+  unit: 人
+  values: [42, 98]
+camp_a:
+  name: 11.4 の、A店で新商品を買った人と客（人。あり買った・あり客・なし買った・なし客）
+  unit: 人
+  values: [9, 10, 80, 100]
+  assumptions:
+    - {expr: 'len(camp_a) == len(camp_b) == 4 and all(x >= 0 and exact(x) for x in camp_a + camp_b) and camp_a[0] <= camp_a[1] and camp_a[2] <= camp_a[3] and camp_b[0] <= camp_b[1] and camp_b[2] <= camp_b[3] and min(camp_a[1], camp_a[3], camp_b[1], camp_b[3]) > 0', why: 買った人は客の人数以下の整数、客は正, used_in: [CH-11 s-layer]}
+    - {expr: 'camp_a[0] / camp_a[1] > camp_a[2] / camp_a[3] and camp_b[0] / camp_b[1] > camp_b[2] / camp_b[3] and (camp_a[0] + camp_b[0]) / (camp_a[1] + camp_b[1]) < (camp_a[2] + camp_b[2]) / (camp_a[3] + camp_b[3])', why: 店ごとにはありが高く、合わせるとなしが高い（向きが逆になる）, used_in: [CH-11 s-layer, FIG-CH11-layer]}
+    - {expr: 'all((100 * x) % y == 0 for x, y in ((camp_a[0], camp_a[1]), (camp_a[2], camp_a[3]), (camp_b[0], camp_b[1]), (camp_b[2], camp_b[3]))) and (100 * (camp_a[0] + camp_b[0])) % (camp_a[1] + camp_b[1]) != 0 and (100 * (camp_a[2] + camp_b[2])) % (camp_a[3] + camp_b[3]) != 0', why: 店ごとの割合は整数の%、合わせた割合は割り切れないので「約」, used_in: [CH-11 s-layer]}
+    - {expr: 'camp_b[1] >= 5 * camp_a[1] and camp_a[3] >= 5 * camp_b[3] and camp_b[0] / camp_b[1] < camp_a[2] / camp_a[3]', why: ありの客のほとんどがB店、なしの客のほとんどがA店。B店はありでもA店のなしより売れにくい（「なぜ逆になるのか」の説明）, used_in: [CH-11 s-layer]}
+    - {expr: 'all(exact(n * x / y) for n, x, y in ((camp_a[3], camp_a[0], camp_a[1]), (camp_b[3], camp_b[0], camp_b[1]), (camp_a[1], camp_a[2], camp_a[3]), (camp_b[1], camp_b[2], camp_b[3])))', why: 問の、人数を入れ替えた表でも、買った人がちょうど整数になる, used_in: [CH-11 s-layer 問]}
+    - {expr: '(camp_a[3] * camp_a[0] / camp_a[1] + camp_b[3] * camp_b[0] / camp_b[1]) / (camp_a[3] + camp_b[3]) > (camp_a[1] * camp_a[2] / camp_a[3] + camp_b[1] * camp_b[2] / camp_b[3]) / (camp_a[1] + camp_b[1]) and (100 * (camp_a[3] * camp_a[0] / camp_a[1] + camp_b[3] * camp_b[0] / camp_b[1])) % (camp_a[3] + camp_b[3]) != 0', why: 問で人数を入れ替えると、合わせてもありが高い（店ごとと同じ向き）。割合は割り切れないので「≒」, used_in: [CH-11 s-layer 問]}
+camp_b:
+  name: 11.4 の、B店で新商品を買った人と客（人。あり買った・あり客・なし買った・なし客）
+  unit: 人
+  values: [20, 100, 1, 10]
 
+rv_grade:
+  name: 11.5 の問1の、10人の生徒の学年（1＝1年・2＝2年）
+  unit: 番号
+  values: [1, 2, 1, 1, 2, 2, 1, 2, 1, 1]
+  assumptions:
+    - {expr: 'len(rv_grade) == len(rv_club) and set(rv_grade) <= {1, 2} and set(rv_club) <= {1, 2}', why: 同じ番目どうしが同じ生徒。学年も部活も2つ（部活は1＝運動部・2＝文化部）, used_in: [CH-11 s-review 問1]}
+    - {expr: '{rv_grade.count(1), rv_grade.count(2)} != {rv_club.count(1), rv_club.count(2)}', why: 行の合計と列の合計が別の数（「どちらも総数になる」の確かめが、同じ数の写しにならない）, used_in: [CH-11 s-review 問1]}
+rv_club:
+  name: 11.5 の問1の、同じ10人の部活（1＝運動部・2＝文化部）
+  unit: 番号
+  values: [1, 1, 2, 1, 2, 1, 1, 2, 1, 1]
+rv_wk:
+  name: 11.5 の問3の、ある喫茶店の平日1日のコーヒーの注文（杯。S・L）
+  unit: 杯
+  values: [60, 40]
+  assumptions:
+    - {expr: 'len(rv_wk) == len(rv_hd) == 2 and all(x > 0 and exact(x) for x in rv_wk + rv_hd)', why: 2つの大きさの杯数（正の整数）, used_in: [CH-11 s-review 問3]}
+    - {expr: 'rv_wk[1] > rv_hd[1] and rv_wk[1] * sum(rv_hd) == rv_hd[1] * sum(rv_wk) and all((100 * x) % sum(r) == 0 for r in (rv_wk, rv_hd) for x in r)', why: Lの杯数は平日が多いが、日ごとのLの割合は同じで整数の%（関連は見られない）, used_in: [CH-11 s-review 問3]}
+rv_hd:
+  name: 同じ喫茶店の休日1日のコーヒーの注文（杯。S・L）
+  unit: 杯
+  values: [30, 20]
+rv_ca:
+  name: 11.5 の問4の、A組で補習を受けた生徒と受けなかった生徒の合格（人。あり合格・あり人数・なし合格・なし人数）
+  unit: 人
+  values: [18, 20, 64, 80]
+  assumptions:
+    - {expr: 'len(rv_ca) == len(rv_cb) == 4 and all(x >= 0 and exact(x) for x in rv_ca + rv_cb) and rv_ca[0] <= rv_ca[1] and rv_ca[2] <= rv_ca[3] and rv_cb[0] <= rv_cb[1] and rv_cb[2] <= rv_cb[3] and min(rv_ca[1], rv_ca[3], rv_cb[1], rv_cb[3]) > 0', why: 合格した人は人数以下の整数、人数は正, used_in: [CH-11 s-review 問4]}
+    - {expr: 'rv_ca[0] / rv_ca[1] > rv_ca[2] / rv_ca[3] and rv_cb[0] / rv_cb[1] > rv_cb[2] / rv_cb[3] and (rv_ca[0] + rv_cb[0]) / (rv_ca[1] + rv_cb[1]) < (rv_ca[2] + rv_cb[2]) / (rv_ca[3] + rv_cb[3])', why: 組ごとにはありが高く、合わせるとなしが高い, used_in: [CH-11 s-review 問4]}
+    - {expr: 'all((100 * x) % y == 0 for x, y in ((rv_ca[0], rv_ca[1]), (rv_ca[2], rv_ca[3]), (rv_cb[0], rv_cb[1]), (rv_cb[2], rv_cb[3]), (rv_ca[0] + rv_cb[0], rv_ca[1] + rv_cb[1]), (rv_ca[2] + rv_cb[2], rv_ca[3] + rv_cb[3])))', why: 組ごとも合わせた割合も整数の%（「＝」で書ける）, used_in: [CH-11 s-review 問4]}
+    - {expr: 'rv_cb[1] > rv_ca[1] and rv_ca[3] > rv_cb[3] and rv_cb[0] / rv_cb[1] < rv_ca[2] / rv_ca[3]', why: 補習を受けた生徒はB組に多く、受けなかった生徒はA組に多い。B組はありでもA組のなしより合格しにくい（答えの例の説明）, used_in: [CH-11 s-review 問4]}
+rv_cb:
+  name: 11.5 の問4の、B組の同じ数（人。あり合格・あり人数・なし合格・なし人数）
+  unit: 人
+  values: [40, 80, 8, 20]

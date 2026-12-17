@@ -16,7 +16,7 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   - {id: CH-08, title: 代表値, status: published, file: CH-08.yaml}
   - {id: CH-09, title: ばらつき, status: published, file: CH-09.yaml}
   - {id: CH-10, title: 標準化・外れ値・歪度, status: published, file: CH-10.yaml}
-  - {id: CH-11, title: クロス集計表, status: draft, file: CH-11.yaml, teaches: [TERM-crosstab]}
+  - {id: CH-11, title: クロス集計表, status: draft, file: CH-11.yaml}
   - {id: CH-12, title: 散布図と相関, status: planned, file: CH-12.yaml, teaches: [TERM-scatter, TERM-data-cov, TERM-corr, TERM-partial-corr, TERM-spurious]}
   - {id: CH-13, title: 単回帰, status: planned, file: CH-13.yaml, teaches: [TERM-slr, TERM-ols, TERM-regcoef, TERM-resid, TERM-r2, TERM-extrap]}
   - {id: CH-14, title: 時系列, status: planned, file: CH-14.yaml, teaches: [TERM-line, TERM-ma, TERM-acf]}

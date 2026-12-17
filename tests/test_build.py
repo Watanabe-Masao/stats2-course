@@ -2705,12 +2705,12 @@ class TestBookCommonStops(unittest.TestCase):
         import book
         data = copy.deepcopy(book.load_book())
         self.assertEqual(book.term_chapter_errors(set(self.c.terms), data), [])
-        # 予定の章（章の欄に teaches を持つ）で壊す。第2章は G2 で節の teaches に移した（issue 904）
-        ch11 = next(x for x in data["chapters"] if x["id"] == "CH-11")
-        ch11["teaches"] = [x for x in ch11["teaches"] if x != "TERM-crosstab"]
-        self.assertTrue(any("TERM-crosstab を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
-        ch11["teaches"].append("TERM-mean")
-        self.assertTrue(any("TERM-mean を CH-08・CH-11" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        # 予定の章（章の欄に teaches を持つ）で壊す。第2章は G2 で、第11章も G2 で節の teaches に移した（issue 904・945）
+        ch12 = next(x for x in data["chapters"] if x["id"] == "CH-12")
+        ch12["teaches"] = [x for x in ch12["teaches"] if x != "TERM-scatter"]
+        self.assertTrue(any("TERM-scatter を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        ch12["teaches"].append("TERM-mean")
+        self.assertTrue(any("TERM-mean を CH-08・CH-12" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
 
     def test_every_chapter_has_a_goal(self):
         """全部の章に目標があり、予定の章には中心の問いもある（docs/production/11 の Z2）。
@@ -2858,9 +2858,10 @@ class TestBookCommonStops(unittest.TestCase):
             # 43・28：第10章の「平均は{{val}}」などの4か所を照らした（照らさなかった数は変わらない。issue 890）
             # 45・30：第2章 2.1 の「平均は{{val}}%」の2か所（入口の問いと、答え方の例）を照らした（issue 904。照らさなかった数は変わらない）
             # 47・17：第4章 4.3・4.5 の「合計は{{val}}×…」などの途中の式の1段目の2か所（照らした数は変わらない。issue 902）
-            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 47、照らした 30。照らさなかった 17："
+            # 49・19：第11章 11.1 の問の答えの「行の合計は{{val}}＋…」「列の合計は{{val}}＋…」の2か所（足し算の1段目。和は答えの検算 o_ch11_tally が別に数える。issue 945）
+            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 49、照らした 30。照らさなかった 19："
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
-            "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 10",
+            "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 12",
             # 29：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」×2「（10.6）」。issue 890・R10A-05）
             # 30：第3章 3.1 の問の答えの「（3.2）」（issue 903）。32：第2章の答えの節の番号2か所（2.3・2.5。issue 904）
             # 34：外部レビュー BLK-A 第3版の直しで、答えの中の節の番号が2か所増えた（2.3 の問・3.4 問3。issue 901）

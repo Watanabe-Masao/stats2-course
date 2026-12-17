@@ -262,6 +262,81 @@ def o_ch11_share(q, a):
             "、".join(f"{k}は{num(sum(rows[k]))}人×{num(rate[k])}%＝{num(sum(rows[k]) * rate[k] / 100)}人" for k in (most, top))]   # (3) 人数＝客の数×割合
 
 
+def o_ch11_tally(q, a):
+    # 11.1 の問い：8人の記録に「60代・パン」の1人を足した表の、行の合計・列の合計・総数を、記録から別に数える
+    age, item = list(D("rec8_age")) + [60], list(D("rec8_item")) + [3]
+    rows = [age.count(k) for k in (20, 40, 60)]
+    cols = [item.count(k) for k in (1, 2, 3)]
+    assert sum(rows) == sum(cols) == len(age)
+    return [f"60代は{rows[2]}人", f"パンは{cols[2]}人", f"総数は{len(age)}人",
+            f"行の合計は{'＋'.join(map(str, rows))}", f"列の合計は{'＋'.join(map(str, cols))}で、どちらも{len(age)}になる"]
+
+
+def o_ch11_assoc(q, a):
+    # 11.3 の問い：カードのあり・なしごとの、レジ袋を買った割合（行の合計で割る）。割合が違えば「関連が見られる」
+    y, n = D("bag_yes"), D("bag_no")
+    py, pn = F(y[0], sum(y)) * 100, F(n[0], sum(n)) * 100
+    out = [f"カードあり{y[0]}÷{sum(y)}＝{num(py)}%", f"カードなし{n[0]}÷{sum(n)}＝{num(pn)}%"]
+    out.append("関連が見られる" if py != pn else "関連は見られない")
+    return out
+
+
+def o_ch11_layer(q, a):
+    # 11.4 の問い：店ごとの割合はそのまま、あり・なしの人数を入れ替えて2店を合わせる（人数×割合の和÷人数の和）
+    ca, cb = D("camp_a"), D("camp_b")          # [ありで買った, ありの人数, なしで買った, なしの人数]
+    ra, na = F(ca[0], ca[1]), F(ca[2], ca[3])  # A店の割合
+    rb, nb = F(cb[0], cb[1]), F(cb[2], cb[3])
+    ya, yb, xa, xb = ca[3], cb[3], ca[1], cb[1]  # 入れ替えた人数：あり A=元のなし、なし A=元のあり
+    yes, no = ya * ra + yb * rb, xa * na + xb * nb
+    pyes, pno = yes / (ya + yb) * 100, no / (xa + xb) * 100
+    same = (pyes > pno) == (ra > na) == (rb > nb)
+    return [f"A店{ya}人×{num(ra * 100)}%＝{num(ya * ra)}人", f"B店{yb}人×{num(rb * 100)}%＝{num(yb * rb)}人",
+            f"{num(yes)}÷{ya + yb}≒{round(float(pyes))}%", f"A店{xa}人×{num(na * 100)}%＝{num(xa * na)}人",
+            f"B店{xb}人×{num(nb * 100)}%＝{num(xb * nb)}人", f"{num(no)}÷{xa + xb}≒{round(float(pno))}%",
+            "店ごとの向きと同じ" if same else "店ごとの向きと逆"]
+
+
+def o_ch11_rv1(q, a):
+    # 11.5 の問1：2つの並びを組ごとに数え、行の合計・列の合計・総数を別に数える
+    g, c = D("rv_grade"), D("rv_club")
+    cell = {(i, j): sum(1 for x, y in zip(g, c) if (x, y) == (i, j)) for i in (1, 2) for j in (1, 2)}
+    rows, cols = [cell[1, 1] + cell[1, 2], cell[2, 1] + cell[2, 2]], [cell[1, 1] + cell[2, 1], cell[1, 2] + cell[2, 2]]
+    return [f"1年は運動部{cell[1, 1]}人・文化部{cell[1, 2]}人", f"2年は運動部{cell[2, 1]}人・文化部{cell[2, 2]}人",
+            f"1年{rows[0]}人・2年{rows[1]}人", f"運動部{cols[0]}人・文化部{cols[1]}人",
+            f"{rows[0]}＋{rows[1]}も{cols[0]}＋{cols[1]}も{len(g)}で"]
+
+
+def o_ch11_rv2(q, a):
+    # 11.5 の問2：40代の弁当を、行・列・総数で割る
+    t = [D("buy_20"), D("buy_40"), D("buy_60")]
+    x = t[1][0]
+    dens = [sum(t[1]), sum(r[0] for r in t), sum(map(sum, t))]
+    return [f"{x}÷{d}＝{num(F(x, d) * 100)}%" for d in dens]
+
+
+def o_ch11_rv3(q, a):
+    # 11.5 の問3：日ごとの合計で割った L の割合。同じなら「関連は見られない」
+    w, h = D("rv_wk"), D("rv_hd")
+    pw, ph = F(w[1], sum(w)) * 100, F(h[1], sum(h)) * 100
+    return [f"平日は{w[1]}÷{sum(w)}＝{num(pw)}%", f"休日は{h[1]}÷{sum(h)}＝{num(ph)}%",
+            "関連は見られない" if pw == ph else "関連が見られる"]
+
+
+def o_ch11_rv4(q, a):
+    # 11.5 の問4：組ごとの割合、合わせた割合（合格の和÷人数の和）、どちらの組に多いか
+    ca, cb = D("rv_ca"), D("rv_cb")   # [あり合格, あり人数, なし合格, なし人数]
+    pct = lambda x, y: num(F(x, y) * 100)  # noqa: E731
+    yes, no = F(ca[0] + cb[0], ca[1] + cb[1]), F(ca[2] + cb[2], ca[3] + cb[3])
+    out = [f"A組はあり{pct(ca[0], ca[1])}%・なし{pct(ca[2], ca[3])}%", f"B組はあり{pct(cb[0], cb[1])}%・なし{pct(cb[2], cb[3])}%",
+           f"ありは{ca[0] + cb[0]}÷{ca[1] + cb[1]}＝{num(yes * 100)}%", f"なしは{ca[2] + cb[2]}÷{ca[3] + cb[3]}＝{num(no * 100)}%",
+           f"補習を受けた{ca[1] + cb[1]}人のうち{max(ca[1], cb[1])}人が{'B' if cb[1] > ca[1] else 'A'}組",
+           f"受けなかった{ca[3] + cb[3]}人のうち{max(ca[3], cb[3])}人が{'A' if ca[3] > cb[3] else 'B'}組"]
+    if F(ca[0], ca[1]) > F(ca[2], ca[3]) and F(cb[0], cb[1]) > F(cb[2], cb[3]):
+        out.append("どちらの組もありが高い")
+    out.append("なしが高くなる" if no > yes else "ありが高くなる")
+    return out
+
+
 def o_ch07_q2(q, a):
     x = listed(q, r"30人の得点([\d, ]+)を")
     n = len(x)
@@ -711,6 +786,13 @@ ORACLES = {
     "CH-06/s-review#問1（入口の問い）": o_ch06_q1,
     "CH-07/s-qual#問（人数で比べるか、割合で比べるか）": o_ch07_qual,
     "CH-11/s-share#問（何を全体にするか）": o_ch11_share,
+    "CH-11/s-crosstab#問（組ごとに数える）": o_ch11_tally,
+    "CH-11/s-assoc#問（関連を読む）": o_ch11_assoc,
+    "CH-11/s-layer#問（合わせた割合の向き）": o_ch11_layer,
+    "CH-11/s-review#問1（表を作る）": o_ch11_rv1,
+    "CH-11/s-review#問2（何を全体にするか）": o_ch11_rv2,
+    "CH-11/s-review#問3（関連を読む）": o_ch11_rv3,
+    "CH-11/s-review#問4（層で向きが変わる）": o_ch11_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
