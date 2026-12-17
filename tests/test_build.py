@@ -3559,6 +3559,35 @@ class TestNetWords(unittest.TestCase):
         c.terms["TERM-zz-heading"] = {"name": "標本", "heading_of": {"concept": "TERM-sample"}}
         self.assertTrue(any("TERM-zz-heading" in e for e in book_terms.net_dictionary(c)[1]))
 
+    def full(self, **fields):
+        import book_terms
+        n = self.net(**fields)
+        self.assertEqual(book_terms.net_words(COURSE, n), [])
+        return n
+
+    def test_T09_無い_id_で止まる(self):
+        import book_terms
+        n = self.full(definition="標本から言う")
+        n["concepts"].append({"id": "stats2:TERM-sample"})
+        self.assertEqual(book_terms.net_words_errors(n), [])
+        n["concepts"][0]["words"]["definition"] = ["stats2:TERM-none"]
+        self.assertTrue(any("TERM-none" in e for e in book_terms.net_words_errors(n)))
+
+    def test_T10_文があるのに_words_がないと止まる(self):
+        import book_terms
+        n = self.full(definition="標本から言う", example="母数")
+        del n["concepts"][0]["words"]["example"]
+        self.assertTrue(any("欄" in e for e in book_terms.net_words_errors(n)))
+        del n["concepts"][0]["words"]
+        self.assertTrue(any("words がない" in e for e in book_terms.net_words_errors(n)))
+
+    def test_T13_誤解の組の数がずれると止まる(self):
+        import book_terms
+        n = self.full(misconceptions=[{"misconception": "標本", "correction": "母数"}, {"misconception": "a", "correction": "b"}])
+        self.assertEqual(len(n["concepts"][0]["words"]["misconceptions"]), 2)
+        n["concepts"][0]["words"]["misconceptions"].pop()
+        self.assertTrue(any("誤解の組" in e for e in book_terms.net_words_errors(n)))
+
     def test_台帳にない札で止まる(self):
         import book_terms
         n = self.net(definition="標本から言う")

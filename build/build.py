@@ -117,7 +117,7 @@ def main(argv: list[str]) -> int:
         return fail("生成物の検査", lint)
     net = export_v2(course, r.t)   # 型 v2 で書き出す（M4。#264）
     import book_terms   # 文の下の語の札を、教科書と同じ辞書・決まりで決める（概念・単元の words。issue 934）
-    word_errors = book_terms.net_words(course, net)
+    word_errors = book_terms.net_words(course, net) or book_terms.net_words_errors(net)   # 公開前の整合（#941 の ②）
     if word_errors:
         return fail("知識ネットワークの語の札（content/terms.yaml の名前・aliases・link_as）", word_errors)
     if "--lock-links" in argv:

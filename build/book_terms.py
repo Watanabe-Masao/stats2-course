@@ -432,6 +432,36 @@ def net_joined(c, net: dict) -> list[str]:
     return sorted(w for w in found if not any(w.startswith(x) for x in ok))
 
 
+def net_words_errors(net: dict) -> list[str]:
+    """公開前の words の整合（#941 の ②）。画面（wordsFor）は無い id を黙って外し、words のない概念は字の一致に戻るので、
+    書き出す側で止める：札の id が書き出す概念にある・札を出す文ごとに欄がある（文のない欄はない）・誤解の組の数が同じ"""
+    ids = {x["id"] for x in net["concepts"]}
+    want: dict[str, set] = {}
+    mis: dict[str, int] = {}
+    for owner, field, _ in net_texts(net):
+        if field.startswith("misconceptions."):
+            mis[owner] = mis.get(owner, 0) + 1
+            field = "misconceptions"
+        want.setdefault(owner, set()).add(field)
+    err = []
+    for x in [*net["concepts"], *(net["course"].get("units") or [])]:
+        w = x.get("words")
+        need = want.get(x["id"], set())
+        if not w:
+            if need:
+                err.append(f"{x['id']}：札を出す文（{'・'.join(sorted(need))}）があるのに words がない（画面が字の一致に戻る）")
+            continue
+        if set(w) != need:
+            err.append(f"{x['id']}：words の欄 {sorted(w)} が、札を出す文の欄 {sorted(need)} と違う")
+        if len(w.get("misconceptions") or []) != mis.get(x["id"], 0):
+            err.append(f"{x['id']}：words の誤解の組 {len(w.get('misconceptions') or [])} が、誤解 {mis.get(x['id'], 0)} と違う")
+        for k, v in w.items():
+            for g in (sum(v, []) if k == "misconceptions" else v):
+                if g not in ids:
+                    err.append(f"{x['id']} の {k}：札の {g} が書き出す概念にない")
+    return err
+
+
 NET_LINKS = None   # docs/net-links.json（試験で替える）
 
 
