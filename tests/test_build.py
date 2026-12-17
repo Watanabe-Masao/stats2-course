@@ -3517,6 +3517,48 @@ class TestNetWords(unittest.TestCase):
         w = self.words(example="母平均を標本平均で推し量る")
         self.assertEqual(w["example"], ["stats2:TERM-pop-mean", "stats2:TERM-sample-mean"])
 
+    # 以下 #941 の反例（02_counterexamples.csv の T 番号）。生成・台帳・知らせが同じ解析結果を使うか、公開前の整合を止めるか。
+    # 検出の確かめ（2026-12-17）：net_joined を前の形（共通の辞書だけ・correspondence を見ない・自分を外さない）に戻すと T01・T03・T04 が、
+    #   net_dictionary の衝突の止めを外すと T08 が、net_words_errors の各止めを外すとそれぞれ T09・T10・T13 が落ちることを見た
+    def joined(self, course=COURSE, owner="stats2:TERM-population", **fields):
+        import book_terms
+        return book_terms.net_joined(course, {"course": {"id": "stats2", "units": []}, "concepts": [{"id": owner, **fields}]})
+
+    def test_T01_link_as_null_なら知らせない(self):
+        self.assertIn("母数値", self.joined(definition="母数値を出す"))
+        c = copy.deepcopy(COURSE)
+        c.terms["TERM-population"]["link_as"] = {"母数": None}
+        self.assertEqual(self.joined(course=c, definition="母数値を出す"), [])
+
+    def test_T02_生成と台帳と知らせが同じ読み替え(self):
+        import book_terms
+        c = copy.deepcopy(COURSE)
+        c.terms["TERM-population"]["link_as"] = {"母数": "TERM-sample"}
+        n = self.net(definition="母数値を出す")
+        self.assertEqual(book_terms.net_words(c, n), [])
+        self.assertEqual(n["concepts"][0]["words"]["definition"], ["stats2:TERM-sample"])
+        self.assertEqual(book_terms.net_link_counts(c, n), {"stats2:TERM-population": {"definition": {"母数→TERM-sample": 1}}})
+        self.assertIn("母数値", book_terms.net_joined(c, n))
+
+    def test_T03_見出しの対応の文も知らせる(self):
+        self.assertIn("母数値", self.joined(heading_of={"concept": "TERM-expect", "correspondence": "母数値を出す"}))
+
+    def test_T04_自分への当たりは知らせない(self):
+        self.assertEqual(self.joined(owner="stats2:TERM-parameter", definition="母数値を出す"), [])
+
+    def test_T07_出現は2つ札は1つ(self):
+        import book_terms
+        n = self.net(definition="標本と標本")
+        book_terms.net_words(COURSE, n)
+        self.assertEqual(n["concepts"][0]["words"]["definition"], ["stats2:TERM-sample"])
+        self.assertEqual(book_terms.net_link_counts(COURSE, n)["stats2:TERM-population"]["definition"], {"標本→TERM-sample": 2})
+
+    def test_T08_見出しの名前の衝突で止まる(self):
+        import book_terms
+        c = copy.deepcopy(COURSE)
+        c.terms["TERM-zz-heading"] = {"name": "標本", "heading_of": {"concept": "TERM-sample"}}
+        self.assertTrue(any("TERM-zz-heading" in e for e in book_terms.net_dictionary(c)[1]))
+
     def test_台帳にない札で止まる(self):
         import book_terms
         n = self.net(definition="標本から言う")

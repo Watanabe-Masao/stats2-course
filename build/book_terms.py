@@ -338,8 +338,11 @@ def net_dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
             continue
         for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
             w = str(w).strip()
-            if len(w) >= 2 and w not in seen:
-                seen[w] = tid
+            if len(w) < 2:
+                continue
+            if w in seen and seen[w] != tid:   # 黙って捨てない（#941 の NW-06）。許す優先の関係ができたら、ここに置き場を作る
+                errs.append(f"語の札の辞書：見出し {tid} の言い方「{w}」が {seen[w]} にも当たる（名前・aliases を見直す。製本 ① の 2）")
+            seen.setdefault(w, tid)
     return sorted(seen.items(), key=lambda x: -len(x[0])), errs
 
 
@@ -423,19 +426,10 @@ def net_link_counts(c, net: dict) -> dict:
 
 
 def net_joined(c, net: dict) -> list[str]:
-    """札にした語のすぐ後ろに漢字が続く所（教科書の joined と同じ見方）"""
+    """札にした語のすぐ後ろに漢字が続く所（教科書の joined と同じ見方）。生成と同じ解析結果から（link_as・correspondence・自分を外す）"""
     ok = set(c.shared.get("book_link_joined_ok") or [])
-    words = net_dictionary(c)[0]
-    cid = net["course"]["id"]
-    found: set[str] = set()
-    texts = [x.get(k) for x in net["concepts"] for k in NET_FIELDS] + [u.get("goal") for u in net["course"].get("units") or []]
-    texts += [f"{m['misconception']} {m['correction']}" for x in net["concepts"] for m in x.get("misconceptions") or []]
-    for t in filter(None, texts):
-        for m in re.finditer(r"\[\[[^|\]]+\|([^\]]+)\]\]([\u4e00-\u9fff々]+)", link_md(t, words, cid)):
-            w = m.group(1) + m.group(2)
-            if not any(w.startswith(x) for x in ok):
-                found.add(w)
-    return sorted(found)
+    found = {s + after for p in net_parse(c, net)[0] for s, _, after in p["hits"] if after}
+    return sorted(w for w in found if not any(w.startswith(x) for x in ok))
 
 
 NET_LINKS = None   # docs/net-links.json（試験で替える）
