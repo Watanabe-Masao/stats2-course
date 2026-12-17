@@ -338,83 +338,128 @@ def net_dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
             continue
         for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
             w = str(w).strip()
-            if len(w) >= 2 and w not in seen:
-                seen[w] = tid
+            if len(w) < 2:
+                continue
+            if w in seen and seen[w] != tid:   # 黙って捨てない（#941 の NW-06）。許す優先の関係ができたら、ここに置き場を作る
+                errs.append(f"語の札の辞書：見出し {tid} の言い方「{w}」が {seen[w]} にも当たる（名前・aliases を見直す。製本 ① の 2）")
+            seen.setdefault(w, tid)
     return sorted(seen.items(), key=lambda x: -len(x[0])), errs
 
 
-def net_words(c, net: dict) -> list[str]:
-    """net（export_v2 の書き出し）の概念と単元に words を書く。誤り（辞書の重なり・link_as の行き先がない）を返す"""
+def net_texts(net: dict):
+    """札を出す全部の文：(持ち主の id, 欄, 文)。欄は公開データの words の欄（誤解は misconceptions.番号）。
+    生成（net_words）・台帳（net_link_counts）・知らせ（net_joined）は、これと net_parse だけを通る（#941 の ①。前は3か所で
+    欄を別々に並べていて、知らせだけが correspondence を見ていなかった）"""
+    for x in net["concepts"]:
+        for k in NET_FIELDS:
+            if x.get(k):
+                yield x["id"], k, x[k]
+        corr = (x.get("heading_of") or {}).get("correspondence")
+        if corr:
+            yield x["id"], "correspondence", corr
+        for i, m in enumerate(x.get("misconceptions") or []):
+            yield x["id"], f"misconceptions.{i}", f"{m['misconception']} {m['correction']}"
+    for u in net["course"].get("units") or []:
+        if u.get("goal"):
+            yield u["id"], "goal", u["goal"]
+
+
+_HIT = re.compile(r"\[\[([^|\]]+)\|([^\]]*)\]\]([\u4e00-\u9fff々]*)")
+
+
+def net_parse(c, net: dict) -> tuple[list[dict], list[str]]:
+    """全部の文を1回だけ読む。[{owner, field, text, hits: [(語, id, 後ろに続く漢字)]}]（自分への当たりは除く）と、誤り。
+    効く辞書は、教科書の辞書＋文脈の見出し（net_dictionary）に、持ち主の概念の link_as を重ねたもの"""
     words, errs = net_dictionary(c)
     if errs:
-        return errs
+        return [], errs
     global _COMPOUNDS
     _COMPOUNDS = tuple(sorted(c.shared.get("book_link_compounds") or [], key=len, reverse=True))
     cid = net["course"]["id"]
-    errs = []
+    eff: dict[str, list] = {}
+    out = []
+    for owner, field, text in net_texts(net):
+        if owner not in eff:
+            tid = owner.split(":", 1)[-1]
+            la = (c.terms.get(tid) or {}).get("link_as") or {}
+            errs += [f"概念 {tid}：link_as の {t}（「{w}」）が用語にない" for w, t in la.items() if t is not None and t not in c.terms]
+            eff[owner] = chapter_words(c, words, la, tid)[0] if la else words
+        hits = [(s, g, after) for g, s, after in _HIT.findall(link_md(text, eff[owner], cid)) if g != owner]
+        out.append({"owner": owner, "field": field, "text": text, "hits": hits})
+    return out, errs
+
+
+def net_words(c, net: dict) -> list[str]:
+    """net（export_v2 の書き出し）の概念と単元に words を書く（文ごとの id の並び。同じ id は1つ）。誤りを返す"""
+    parsed, errs = net_parse(c, net)
+    if errs:
+        return errs
+    by: dict[str, dict] = {}
+    for p in parsed:
+        ids = list(dict.fromkeys(g for _, g, _ in p["hits"]))
+        w = by.setdefault(p["owner"], {})
+        if p["field"].startswith("misconceptions."):
+            w.setdefault("misconceptions", []).append(ids)   # net_texts は誤解を順に出す
+        else:
+            w[p["field"]] = ids
     for x in net["concepts"]:
-        tid = x["id"].split(":", 1)[-1]
-        la = (c.terms.get(tid) or {}).get("link_as") or {}
-        errs += [f"概念 {tid}：link_as の {t}（「{w}」）が用語にない" for w, t in la.items() if t is not None and t not in c.terms]
-        w, _ = chapter_words(c, words, la, tid)
-        link = lambda s: _ids_in(link_md(s, w, cid), x["id"])
-        out = {k: link(x[k]) for k in NET_FIELDS if x.get(k)}
-        corr = (x.get("heading_of") or {}).get("correspondence")
-        if corr:
-            out["correspondence"] = link(corr)
-        if x.get("misconceptions"):
-            out["misconceptions"] = [link(f"{m['misconception']} {m['correction']}") for m in x["misconceptions"]]
-        if out:
-            x["words"] = out
+        if x["id"] in by:
+            x["words"] = by[x["id"]]
     for u in net["course"].get("units") or []:
-        if u.get("goal"):
-            u["words"] = {"goal": _ids_in(link_md(u["goal"], words, cid), None)}
-    return errs
+        if u["id"] in by:
+            u["words"] = by[u["id"]]
+    return []
 
 
 def net_link_counts(c, net: dict) -> dict:
-    """概念・単元の文ごとの札の数 {概念か単元の id: {欄: {"語→概念": 数}}}（台帳 docs/net-links.json と照らす）"""
-    words = net_dictionary(c)[0]
-    cid = net["course"]["id"]
+    """概念・単元の文ごとの、語が当たった回数（出現の単位）{持ち主: {欄: {"語→概念": 回数}}}（台帳 docs/net-links.json と照らす）。
+    画面の札は同じ id を1つにまとめる（札の単位）ので、札の数とは違う"""
     out: dict = {}
-    def put(owner, key, text, w):
+    for p in net_parse(c, net)[0]:
         acc: dict = {}
-        for g, s in _PAIR.findall(link_md(text, w, cid)):
-            if g != owner:
-                acc[f"{s}→{g.split(':', 1)[-1]}"] = acc.get(f"{s}→{g.split(':', 1)[-1]}", 0) + 1
+        for s, g, _ in p["hits"]:
+            k = f"{s}→{g.split(':', 1)[-1]}"
+            acc[k] = acc.get(k, 0) + 1
         if acc:
-            out.setdefault(owner, {})[key] = dict(sorted(acc.items()))
-    for x in net["concepts"]:
-        tid = x["id"].split(":", 1)[-1]
-        w, _ = chapter_words(c, words, (c.terms.get(tid) or {}).get("link_as") or {}, tid)
-        for k in NET_FIELDS:
-            if x.get(k):
-                put(x["id"], k, x[k], w)
-        corr = (x.get("heading_of") or {}).get("correspondence")
-        if corr:
-            put(x["id"], "correspondence", corr, w)
-        for i, m in enumerate(x.get("misconceptions") or []):
-            put(x["id"], f"misconceptions.{i}", f"{m['misconception']} {m['correction']}", w)
-    for u in net["course"].get("units") or []:
-        if u.get("goal"):
-            put(u["id"], "goal", u["goal"], words)
+            out.setdefault(p["owner"], {})[p["field"]] = dict(sorted(acc.items()))
     return dict(sorted(out.items()))
 
 
 def net_joined(c, net: dict) -> list[str]:
-    """札にした語のすぐ後ろに漢字が続く所（教科書の joined と同じ見方）"""
+    """札にした語のすぐ後ろに漢字が続く所（教科書の joined と同じ見方）。生成と同じ解析結果から（link_as・correspondence・自分を外す）"""
     ok = set(c.shared.get("book_link_joined_ok") or [])
-    words = net_dictionary(c)[0]
-    cid = net["course"]["id"]
-    found: set[str] = set()
-    texts = [x.get(k) for x in net["concepts"] for k in NET_FIELDS] + [u.get("goal") for u in net["course"].get("units") or []]
-    texts += [f"{m['misconception']} {m['correction']}" for x in net["concepts"] for m in x.get("misconceptions") or []]
-    for t in filter(None, texts):
-        for m in re.finditer(r"\[\[[^|\]]+\|([^\]]+)\]\]([\u4e00-\u9fff々]+)", link_md(t, words, cid)):
-            w = m.group(1) + m.group(2)
-            if not any(w.startswith(x) for x in ok):
-                found.add(w)
-    return sorted(found)
+    found = {s + after for p in net_parse(c, net)[0] for s, _, after in p["hits"] if after}
+    return sorted(w for w in found if not any(w.startswith(x) for x in ok))
+
+
+def net_words_errors(net: dict) -> list[str]:
+    """公開前の words の整合（#941 の ②）。画面（wordsFor）は無い id を黙って外し、words のない概念は字の一致に戻るので、
+    書き出す側で止める：札の id が書き出す概念にある・札を出す文ごとに欄がある（文のない欄はない）・誤解の組の数が同じ"""
+    ids = {x["id"] for x in net["concepts"]}
+    want: dict[str, set] = {}
+    mis: dict[str, int] = {}
+    for owner, field, _ in net_texts(net):
+        if field.startswith("misconceptions."):
+            mis[owner] = mis.get(owner, 0) + 1
+            field = "misconceptions"
+        want.setdefault(owner, set()).add(field)
+    err = []
+    for x in [*net["concepts"], *(net["course"].get("units") or [])]:
+        w = x.get("words")
+        need = want.get(x["id"], set())
+        if not w:
+            if need:
+                err.append(f"{x['id']}：札を出す文（{'・'.join(sorted(need))}）があるのに words がない（画面が字の一致に戻る）")
+            continue
+        if set(w) != need:
+            err.append(f"{x['id']}：words の欄 {sorted(w)} が、札を出す文の欄 {sorted(need)} と違う")
+        if len(w.get("misconceptions") or []) != mis.get(x["id"], 0):
+            err.append(f"{x['id']}：words の誤解の組 {len(w.get('misconceptions') or [])} が、誤解 {mis.get(x['id'], 0)} と違う")
+        for k, v in w.items():
+            for g in (sum(v, []) if k == "misconceptions" else v):
+                if g not in ids:
+                    err.append(f"{x['id']} の {k}：札の {g} が書き出す概念にない")
+    return err
 
 
 NET_LINKS = None   # docs/net-links.json（試験で替える）
