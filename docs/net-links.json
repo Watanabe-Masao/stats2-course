@@ -3020,7 +3020,7 @@
    "母集団→TERM-population": 1
   },
   "definition": {
-   "個体→TERM-individual": 3,
+   "個体→TERM-individual": 5,
    "変数→TERM-variable": 1,
    "母集団→TERM-population": 1,
    "無作為抽出→TERM-random-sampling": 1,
