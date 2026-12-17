@@ -687,6 +687,16 @@ def text_errors(c: Course, book: dict) -> list[str]:
                 nxt = lines[k] if k < len(lines) else ""
                 if not re.match(r"\|\s*:?-{3,}", nxt):
                     err.append(f"{rel}:{k}：行頭が「|」だが表の区切りの行（| --- |）が続かない（画面が表として読む。段落なら「|」で始めない）")
+            fence = False
+            for k, line in enumerate(lines, 1):   # 太字の中に行内の式を置かない。画面は太字の「**」と式を別々に読み、「**」がそのまま出た（第4章 4.3。2026-12-17 の iPhone の録画）
+                if line.startswith("```"):
+                    fence = not fence
+                if fence:
+                    continue
+                plain = re.sub(r"\{\{[^}]*\}\}", "0", line)   # {{val:x ** 2}} の「**」は累乗で、太字ではない（数の置き場は 0 にして、太字の組をずらさない）
+                for m in re.finditer(r"\*\*([^*]+?)\*\*", plain):
+                    if "$" in m.group(1):
+                        err.append(f"{rel}:{k}：太字の中に行内の式（$…$）がある（画面は「**」をそのまま出す。式を太字の外に出す）：{m.group(0)[:40]}")
             top = [b for b in blocks if not (b.kind == "line" and not b.text.strip())]
             seen_q: dict[str, int] = {}
             for b in top:   # 問いの印（issue 868 の S2-01）：どの問いにもあり、節の中で重ならない。番号を振り直しても替えない
