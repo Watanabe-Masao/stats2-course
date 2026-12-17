@@ -116,6 +116,20 @@ def main(argv: list[str]) -> int:
     if lint:
         return fail("生成物の検査", lint)
     net = export_v2(course, r.t)   # 型 v2 で書き出す（M4。#264）
+    import book_terms   # 文の下の語の札を、教科書と同じ辞書・決まりで決める（概念・単元の words。issue 934）
+    word_errors = book_terms.net_words(course, net)
+    if word_errors:
+        return fail("知識ネットワークの語の札（content/terms.yaml の名前・aliases・link_as）", word_errors)
+    if "--lock-links" in argv:
+        (ROOT / "docs" / "net-links.json").write_text(json.dumps(book_terms.net_link_counts(course, net), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("知識ネットワークの語の札の台帳を更新した：docs/net-links.json")
+    word_join = book_terms.net_joined(course, net)
+    if word_join:   # 複合語の前の部分だけを札にしたかもしれない（教科書の joined と同じ。止めない）
+        print(f"⚠ 知識ネットワーク：札にした語のすぐ後ろに漢字が続く所 {len(word_join)}：{'・'.join(word_join[:20])}（語の意味のままなら shared.yaml の book_link_joined_ok、複合語なら book_link_compounds へ）")
+    word_lock = book_terms.net_link_lock_errors(course, net)
+    if word_lock:
+        return fail("知識ネットワークの語の札（台帳 docs/net-links.json との違い。新しい札は、ひと目の意味がその文に合うかを確かめ、合えば "
+                    "python3 build/build.py --lock-links、合わなければ文を直すか概念の link_as。issue 934）", word_lock)
     net_errors = schema_errors(net) or v2_errors(net)   # 型で止められないものは、型が通ってから（設計書 3.2。#264）
     if net_errors:
         return fail("知識ネットワークのデータ（docs/knowledge-net/schema/kn-schema-v2.json）", net_errors)

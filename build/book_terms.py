@@ -55,11 +55,11 @@ def _link_plain(text: str, words: list[tuple[str, str]], cid: str, skip: set[str
     i = 0
     while i < len(text):
         comp = next((w for w in _COMPOUNDS if text.startswith(w, i)), None)
-        if comp:
+        hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
+        if comp and not (hit and len(hit[0]) > len(comp)):   # 辞書の語のほうが長ければ、そちら（「確率密度関数」を「確率密度」で止めない。issue 934）
             out.append(comp)
             i += len(comp)
             continue
-        hit = next(((w, tid) for w, tid in words if text.startswith(w, i)), None)
         inside = hit and i > 0 and _KANJI.match(text[i - 1])
         if hit and hit[1] is not None and hit[1] not in skip and not inside:
             out.append(f"[[{cid}:{hit[1]}|{hit[0]}]]")
@@ -309,3 +309,133 @@ def unlinked_groups(c, data: dict) -> dict:
                 else:
                     out["heads" if head else "missing"].setdefault(ch["id"], []).append(raw)
     return out
+
+
+# ---- 知識ネットワークの文の下の語の札（概念・単元の words。型 v2 の改訂24。issue 934） ----
+# 画面（knowledge-net の termsIn）は名前の字の一致で札を作っていて、母集団の定義「結論を広げたい範囲で」の「範囲」を統計量の〈範囲〉に結んだ。
+# 札を教科書と同じ辞書・同じ決まり（長い語を先に・前が漢字なら複合語の後ろ・book_link_compounds・book_link_skip）で build が決め、
+# 公開データに文ごとの id の並びとして書く。文脈で指すものが決まる語は、概念の link_as（章の link_as と同じ形）で読み替える。
+NET_FIELDS = ("gist", "short", "definition", "principle", "example", "counterexample")
+_GID = re.compile(r"\[\[([^|\]]+)\|[^\]]*\]\]")
+_PAIR = re.compile(r"\[\[([^|\]]+)\|([^\]]*)\]\]")
+
+
+def _ids_in(linked: str, self_id: str | None) -> list[str]:
+    out: list[str] = []
+    for g in _GID.findall(linked):
+        if g != self_id and g not in out:
+            out.append(g)
+    return out
+
+
+def net_dictionary(c) -> tuple[list[tuple[str, str]], list[str]]:
+    """教科書の辞書に、文脈の見出し（heading_of。母平均・母分散など）を足す。見出しは定義1文を持たないので教科書のカード（ちょっと見る）には
+    出せないが、ネットワークのひと目は対応の文（correspondence）を出せる（字の一致の札では結ばれていた。外すと札が減るだけになる）"""
+    words, errs = dictionary(c)
+    seen = dict(words)
+    for tid, t in c.terms.items():
+        if not t.get("heading_of"):
+            continue
+        for w in {t["name"], _core(t["name"]), *(t.get("aliases") or [])}:
+            w = str(w).strip()
+            if len(w) >= 2 and w not in seen:
+                seen[w] = tid
+    return sorted(seen.items(), key=lambda x: -len(x[0])), errs
+
+
+def net_words(c, net: dict) -> list[str]:
+    """net（export_v2 の書き出し）の概念と単元に words を書く。誤り（辞書の重なり・link_as の行き先がない）を返す"""
+    words, errs = net_dictionary(c)
+    if errs:
+        return errs
+    global _COMPOUNDS
+    _COMPOUNDS = tuple(sorted(c.shared.get("book_link_compounds") or [], key=len, reverse=True))
+    cid = net["course"]["id"]
+    errs = []
+    for x in net["concepts"]:
+        tid = x["id"].split(":", 1)[-1]
+        la = (c.terms.get(tid) or {}).get("link_as") or {}
+        errs += [f"概念 {tid}：link_as の {t}（「{w}」）が用語にない" for w, t in la.items() if t is not None and t not in c.terms]
+        w, _ = chapter_words(c, words, la, tid)
+        link = lambda s: _ids_in(link_md(s, w, cid), x["id"])
+        out = {k: link(x[k]) for k in NET_FIELDS if x.get(k)}
+        corr = (x.get("heading_of") or {}).get("correspondence")
+        if corr:
+            out["correspondence"] = link(corr)
+        if x.get("misconceptions"):
+            out["misconceptions"] = [link(f"{m['misconception']} {m['correction']}") for m in x["misconceptions"]]
+        if out:
+            x["words"] = out
+    for u in net["course"].get("units") or []:
+        if u.get("goal"):
+            u["words"] = {"goal": _ids_in(link_md(u["goal"], words, cid), None)}
+    return errs
+
+
+def net_link_counts(c, net: dict) -> dict:
+    """概念・単元の文ごとの札の数 {概念か単元の id: {欄: {"語→概念": 数}}}（台帳 docs/net-links.json と照らす）"""
+    words = net_dictionary(c)[0]
+    cid = net["course"]["id"]
+    out: dict = {}
+    def put(owner, key, text, w):
+        acc: dict = {}
+        for g, s in _PAIR.findall(link_md(text, w, cid)):
+            if g != owner:
+                acc[f"{s}→{g.split(':', 1)[-1]}"] = acc.get(f"{s}→{g.split(':', 1)[-1]}", 0) + 1
+        if acc:
+            out.setdefault(owner, {})[key] = dict(sorted(acc.items()))
+    for x in net["concepts"]:
+        tid = x["id"].split(":", 1)[-1]
+        w, _ = chapter_words(c, words, (c.terms.get(tid) or {}).get("link_as") or {}, tid)
+        for k in NET_FIELDS:
+            if x.get(k):
+                put(x["id"], k, x[k], w)
+        corr = (x.get("heading_of") or {}).get("correspondence")
+        if corr:
+            put(x["id"], "correspondence", corr, w)
+        for i, m in enumerate(x.get("misconceptions") or []):
+            put(x["id"], f"misconceptions.{i}", f"{m['misconception']} {m['correction']}", w)
+    for u in net["course"].get("units") or []:
+        if u.get("goal"):
+            put(u["id"], "goal", u["goal"], words)
+    return dict(sorted(out.items()))
+
+
+def net_joined(c, net: dict) -> list[str]:
+    """札にした語のすぐ後ろに漢字が続く所（教科書の joined と同じ見方）"""
+    ok = set(c.shared.get("book_link_joined_ok") or [])
+    words = net_dictionary(c)[0]
+    cid = net["course"]["id"]
+    found: set[str] = set()
+    texts = [x.get(k) for x in net["concepts"] for k in NET_FIELDS] + [u.get("goal") for u in net["course"].get("units") or []]
+    texts += [f"{m['misconception']} {m['correction']}" for x in net["concepts"] for m in x.get("misconceptions") or []]
+    for t in filter(None, texts):
+        for m in re.finditer(r"\[\[[^|\]]+\|([^\]]+)\]\]([\u4e00-\u9fff々]+)", link_md(t, words, cid)):
+            w = m.group(1) + m.group(2)
+            if not any(w.startswith(x) for x in ok):
+                found.add(w)
+    return sorted(found)
+
+
+NET_LINKS = None   # docs/net-links.json（試験で替える）
+
+
+def net_link_lock_errors(c, net: dict) -> list[str]:
+    """台帳と違う札（増えた・減った「語→概念」）を止める。教科書の台帳（link_lock_errors）と同じ考え方：結びは字の一致で決まるので、
+    意味が合うかは目で見るしかない。見ていない新しい札を公開に残さない"""
+    import json
+    from pathlib import Path
+    f = NET_LINKS or Path(__file__).resolve().parent.parent / "docs" / "net-links.json"
+    if not f.exists():
+        return [f"知識ネットワークの語の札：台帳 {f.name} がない（python3 build/build.py --lock-links で作る）"]
+    lock = json.loads(f.read_text(encoding="utf-8"))
+    now = net_link_counts(c, net)
+    err = []
+    for a, b, word in ((now, lock, "新しく結んだ"), (lock, now, "台帳より減った")):
+        for owner, ks in a.items():
+            for k, ws in ks.items():
+                for w, n in ws.items():
+                    m = ((b.get(owner) or {}).get(k) or {}).get(w, 0)
+                    if n > m:
+                        err.append(f"{owner.split(':', 1)[-1]} の {k}：{word}「{w}」（{m if a is now else n}→{n if a is now else m}）")
+    return err
