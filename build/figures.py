@@ -1341,6 +1341,73 @@ def joint(sp: dict) -> str:
     return c.done(y + 12)
 
 
+def crosstab(sp: dict) -> str:
+    """クロス集計表（第11章。issue 945）。行・列の合計と総数は図の中で計算する。本文の表は3列までなので、2次元の表はこの図で出す。
+    focus: {cell: [行の番号, 列の番号], by: row|col|total} で、割られる数（枠）と割る数（行・列の合計か総数。塗り）を示し、
+    下に「割られる数÷割る数＝割合」と、note（何を全体にした割合かの言葉）を出す。
+    例：{type: crosstab, head: 年代, unit: 人, cats: [弁当, 惣菜], rows: [[20代, [25, 5]], [60代, [15, 30]]], focus: {cell: [1, 1], by: row}, note: 60代の客のうち惣菜}"""
+    cats, rows = sp["cats"], sp["rows"]
+    vals = [[float(v) for v in r[1]] for r in rows]
+    if not cats or not rows or any(len(v) != len(cats) for v in vals) or any(x < 0 for v in vals for x in v):
+        raise ValueError("crosstab：rows の度数は cats と同じ数の、0 以上の値")
+    rsum = [sum(v) for v in vals]
+    csum = [sum(v[j] for v in vals) for j in range(len(cats))]
+    tot = sum(rsum)
+    c = Canvas()
+    lw = 64
+    cw = (W - 8 - lw) / (len(cats) + 1)   # 品の列と合計の列を同じ幅に
+    rh, oy = 34, 26
+    cx = lambda j: 8 + lw + cw * (j + 0.5)  # noqa: E731（j＝len(cats) が合計の列）
+    head = sp.get("head", "")
+    unit = sp.get("unit", "")
+    c.text(8, oy - 8, head, 11.5, INK2)
+    for j, name in enumerate([*cats, "合計"]):
+        c.text(cx(j), oy - 8, str(name), 11.5, INK2, "middle")
+    c.line(0, oy, W, oy, GRID, 1)
+    f = sp.get("focus") or {}
+    fr, fc = (f.get("cell") or [None, None])
+    by = f.get("by")
+    if f and (by not in ("row", "col", "total") or not (0 <= fr < len(rows) and 0 <= fc < len(cats))):
+        raise ValueError("crosstab：focus は cell: [行, 列]（0 から）と by: row・col・total")
+    nrow = len(rows) + 1   # 最後の行が合計
+    for i in range(nrow):
+        y = oy + i * rh
+        if i == len(rows):
+            c.line(0, y, W, y, GRID, 1)
+        if by == "row" and i == fr:
+            c.rect(2, y + 3, W - 4, rh - 6, WARM_BG)
+        if by == "col" and i < nrow:
+            c.rect(8 + lw + cw * fc + 2, y + (3 if i == 0 else 0), cw - 4, rh - (3 if i == 0 else 0) - (3 if i == nrow - 1 else 0), WARM_BG)
+        cells = [*vals[i], rsum[i]] if i < len(rows) else [*csum, tot]
+        label = rows[i][0] if i < len(rows) else "合計"
+        c.text(8, y + rh / 2 + 5, str(label), 13, INK if i < len(rows) else INK2)
+        for j, v in enumerate(cells):
+            hot = f and ((i, j) == (fr, fc))
+            div = f and ((by == "row" and i == fr and j == len(cats)) or (by == "col" and i == len(rows) and j == fc)
+                         or (by == "total" and i == len(rows) and j == len(cats)))
+            if div:
+                c.rect(cx(j) - cw / 2 + 4, y + 4, cw - 8, rh - 8, WARM, opacity=0.55)
+            if hot:
+                c.add(f'<rect x="{cx(j) - cw / 2 + 4:.1f}" y="{y + 4}" width="{cw - 8:.1f}" height="{rh - 8}" rx="4" fill="none" stroke="{WARM}" stroke-width="2.2"/>')
+            c.text(cx(j), y + rh / 2 + 5, _num(v), 13, INK if i < len(rows) else INK2, "middle", "bold" if (hot or div) else None)
+    y = oy + nrow * rh + 20
+    if f:
+        num = vals[fr][fc]
+        den = {"row": rsum[fr], "col": csum[fc], "total": tot}[by]
+        if den <= 0:
+            raise ValueError("crosstab：割る数が 0")
+        q = Fraction(str(num)) * 100 / Fraction(str(den))
+        pct = f"＝{_num(float(q))}%" if q.denominator == 1 else f"≒{round(float(q)):g}%"
+        c.text(8, y, f"{_num(num)}÷{_num(den)}{pct}" + (f"（{sp['note']}）" if sp.get("note") else ""), 13, WARM, weight="bold")
+        y += 20
+    if unit:
+        c.text(8, y, f"表の数の単位：{unit}", 11.5, INK2)
+        y += 18
+    for ln in sp.get("lines") or []:
+        y = c.para(8, y, ln, 344, 12.5, INK2)
+    return c.done(y + 4)
+
+
 def frame(sp: dict) -> str:
     """母集団・抽出枠・標本の入れ子（#47 の U17 の概念図）。外の四角が母集団、中の四角が抽出枠、その中の丸が標本。
     枠の外の要素は選ばれる確率0、枠の中の要素は単純無作為抽出で n÷N。sp：{pop: {label, n}, frame: {label, n}, sample: {label, n}}"""
@@ -1603,7 +1670,7 @@ def means_semicircle(sp: dict) -> str:
         y = c.para(8, y, ln, 344, 12.5, INK2)
     return c.done(y + 6)
 
-TYPES = {"means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
+TYPES = {"crosstab": crosstab, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
          "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 

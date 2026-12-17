@@ -649,3 +649,25 @@ tail23:
     - {expr: 'len(tail23) == 23 and all(exact(x) and x >= 0 for x in tail23) and sum(1 for v in set(tail23) if tail23.count(v) == tail23.count(mode(tail23))) == 1', why: 23個の0以上の整数で、いちばん多い値（山）が1つに決まる, used_in: [CH-10 s-skew・FIG-CH10-tail]}
     - {expr: 'all(tail23.count(v) * 2 <= tail23.count(mode(tail23)) for v in set(tail23) if v != mode(tail23)) and all(tail23.count(v) >= 1 for v in range(min(tail23), max(tail23) + 1)) and max(tail23) - mode(tail23) > mode(tail23) - min(tail23)', why: 山の柱の半分以下の低い柱が、山の右へ左より長くのびる（第7章7.5 の「山から離れた低い柱が、どちら側へ長くのびているか」で右に裾が長い）。間に空の柱がない, used_in: [CH-10 s-skew・FIG-CH10-tail]}
     - {expr: 'sum((x - mean(tail23)) ** 3 for x in tail23) < 0 and not exact(sum(((x - mean(tail23)) / statistics.pstdev(tail23)) ** 3 for x in tail23) / len(tail23), 2)', why: それでも偏差の3乗の和が負で歪度は負（「右に裾が長くても正とは限らない」）。割り切れない（「約」）, used_in: [CH-10 s-skew]}
+# ---- 第11章「クロス集計表」（issue 945）。11.2 の本文・図・問いが参照する ----
+buy_20:
+  name: ある日の昼に弁当・惣菜・パンのどれか1つを買った20代の客（人。弁当・惣菜・パン）
+  unit: 人
+  values: [25, 5, 20]
+  assumptions:
+    - {expr: 'len(buy_20) == len(buy_40) == len(buy_60) == 3 and all(x >= 0 and exact(x) for x in buy_20 + buy_40 + buy_60)', why: 3つの品の人数（0 以上の整数）。1人1つだけ買った客を数える, used_in: [CH-11 s-share]}
+    - {expr: 'all((100 * x) % sum(r) == 0 for r in (buy_20, buy_40, buy_60) for x in r)', why: 行の割合がどれも整数の%（表と帯の%を「約」なしで書ける）, used_in: [CH-11 s-share, FIG-CH11-share]}
+    - {expr: 'buy_40[1] == buy_60[1] and sum(buy_40) != sum(buy_60) and buy_40[1] / sum(buy_40) < buy_60[1] / sum(buy_60)', why: 惣菜を買った人数は40代と60代で同じなのに、年代の中の割合（行の割合）は60代が高い, used_in: [CH-11 s-share]}
+    - {expr: '(100 * buy_60[1]) % (buy_20[1] + buy_40[1] + buy_60[1]) != 0', why: 惣菜を買った人のうちの60代の割合（列の割合）は割り切れないので「約」を付ける, used_in: [CH-11 s-share]}
+    - {expr: 'max(range(3), key=lambda i: (buy_20, buy_40, buy_60)[i][2]) == 1 and max(range(3), key=lambda i: (buy_20, buy_40, buy_60)[i][2] / sum((buy_20, buy_40, buy_60)[i])) == 0 and len({buy_20[2], buy_40[2], buy_60[2]}) == 3 and len({buy_20[2] / sum(buy_20), buy_40[2] / sum(buy_40), buy_60[2] / sum(buy_60)}) == 3', why: パンは、人数（列の割合）では40代が最も多く、年代の中の割合（行の割合）では20代が最も高い（11.2 の問い。同じ値はない）, used_in: [CH-11 s-share 問]}
+    - {expr: 'buy_60[1] * sum(buy_40) == 2 * buy_40[1] * sum(buy_60) and sum(buy_40) == 2 * sum(buy_20) == 2 * sum(buy_60)', why: 惣菜の行の割合は60代が40代のちょうど2倍、40代の客はほかの年代のちょうど2倍（本文の「2倍違う」「2倍いる」）, used_in: [CH-11 s-share]}
+    - {expr: '(100 * buy_40[2]) % (buy_20[2] + buy_40[2] + buy_60[2]) != 0', why: パンを買った人のうちの40代の割合は割り切れないので「約」を付ける, used_in: [CH-11 s-share 問]}
+buy_40:
+  name: 同じ日の昼に同じ3品のどれか1つを買った40代の客（人）
+  unit: 人
+  values: [40, 30, 30]
+buy_60:
+  name: 同じ日の昼に同じ3品のどれか1つを買った60代の客（人）
+  unit: 人
+  values: [15, 30, 5]
+
