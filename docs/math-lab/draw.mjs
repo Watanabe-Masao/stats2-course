@@ -405,8 +405,10 @@ function wrap(text, width, size) {
 	if (cur) lines.push(cur);
 	for (let i = 1; i < lines.length; i++) {
 		while (lines[i] && NO_HEAD.includes(lines[i][0]) && lines[i - 1] && lines[i - 1].length > 1) {
-			lines[i] = lines[i - 1].slice(-1) + lines[i];
-			lines[i - 1] = lines[i - 1].slice(0, -1);
+			const run = /[0-9A-Za-z.,%₀-₉]+$/u.exec(lines[i - 1])?.[0];
+			const k = run && run.length < lines[i - 1].length ? run.length : 1;
+			lines[i] = lines[i - 1].slice(-k) + lines[i];
+			lines[i - 1] = lines[i - 1].slice(0, -k);
 		}
 		while (lines[i - 1] && NO_TAIL.includes(lines[i - 1].slice(-1))) {
 			lines[i] = lines[i - 1].slice(-1) + lines[i];
