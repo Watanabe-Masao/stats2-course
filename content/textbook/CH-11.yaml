@@ -1,6 +1,39 @@
 id: CH-11
 title: クロス集計表
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
+version: 1
+# 制作票は issue 945（章制作システム v1.0）。塊の親は issue 944（BLK-B）。G1（骨格）：節の設計は 945 の T01 の D・E。見本は 11.2（s-share）。
+# クロス集計表は、本文の表（3列まで）ではなく図の型 crosstab で出す（渡辺さん 2026-12-17「おすすめ通りで」。割る数を塗りで示す）。
+# G0 の判断（2026-12-17）：記述だけ。「独立」は使わず「関連」（U5。独立は第16章、期待度数・検定は第31章）。層で向きが逆になる話は
+# 本文の標準の中身で、新しい概念は足さず第3章の交絡でつなぐ（U4）。度数表（範囲表 48）は概念にせず 11.1 の本文の語にする（U3 の案。G1 の判断待ち）。
 goal: 2つの質的変数を度数の表（クロス集計表）にまとめ、行ごとか列ごとの割合で読み、帯グラフ（第7章）で比べられる。どちらを基準に割合を出すかで答えている問いが変わることと、層に分けると関係の向きが逆になることがあることを言える。年代と買う商品の表を、年代ごとの割合で読める。
 question: 2つの分類の間に、関連はあるか。どの割合で読むか
+requires:
+  - {concept: TERM-freq, by: CH-05}
+  - {concept: TERM-ratio, by: CH-06}
+  - {concept: TERM-band, by: CH-07}
+  - {concept: TERM-qual, by: CH-05}
+figures:
+  - id: FIG-CH11-table
+    caption: 年代と買った品の組ごとの人数（クロス集計表）。右の列が年代ごとの合計、下の行が品ごとの合計、右下が総数
+    spec: {type: crosstab, head: 年代, unit: 人, cats: [弁当, 惣菜, パン], rows: [[20代, ["{{val:buy_20[0]}}", "{{val:buy_20[1]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[0]}}", "{{val:buy_40[1]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[0]}}", "{{val:buy_60[1]}}", "{{val:buy_60[2]}}"]]]}
+  - id: FIG-CH11-row
+    caption: 60代の行の合計で割る。60代の客のうち、惣菜を買った人の割合
+    spec: {type: crosstab, head: 年代, unit: 人, cats: [弁当, 惣菜, パン], rows: [[20代, ["{{val:buy_20[0]}}", "{{val:buy_20[1]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[0]}}", "{{val:buy_40[1]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[0]}}", "{{val:buy_60[1]}}", "{{val:buy_60[2]}}"]]], focus: {cell: [2, 1], by: row}, note: 60代の客のうち惣菜}
+  - id: FIG-CH11-col
+    caption: 惣菜の列の合計で割る。惣菜を買った人のうち、60代の割合
+    spec: {type: crosstab, head: 年代, unit: 人, cats: [弁当, 惣菜, パン], rows: [[20代, ["{{val:buy_20[0]}}", "{{val:buy_20[1]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[0]}}", "{{val:buy_40[1]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[0]}}", "{{val:buy_60[1]}}", "{{val:buy_60[2]}}"]]], focus: {cell: [2, 1], by: col}, note: 惣菜を買った人のうち60代}
+  - id: FIG-CH11-share
+    caption: 年代ごとの客を100%にそろえた帯（行の割合）。惣菜の割合は20代{{val:100 * buy_20[1] / sum(buy_20)|.0f}}%・40代{{val:100 * buy_40[1] / sum(buy_40)|.0f}}%・60代{{val:100 * buy_60[1] / sum(buy_60)|.0f}}%。帯の長さからは、年代ごとの人数は分からない
+    spec:
+      type: bands
+      cats: [弁当, 惣菜, パン]
+      rows: [[20代, ["{{val:buy_20[0]}}", "{{val:buy_20[1]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[0]}}", "{{val:buy_40[1]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[0]}}", "{{val:buy_60[1]}}", "{{val:buy_60[2]}}"]]]
+      total: false
+      lines: ["年代ごとの人数：20代{{val:sum(buy_20)}}人・40代{{val:sum(buy_40)}}人・60代{{val:sum(buy_60)}}人（帯の長さはどれも100%）"]
+sections:
+  - {id: s-share, number: "11.2", title: どの割合で読むか, lead: 何を全体にするかで、答える問いが変わる}
+planned_sections:
+  - {id: s-crosstab, number: "11.1", title: 2つの分類を1つの表にする, lead: 組ごとに数え、合計を添える}
+  - {id: s-assoc, number: "11.3", title: 関連があるとは, lead: 行の割合が行ごとに違うか}
+  - {id: s-layer, number: "11.4", title: 分けると向きが変わる, lead: 合わせた表と、層に分けた表}
+  - {id: s-review, number: "11.5", title: まとめと理解の確認, lead: 何を全体にした割合かを言い当てる}

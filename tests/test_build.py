@@ -3603,3 +3603,36 @@ class TestNetWords(unittest.TestCase):
                 self.assertTrue(any("台帳より減った「標本→TERM-sample」" in e for e in book_terms.net_link_lock_errors(COURSE, n)))
             finally:
                 book_terms.NET_LINKS = None
+
+
+class TestCrosstabFigure(unittest.TestCase):
+    """確かめる対象：図の型 crosstab（第11章。issue 945）。行・列の合計と総数、割る数と割合の行を図の中で計算する。
+    想定する故障：合計を行と列で取り違える・focus の by と塗る合計がずれる（行で割ると書いて列の合計を出す）・割り切れない割合に「＝」を付ける・
+      度数と品の数が合わない設定を黙って描く。
+    見つけ方：第11章と同じ形の小さな表で、出た SVG の文字を見る。期待は手で計算した数。
+    既存との違い：validate_figures は図の数が本文にあるかだけを見る。ここは図の中で計算した数そのもの
+    検出の確かめ（2026-12-17）：列の合計を行の合計にすり替えると1つ目が、≒ と ＝ の選び方を逆にすると2つ目が落ちることを見た"""
+
+    SP = {"type": "crosstab", "head": "年代", "cats": ["弁当", "惣菜"], "rows": [["20代", [25, 5]], ["60代", [15, 30]]]}
+
+    def svg(self, **kw):
+        from figures import crosstab
+        return crosstab({**self.SP, **kw})
+
+    def test_合計と割る数(self):
+        s = self.svg(focus={"cell": [1, 1], "by": "row"})
+        for t in (">30<", ">45<", ">40<", ">35<", ">75<", "30÷45"):   # 行の合計 30・45、列の合計 40・35、総数 75
+            self.assertIn(t, s)
+        self.assertIn("30÷35", self.svg(focus={"cell": [1, 1], "by": "col"}))
+        self.assertIn("30÷75＝40%", self.svg(focus={"cell": [1, 1], "by": "total"}))
+
+    def test_割り切れないときは約(self):
+        self.assertIn("30÷45≒67%", self.svg(focus={"cell": [1, 1], "by": "row"}))
+        self.assertNotIn("≒", self.svg(focus={"cell": [1, 1], "by": "total"}))
+
+    def test_設定の誤りで止まる(self):
+        from figures import crosstab
+        with self.assertRaises(ValueError):
+            crosstab({**self.SP, "rows": [["20代", [25]], ["60代", [15, 30]]]})
+        with self.assertRaises(ValueError):
+            self.svg(focus={"cell": [1, 1], "by": "diag"})

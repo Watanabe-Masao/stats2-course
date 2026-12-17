@@ -250,6 +250,17 @@ def o_ch07_qual(q, a):
     return out
 
 
+def o_ch11_share(q, a):
+    # 11.2 の問い：パンの人数が最も多い年代（列の合計で割る）と、パンの割合が最も高い年代（行の合計で割る）を、データから別に求める
+    rows = {"20代": D("buy_20"), "40代": D("buy_40"), "60代": D("buy_60")}
+    col = sum(r[2] for r in rows.values())
+    most = max(rows, key=lambda k: rows[k][2])
+    rate = {k: r[2] / sum(r) * 100 for k, r in rows.items()}
+    top = max(rate, key=rate.get)
+    return [f"{most}が{num(rows[most][2])}人で最も多い", f"約{round(float(rows[most][2] / col * 100))}%",
+            "・".join(f"{k}{num(v)}%" for k, v in rate.items()) + f" で、{top}が最も高い", f"パンを買った{num(col)}人"]
+
+
 def o_ch07_q2(q, a):
     x = listed(q, r"30人の得点([\d, ]+)を")
     n = len(x)
@@ -698,6 +709,7 @@ ORACLES = {
     "CH-04/s-review#問6（反例）": o_ch04_r6,
     "CH-06/s-review#問1（入口の問い）": o_ch06_q1,
     "CH-07/s-qual#問（人数で比べるか、割合で比べるか）": o_ch07_qual,
+    "CH-11/s-share#問（何を全体にするか）": o_ch11_share,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
