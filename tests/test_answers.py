@@ -161,12 +161,12 @@ def o_ch04_subscript(q, a):
 
 def o_ch04_range(q, a):
     # 表の行ごとの和（第4章 4.3）。重み fⱼ を掛けてから足す。Σxⱼ は合計ではない
-    # 添字は行内の式（$x_j$）で書く。ⱼ は iPhone の字体になく、離れて見えた（#901。2026-12-17）
-    x = listed(q, r"値段 \$x_j\$ が([\d, ]+)円")
-    f = listed(q, r"\$f_j\$＝([\d, ]+)個")
+    # 添字は字の x_j（画面が下付きにする）。ⱼ は iPhone の字体になく離れて見え（#901）、式の $x_j$ は書体が混ざった（#938。2026-12-17）
+    x = listed(q, r"値段x_jが([\d, ]+)円")
+    f = listed(q, r"f_j＝([\d, ]+)個")
     tot = sum(fi * xi for fi, xi in zip(f, x))
-    return [f"$\\sum f_j$＝{_plus(f)}＝**{num(sum(f))}個**", "＋".join(f"{num(fi)}×{num(xi)}" for fi, xi in zip(f, x)) + f"＝**{num(tot)}円**",
-            f"$\\sum x_j$＝{_plus(x)}＝**{num(sum(x))}円**"]
+    return [f"Σf_j＝{_plus(f)}＝**{num(sum(f))}個**", "＋".join(f"{num(fi)}×{num(xi)}" for fi, xi in zip(f, x)) + f"＝**{num(tot)}円**",
+            f"Σx_j＝{_plus(x)}＝**{num(sum(x))}円**"]
 
 
 def o_ch04_function(q, a):
