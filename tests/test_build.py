@@ -3624,6 +3624,8 @@ class TestCrosstabFigure(unittest.TestCase):
         for t in (">30<", ">45<", ">40<", ">35<", ">75<", "30÷45"):   # 行の合計 30・45、列の合計 40・35、総数 75
             self.assertIn(t, s)
         self.assertIn("30÷35", self.svg(focus={"cell": [1, 1], "by": "col"}))
+        self.assertIn("枠＝割られる数", s)   # 印の意味を図の中に書く（R05）
+        self.assertIn("薄い地＝全体にする列", self.svg(focus={"cell": [1, 1], "by": "col"}))
         self.assertIn("30÷75＝40%", self.svg(focus={"cell": [1, 1], "by": "total"}))
 
     def test_割り切れないときは約(self):

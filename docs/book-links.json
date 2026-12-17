@@ -766,9 +766,10 @@
  },
  "CH-11": {
   "s-share": {
-   "割合→TERM-ratio": 18,
+   "クロス集計表→TERM-crosstab": 1,
+   "割合→TERM-ratio": 27,
    "帯グラフ→TERM-band": 1,
-   "度数→TERM-freq": 1,
+   "度数→TERM-freq": 2,
    "第6章→CH-06": 1,
    "第7章→CH-07": 1
   }
