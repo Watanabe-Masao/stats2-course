@@ -1378,6 +1378,7 @@
  },
  "stats2:TERM-frame": {
   "short": {
+   "個体→TERM-individual": 1,
    "標本→TERM-sample": 1,
    "母集団→TERM-population": 1
   },
@@ -3016,7 +3017,7 @@
  },
  "stats2:TERM-sample": {
   "short": {
-   "個体→TERM-individual": 1,
+   "個体→TERM-individual": 2,
    "母集団→TERM-population": 1
   },
   "definition": {

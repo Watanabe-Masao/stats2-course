@@ -32,7 +32,24 @@ import book  # noqa: E402
 ANSWER = re.compile(r"^答え")
 
 
+# 本文の下付き（x_j）は、画面では下付きに描かれる。束は素の文字で読むので、数式（$…$）の外の1字の下付きを、Unicode の下付きに
+# 替えて同じ見え方にする（読者役が「添字に見えない」と書いた。外部レビュー BLK-A5-37 (c)・A6-35・A7-25）
+_SUB = dict(zip("0123456789aehijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ"))
+_MATH = re.compile(r"(\$\$[\s\S]*?\$\$|\$[^$\n]*\$)")
+
+
+def _sub(t: str) -> str:
+    parts = _MATH.split(t)
+    for k in range(0, len(parts), 2):   # 偶数番目が数式の外
+        x = re.sub(r"_([A-Za-z0-9])([A-Za-z])_", "_\\1\0\\2_", parts[k])   # f_jx_j は f_j と x_j（画面の subText と同じ分け方）
+        x = re.sub(r"(?<=[A-Za-z])_([0-9a-z])(?![0-9A-Za-z])", lambda m: _SUB.get(m.group(1), m.group(0)), x)
+        parts[k] = x.replace("\0", "")
+    return "".join(parts)
+
+
 def _md(t: str, used: set[str]) -> str:
+    t = _sub(t)
+
     def rep(m):
         i, w = m.group(1), m.group(2)
         if i.startswith("book:"):

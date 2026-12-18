@@ -20,7 +20,7 @@ $$
 L(a)=\sum_{i=1}^{3}(x_i-a)^2
 $$
 
-は、aを入れると数が1つ決まる関数である。xᵢ はどれも決まった数で、動くのはaだけである。書き下すと、L({{val:sales3[1]}})＝({{val:sales3[0]}}−{{val:sales3[1]}})²＋({{val:sales3[1]}}−{{val:sales3[1]}})²＋({{val:sales3[2]}}−{{val:sales3[1]}})²＝{{val:sum((x - sales3[1]) ** 2 for x in sales3)}}、L({{val:sales3[1] - 1}})＝{{val:(sales3[0] - sales3[1] + 1) ** 2}}＋{{val:(sales3[1] - sales3[1] + 1) ** 2}}＋{{val:(sales3[2] - sales3[1] + 1) ** 2}}＝{{val:sum((x - sales3[1] + 1) ** 2 for x in sales3)}}である。aを入れ替えると、L(a) の値が変わる。L(a) がどのaでいちばん小さくなるかは、第8章8.8で考える。
+は、aを入れると数が1つ決まる関数である。xᵢ はどれも決まった数で、動くのはaだけである。書き下すと、L({{val:sales3[1]}})＝({{val:sales3[0]}}−{{val:sales3[1]}})²＋({{val:sales3[1]}}−{{val:sales3[1]}})²＋({{val:sales3[2]}}−{{val:sales3[1]}})²＝{{val:sum((x - sales3[1]) ** 2 for x in sales3)}}、L({{val:sales3[1] - 1}})＝{{val:(sales3[0] - sales3[1] + 1) ** 2}}＋{{val:(sales3[1] - sales3[1] + 1) ** 2}}＋{{val:(sales3[2] - sales3[1] + 1) ** 2}}＝{{val:sum((x - sales3[1] + 1) ** 2 for x in sales3)}}である。aを入れ替えると、L(a) の値が変わる。L(a) がどのaでいちばん小さくなるかは、第8章8.8で考える（8.8では、ここのL(a) をL₂(a)、M(a) をL₁(a) と書く）。
 
 **絶対値は、0からの距離である。** 数aの**絶対値**を |a| と書き、aが0以上ならa、0より小さければ−aとする。{{say:abs(3) == 3 and abs(-3) == 3||3|＝3、|−3|＝3}}で、数直線の上で0からどれだけ離れているかを表す。向き（正か負か）を捨てて、大きさだけを残す。
 

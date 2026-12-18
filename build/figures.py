@@ -848,6 +848,15 @@ def _grid_pick(kind: str, rows: int, cols: int) -> set:
         return {(r, q) for r in range(rows) for q in range(cols)}
     if kind == "upper":                     # 上の半分の行を丸ごと（決まり方が行の性質と関わる形。観察研究で、大きい店ほど自分から始めた。第3章 3.1）
         return {(r, q) for r in range(rows // 2) for q in range(cols)}
+    if kind == "graded":                    # 上の行ほど多く（大きい店ほど手を挙げやすい。行0は全部、下の行ほど減る。第3章 3.1。外部レビュー BLK-A7-08）
+        out = set()
+        for r in range(rows):
+            k = max(0, min(cols, round(cols * (0.95 - 0.9 * r / max(1, rows - 1)))))
+            out |= {(r, (q * 3 + r) % cols) for q in range(k)}
+        return out
+    if kind == "lottery":                   # くじで半分（種を決めた乱数。ちょうど上下半分ずつにはならない。くじで残るたまたまの違いを見せる。BLK-A7-08）
+        import random
+        return {(i // cols, i % cols) for i in random.Random(1).sample(range(rows * cols), rows * cols // 2)}
     if kind == "srs":                       # 全体からばらばらに（固定の並び）
         return {((i * 37 + 11) % (rows * cols) // cols, (i * 37 + 11) % cols) for i in range(rows)}
     raise ValueError(f"grid の pick が分からない：{kind}")
