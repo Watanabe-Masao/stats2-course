@@ -18,7 +18,7 @@ requires:
   - {concept: TERM-sample-survey, by: CH-02, why: 3.3で、調査を組む前提（一部を選んで全体を推し量る調査）として使う}
 figures:
   - id: FIG-CH03-obsexp
-    caption: この図では、店が自分で決めて、大きい店ほど手を挙げたとしている。そうなると、大きさの違いが比べた差に混ざりうる。くじで決めると、決め方は大きさと関わらない。実験研究でも、調べる側が大きい店を選んで与えれば、左と同じように混ざる
+    caption: この図では、比べるための割り当てをせず、店が自分で決めて、大きい店ほど手を挙げたとしている。そうなると、大きさの違いが比べた差に混ざりうる。くじで決めると、決め方は大きさと関わらない。実験研究でも、調べる側が大きい店を選んで与えれば、左と同じように混ざる
     spec:
       type: grid
       rows: 10
@@ -26,7 +26,7 @@ figures:
       title: 処理を受ける店を、誰がどう決めたか
       same_color: true
       panels:
-        - {label: 観察研究（店が決めた）, pick: graded, rest: true}
+        - {label: 観察研究（比べるために割り当てず、店が決めた）, pick: graded, rest: true}
         - {label: 実験研究（くじの場合）, pick: lottery, rest: true}
       row_label: 1升が1店。上の行ほど大きい店。青い升が処理を受けた店、それ以外の升が受けなかった店
 sections:
