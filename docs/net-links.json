@@ -3132,10 +3132,10 @@
    "平均→TERM-mean": 1
   },
   "short": {
-   "標本→TERM-sample": 1,
    "母集団→TERM-population": 1
   },
   "definition": {
+   "個体→TERM-individual": 1,
    "標本→TERM-sample": 2,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 1

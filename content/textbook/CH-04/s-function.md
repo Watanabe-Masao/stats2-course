@@ -20,7 +20,7 @@ $$
 L(a)=\sum_{i=1}^{3}(x_i-a)^2
 $$
 
-は、aを入れると数が1つ決まる関数である。xᵢ はどれも決まった数で、動くのはaだけである。書き下すと、L({{val:sales3[1]}})＝({{val:sales3[0]}}−{{val:sales3[1]}})²＋({{val:sales3[1]}}−{{val:sales3[1]}})²＋({{val:sales3[2]}}−{{val:sales3[1]}})²＝{{val:sum((x - sales3[1]) ** 2 for x in sales3)}}、L({{val:sales3[1] - 1}})＝{{val:(sales3[0] - sales3[1] + 1) ** 2}}＋{{val:(sales3[1] - sales3[1] + 1) ** 2}}＋{{val:(sales3[2] - sales3[1] + 1) ** 2}}＝{{val:sum((x - sales3[1] + 1) ** 2 for x in sales3)}}である。aを入れ替えると、L(a) の値が変わる。L(a) がどのaでいちばん小さくなるかは、第8章8.8で考える（8.8では、ここのL(a) をL₂(a)、M(a) をL₁(a) と書く）。
+は、aを入れると数が1つ決まる関数である。xᵢ はどれも決まった数で、動くのはaだけである。書き下すと、L({{val:sales3[1]}})＝({{val:sales3[0]}}−{{val:sales3[1]}})²＋({{val:sales3[1]}}−{{val:sales3[1]}})²＋({{val:sales3[2]}}−{{val:sales3[1]}})²＝{{val:sum((x - sales3[1]) ** 2 for x in sales3)}}、L({{val:sales3[1] - 1}})＝{{val:(sales3[0] - sales3[1] + 1) ** 2}}＋{{val:(sales3[1] - sales3[1] + 1) ** 2}}＋{{val:(sales3[2] - sales3[1] + 1) ** 2}}＝{{val:sum((x - sales3[1] + 1) ** 2 for x in sales3)}}である。aを入れ替えると、L(a) の値が変わる。L(a) がどのaでいちばん小さくなるかは、第8章8.8で考える。
 
 **絶対値は、0からの距離である。** 数aの**絶対値**を |a| と書き、aが0以上ならa、0より小さければ−aとする。{{say:abs(3) == 3 and abs(-3) == 3||3|＝3、|−3|＝3}}で、数直線の上で0からどれだけ離れているかを表す。向き（正か負か）を捨てて、大きさだけを残す。
 
@@ -30,7 +30,7 @@ $$
 M(a)=\sum_{i=1}^{3}|x_i-a|
 $$
 
-にa＝{{val:sales3[1]}}を入れると、|{{val:sales3[0]}}−{{val:sales3[1]}}|＋|{{val:sales3[1]}}−{{val:sales3[1]}}|＋|{{val:sales3[2]}}−{{val:sales3[1]}}|＝{{val:abs(sales3[0] - sales3[1])}}＋{{val:abs(sales3[1] - sales3[1])}}＋{{val:abs(sales3[2] - sales3[1])}}＝{{val:sum(abs(x - sales3[1]) for x in sales3)}}である。絶対値を付けずに足すと、({{val:sales3[0] - sales3[1]}})＋{{val:sales3[1] - sales3[1]}}＋{{val:sales3[2] - sales3[1]}}＝{{val:sum(x - sales3[1] for x in sales3)}}になり、下に離れた分と上に離れた分が打ち消し合う。離れ方の大きさを足したいときに、絶対値や2乗を使う（第8章8.8・第9章9.3）。
+にa＝{{val:sales3[1]}}を入れると、|{{val:sales3[0]}}−{{val:sales3[1]}}|＋|{{val:sales3[1]}}−{{val:sales3[1]}}|＋|{{val:sales3[2]}}−{{val:sales3[1]}}|＝{{val:abs(sales3[0] - sales3[1])}}＋{{val:abs(sales3[1] - sales3[1])}}＋{{val:abs(sales3[2] - sales3[1])}}＝{{val:sum(abs(x - sales3[1]) for x in sales3)}}である。絶対値を付けずに足すと、({{val:sales3[0] - sales3[1]}})＋{{val:sales3[1] - sales3[1]}}＋{{val:sales3[2] - sales3[1]}}＝{{val:sum(x - sales3[1] for x in sales3)}}になり、下に離れた分と上に離れた分が打ち消し合う。離れ方の大きさを足したいときに、絶対値や2乗を使う（第8章8.8・第9章9.3）。8.8では、ここのL(a) をL₂(a)、M(a) をL₁(a) と書き、どちらがどのaでいちばん小さくなるかを比べる。
 
 ::: caution 取り違えやすい読み方
 - **f(3) は掛け算ではない。** fは約束の名前で、数ではない。4.3のf_jは人数という数で、f_j x_jは掛け算だった。見分けるのは字の形ではなく、その文字を何として置いたかである。f(x)＝… と約束として置いた文字のあとの括弧は、入れる値を書く所である。数として置いた文字のあとの括弧は掛け算である（4.2のc(x₁＋x₂＋…＋xₙ)）。4.3のf_jも、人数という数として置いた文字である。

@@ -9,10 +9,10 @@
  },
  "CH-02": {
   "s-whole-part": {
-   "個体→TERM-individual": 6,
+   "個体→TERM-individual": 8,
    "割合→TERM-ratio": 1,
    "平均→TERM-mean": 19,
-   "標本→TERM-sample": 15,
+   "標本→TERM-sample": 16,
    "母集団→TERM-population": 9,
    "第1章→CH-01": 1,
    "第21章→CH-21": 1,
@@ -22,10 +22,10 @@
    "第8章→CH-08": 1
   },
   "s-parameter": {
-   "個体→TERM-individual": 3,
+   "個体→TERM-individual": 1,
    "割合→TERM-ratio": 2,
    "平均→TERM-mean": 18,
-   "標本→TERM-sample": 10,
+   "標本→TERM-sample": 11,
    "母数→TERM-parameter": 15,
    "母集団→TERM-population": 16,
    "第1章→CH-01": 1,
@@ -35,10 +35,10 @@
   },
   "s-census": {
    "個体→TERM-individual": 6,
-   "全数調査→TERM-census": 12,
+   "全数調査→TERM-census": 14,
    "割合→TERM-ratio": 1,
-   "標本→TERM-sample": 3,
-   "標本調査→TERM-sample-survey": 9,
+   "標本→TERM-sample": 4,
+   "標本調査→TERM-sample-survey": 11,
    "母数→TERM-parameter": 5,
    "母集団→TERM-population": 7,
    "第1章→CH-01": 1,
@@ -48,7 +48,7 @@
    "個体→TERM-individual": 3,
    "全数調査→TERM-census": 1,
    "平均→TERM-mean": 11,
-   "標本→TERM-sample": 9,
+   "標本→TERM-sample": 10,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 1,
    "第18章→CH-18": 1,
@@ -57,10 +57,10 @@
    "第9章→CH-09": 1
   },
   "s-review": {
-   "個体→TERM-individual": 6,
+   "個体→TERM-individual": 7,
    "全数調査→TERM-census": 2,
    "平均→TERM-mean": 15,
-   "標本→TERM-sample": 12,
+   "標本→TERM-sample": 13,
    "標本調査→TERM-sample-survey": 1,
    "母数→TERM-parameter": 6,
    "母集団→TERM-population": 7
@@ -68,11 +68,11 @@
  },
  "CH-03": {
   "s-obs-exp": {
-   "個体→TERM-individual": 3,
-   "実験研究→TERM-experiment": 14,
+   "個体→TERM-individual": 5,
+   "実験研究→TERM-experiment": 15,
    "第1章→CH-01": 1,
    "第34章→CH-34": 2,
-   "観察研究→TERM-obs-study": 11
+   "観察研究→TERM-obs-study": 12
   },
   "s-confound": {
    "交絡→TERM-confound": 14,
@@ -85,13 +85,13 @@
   "s-survey": {
    "個体→TERM-individual": 2,
    "抽出枠→TERM-frame": 5,
-   "標本→TERM-sample": 3,
+   "標本→TERM-sample": 4,
    "標本調査→TERM-sample-survey": 2,
    "母集団→TERM-population": 4,
    "第21章→CH-21": 1,
    "第27章→CH-27": 1,
    "第2章→CH-02": 4,
-   "観察研究→TERM-obs-study": 1
+   "観察研究→TERM-obs-study": 2
   },
   "s-review": {
    "交絡→TERM-confound": 8,
