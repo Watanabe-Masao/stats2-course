@@ -56,6 +56,33 @@ def wrap(text: str, width_px: float, size: float) -> list[str]:
     return [ln for ln in lines if ln] or [""]
 
 
+# ---- 図の中の字が、図の外へはみ出さないか・同じ行で重ならないか（全部の図に共通の確かめ。幅は wrap と同じ見積もり） ----
+_TEXT = None
+
+
+def text_problems(svg: str) -> list[tuple]:
+    """はみ出し・重なりの一覧。同じ字を同じ所に重ねたもの（縁取りの二重描き）は除く。幅は見積もりなので、1px の遊びを置く"""
+    import html as _html
+    import re as _re
+    global _TEXT
+    _TEXT = _TEXT or _re.compile(r'<text x="([-\d.]+)" y="([-\d.]+)" font-size="([\d.]+)"[^>]*?text-anchor="(\w+)"[^>]*>(.*?)</text>')
+    width = float(_re.search(r'width="([\d.]+)"', svg).group(1))
+    bs = []
+    for x, y, sz, a, t in _TEXT.findall(svg):
+        t = _html.unescape(_re.sub(r"<[^>]+>", "", t)); x, y, sz = float(x), float(y), float(sz)
+        w = sum(_w(ch) for ch in t) * sz
+        x0 = x if a == "start" else x - w / 2 if a == "middle" else x - w
+        bs.append((x0, x0 + w, y, sz, t))
+    out = [("はみ出し", b[4]) for b in bs if b[0] < -1 or b[1] > width + 1]
+    for i, a in enumerate(bs):
+        for b in bs[i + 1:]:
+            if (a[4], round(a[0]), round(a[2])) == (b[4], round(b[0]), round(b[2])):
+                continue
+            if abs(a[2] - b[2]) < min(a[3], b[3]) * 0.7 and a[0] < b[1] - 1 and b[0] < a[1] - 1:
+                out.append(("重なり", a[4], b[4]))
+    return out
+
+
 class Canvas(Svg):
     """高さを後で決める Svg。"""
 
@@ -873,11 +900,15 @@ def grid(sp: dict) -> str:
     gap = 16; cell = min(14, (W - 16 - gap * (len(panels) - 1)) / len(panels) / cols)
     pw = cell * cols
     x0 = (W - (pw * len(panels) + gap * (len(panels) - 1))) / 2
-    top = y + 30
+    # 枠の名は枠の幅で折り返す（長い名が隣の枠の名と重なった。渡辺さんの実機 2026-12-19。外部レビュー BLK-A8-02 の直しで名が長くなった）
+    heads = [wrap(pn["label"], pw, 12.5) for pn in panels]
+    lh = 16
+    top = y + 14 + lh * max(len(h) for h in heads)
     cols_c = [BLUE, ORANGE, VIOLET]
     for k, pn in enumerate(panels):
         px = x0 + k * (pw + gap)
-        c.text(px + pw / 2, top - 8, pn["label"], 12.5, INK, "middle", "bold")
+        for i, ln in enumerate(heads[k]):
+            c.text(px + pw / 2, top - 8 - lh * (len(heads[k]) - 1 - i), ln, 12.5, INK, "middle", "bold")
         picked = _grid_pick(pn["pick"], rows, cols)
         col = cols_c[0] if sp.get("same_color") else cols_c[k % 3]   # same_color：どの枠も同じ色（同じ意味の升を枠ごとに違う色にしない。画面の原則 8）
         for r in range(rows):

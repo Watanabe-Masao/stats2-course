@@ -3608,6 +3608,25 @@ class TestNetWords(unittest.TestCase):
                 book_terms.NET_LINKS = None
 
 
+class TestFigureTextFit(unittest.TestCase):
+    """確かめる対象：教科書の章の図（FIG-CH…。build/figures.py で描く型）の字が、図の外へはみ出さず、同じ行で重ならない（全部の図に共通）。
+    想定する故障：名を長くすると、隣の枠の名と重なる（第3章の図。渡辺さんの実機 2026-12-19）・凡例が図の幅を越える（第11章の表の図。2026-12-17）。
+    見つけ方：本物の設定から描き、字の幅を wrap と同じ見積もりで並べる（figures.text_problems）。math-lab で描く型は画面の側の折り返しの試験に任せる。
+    検出の確かめ（2026-12-18）：grid の枠の名の折り返しを外すと落ちることを見た"""
+
+    def test_章の図の字がはみ出さず重ならない(self):
+        import figures
+        from model import load_course
+        bad = {}
+        for fid, f in figures.specs(load_course()).items():
+            if not fid.startswith("FIG-CH") or f["spec"]["type"] in figures._ML_TYPES:
+                continue
+            pr = figures.text_problems(figures.TYPES[f["spec"]["type"]](f["spec"]))
+            if pr:
+                bad[fid] = pr
+        self.assertEqual(bad, {})
+
+
 class TestCrosstabFigure(unittest.TestCase):
     """確かめる対象：図の型 crosstab（第11章。issue 945）。行・列の合計と総数、割る数と割合の行を図の中で計算する。
     想定する故障：合計を行と列で取り違える・focus の by と塗る合計がずれる（行で割ると書いて列の合計を出す）・割り切れない割合に「＝」を付ける・
