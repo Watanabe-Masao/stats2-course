@@ -26,9 +26,9 @@ figures:
       title: 処理を受ける店を、誰がどう決めたか
       same_color: true
       panels:
-        - {label: 観察研究（店が決めた）, pick: upper, rest: true}
-        - {label: 実験研究（くじの場合）, pick: half, rest: true}
-      row_label: 1升が1店。上の行ほど大きい店。青い升が処理を受けた店、薄い色の升が受けなかった店
+        - {label: 観察研究（店が決めた）, pick: graded, rest: true}
+        - {label: 実験研究（くじの場合）, pick: lottery, rest: true}
+      row_label: 1升が1店。上の行ほど大きい店。青い升が処理を受けた店、それ以外の升が受けなかった店
 sections:
   - {id: s-obs-exp, number: "3.1", title: 観察と実験, lead: 比べるために、処理を割り当てたか, teaches: [TERM-obs-study, TERM-experiment]}
   - {id: s-confound, number: "3.2", title: 比べた差に混ざるもの, lead: 比べた差・処理の決め方・別の要因, teaches: [TERM-confound]}

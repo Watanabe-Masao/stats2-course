@@ -3669,6 +3669,14 @@ class TestReviewPack(unittest.TestCase):
     既存との違い：ほかの試験は教材の中身。ここは渡す物の作り（2026-12-17、手で作った束で決まりを外した）
     検出の確かめ（2026-12-17）：写しで記録の列を残すと1つ目が、依頼文から「02_ と 05_ は開かない」を外すと2つ目が落ちることを見た"""
 
+
+    def test_束の下付き(self):
+        """束（素の文字）でも、画面と同じく1字の下付きを下付きで見せる。数式（$…$）の中は TeX のまま。
+        想定する故障：f_jx_j が下付きにならない（読者役が「添字に見えない」と3回書いた。A7-25）・数式の中まで替えて TeX が壊れる。
+        検出の確かめ（2026-12-18）：_md の _sub を外すと落ちることを見た"""
+        from review_pack import _md
+        self.assertEqual(_md("人数をf_jと書く。Σf_jx_j²", set()), "人数をfⱼと書く。Σfⱼxⱼ²")
+        self.assertEqual(_md("$x_{i+1}$ と $x_i+1$、$$\\sum x_j$$", set()), "$x_{i+1}$ と $x_i+1$、$$\\sum x_j$$")
     def test_見つけ方の写しに前の指摘の_ID_がなく行が抜けない(self):
         import review_pack
         t = review_pack.finding_ways()
