@@ -1341,6 +1341,49 @@ def joint(sp: dict) -> str:
     return c.done(y + 12)
 
 
+def _crosstab_ratio(sp: dict) -> tuple[float, float, str]:
+    """focus の割られる数・割る数と「＝25%」「≒46%」（図の式の行と、読み上げの代わりの文で同じ数を使う）"""
+    vals = [[float(v) for v in r[1]] for r in sp["rows"]]
+    f = sp["focus"]
+    fr, fc = f["cell"]
+    num = vals[fr][fc]
+    den = {"row": sum(vals[fr]), "col": sum(v[fc] for v in vals), "total": sum(map(sum, vals))}[f["by"]]
+    if den <= 0:
+        raise ValueError("crosstab：割る数が 0")
+    q = Fraction(str(num)) * 100 / Fraction(str(den))
+    return num, den, (f"＝{_num(float(q))}%" if q.denominator == 1 else f"≒{round(float(q)):g}%")
+
+
+def crosstab_alt(sp: dict) -> str:
+    """読み上げの代わりの文（外部レビュー R11。issue 945）：図の中の数を、行ごと・列の合計・総数の順に全部言う。
+    印（枠・塗り・地）は色と形なので、何を何で割ったかを言葉で言う"""
+    cats, rows, unit = sp["cats"], sp["rows"], sp.get("unit", "")
+    vals = [[float(v) for v in r[1]] for r in rows]
+    head = sp.get("head", "行")
+    parts = [f"クロス集計表。行は{head}、列は{'・'.join(map(str, cats))}。数の単位は{unit}。" if unit else
+             f"クロス集計表。行は{head}、列は{'・'.join(map(str, cats))}。"]
+    for r, v in zip(rows, vals):
+        parts.append(f"{r[0]}：" + "・".join(f"{c}{_num(x)}" for c, x in zip(cats, v)) + f"、合計{_num(sum(v))}。")
+    parts.append("合計の行：" + "・".join(f"{c}{_num(sum(v[j] for v in vals))}" for j, c in enumerate(cats)) + f"、総数{_num(sum(map(sum, vals)))}。")
+    f = sp.get("focus")
+    if f:
+        num, den, pct = _crosstab_ratio(sp)
+        fr, fc = f["cell"]
+        whole = {"row": f"{rows[fr][0]}の行の合計", "col": f"{cats[fc]}の列の合計", "total": "総数"}[f["by"]]
+        parts.append(f"{rows[fr][0]}の{cats[fc]}の{_num(num)}を、{whole}{_num(den)}で割る。{_num(num)}÷{_num(den)}{pct}"
+                     + (f"（{sp['note']}）。" if sp.get("note") else "。"))
+    return "".join(parts)
+
+
+ALT = {"crosstab": crosstab_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+
+
+def fig_alt(spec: dict) -> str | None:
+    """読み上げの代わりの文（ない型は None。画面は caption を使う。kn-book 改訂10）"""
+    fn = ALT.get((spec or {}).get("type"))
+    return fn(spec) if fn else None
+
+
 def crosstab(sp: dict) -> str:
     """クロス集計表（第11章。issue 945）。行・列の合計と総数は図の中で計算する。本文の表は3列までなので、2次元の表はこの図で出す。
     focus: {cell: [行の番号, 列の番号], by: row|col|total} で、割られる数（枠）・割る数（行・列の合計か総数。濃い塗り）・
@@ -1393,12 +1436,7 @@ def crosstab(sp: dict) -> str:
             c.text(cx(j), y + rh / 2 + 5, _num(v), 13, INK if (i < len(rows) or div) else INK2, "middle", "bold" if (hot or div) else None)
     y = oy + nrow * rh + 20
     if f:
-        num = vals[fr][fc]
-        den = {"row": rsum[fr], "col": csum[fc], "total": tot}[by]
-        if den <= 0:
-            raise ValueError("crosstab：割る数が 0")
-        q = Fraction(str(num)) * 100 / Fraction(str(den))
-        pct = f"＝{_num(float(q))}%" if q.denominator == 1 else f"≒{round(float(q)):g}%"
+        num, den, pct = _crosstab_ratio(sp)
         # 式の行は濃い字（橙の字は白地で 4.5:1 に届かない。再審査 N5）。橙は図の中の印だけに使う
         c.text(8, y, f"{_num(num)}÷{_num(den)}{pct}" + (f"（{sp['note']}）" if sp.get("note") else ""), 13, INK, weight="bold")
         y += 20

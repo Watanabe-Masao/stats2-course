@@ -3634,6 +3634,25 @@ class TestCrosstabFigure(unittest.TestCase):
         self.assertIn("30÷45≒67%", self.svg(focus={"cell": [1, 1], "by": "row"}))
         self.assertNotIn("≒", self.svg(focus={"cell": [1, 1], "by": "total"}))
 
+    def test_読み上げの代わりの文(self):
+        """図の中の数を全部、言葉で言う（外部レビュー R11。kn-book 改訂10）。想定する故障：数が抜ける・列の合計を行の合計にする・
+        図の式の行と割合の数がずれる。期待は手で計算した数。検出の確かめ（2026-12-18）：列の合計を行の合計にすり替えると落ちることを見た"""
+        from figures import crosstab_alt, fig_alt
+        a = crosstab_alt({**self.SP, "unit": "人", "focus": {"cell": [1, 1], "by": "row"}, "note": "60代のうち惣菜"})
+        for t in ("行は年代、列は弁当・惣菜", "単位は人", "20代：弁当25・惣菜5、合計30。", "60代：弁当15・惣菜30、合計45。",
+                  "合計の行：弁当40・惣菜35、総数75。", "60代の惣菜の30を、60代の行の合計45で割る。30÷45≒67%（60代のうち惣菜）"):
+            self.assertIn(t, a)
+        self.assertIn("惣菜の列の合計35で割る。30÷35", crosstab_alt({**self.SP, "focus": {"cell": [1, 1], "by": "col"}}))
+        self.assertEqual(fig_alt({"type": "bars"}), None)   # 型が作らない図は、画面が説明（caption）を読む
+
+    def test_教科書の図に読み上げの文が届く(self):
+        """本物の第11章の表の図で、教科書のデータの図に alt が付く（書き出しの道を通る。数は {{val}} を計算したあと）。
+        想定する故障：book.py が alt を書き出さない・図の設定の {{val}} を計算する前の文字のまま渡す"""
+        import book
+        from model import load_course
+        a = book._fig_alt(load_course(), "FIG-CH11-tally")
+        self.assertTrue(a and "総数" in a and "{{" not in a, a)
+
     def test_設定の誤りで止まる(self):
         from figures import crosstab
         with self.assertRaises(ValueError):
