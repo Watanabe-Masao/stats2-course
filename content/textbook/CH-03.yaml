@@ -14,8 +14,8 @@ question: このデータは、どうやって集められたか。それで何�
 link_as: {偏り: null, 平均: null, 確率: null, 割合: null, 無作為抽出: null}   # 割合は3.3の答えの集計で日常の言い方として使う（教えるのは第6章。第2章2.1で一言補う）
 requires:
   - {concept: TERM-population, by: CH-02, why: 3.3で、調査の4つの1つ目（誰について知りたいか）として使う}
-  - {concept: TERM-sample, by: CH-02, why: 3.3で、抽出枠から選ぶ一部として使う}
-  - {concept: TERM-sample-survey, by: CH-02, why: 3.3で、調査を組む前提（一部を選んで全体を推し量る調査）として使う}
+  - {concept: TERM-sample, by: CH-02, why: 3.3で、答えた人の組（値が集まった一部）として使う}
+  - {concept: TERM-sample-survey, by: CH-02, why: 3.3で、調査を組む前提（一部だけを調べる対象にして、全体を推し量る調査）として使う}
 figures:
   - id: FIG-CH03-obsexp
     caption: この図では、比べるための割り当てをせず、店が自分で決めて、大きい店ほど手を挙げたとしている。そうなると、大きさの違いが比べた差に混ざりうる。くじで決めると、決め方は大きさと関わらない。実験研究でも、調べる側が大きい店を選んで与えれば、左と同じように混ざる
