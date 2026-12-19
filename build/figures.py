@@ -1231,10 +1231,16 @@ def arrange(sp: dict) -> str:
                 c.text(20, y + 3, "　".join(ln), 12.5, INK)
             y += 10
     else:
-        per = 6
-        for i in range(0, len(shown), per):
+        # 組は1つずつ列に置く（1行の文にすると、字の幅の見積もりが図の幅を越える。issue 901 の図の字の確かめ）。
+        # 1行の数は、組の字の幅から決める（6 まで。5人から4人の {A,B,C,D} なら 5 つ）
+        items = ["{" + ",".join(g) + "}" for g in shown]
+        iw = max(sum(_w(ch) for ch in t) for t in items) * 12.5
+        per = max(1, min(6, int(330 // (iw + 6))))
+        cw = 330 / per
+        for i in range(0, len(items), per):
             y += 24
-            c.text(18, y, "　".join("{" + ",".join(g) + "}" for g in shown[i:i + per]), 12.5, INK)
+            for k, t in enumerate(items[i:i + per]):
+                c.text(18 + k * cw, y, t, 12.5, INK)
     if len(groups) > len(shown):
         y += 20
         c.text(18, y, f"ほか {len(groups) - len(shown)} 組", 11.5, INK2)
@@ -1592,20 +1598,27 @@ def ci_bar(sp: dict) -> str:
     a, b, step = sp["ticks"]
     L, R = 16, 344
     X = lambda x: L + (min(b, max(a, x)) - a) / (b - a) * (R - L)
-    y = 64
+    y = 72
     c.line(L, y + 26, R, y + 26, INK2, 1)
     t = a
     while t <= b + 1e-9:
         c.line(X(t), y + 22, X(t), y + 30, INK2, 1)
         c.text(X(t), y + 46, _num(t), 11.5, INK2, "middle")
         t += step
-    if sp.get("zero"):   # 0 の縦の点線（差の区間が 0 を含むかを読む。#47 の U23）
-        c.line(X(0), y - 14, X(0), y + 26, INK2, 1.4, dash="4 3")
+    if sp.get("zero"):   # 0 の縦の点線（差の区間が 0 を含むかを読む。#47 の U23）。端の数の行にかからない高さから
+        c.line(X(0), y - 8, X(0), y + 26, INK2, 1.4, dash="4 3")
     c.line(X(sp["lo"]), y, X(sp["hi"]), y, BLUE, 7)
     c.circle(X(sp["center"]), y, 6, fill=ORANGE, stroke=BG, width=2)
-    c.text(X(sp["center"]), y - 16, sp.get("center_label", ""), 12.5, ORANGE, "middle", "bold")
-    c.text(X(sp["lo"]), y + 4 - 26, _num(round(sp["lo"], sp.get("decimals", 3))), 12, INK, "start")
-    c.text(X(sp["hi"]), y + 4 - 26, _num(round(sp["hi"], sp.get("decimals", 3))), 12, INK, "end")
+    # 端の数は、区間の外向きに書く（下の端は左へ、上の端は右へ）。内向きだと、区間が目盛りに比べて狭いとき
+    # 2つの数と真ん中の名が重なった（U23 の対応ありの区間。issue 901 の図の字の確かめ）。真ん中の名は1段上
+    lo_t = _num(round(sp["lo"], sp.get("decimals", 3)))
+    hi_t = _num(round(sp["hi"], sp.get("decimals", 3)))
+    tw = lambda t: sum(_w(ch) for ch in t) * 12
+    c.text(X(sp["center"]), y - 34, sp.get("center_label", ""), 12.5, ORANGE, "middle", "bold")
+    lx = X(sp["lo"])
+    c.text(lx, y - 14, lo_t, 12, INK, "end") if lx - tw(lo_t) >= 2 else c.text(2, y - 14, lo_t, 12, INK, "start")
+    hx = X(sp["hi"])
+    c.text(hx, y - 14, hi_t, 12, INK, "start") if hx + tw(hi_t) <= W - 2 else c.text(W - 2, y - 14, hi_t, 12, INK, "end")
     yy = y + 70
     if sp.get("label"):
         c.text(8, yy, sp["label"], 12.5, BLUE, "start", "bold")
