@@ -70,5 +70,34 @@
   "s-skew",
   "s-z",
   "s-zprop"
+ ],
+ "CH-02": [
+  "s-census",
+  "s-extend",
+  "s-parameter",
+  "s-review",
+  "s-whole-part"
+ ],
+ "CH-03": [
+  "s-confound",
+  "s-obs-exp",
+  "s-review",
+  "s-survey"
+ ],
+ "CH-04": [
+  "s-function",
+  "s-range",
+  "s-review",
+  "s-sigma",
+  "s-subscript",
+  "s-symbols",
+  "s-transform"
+ ],
+ "CH-11": [
+  "s-assoc",
+  "s-crosstab",
+  "s-layer",
+  "s-review",
+  "s-share"
  ]
 }
