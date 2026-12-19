@@ -125,5 +125,72 @@
    "q5",
    "q6"
   ]
+ },
+ "CH-02": {
+  "s-whole-part": [
+   "q1"
+  ],
+  "s-parameter": [
+   "q1"
+  ],
+  "s-census": [
+   "q1"
+  ],
+  "s-extend": [
+   "q1"
+  ],
+  "s-review": [
+   "q1",
+   "q2",
+   "q3",
+   "q4"
+  ]
+ },
+ "CH-03": {
+  "s-obs-exp": [
+   "q1"
+  ],
+  "s-confound": [
+   "q1"
+  ],
+  "s-survey": [
+   "q1"
+  ],
+  "s-review": [
+   "q1",
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6"
+  ]
+ },
+ "CH-04": {
+  "s-subscript": [
+   "q1"
+  ],
+  "s-sigma": [
+   "q1"
+  ],
+  "s-range": [
+   "q1"
+  ],
+  "s-function": [
+   "q1"
+  ],
+  "s-transform": [
+   "q1"
+  ],
+  "s-symbols": [
+   "q1"
+  ],
+  "s-review": [
+   "q1",
+   "q2",
+   "q3",
+   "q4",
+   "q5",
+   "q6"
+  ]
  }
 }

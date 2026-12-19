@@ -384,6 +384,7 @@
    "母集団→TERM-population": 2,
    "確率→TERM-prob": 1,
    "第10章→CH-10": 1,
+   "第2章→CH-02": 1,
    "第8章→CH-08": 2,
    "第9章→CH-09": 1,
    "階級→TERM-class": 4,
@@ -449,6 +450,7 @@
    "代表値→TERM-center": 2,
    "偏差→TERM-dev": 2,
    "平均→TERM-mean": 18,
+   "第4章→CH-04": 1,
    "算術平均→TERM-mean": 2
   },
   "s-median": {
@@ -495,8 +497,11 @@
    "度数分布表→TERM-freqtable": 1,
    "期待値→TERM-expect": 2,
    "標本→TERM-sample": 3,
-   "標本平均→TERM-sample-mean": 1,
+   "標本平均→TERM-sample-mean": 2,
+   "母集団→TERM-population": 1,
    "確率→TERM-prob": 4,
+   "第21章→CH-21": 1,
+   "第2章→CH-02": 1,
    "第7章→CH-07": 1,
    "算術平均→TERM-mean": 3,
    "階級値→TERM-classmark": 1
@@ -601,6 +606,7 @@
    "平均→TERM-mean": 23,
    "標本→TERM-sample": 1,
    "母集団→TERM-population": 1,
+   "第4章→CH-04": 1,
    "第7章→CH-07": 1,
    "第8章→CH-08": 7,
    "範囲→TERM-range": 1
@@ -622,9 +628,12 @@
    "変動係数→TERM-cv": 1,
    "平均→TERM-mean": 4,
    "期待値→TERM-expect": 2,
-   "標本→TERM-sample": 14,
+   "標本→TERM-sample": 16,
    "標本平均→TERM-sample-mean": 2,
-   "母集団→TERM-population": 10,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 11,
+   "第21章→CH-21": 1,
+   "第2章→CH-02": 1,
    "第8章→CH-08": 2,
    "統計量→TERM-statistic": 1
   },
