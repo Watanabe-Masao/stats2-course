@@ -2471,7 +2471,8 @@ class TestBook(unittest.TestCase):
 
     def test_supplement_needs_section(self):
         def edit(d):
-            self._ch8(d)["requires"][0]["supplement"] = "s-none"
+            # 第8章の Σ は 2026-12-20 に by CH-04 にした（R11-N3）ので、補う形は試験の中で作る
+            self._ch8(d)["requires"][0] = {"concept": "TERM-sigma", "supplement": "s-none", "why": "試験"}
         self.assertTrue(any("補う節" in e for e in self._with(edit)))
 
     # R-02（#719）：公開の審査では、まだ公開していない前の章に前提を頼れない
@@ -2486,7 +2487,7 @@ class TestBook(unittest.TestCase):
     # R-02：同じ章で補う概念は、最初に使う節より前（か同じ節）で補う
     def test_supplement_after_first_use_stops(self):
         def edit(d):
-            self._ch8(d)["requires"][0]["supplement"] = "s-review"   # Σ を最初に使うのは s-mean
+            self._ch8(d)["requires"][0] = {"concept": "TERM-sigma", "supplement": "s-review", "why": "試験"}   # Σ を最初に使うのは s-mean
         self.assertTrue(any("使う前に補う" in e for e in self._with(edit)))
 
     # ⑥ の 4：章の中で、前提知識（中央値 → 分位点）をあとの節で教えると止まる

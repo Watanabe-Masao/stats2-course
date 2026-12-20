@@ -15,7 +15,11 @@ requires:
   - {concept: TERM-median, by: CH-08}
   - {concept: TERM-quartile, by: CH-08}
   - {concept: TERM-dev, by: CH-08}
-  - {concept: TERM-sigma, supplement: s-variance, why: 第8章8.2の「式を読む」と同じく Σ を「全部足す」印として読む（節の中で一言添える）}
+  - {concept: TERM-sigma, by: CH-04}
+  - {concept: TERM-sample, by: CH-02}
+  - {concept: TERM-population, by: CH-02}
+  - {concept: TERM-parameter, by: CH-02}
+  - {concept: TERM-individual, by: CH-05}
   - {concept: TERM-scale, by: CH-05}
   - {concept: TERM-pop-var, supplement: s-unbiased, why: 「母集団の散らばり（母分散）」を節の頭で一言で言い、くわしくは推定の章}
   - {concept: TERM-sample-mean, supplement: s-unbiased, why: 「標本の平均 x̄」を母集団の平均 μ と並べて言う}

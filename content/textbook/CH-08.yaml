@@ -8,7 +8,9 @@ goal: たくさんの値を1つの数で表すとき、何を代表させたい�
 link_as: {「平均」には: null, 別の平均: null, 保つかで平均: null, 時間を保つ平均: null, 正しい平均: null, "平均 | 保つもの": null, 倍率の平均: null, そのまま平均しない: null, ごとに平均: null, そのものを平均: null, 平均の成長率: null, 考える平均: null, 集団全体の平均: null, 何の平均: null}
 # 本文が必須として使う概念（⑥ の学ぶ順の前提知識を含む）。前の章で教えるか（by）、この章の中で補うか（supplement：補う節の id）
 requires:
-  - {concept: TERM-sigma, supplement: s-mean, why: 「式を読む」で Σ を「全部足す」印として読む}
+  - {concept: TERM-sigma, by: CH-04}
+  - {concept: TERM-sample, by: CH-02}
+  - {concept: TERM-population, by: CH-02}
   - {concept: TERM-freqtable, by: CH-07}
   - {concept: TERM-scale, by: CH-05}
   - {concept: TERM-geomean, by: CH-06}
