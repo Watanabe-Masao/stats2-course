@@ -11,7 +11,8 @@
 - 04_塊の確かめ.md：塊の目標、通して確かめること（index.yaml の blocks の checks）、手前の表の食い違い、語と記号の台帳の行
 - 05_issue_<番号>.md：--issues で渡した issue の本文とコメント（gh が使えるときだけ。塊の票・T01 を入れる）
 - 06_見つけ方.md：06 の「効いた見つけ方」の表（当たった回の多い順。前の指摘の ID は省く）
-- figs/：本文の図の SVG（明るい表示と暗い表示）
+- figs/：本文の図の SVG（明るい表示と暗い表示）。図の代わりのテキスト（読み上げ）は 01_ の図の行に添える（外部レビュー BLK-B1-10：束に公開の書き出しがなく、代わりのテキストがあるかを確かめられなかった）
+- figs_答え/：答えだけが指す図（読者役は自分の答えを固めるまで開かない。外部レビュー BLK-B1-09：初読役が問1の答えの表を解く前に見た）
 確かめられないこと：画面の見た目（実機は別に見る）、本文の外の単元・問題（必要なら依頼文で原本のブランチを指す）
 """
 from __future__ import annotations
@@ -59,12 +60,19 @@ def _md(t: str, used: set[str]) -> str:
     return re.sub(r"\[\[([^|\]]+)\|([^\]]+)\]\]", rep, t)
 
 
-def chapter_text(ch: dict, used: set[str], figs: list[str]) -> tuple[str, str]:
-    """書いた章の本文と答え（答えの toggle は本文から抜いて、答えの側へ）"""
+def _svg_label(fid: str) -> str:
+    """書き出しに alt がない図は、SVG の中の読み上げの文（aria-label）を代わりのテキストとして添える"""
+    p = ROOT / "out" / "site" / "fig" / f"{fid}.svg"
+    m = re.search(r'aria-label="([^"]*)"', p.read_text(encoding="utf-8")) if p.exists() else None
+    return m.group(1) if m else ""
+
+
+def chapter_text(ch: dict, used: set[str], figs: list[str], ans_figs: list[str]) -> tuple[str, str]:
+    """書いた章の本文と答え（答えの toggle は本文から抜いて、答えの側へ）。答えの中の図は ans_figs に分ける"""
     body = [f"# {ch['id']} {ch['title']}\n", f"読み終えたら言えること：{ch.get('goal', '')}\n"]
     ans = [f"# {ch['id']} の答え\n"]
 
-    def blocks(bs, out, last_q):
+    def blocks(bs, out, last_q, sink=figs, where="figs"):
         for b in bs:
             t = b["t"]
             if t in ("md", "note"):
@@ -73,17 +81,19 @@ def chapter_text(ch: dict, used: set[str], figs: list[str]) -> tuple[str, str]:
                 title = b.get("title", "")
                 if b.get("kind") == "toggle" and ANSWER.match(title):
                     ans.append(f"\n## {last_q[0]}：{title}\n")
-                    blocks(b.get("blocks") or [], ans, last_q)
+                    blocks(b.get("blocks") or [], ans, last_q, ans_figs, "figs_答え")
                     out.append(f"［{title}は 02_答え.md の「{last_q[0]}」］\n")
                     continue
                 if b.get("kind") == "check":
                     last_q[0] = f"{ch['id']} {title}"
                 out.append(f"\n【{b.get('kind')}：{title}】\n")
-                blocks(b.get("blocks") or [], out, last_q)
+                blocks(b.get("blocks") or [], out, last_q, sink, where)
                 out.append("【ここまで】\n")
             elif t == "fig":
-                figs.append(b["id"])
-                out.append(f"\n［図 {b['id']}（figs/{b['id']}.svg）］{_md(b.get('caption', ''), used)}\n")
+                sink.append(b["id"])
+                alt = b.get("alt") or _svg_label(b["id"])
+                alt = f"\n（代わりのテキスト：{alt}）" if alt else "\n（代わりのテキスト：なし）"
+                out.append(f"\n［図 {b['id']}（{where}/{b['id']}.svg）］{_md(b.get('caption', ''), used)}{alt}\n")
             elif t == "code":
                 out.append(f"\n```{b.get('lang', '')}\n{b.get('code', '')}\n```\n")
             elif t == "lab":
@@ -131,10 +141,10 @@ def request(blk: dict, chs: list[dict], sha: str, files: list[str]) -> str:
         "読者役（初読・適用）には、答え・作者の意図・過去の指摘の一覧を渡さない（`02_` と `05_` は開かない）。\n\n"
         "役ごとに開いてよい物（ここにない物は開かない。外部レビュー BLK-A5-37）：\n\n"
         "| 役 | 開いてよい物 | 開かない物 |\n| --- | --- | --- |\n"
-        "| 初読役 | `01_`・`03_`・`figs/`。自分の答えを固めたあと、`02_` の該当の問いだけ | `04_`・`05_`・`06_` |\n"
+        "| 初読役 | `01_`・`03_`・`figs/`。自分の答えを固めたあと、`02_` の該当の問いと、そこが指す `figs_答え/` の図だけ | `04_`・`05_`・`06_` |\n"
         "| 封印役 | `01_`・`03_`。照らすときに適用役の答え | `02_`・`04_`・`05_`・`06_` |\n"
-        "| 適用役 | `01_`・`03_`・`figs/`・封印役の問題だけ | `02_`・`04_`・`05_`・`06_` |\n"
-        "| 数学役 | `01_`〜`03_`・`figs/`・原本。第1段を固めたあと `06_` | `04_`・`05_` |\n"
+        "| 適用役 | `01_`・`03_`・`figs/`・封印役の問題だけ | `02_`・`figs_答え/`・`04_`・`05_`・`06_` |\n"
+        "| 数学役 | `01_`〜`03_`・`figs/`・`figs_答え/`・原本。第1段を固めたあと `06_` | `04_`・`05_` |\n"
         "| 整合役 | 全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`） | — |\n\n"
         "1. **初読役（R2）**：`01_` と `03_` と `figs/` だけを読む。前から順に読み、止まった所・読み返した所・自分の知識で補った所を、節と本文の引用で書く。"
         "章末の問いに自分で答えを書いて**ファイルに固めてから**、`02_答え.md` の該当の問いだけを開いて照らす\n"
@@ -224,7 +234,7 @@ def main(argv: list[str]) -> int:
     out_dir = out_dir or ROOT / "out" / "review" / f"{bid}-{sha}"
     if out_dir.exists():
         shutil.rmtree(out_dir)
-    (out_dir / "figs").mkdir(parents=True)
+    out_dir.mkdir(parents=True)
     data = json.loads((ROOT / "out" / "site" / "book" / "stats2.json").read_text(encoding="utf-8"))
     net = json.loads((ROOT / "out" / "site" / "net" / "stats2.json").read_text(encoding="utf-8"))
     pub = {c["id"]: c for c in data["chapters"]}
@@ -232,6 +242,7 @@ def main(argv: list[str]) -> int:
     rows = book.temae(idx, net["learning_order"])
     used: set[str] = set()
     figs: list[str] = []
+    ans_figs: list[str] = []
     answers = []
     files = []
     chs = [src[c] for c in blk["chapters"]]
@@ -241,7 +252,7 @@ def main(argv: list[str]) -> int:
             name = f"01_目標_{c['id']}.md"
             (out_dir / name).write_text(planned_text(c, rows), encoding="utf-8")
         else:
-            body, ans = chapter_text(pub[c["id"]], used, figs)
+            body, ans = chapter_text(pub[c["id"]], used, figs, ans_figs)
             name = f"01_本文_{c['id']}.md"
             (out_dir / name).write_text(body, encoding="utf-8")
             answers.append(ans)
@@ -278,13 +289,19 @@ def main(argv: list[str]) -> int:
         if r.returncode == 0:
             (out_dir / f"05_issue_{n}.md").write_text(f"# issue {n}：{r.stdout}\n\n---\n\n{cm.stdout}", encoding="utf-8")
             files.append(f"05_issue_{n}.md")
-    for f in dict.fromkeys(figs):
-        for suf in (".svg", ".dark.svg"):
-            p = ROOT / "out" / "site" / "fig" / f"{f}{suf}"
-            if p.exists():
-                shutil.copy(p, out_dir / "figs" / p.name)
+    only_ans = [f for f in dict.fromkeys(ans_figs) if f not in figs]   # 本文にも出る図は figs/ に置く（読者役が見てよい）
+    for d, ids in (("figs", dict.fromkeys(figs)), ("figs_答え", only_ans)):
+        if ids:
+            (out_dir / d).mkdir(exist_ok=True)
+        for f in ids:
+            for suf in (".svg", ".dark.svg"):
+                p = ROOT / "out" / "site" / "fig" / f"{f}{suf}"
+                if p.exists():
+                    shutil.copy(p, out_dir / d / p.name)
     if figs:
         files.append("figs/")
+    if only_ans:
+        files.append("figs_答え/")
     (out_dir / "06_見つけ方.md").write_text(finding_ways(), encoding="utf-8")
     files.append("06_見つけ方.md")
     (out_dir / "00_依頼文.md").write_text(request(blk, chs, sha, files), encoding="utf-8")
@@ -293,7 +310,7 @@ def main(argv: list[str]) -> int:
         for p in sorted(out_dir.rglob("*")):
             if p.is_file():
                 zf.write(p, p.relative_to(out_dir.parent))
-    print(f"外部レビューの束：{z}（{len(files)} 個。図 {len(set(figs))}）")
+    print(f"外部レビューの束：{z}（{len(files)} 個。図 {len(set(figs))}・答えだけの図 {len(only_ans)}）")
     return 0
 
 
