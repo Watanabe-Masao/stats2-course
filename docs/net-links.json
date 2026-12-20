@@ -341,8 +341,8 @@
    "母集団→TERM-population": 1
   },
   "definition": {
-   "個体→TERM-individual": 3,
-   "母数→TERM-parameter": 1,
+   "個体→TERM-individual": 4,
+   "母数→TERM-parameter": 2,
    "母集団→TERM-population": 1
   },
   "principle": {
@@ -1379,12 +1379,10 @@
  "stats2:TERM-frame": {
   "short": {
    "個体→TERM-individual": 1,
-   "標本→TERM-sample": 1,
    "母集団→TERM-population": 1
   },
   "definition": {
    "個体→TERM-individual": 1,
-   "標本→TERM-sample": 1,
    "母集団→TERM-population": 2
   },
   "principle": {
@@ -3017,20 +3015,25 @@
  },
  "stats2:TERM-sample": {
   "short": {
-   "個体→TERM-individual": 2,
-   "母集団→TERM-population": 1
+   "個体→TERM-individual": 1,
+   "母集団→TERM-population": 2
   },
   "definition": {
-   "個体→TERM-individual": 5,
+   "個体→TERM-individual": 9,
+   "全数調査→TERM-census": 1,
+   "割合→TERM-ratio": 1,
    "変数→TERM-variable": 1,
-   "母集団→TERM-population": 1,
+   "平均→TERM-mean": 3,
+   "母平均→TERM-pop-mean": 1,
+   "母数→TERM-parameter": 1,
+   "母集団→TERM-population": 4,
    "無作為抽出→TERM-random-sampling": 1,
    "確率→TERM-prob": 1
   },
   "principle": {
    "個体→TERM-individual": 3,
    "母数→TERM-parameter": 1,
-   "母集団→TERM-population": 4,
+   "母集団→TERM-population": 3,
    "無作為抽出→TERM-random-sampling": 1,
    "確率→TERM-prob": 3,
    "確率変数→TERM-rv": 1,
@@ -3135,7 +3138,8 @@
    "母集団→TERM-population": 1
   },
   "definition": {
-   "個体→TERM-individual": 1,
+   "個体→TERM-individual": 3,
+   "全数調査→TERM-census": 1,
    "標本→TERM-sample": 2,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 1
