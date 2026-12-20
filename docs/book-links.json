@@ -35,7 +35,7 @@
   },
   "s-census": {
    "個体→TERM-individual": 11,
-   "全数調査→TERM-census": 11,
+   "全数調査→TERM-census": 12,
    "割合→TERM-ratio": 3,
    "平均→TERM-mean": 2,
    "標本→TERM-sample": 6,

@@ -3019,10 +3019,12 @@
    "母集団→TERM-population": 1
   },
   "definition": {
-   "個体→TERM-individual": 6,
+   "個体→TERM-individual": 8,
+   "全数調査→TERM-census": 1,
    "割合→TERM-ratio": 1,
    "変数→TERM-variable": 1,
-   "平均→TERM-mean": 1,
+   "平均→TERM-mean": 2,
+   "母平均→TERM-pop-mean": 1,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 4,
    "無作為抽出→TERM-random-sampling": 1,
