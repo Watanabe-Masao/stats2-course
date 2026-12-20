@@ -447,12 +447,12 @@ relations:
     to: TERM-sample
     type: 定める
     to_form: number   # 標本のデータの見方（調べた一部の値の組）。母集団はどちらの姿でも定義に出るが、基準の定義の主は値の組（issue 904 の U2）
-    description: 標本は、母集団から選んだ個体の値の組。母集団が定義に直接出る。
+    description: 標本は、母集団について、ある取り方で値が集まった個体の値の組（選んだ個体でも、応じた個体だけでも。復元抽出では同じ個体が重なりうる）。母集団が定義に直接出る。
     basis:
       units:
       - U03
       - U17
-    version: 2
+    version: 4   # 4：「一部の個体から」を「ある取り方で値が集まった個体の」にした（標本の定義を取り方で決める一本にした。R13-01。2026-12-20）。 3：説明を「選んだ個体の値」から「一部の個体から集まった値」にした（外部の再審査 R11-01。2026-12-20）
   - id: REL-frame-random
     from: TERM-frame
     to: TERM-random-sampling
@@ -927,10 +927,10 @@ relations:
     from: TERM-individual
     to: TERM-sample
     type: 定める
-    to_form: number   # 標本のデータの見方（選んだ個体の値の組。issue 904 の U2）
-    description: 標本は、母集団から選んだ個体の、調べる変数の値を並べた組。選ぶものが個体で、定義に直接出る。
+    to_form: number   # 標本のデータの見方（取り方で値が集まった個体の値の組。issue 904 の U2・R11-01・R13-01）
+    description: 標本は、母集団について、ある取り方で値が集まった個体の、調べる変数の値を並べた組。値が集まる単位が個体で、定義に直接出る。
     basis: {units: [U17]}
-    version: 1
+    version: 3   # 3：「一部の個体から」を「ある取り方で値が集まった個体の」にした（標本の定義を取り方で決める一本にした。R13-01。2026-12-20）。 2：説明を「選んだ個体の値」から「一部の個体から集まった値」にした（外部の再審査 R11-01。2026-12-20）
   - id: REL-variable-qual
     from: TERM-qual
     to: TERM-variable
