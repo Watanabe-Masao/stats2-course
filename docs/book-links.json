@@ -48,8 +48,8 @@
   "s-extend": {
    "個体→TERM-individual": 3,
    "全数調査→TERM-census": 1,
-   "割合→TERM-ratio": 3,
-   "平均→TERM-mean": 11,
+   "割合→TERM-ratio": 5,
+   "平均→TERM-mean": 14,
    "標本→TERM-sample": 10,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 1,
@@ -61,7 +61,7 @@
   "s-review": {
    "個体→TERM-individual": 7,
    "全数調査→TERM-census": 2,
-   "割合→TERM-ratio": 1,
+   "割合→TERM-ratio": 2,
    "平均→TERM-mean": 15,
    "標本→TERM-sample": 13,
    "標本調査→TERM-sample-survey": 1,
