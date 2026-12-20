@@ -20,13 +20,18 @@ figures:
     spec: {type: crosstab, head: 学年, unit: 人, cats: [運動部, 文化部], rows: [[1年, ["{{val:sum(1 for x, y in zip(rv_grade, rv_club) if x == 1 and y == 1)}}", "{{val:sum(1 for x, y in zip(rv_grade, rv_club) if x == 1 and y == 2)}}"]], [2年, ["{{val:sum(1 for x, y in zip(rv_grade, rv_club) if x == 2 and y == 1)}}", "{{val:sum(1 for x, y in zip(rv_grade, rv_club) if x == 2 and y == 2)}}"]]]}
   - id: FIG-CH11-layer
     caption: 新商品を買った人の割合。店ごとにはどちらもありが高いが、2店を合わせるとなしが高い
-    spec: {type: bars, unit: "%", bars: [["A店 あり", "{{val:100 * camp_a[0] / camp_a[1]}}"], ["A店 なし", "{{val:100 * camp_a[2] / camp_a[3]}}"], ["B店 あり", "{{val:100 * camp_b[0] / camp_b[1]}}"], ["B店 なし", "{{val:100 * camp_b[2] / camp_b[3]}}"]]}
+    # 説明の後半（合わせると逆になる）も図に出す（BLK-B1-03）。合わせた2本は丸めた値なので note に「約」を書く。ありとなしは棒の下の名前で区別する（色だけに頼らない。原則 7）
+    spec: {type: bars, unit: "%", bars: [["A店 あり", "{{val:100 * camp_a[0] / camp_a[1]}}"], ["A店 なし", "{{val:100 * camp_a[2] / camp_a[3]}}"], ["B店 あり", "{{val:100 * camp_b[0] / camp_b[1]}}"], ["B店 なし", "{{val:100 * camp_b[2] / camp_b[3]}}"], ["合わせて あり", "{{val:round(100 * (camp_a[0] + camp_b[0]) / (camp_a[1] + camp_b[1]))}}"], ["合わせて なし", "{{val:round(100 * (camp_a[2] + camp_b[2]) / (camp_a[3] + camp_b[3]))}}"]], note: "右の2本は2店を合わせた割合（約{{val:100 * (camp_a[0] + camp_b[0]) / (camp_a[1] + camp_b[1])|.0f}}%・約{{val:100 * (camp_a[2] + camp_b[2]) / (camp_a[3] + camp_b[3])|.0f}}%。整数に丸めた）"}
+  - id: FIG-CH11-day
+    # 日を行・品を列にする（11.2 の表と同じ向き。行ごとの割合＝日ごとの内訳。外部レビュー BLK-B1-01）。表は5列になるので、11.1・11.2 と同じクロス集計表の図にする
+    caption: 平日と土曜に、3品のどれか1つを買った客の数（日が行、品が列）
+    spec: {type: crosstab, head: 日, unit: 人, cats: [弁当, 惣菜, パン], rows: [[平日, ["{{val:day_wk[0]}}", "{{val:day_wk[1]}}", "{{val:day_wk[2]}}"]], [土曜, ["{{val:day_sat[0]}}", "{{val:day_sat[1]}}", "{{val:day_sat[2]}}"]]]}
   - id: FIG-CH11-noassoc
     caption: 平日と土曜の内訳を同じ長さの帯にそろえた（行ごとの割合）。人数は違うが、内訳は同じ
     spec:
       type: bands
-      cats: [弁当, 惣菜, パン]
-      rows: [[平日, ["{{val:day_wk[0]}}", "{{val:day_wk[1]}}", "{{val:day_wk[2]}}"]], [土曜, ["{{val:day_sat[0]}}", "{{val:day_sat[1]}}", "{{val:day_sat[2]}}"]]]
+      cats: [惣菜, 弁当, パン]   # 比べたい惣菜を端に置く（第7章7.7 の注意。BLK-B1-08）。11.2 の帯と同じ並び
+      rows: [[平日, ["{{val:day_wk[1]}}", "{{val:day_wk[0]}}", "{{val:day_wk[2]}}"]], [土曜, ["{{val:day_sat[1]}}", "{{val:day_sat[0]}}", "{{val:day_sat[2]}}"]]]
       total: false
       lines: ["日ごとの人数：平日{{val:sum(day_wk)}}人・土曜{{val:sum(day_sat)}}人"]
   - id: FIG-CH11-tally
@@ -45,13 +50,13 @@ figures:
     caption: 年代ごとの客を100%にそろえた帯（行ごとの割合）。惣菜の割合は20代{{val:100 * buy_20[1] / sum(buy_20)|.0f}}%・40代{{val:100 * buy_40[1] / sum(buy_40)|.0f}}%・60代{{val:100 * buy_60[1] / sum(buy_60)|.0f}}%
     spec:
       type: bands
-      cats: [弁当, 惣菜, パン]
-      rows: [[20代, ["{{val:buy_20[0]}}", "{{val:buy_20[1]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[0]}}", "{{val:buy_40[1]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[0]}}", "{{val:buy_60[1]}}", "{{val:buy_60[2]}}"]]]
+      cats: [惣菜, 弁当, パン]   # 本文が比べる惣菜を端に置き、帯の起点をそろえる（第7章7.7 の注意。BLK-B1-08）
+      rows: [[20代, ["{{val:buy_20[1]}}", "{{val:buy_20[0]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[1]}}", "{{val:buy_40[0]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[1]}}", "{{val:buy_60[0]}}", "{{val:buy_60[2]}}"]]]
       total: false
       lines: ["年代ごとの人数：20代{{val:sum(buy_20)}}人・40代{{val:sum(buy_40)}}人・60代{{val:sum(buy_60)}}人（帯の長さはどれも100%）"]
 sections:
   - {id: s-crosstab, number: "11.1", title: 2つの分類を1つの表にする, lead: 組ごとに数え、合計を添える, teaches: [TERM-crosstab]}
   - {id: s-share, number: "11.2", title: どの割合で読むか, lead: 何を全体にするかで、答える問いが変わる}
-  - {id: s-assoc, number: "11.3", title: 関連があるとは, lead: この表で、行ごとの割合が行によって違うか}
+  - {id: s-assoc, number: "11.3", title: 関連が見られるとは, lead: この表で、行ごとの割合が行によって違うか, teaches: [TERM-assoc]}
   - {id: s-layer, number: "11.4", title: 分けると向きが変わる, lead: 合わせた表と、層に分けた表}
   - {id: s-review, number: "11.5", title: まとめと理解の確認, lead: 表を作り、分母を選び、関連と層の違いを言う}

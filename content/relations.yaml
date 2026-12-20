@@ -1225,6 +1225,13 @@ relations:
     description: 最頻値は、データに現れる値のうち、現れる回数（度数）がいちばん多い値。度数が定義に直接出る。
     basis: {units: [U06]}
     version: 1   # issue 790（独立な確かめ C-03）
+  - id: REL-crosstab-assoc
+    from: TERM-crosstab
+    to: TERM-assoc
+    type: 定める
+    description: 関連は、クロス集計表の行ごとの割合（各行の度数をその行の合計で割った値）が、行によって違うこと。クロス集計表が定義に直接出る。
+    basis: {units: [U27]}
+    version: 1   # 外部レビュー BLK-B1-31（渡辺さん 2026-12-20）。〈関連〉を概念にした
   - id: REL-freq-crosstab
     from: TERM-freq
     to: TERM-crosstab

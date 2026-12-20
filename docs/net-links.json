@@ -138,6 +138,33 @@
    "母平均→TERM-pop-mean": 1
   }
  },
+ "stats2:TERM-assoc": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "short": {
+   "クロス集計表→TERM-crosstab": 1,
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "クロス集計表→TERM-crosstab": 1,
+   "割合→TERM-ratio": 2,
+   "質的変数→TERM-qual": 1
+  },
+  "principle": {
+   "割合→TERM-ratio": 2
+  },
+  "example": {
+   "割合→TERM-ratio": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 2,
+   "変数→TERM-variable": 1
+  }
+ },
  "stats2:TERM-band": {
   "definition": {
    "割合→TERM-ratio": 1
@@ -774,11 +801,13 @@
   "principle": {
    "割合→TERM-ratio": 2,
    "変数→TERM-variable": 3,
-   "度数分布表→TERM-freqtable": 1
+   "度数分布表→TERM-freqtable": 1,
+   "関連→TERM-assoc": 3
   },
   "misconceptions.0": {
    "割合→TERM-ratio": 1,
-   "度数→TERM-freq": 2
+   "度数→TERM-freq": 2,
+   "関連→TERM-assoc": 2
   }
  },
  "stats2:TERM-cumfreq": {
@@ -1754,7 +1783,8 @@
   },
   "misconceptions.0": {
    "変数→TERM-variable": 1,
-   "独立性検定→TERM-indep-ctx": 1
+   "独立性検定→TERM-indep-ctx": 1,
+   "関連→TERM-assoc": 2
   }
  },
  "stats2:TERM-index": {
@@ -4168,7 +4198,8 @@
    "帯グラフ→TERM-band": 1,
    "期待度数→TERM-expected": 1,
    "独立→TERM-indep": 1,
-   "自由度→TERM-df": 1
+   "自由度→TERM-df": 1,
+   "関連→TERM-assoc": 1
   }
  },
  "stats2:U28": {
