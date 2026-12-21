@@ -2753,17 +2753,25 @@ class TestBookCommonStops(unittest.TestCase):
         確かめる対象：書き出しの章を本文と答えに分けたとき、答えの toggle の中身が本文に残らず、答えの側にあること。
         想定する故障：初読役・適用役に答えが渡る（役の独立が崩れる。第10章の R10A で起きた形）。
         見つけ方：第10章の書き出しで、章末の問2 の答えの1文が本文になく、答えの側にあることを見る。
-        検出の確かめ（2026-12-16）：答えを抜く条件を外すと、本文に答えが残って落ちる"""
+        検出の確かめ（2026-12-16）：答えを抜く条件を外すと、本文に答えが残って落ちる
+        2026-12-21 に足した：答えだけが指す図は ans_figs に入り、figs に入らない（外部レビュー BLK-B1-09。#971 で chapter_text に
+        ans_figs を足したときに、この呼び出しを直していなかった。生成物がないと飛ばす作りのため CI では見つからなかった）。
+        検出の確かめ（2026-12-21）：答えの中の図も figs に入れる形に戻すと、FIG-CH11-rv1 が figs に入って落ちる"""
         import json as _json
         import review_pack
         src = ROOT / "out" / "site" / "book" / "stats2.json"
         if not src.exists():
             self.skipTest("生成物がない（build のあとで走る）")
         ch = next(c for c in _json.loads(src.read_text(encoding="utf-8"))["chapters"] if c["id"] == "CH-10")
-        body, ans = review_pack.chapter_text(ch, set(), [])
+        body, ans = review_pack.chapter_text(ch, set(), [], [])
         self.assertIn("偏差平方和は", ans)   # 問2 の答えの1文
         self.assertNotIn("偏差平方和は", body.split("10.7")[-1])
         self.assertIn("02_答え.md", body)
+        ch11 = next(c for c in _json.loads(src.read_text(encoding="utf-8"))["chapters"] if c["id"] == "CH-11")
+        figs, ans_figs = [], []
+        review_pack.chapter_text(ch11, set(), figs, ans_figs)
+        self.assertIn("FIG-CH11-rv1", ans_figs)    # 問1 の答えだけが指す表
+        self.assertNotIn("FIG-CH11-rv1", figs)
 
     def test_range_entries_need_a_chapter(self):
         """範囲表の写しの全部の語に、扱う章がある（docs/production/11 の Z1）。

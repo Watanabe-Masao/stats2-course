@@ -702,6 +702,9 @@
  "stats2:TERM-confound": {
   "definition": {
    "割合→TERM-ratio": 1
+  },
+  "misconceptions.1": {
+   "確率→TERM-prob": 3
   }
  },
  "stats2:TERM-consistency": {
