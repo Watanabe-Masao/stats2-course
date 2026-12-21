@@ -2,7 +2,7 @@
 ブロックごとにできるように準備を」）。
 
 使い方：python3 build/build.py のあとで
-    python3 build/review_pack.py BLK-A [--out 出力のフォルダ] [--issues 901,902]
+    python3 build/review_pack.py BLK-A [--out 出力のフォルダ] [--issues 901,902] [--prev 前回の記録.md,…]
 出力（既定は out/review/<塊>-<コミット>/ と同じ名前の zip）：
 - 00_依頼文.md：塊・版・章・役の順（docs/production/06 の決まり：役ごとに別の会話、答えは数学役から）・決まっていること・当てること
 - 01_本文_CH-xx.md：書いた章の本文（公開の書き出しから。〈語〉はカードの出る語。問いの答えは抜く）。予定の章は 01_目標_CH-xx.md（目標・中心の問い・教える概念・手前の表の行）
@@ -13,6 +13,7 @@
 - 06_見つけ方.md：06 の「効いた見つけ方」の表（当たった回の多い順。前の指摘の ID は省く）
 - figs/：本文の図の SVG（明るい表示と暗い表示）。図の代わりのテキスト（読み上げ）は 01_ の図の行に添える（外部レビュー BLK-B1-10：束に公開の書き出しがなく、代わりのテキストがあるかを確かめられなかった）
 - figs_答え/：答えだけが指す図（読者役は自分の答えを固めるまで開かない。外部レビュー BLK-B1-09：初読役が問1の答えの表を解く前に見た）
+- 07_前回のレビュー/：--prev で渡した前回のレビューの記録の原文（再審査のとき必須。読者役は開かない。整合役が前回の指摘の全件の状態の表を作る。外部レビュー B1R2：前回の42件の原文がなく、8件を閉じられなかった）
 確かめられないこと：画面の見た目（実機は別に見る）、本文の外の単元・問題（必要なら依頼文で原本のブランチを指す）
 """
 from __future__ import annotations
@@ -134,7 +135,7 @@ def finding_ways() -> str:
     return "\n".join(out) + "\n"
 
 
-def request(blk: dict, chs: list[dict], sha: str, files: list[str]) -> str:
+def request(blk: dict, chs: list[dict], sha: str, files: list[str], prev: list[str] | None = None) -> str:
     written = [c for c in chs if c.get("status") != "planned"]
     roles = (
         "役ごとに、**別々の新しい会話**に分ける。前の役の結果は、次の役に渡さない（最後の整合役だけが全部を読む）。"
@@ -164,6 +165,17 @@ def request(blk: dict, chs: list[dict], sha: str, files: list[str]) -> str:
         "3. 公開済みの章の言い方（制作票の語の台帳）と食い違わないか\n"
         "4. 範囲表の語の受け持ちに、抜けと重なりがないか\n"
     )
+    if prev and written:
+        # 再審査：前回の指摘の原文は過去の指摘の一覧なので、読者役は開かない（06 の 2）。数学役は第1段のあと、整合役は 05_ と同じとき
+        for r, cell in (("初読役", "`04_`・`05_`・`06_`"), ("封印役", "`02_`・`04_`・`05_`・`06_`"), ("適用役", "`02_`・`figs_答え/`・`04_`・`05_`・`06_`")):
+            head, sep, tail = roles.partition(f"| {r} |")
+            line, nl, rest = tail.partition("\n")
+            roles = head + sep + line.replace(f"{cell} |", f"{cell}・`07_` |") + nl + rest
+        roles = roles.replace("第1段を固めたあと `06_` | `04_`・`05_` |", "第1段を固めたあと `06_`・`07_` | `04_`・`05_` |")
+        roles = roles.replace("全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`）", "全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`・`07_`）")
+        roles += ("\n**再審査**：`07_前回のレビュー/` に前回の記録の原文がある（" + "・".join(prev) + "）。"
+                  "整合役は、前回の指摘の**全件**について状態の表（対応済み〔根拠つき〕・一部・未対応・取り下げ〔理由〕）を作る。"
+                  "原文で要求を確かめてから閉じ、推測で閉じない。新しい指摘は、出どころ（今回の直しで生じた／前回の見落とし／範囲外）を分ける\n")
     return f"""# {blk['id']}「{blk['title']}」外部の独立レビューの依頼
 
 あなたは **AI のレビュー役** で、実在の読者・専門家の観察ではない。記録にもそう書く。**教材は直さない**（指摘の記録だけ。直すかは渡辺さんが決める）。
@@ -221,6 +233,13 @@ def main(argv: list[str]) -> int:
     bid = argv[0]
     out_dir = None
     issues: list[str] = []
+    prev: list[Path] = []
+    if "--prev" in argv:   # 再審査：前回のレビューの記録（指摘の一覧の原文）。外部レビュー B1R2：束に前回の42件の原文がなく、8件を閉じられなかった
+        prev = [Path(x) for x in argv[argv.index("--prev") + 1].split(",") if x]
+        missing = [str(x) for x in prev if not x.is_file()]
+        if missing:
+            print(f"--prev のファイルがない：{', '.join(missing)}")
+            return 1
     if "--out" in argv:
         out_dir = Path(argv[argv.index("--out") + 1])
     if "--issues" in argv:
@@ -304,7 +323,12 @@ def main(argv: list[str]) -> int:
         files.append("figs_答え/")
     (out_dir / "06_見つけ方.md").write_text(finding_ways(), encoding="utf-8")
     files.append("06_見つけ方.md")
-    (out_dir / "00_依頼文.md").write_text(request(blk, chs, sha, files), encoding="utf-8")
+    if prev:
+        (out_dir / "07_前回のレビュー").mkdir()
+        for x in prev:
+            shutil.copy(x, out_dir / "07_前回のレビュー" / x.name)
+        files.append("07_前回のレビュー/")
+    (out_dir / "00_依頼文.md").write_text(request(blk, chs, sha, files, [x.name for x in prev]), encoding="utf-8")
     z = out_dir.with_suffix(".zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in sorted(out_dir.rglob("*")):
