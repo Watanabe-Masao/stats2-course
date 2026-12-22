@@ -1473,7 +1473,7 @@ units:
   changed: B-10・C-06・E11E（カードを直し、旧 1.i と 1.ii を1つにした。#945）
   prints:
     row: f0014f0dff17
-    card: dcbf3d1a61b2
+    card: 4bbf5c3ec7f4
     from:
       TERM-crosstab: e18592afb79d
 - id: TERM-scatter#1

@@ -823,7 +823,7 @@
    "関連→TERM-assoc": 15
   },
   "s-layer": {
-   "交絡→TERM-confound": 4,
+   "交絡→TERM-confound": 5,
    "割合→TERM-ratio": 26,
    "変数→TERM-variable": 2,
    "擬相関→TERM-spurious": 1,
@@ -834,7 +834,7 @@
   },
   "s-review": {
    "クロス集計表→TERM-crosstab": 2,
-   "交絡→TERM-confound": 3,
+   "交絡→TERM-confound": 4,
    "個体→TERM-individual": 1,
    "割合→TERM-ratio": 20,
    "変数→TERM-variable": 1,
