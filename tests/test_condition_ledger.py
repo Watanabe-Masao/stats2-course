@@ -62,7 +62,7 @@ class TestConditionLedger(unittest.TestCase):
     def test_ledger_mistakes(self):
         def drop(u, s, l):
             l["units"] = [x for x in l["units"] if x["id"] != "TERM-confound#3"]
-        case = lambda l, i: next(c for c in l["cases"] if c["fails"] == [i])
+        case = lambda l, i: next(c for c in l["cases"] if c["fails"] == [i] and not c.get("second"))
         for name, want, change in [
             ("役目の語", "役目の語", lambda u, s, l: u["TERM-normal#1"].update(role="範囲")),
             ("引き継ぐ先の id", "引き継ぐ先 TERM-quartil がない", lambda u, s, l: u["TERM-boxplot#1.i"].update(inherits=["TERM-quartil"])),
@@ -77,6 +77,8 @@ class TestConditionLedger(unittest.TestCase):
             ("行にない条件の役目", "TERM-bar+1：主語 作り方 なら 定義の要件", lambda u, s, l: next(m for m in l["missing"] if m["id"] == "TERM-bar+1").update(role=cl.SCOPE)),
             ("教材の範囲なのに「求められない」と答える", "と合わない", lambda u, s, l: case(l, "TERM-bar#1.i").update(answer="求められない")),
             ("否定の答えに主語がない", "と合わない", lambda u, s, l: case(l, "TERM-bar+1").update(answer="棒グラフではない")),
+            ("外れると意味を持たない条件を、仮定にする", "仮定の必要性は十分条件", lambda u, s, l: u["TERM-bar#1.ii"].update(role="移す:主張の仮定")),
+            ("2つ目の問いを書いていない", "2つ目の問い", lambda u, s, l: l["questions"].update({"TERM-scatter": ["作れるか"]})),
             ("外れる単位のない例", "外れる単位がないのに", lambda u, s, l: case(l, "TERM-bar#1.i").update(fails=[])),
         ]:
             with self.subTest(name):

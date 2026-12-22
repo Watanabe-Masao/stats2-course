@@ -8,14 +8,14 @@
 | 主張 | 10 | 11 |
 | 関係 | 4 | 6 |
 
-- 概念の役目：範囲の要件 49・定義の要件 25・移す:手続きの設定 2・移す:主張の仮定 2・移す:判定の方法 1
+- 概念の役目：範囲の要件 49・定義の要件 25・移す:手続きの設定 2・移す:主張の引き継ぐ定義域 1・移す:判定の方法 1・移す:主張の仮定 1
 - 概念の処置：分ける 33・そのまま 21・外れの文を直す 11・引き継ぎで足りる 8・移す 5・文を直す 1
 - 概念の必要性：教材の範囲 43・数学 35・十分条件 1
 - 主張・関係の役目：仮定 14・引き継ぐ定義域 1・手続きの設定 1・表の外（目安） 1
 - 主張・関係の処置：そのまま 5・未決 5・主張の行を正本にする 5・文を直す 1・外れの文を直す 1
-- 引き継ぐ先を書いた単位：概念 28・主張と関係 6
-- 行にない条件：21・定義の変更の候補：2
-- 前の版（v3）から変えた・足した単位：42
+- 引き継ぐ先を書いた単位：概念 29・主張と関係 6
+- 行にない条件：24・定義の変更の候補：2
+- 前の版（v4）から変えた単位：4
 
 ## 単位
 
@@ -27,12 +27,12 @@
 | TERM-strat-sampling#1.i | この選び方は層化抽出か | 定義の要件 | 教材の範囲 | a,b |  | 分ける | すべての層から1つ以上を選ぶ。選ばない層があっても選び方はある。外れの文「扱えない」を「この定義の層化抽出ではない」に | B-08 |
 | TERM-strat-sampling#1.ii | この選び方は層化抽出か | 定義の要件 | 教材の範囲 | a,b | TERM-random-sampling | 分ける | 各層の中で無作為に選ぶ。担当者が選んだ層があれば、この定義の層化抽出ではない。外れの文がこの場合に触れていない | B-08・C-01 の型 |
 | TERM-cluster-sampling#1 | この選び方は集落抽出か | 定義の要件 | 教材の範囲 | a,b | TERM-random-sampling | 文を直す | 「中を全部調べる」は調べる対象の決め方。答えなかった人がいても集落抽出のまま（INV-08）。文で調べる対象と答えた人を分ける | C-01 の型 |
-| TERM-systematic-sampling#1 | この選び方は系統抽出か | 定義の要件 | 教材の範囲 | a,b | TERM-random-sampling | 外れの文を直す | 外れの文「扱えない」 | C-01 の型 |
+| TERM-systematic-sampling#1 | この選び方は系統抽出か | 定義の要件 | 教材の範囲 | a,b | TERM-random-sampling | 外れの文を直す | 外れの文「扱えない」。「k おきに選ぶ」は取り方の骨組み（定義そのもの）なので、条件に数えない | C-01 の型・E-04 |
 | TERM-multistage-sampling#1 | この選び方は多段抽出か | 定義の要件 | 教材の範囲 | a,b | TERM-random-sampling | 外れの文を直す | 外れの文「扱えない」 | C-01 の型 |
 | TERM-sampling-error#1 | この推定の標本誤差はいくつか | 範囲の要件 | 数学 | a | TERM-frame・TERM-estimator | そのまま | θ_F が考えられないと比べる基準がない | C-01 の型・C-06 |
 | TERM-nonsampling-error#1 | この推定の非標本誤差はいくつか | 範囲の要件 | 数学 | a | TERM-sampling-error・TERM-frame・TERM-estimator | 引き継ぎで足りる | 同じ条件が標本誤差の範囲。こちらは引き継ぎで足りる | C-01 の型・C-06・C-11 |
 | TERM-randomize#1 | この割り当ては無作為化か | 定義の要件 | 教材の範囲 | a,b |  | 外れの文を直す | 適応的な割り当て（途中の結果を見て確率を変える）は、この定義には入らない。広い意味では無作為化と呼ばれるので、外れの文を「この定義の無作為化ではない」に。入れるなら定義の変更として別に決める | 迷い |
-| TERM-census#1 | この調査は全数調査か | 定義の要件 | 教材の範囲 | a,b |  | そのまま | 一部だけを対象にしたなら標本調査。対象が1つも無い場合は、どちらでもない。答えなかった人の扱いは外れの文にある | C-11 |
+| TERM-census#1 | この調査は全数調査か | 定義の要件 | 教材の範囲 | a,b |  | そのまま | 一部だけを対象にしたなら標本調査。「一部」が0個を含まないと読むなら、対象が1つも無い場合はどちらでもない（定義の変更の候補の決定による）。答えなかった人の扱いは外れの文にある | C-11・E-08 |
 | TERM-sample-survey#1 | この調査は標本調査か | 定義の要件 | 教材の範囲 | a,b |  | 外れの文を直す | 外れの文「全部を調べたなら全数調査」は、全部に頼んで一部が答えた場合と取り違えうる（INV-08）。「全部を調べる対象にしたなら」に。「一部」が0個を含まないと読むなら、対象が1つも無い場合もここで外れる | C-04 |
 | TERM-obs-study#1 | この研究は観察研究か | 定義の要件 | 教材の範囲 | a,b |  | そのまま |  |  |
 | TERM-experiment#1 | この研究は実験研究か | 定義の要件 | 教材の範囲 | a,b |  | そのまま |  |  |
@@ -51,13 +51,13 @@
 | TERM-cumfreq#1.ii | この値までの累積度数はいくつか | 範囲の要件 | 教材の範囲 | a | TERM-freqtable・TERM-class・TERM-freq | 引き継ぎで足りる | 重ならない・全部を含むは、度数分布表の定義と、階級#2・度数#1 から引き継ぐ。重なる区切りでも足せるが、この値までの個数と合わない | D1・C-06 |
 | TERM-cumrelfreq#1 | この値までの累積相対度数はいくつか | 範囲の要件 | 数学 | b,d | TERM-cumfreq | そのまま | 累積度数が定まることを引き継ぐ（R978A の I978-05 の例） |  |
 | TERM-freqdens#1 | この階級の度数密度はいくつか | 範囲の要件 | 数学 | a,b | TERM-freq・TERM-class | そのまま |  |  |
-| TERM-cumgraph#1.i | 累積度数グラフを描けるか | 範囲の要件 | 教材の範囲 | a,b | TERM-cumfreq・TERM-cumrelfreq | 引き継ぎで足りる |  | C-01 |
+| TERM-cumgraph#1.i | 累積度数グラフを描けるか | 範囲の要件 | 教材の範囲 | a,b | TERM-cumfreq | 引き継ぎで足りる |  | C-01・E-02 |
 | TERM-cumgraph#1.ii | 累積度数グラフを描けるか | 範囲の要件 | 数学 | a,b |  | 分ける | どの階級も両端が有限。上の端に点を打ち、最初の階級の下の端を0として結ぶので、「10未満」の階級では描き始めの点がない | B-03 |
 | TERM-stem#1.i | この値で幹葉図を作れるか | 範囲の要件 | 教材の範囲 | a,b |  | 分ける | 分類（質的変数）は位に分けられない |  |
 | TERM-stem#1.ii | この値で幹葉図を作れるか | 範囲の要件 | 教材の範囲 | a,b |  | 分ける | 全部の値を、丸めずに同じ位まで書ける。基準の定義「値がそろった位で書ける。1つの値が1つの葉になる」。1/3 のような割り切れない値は、どの位を選んでも外れる。丸める・切り捨てる作り方は、この定義の外 | B-09・B-14・C-01 |
 | TERM-stem#1.iii | この値で幹葉図を作れるか | 移す:手続きの設定 | 数学 | a |  | 移す（新設：幹葉図の作り方（葉にする位を、全部の値が丸めずに書ける位の中から選ぶ）） | 葉にする位を決めること。決めるまで作れない | B-09・B-14・C-01 |
 | TERM-bar#1.i | この量で棒グラフを作れるか | 範囲の要件 | 教材の範囲 | a,b |  | 分ける | 量が0以上。増減額のような負の量は、この定義の外（描く方法はある） | B-03 |
-| TERM-bar#1.ii | 棒の高さの比を量の比と読めるか | 移す:主張の仮定 | 数学 | a,b |  | 移す（新設：数の比を、量が何倍かとして読める（比例尺度）） | 0 が量の無いことを表すこと（比例尺度）。棒の高さの比が数の比に等しいことは、棒の作り方（TERM-bar+1）からの帰結で、比例尺度でなくても成り立つ。崩れるのは「何倍」と読む所（10℃と20℃は数の比では2倍、ケルビンでは約1.035倍） | B-03・C-03 |
+| TERM-bar#1.ii | 棒の高さの比を量の比と読めるか | 移す:主張の引き継ぐ定義域 | 数学 | a,b | TERM-scale | 移す（新設：数の比を、量が何倍かとして読める（比例尺度）） | 0 が量の無いことを表すこと（比例尺度）。棒の高さの比が数の比に等しいことは、棒の作り方（TERM-bar+1）からの帰結で、比例尺度でなくても成り立つ。崩れるのは「何倍」と読む所（10℃と20℃は数の比では2倍、ケルビンでは約1.035倍） | B-03・C-03・E-03 |
 | TERM-pie#1.i | この割合で円を分けられるか | 範囲の要件 | 数学 | b,d | TERM-ratio | 分ける | 割合が0以上 | C-01 の型 |
 | TERM-pie#1.ii | この割合で円を分けられるか | 範囲の要件 | 数学 | a,b,d |  | 分ける | 割合の合計が1。丸めた表示の合計が99%・101%でも、丸める前で判定する（INV-03） | B-11 |
 | TERM-pie#1.iii | この割合で円を分けられるか | 範囲の要件 | 教材の範囲 | a,b,d |  | 分ける | 分類が重ならず、全体を覆う。合計1だけでは決まらない（10人のうち A 6人・B 4人・両方2人・どちらでもない2人でも、合計は100%） | B-11 |
@@ -130,7 +130,6 @@
 | TERM-strat-sampling+1 | 層が重ならない | 定義の要件 | 教材の範囲 |  | C-01 |
 | TERM-cluster-sampling+1 | 集落を単位にして、無作為抽出で選ぶ | 定義の要件 | 教材の範囲 | TERM-random-sampling | C-01 の型 |
 | TERM-strat-sampling+2 | 層ごとに選ぶ数を、先に決めておく | 定義の要件 | 教材の範囲 |  | C-01 の型 |
-| TERM-systematic-sampling+1 | 抽出間隔 k を決め、最初の1つから k おきに選ぶ | 定義の要件 | 教材の範囲 |  | C-01 の型 |
 | TERM-band+1 | 全体ごとに、分類が重ならず全体を覆う | 範囲の要件 | 教材の範囲 |  | B-11 |
 | TERM-band+2 | どの全体も同じ長さの帯にする | 定義の要件 | 教材の範囲 |  | C-02 の型 |
 | TERM-bar+1 | 0 を基点に、高さを量に比例させて立てる（縦軸は0から、目盛りは等間隔） | 定義の要件 | 教材の範囲 |  | R978A・C-02 |
@@ -138,6 +137,10 @@
 | TERM-pie+1 | 中心角を割合に比例させる | 定義の要件 | 教材の範囲 |  | C-02 の型 |
 | TERM-cumgraph+1 | 点を階級の上の端に打つ（階級の真ん中に打たない） | 定義の要件 | 教材の範囲 |  | C-02 の型 |
 | TERM-stem+1 | 葉のない幹も含めて、最小の幹から最大の幹まで並べる | 定義の要件 | 教材の範囲 |  | C-02 の型 |
+| TERM-band+3 | 区切りの長さを割合に比例させる | 定義の要件 | 教材の範囲 |  | E-01 |
+| TERM-boxplot+1 | 5つの数を、1本の数直線の上のその値の位置に置く | 定義の要件 | 教材の範囲 |  | E-01 |
+| TERM-scatter+1 | 点を (x, y) の位置に打つ | 定義の要件 | 教材の範囲 |  | E-01 |
+| TERM-cumgraph+2 | n≧1（累積相対度数が求められる） | 範囲の要件 | 数学 | TERM-cumrelfreq | C-01・E-02 |
 | CLM-1+1 | 0≦p≦1 | 引き継ぐ定義域 | 数学 | TERM-bernoulli | C-05 |
 | CLM-55+1 | m≧1 | 引き継ぐ定義域 | 数学 |  | C-05 |
 | CLM-55+2 | 0＜α＜1 | 引き継ぐ定義域 | 教材の範囲 |  | C-05 |
@@ -163,10 +166,14 @@
 
 | 型 | カード |
 | --- | --- |
-| 作れるか | TERM-freqtable・TERM-cumgraph・TERM-stem・TERM-bar・TERM-pie・TERM-band・TERM-line・TERM-hist・TERM-boxplot・TERM-crosstab・TERM-scatter・TERM-ma |
+| 作れるか | TERM-freqtable・TERM-cumgraph・TERM-stem・TERM-bar・TERM-pie・TERM-band・TERM-line・TERM-hist・TERM-boxplot・TERM-crosstab・TERM-ma |
+| 作れるか・当たるか：出来上がりの図は、散布図か | TERM-scatter |
 | 量 | TERM-sampling-error・TERM-nonsampling-error・TERM-unbvar・TERM-pool・TERM-expected・TERM-ms・TERM-sample-mean・TERM-sample-prop・TERM-pvalue |
-| 当たるか | TERM-class・TERM-rv・TERM-pdf・TERM-assoc・TERM-uncorr・TERM-confound・TERM-population・TERM-sample-space・TERM-event・TERM-frame・TERM-individual・TERM-complement・TERM-reject・TERM-statistic・TERM-estimator・TERM-test-stat・TERM-variable・TERM-qual・TERM-quant・TERM-dummy・TERM-function・TERM-scale・TERM-outlier・TERM-unbiased・TERM-consistency・TERM-efficiency・TERM-exclusive・TERM-indep・TERM-spurious・TERM-multicol・TERM-ci・TERM-h0・TERM-h1・TERM-sample |
+| 当たるか | TERM-class・TERM-rv・TERM-pdf・TERM-assoc・TERM-uncorr・TERM-confound・TERM-population・TERM-sample-space・TERM-event・TERM-frame・TERM-individual・TERM-complement・TERM-reject・TERM-statistic・TERM-estimator・TERM-test-stat・TERM-variable・TERM-qual・TERM-quant・TERM-dummy・TERM-function・TERM-scale・TERM-outlier・TERM-unbiased・TERM-consistency・TERM-efficiency・TERM-exclusive・TERM-indep・TERM-spurious・TERM-multicol・TERM-ci・TERM-h0・TERM-h1 |
+| 当たるか：値の組として、この母集団の標本か・当たるか：確率変数として扱えるか | TERM-sample |
 | 当たるか・量 | TERM-type1・TERM-type2・TERM-prob |
+| 手続きか | TERM-random-sampling・TERM-strat-sampling・TERM-cluster-sampling・TERM-systematic-sampling・TERM-multistage-sampling・TERM-randomize・TERM-census・TERM-sample-survey・TERM-obs-study・TERM-experiment・TERM-extrap |
+| 定まるか・保証が使えるか | TERM-point-est・TERM-paired-t・TERM-welch・TERM-sides・TERM-indep-test・TERM-gof・TERM-ols・TERM-anova・TERM-multcomp・TERM-interval-est・TERM-test・TERM-eqtransform |
 
 ## 判定の例（外れる単位と、主の問いへの答え）
 
@@ -174,7 +181,7 @@
 | --- | --- | --- |
 | 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く | TERM-cumgraph#1.ii | 描き始めの点が決まらず、作れない |
 | 前年からの増減額（−3・5・2万円）で、棒グラフを描く | TERM-bar#1.i | この定義の棒グラフとしては対象外 |
-| 気温 10℃ と 20℃ の棒を見て「2倍の暑さ」と読む | TERM-bar#1.ii | この根拠では保証されない（単位を替えると比が変わる） |
+| 気温 10℃ と 20℃ の棒を見て「2倍の暑さ」と読む | TERM-bar#1.ii | 2倍は数の比で、何倍の暑さとは読めない（単位を替えると比が変わる） |
 | 90 から立てた棒で、100 と 120 を比べた図 | TERM-bar+1 | この図は、この定義の棒グラフではない |
 | p＝0 の二項分布で、標準化した量の極限を問う | CLM-5a#1 | 標準化した量が求められない |
 | 重なる区切り 1〜2・2〜3 で、2〜3 の度数を問う（INV-01） | TERM-freq#1 | 個数は数えられるが、この定義の度数としては対象外 |
@@ -189,9 +196,13 @@
 | 値 1/3・2/3・1 で幹葉図を作る | TERM-stem#1.ii | この定義の幹葉図としては対象外（丸めれば、似た表は作れる） |
 | 途中の結果を見て、割り当ての確率を変える | TERM-randomize#1 | この割り当ては、この定義の無作為化ではない |
 | 重なる2つの層から、それぞれ無作為に選ぶ | TERM-strat-sampling+1 | この選び方は、この定義の層化抽出ではない |
-| λ＝−1 でポアソン分布を作る | TERM-poisson#1.i | 対象外（分布にならない） |
+| λ＝−1 でポアソン分布を作る | TERM-poisson#1.i | 作れない（分布にならない） |
 | λ＝0 でポアソン分布を作る | TERM-poisson#1.ii | この定義のポアソン分布としては対象外（確率1で0になる分布としては扱える） |
 | 集落の全員に頼み、一部が答えなかった（INV-08） | なし | この選び方は集落抽出のまま |
 | 丸めた割合が 20%・30% の2行の表で、関連を問う（INV-09） | なし | この表で関連が見られる（丸める前の値がどれでも違う） |
 | 丸めた割合が 33%・33% の2行の表だけで、関連を問う | なし | この表示からは判断できない（丸める前が同じ場合と違う場合がある） |
 | 示された割合の合計は100%、同じ図の度数から求めた割合の合計は110% | なし | 材料を確かめに戻る |
+| n＝0 の度数分布表から、累積度数グラフを描く | TERM-cumgraph+2 | 累積相対度数が 0÷0 になり、作れない |
+| 区切りの長さが割合に比例しない帯 | TERM-band+3 | この図は、この定義の帯グラフではない |
+| 5つの数を等間隔に置いた箱ひげ図 | TERM-boxplot+1 | この図は、この定義の箱ひげ図ではない |
+| 店番と売上の点を打った、出来上がりの図（INV-06） | TERM-scatter#2 | （2つ目の問い）この図は、この定義の散布図ではない |

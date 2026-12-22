@@ -1,9 +1,9 @@
-version: v4
+version: v5
 date: '2026-12-22'
-source: v3 に、独立なレビュー R978C の指摘を当てた
+source: v4 に、レビュー R978D の指摘を当てた
 books:
   concepts: d3b3c50ab3d2
-  conditions: 1fedbe0ca067
+  conditions: 92e1a8e7297e
   application: 758f04853a0f
 scope:
   TERM-random-sampling:
@@ -216,16 +216,6 @@ missing:
   inherits: []
   from: C-01 の型
   card_print: 9a5a1ef383dd
-- id: TERM-systematic-sampling+1
-  card: TERM-systematic-sampling
-  text: 抽出間隔 k を決め、最初の1つから k おきに選ぶ
-  role: 定義の要件
-  need: 教材の範囲
-  qtype: 手続きか
-  about: 手続き
-  inherits: []
-  from: C-01 の型
-  card_print: 9b00bf318bc1
 - id: TERM-band+1
   card: TERM-band
   text: 全体ごとに、分類が重ならず全体を覆う
@@ -296,6 +286,47 @@ missing:
   inherits: []
   from: C-02 の型
   card_print: 91b02fab531b
+- id: TERM-band+3
+  card: TERM-band
+  text: 区切りの長さを割合に比例させる
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 作れるか
+  about: 作り方
+  inherits: []
+  from: E-01
+  card_print: 3c09890ab581
+- id: TERM-boxplot+1
+  card: TERM-boxplot
+  text: 5つの数を、1本の数直線の上のその値の位置に置く
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 作れるか
+  about: 作り方
+  inherits: []
+  from: E-01
+  card_print: 2c0af897c368
+- id: TERM-scatter+1
+  card: TERM-scatter
+  text: 点を (x, y) の位置に打つ
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 作れるか
+  about: 作り方
+  inherits: []
+  from: E-01
+  card_print: b2b572091f31
+- id: TERM-cumgraph+2
+  card: TERM-cumgraph
+  text: n≧1（累積相対度数が求められる）
+  role: 範囲の要件
+  need: 数学
+  qtype: 作れるか
+  about: 材料
+  inherits:
+  - TERM-cumrelfreq
+  from: C-01・E-02
+  card_print: 87cda2abbe49
 - id: CLM-1+1
   card: CLM-1
   text: 0≦p≦1
@@ -351,7 +382,7 @@ cases:
 - case: 気温 10℃ と 20℃ の棒を見て「2倍の暑さ」と読む
   fails:
   - TERM-bar#1.ii
-  answer: この根拠では保証されない（単位を替えると比が変わる）
+  answer: 2倍は数の比で、何倍の暑さとは読めない（単位を替えると比が変わる）
 - case: 90 から立てた棒で、100 と 120 を比べた図
   fails:
   - TERM-bar+1
@@ -411,7 +442,7 @@ cases:
 - case: λ＝−1 でポアソン分布を作る
   fails:
   - TERM-poisson#1.i
-  answer: 対象外（分布にならない）
+  answer: 作れない（分布にならない）
 - case: λ＝0 でポアソン分布を作る
   fails:
   - TERM-poisson#1.ii
@@ -430,6 +461,23 @@ cases:
 - case: 示された割合の合計は100%、同じ図の度数から求めた割合の合計は110%
   fails: []
   answer: 材料を確かめに戻る
+- case: n＝0 の度数分布表から、累積度数グラフを描く
+  fails:
+  - TERM-cumgraph+2
+  answer: 累積相対度数が 0÷0 になり、作れない
+- case: 区切りの長さが割合に比例しない帯
+  fails:
+  - TERM-band+3
+  answer: この図は、この定義の帯グラフではない
+- case: 5つの数を等間隔に置いた箱ひげ図
+  fails:
+  - TERM-boxplot+1
+  answer: この図は、この定義の箱ひげ図ではない
+- case: 店番と売上の点を打った、出来上がりの図（INV-06）
+  fails:
+  - TERM-scatter#2
+  answer: この図は、この定義の散布図ではない
+  second: 当たるか：出来上がりの図は、散布図か
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -565,13 +613,13 @@ units:
   inherits:
   - TERM-random-sampling
   action: 外れの文を直す
-  why: 外れの文「扱えない」
+  why: 外れの文「扱えない」。「k おきに選ぶ」は取り方の骨組み（定義そのもの）なので、条件に数えない
   prints:
     row: c5f467b7bbea
     card: 9b00bf318bc1
     from:
       TERM-random-sampling: cbb565d64981
-  changed: C-01 の型
+  changed: C-01 の型・E-04
 - id: TERM-multistage-sampling#1
   card: TERM-multistage-sampling
   row: 1
@@ -671,12 +719,12 @@ units:
   - b
   inherits: []
   action: そのまま
-  why: 一部だけを対象にしたなら標本調査。対象が1つも無い場合は、どちらでもない。答えなかった人の扱いは外れの文にある
+  why: 一部だけを対象にしたなら標本調査。「一部」が0個を含まないと読むなら、対象が1つも無い場合はどちらでもない（定義の変更の候補の決定による）。答えなかった人の扱いは外れの文にある
   prints:
     row: 7efa4b3d6968
     card: c1cb9e014b6a
     from: {}
-  changed: C-11
+  changed: C-11・E-08
 - id: TERM-sample-survey#1
   card: TERM-sample-survey
   row: 1
@@ -1036,15 +1084,13 @@ units:
   - b
   inherits:
   - TERM-cumfreq
-  - TERM-cumrelfreq
   action: 引き継ぎで足りる
   prints:
     row: ddf66fec75c2
     card: 87cda2abbe49
     from:
       TERM-cumfreq: d7f63b5e9cde
-      TERM-cumrelfreq: a8fe178ceeef
-  changed: C-01
+  changed: C-01・E-02
 - id: TERM-cumgraph#1.ii
   card: TERM-cumgraph
   row: 1
@@ -1129,7 +1175,7 @@ units:
   materials: &id002
   - a
   - b
-  inherits: &id003 []
+  inherits: []
   action: 分ける
   why: 量が0以上。増減額のような負の量は、この定義の外（描く方法はある）
   changed: B-03
@@ -1141,18 +1187,20 @@ units:
   card: TERM-bar
   row: 1
   q: 棒の高さの比を量の比と読めるか
-  role: 移す:主張の仮定
+  role: 移す:主張の引き継ぐ定義域
   need: 数学
   materials: *id002
-  inherits: *id003
+  inherits:
+  - TERM-scale
   action: 移す
   dest: 新設：数の比を、量が何倍かとして読める（比例尺度）
   why: 0 が量の無いことを表すこと（比例尺度）。棒の高さの比が数の比に等しいことは、棒の作り方（TERM-bar+1）からの帰結で、比例尺度でなくても成り立つ。崩れるのは「何倍」と読む所（10℃と20℃は数の比では2倍、ケルビンでは約1.035倍）
-  changed: B-03・C-03
+  changed: B-03・C-03・E-03
   prints:
     row: e8ac099963d3
     card: 6219cadb2622
-    from: {}
+    from:
+      TERM-scale: 0432999cb7e5
 - id: TERM-pie#1.i
   card: TERM-pie
   row: 1
@@ -1182,11 +1230,11 @@ units:
   about: 材料
   role: 範囲の要件
   need: 数学
-  materials: &id004
+  materials: &id003
   - a
   - b
   - d
-  inherits: &id005 []
+  inherits: &id004 []
   action: 分ける
   why: 割合の合計が1。丸めた表示の合計が99%・101%でも、丸める前で判定する（INV-03）
   changed: B-11
@@ -1202,8 +1250,8 @@ units:
   about: 材料
   role: 範囲の要件
   need: 教材の範囲
-  materials: *id004
-  inherits: *id005
+  materials: *id003
+  inherits: *id004
   action: 分ける
   why: 分類が重ならず、全体を覆う。合計1だけでは決まらない（10人のうち A 6人・B 4人・両方2人・どちらでもない2人でも、合計は100%）
   changed: B-11
@@ -1791,9 +1839,9 @@ units:
   about: 母数
   role: 範囲の要件
   need: 数学
-  materials: &id006
+  materials: &id005
   - a
-  inherits: &id007 []
+  inherits: &id006 []
   action: 分ける
   why: N・M・n が整数で、0≦M≦N・0≦n≦N
   changed: B-06・B-08
@@ -1809,8 +1857,8 @@ units:
   about: 母数
   role: 範囲の要件
   need: 教材の範囲
-  materials: *id006
-  inherits: *id007
+  materials: *id005
+  inherits: *id006
   action: 分ける
   why: n≧1。n＝0 は確率1で0になる分布で、教材では扱わない
   changed: B-06・B-08
@@ -1964,7 +2012,7 @@ units:
   q: 和は B(n, p) に従うか
   role: 仮定
   need: 十分条件
-  materials: &id008
+  materials: &id007
   - a
   - b
   - c
@@ -1985,7 +2033,7 @@ units:
   q: 和は B(n, p) に従うか
   role: 仮定
   need: 十分条件
-  materials: *id008
+  materials: *id007
   inherits:
   - TERM-bernoulli
   action: 未決
@@ -2217,7 +2265,7 @@ units:
   q: s² は σ² の不偏推定量か
   role: 仮定
   need: 十分条件
-  materials: &id009
+  materials: &id008
   - a
   - b
   - c
@@ -2235,7 +2283,7 @@ units:
   q: s² は σ² の不偏推定量か
   role: 仮定
   need: 十分条件
-  materials: *id009
+  materials: *id008
   inherits:
   - TERM-unbvar
   action: 主張の行を正本にする
@@ -2285,6 +2333,7 @@ questions:
   - 作れるか
   TERM-scatter:
   - 作れるか
+  - 当たるか：出来上がりの図は、散布図か
   TERM-ma:
   - 作れるか
   TERM-sampling-error:
@@ -2372,7 +2421,8 @@ questions:
   TERM-h1:
   - 当たるか
   TERM-sample:
-  - 当たるか
+  - 当たるか：値の組として、この母集団の標本か
+  - 当たるか：確率変数として扱えるか
   TERM-type1:
   - 当たるか
   - 量
@@ -2382,3 +2432,61 @@ questions:
   TERM-prob:
   - 当たるか
   - 量
+  TERM-random-sampling:
+  - 手続きか
+  TERM-strat-sampling:
+  - 手続きか
+  TERM-cluster-sampling:
+  - 手続きか
+  TERM-systematic-sampling:
+  - 手続きか
+  TERM-multistage-sampling:
+  - 手続きか
+  TERM-randomize:
+  - 手続きか
+  TERM-census:
+  - 手続きか
+  TERM-sample-survey:
+  - 手続きか
+  TERM-obs-study:
+  - 手続きか
+  TERM-experiment:
+  - 手続きか
+  TERM-extrap:
+  - 手続きか
+  TERM-point-est:
+  - 定まるか
+  - 保証が使えるか
+  TERM-paired-t:
+  - 定まるか
+  - 保証が使えるか
+  TERM-welch:
+  - 定まるか
+  - 保証が使えるか
+  TERM-sides:
+  - 定まるか
+  - 保証が使えるか
+  TERM-indep-test:
+  - 定まるか
+  - 保証が使えるか
+  TERM-gof:
+  - 定まるか
+  - 保証が使えるか
+  TERM-ols:
+  - 定まるか
+  - 保証が使えるか
+  TERM-anova:
+  - 定まるか
+  - 保証が使えるか
+  TERM-multcomp:
+  - 定まるか
+  - 保証が使えるか
+  TERM-interval-est:
+  - 定まるか
+  - 保証が使えるか
+  TERM-test:
+  - 定まるか
+  - 保証が使えるか
+  TERM-eqtransform:
+  - 定まるか
+  - 保証が使えるか

@@ -28,17 +28,21 @@ BOOKS = ("concepts", "conditions", "application")   # ①③⑧
 
 SCOPE, DEFN = "範囲の要件", "定義の要件"
 ASSUME = "仮定"
-MOVES = {"移す:主張の仮定", "移す:手続きの設定", "移す:判定の方法"}
+PROC, AIM = "手続きの要件", "表の外（目安）"
+MOVES = {"移す:主張の仮定", "移す:主張の引き継ぐ定義域", "移す:手続きの設定", "移す:判定の方法"}
 CLAIM_ROLES = {ASSUME, "引き継ぐ定義域", "手続きの設定", "表の外（目安）"}
 NEEDS = {"数学", "教材の範囲", "十分条件"}
 MATERIALS = set("abcd")
 ACTIONS = {"そのまま", "分ける", "外れの文を直す", "文を直す", "引き継ぎで足りる", "移す", "主張の行を正本にする", "未決"}
 # 条件の主語 → 役目（製本 ③ の「主の問いを、行を見る前に決める」）
-ABOUT = {"量": SCOPE, "材料": SCOPE, "作り方": DEFN, "手続き": DEFN, "母数": SCOPE, "候補": DEFN, "対象の範囲": SCOPE, "対象を分ける": DEFN}
+ABOUT = {"量": SCOPE, "材料": SCOPE, "作り方": DEFN, "手続き": DEFN, "母数": SCOPE, "候補": DEFN, "対象の範囲": SCOPE, "対象を分ける": DEFN,
+         "手続きの要件": PROC, "保証の仮定": ASSUME, "適用の目安": AIM}
 # 主の問いの型 → 使える主語
-QTYPES = {"量": {"量"}, "作れるか": {"材料", "作り方"}, "手続きか": {"手続き"}, "母数から": {"母数"}, "候補が": {"候補"}, "当たるか": {"対象の範囲", "対象を分ける"}}
+QTYPES = {"量": {"量"}, "作れるか": {"材料", "作り方"}, "手続きか": {"手続き"}, "母数から": {"母数"}, "候補が": {"候補"}, "当たるか": {"対象の範囲", "対象を分ける"},
+          "定まるか": {"手続きの要件"}, "保証が使えるか": {"保証の仮定", "適用の目安"}}
+# 問いは「型」か「型：問いの文」で書く（同じ型の問いを2つ持つカードは、文で区別する）
 # 姿だけで主の問いが決まる組。ほかの姿と図表は、台帳の questions にカードごとに書く（ないと止まる）
-AUTO = {("number",): ["量"], ("operation",): ["量"], ("number", "operation"): ["量"], ("procedure",): ["手続きか"], ("distribution",): ["母数から", "候補が"]}
+AUTO = {("number",): ["量"], ("operation",): ["量"], ("number", "operation"): ["量"], ("distribution",): ["母数から", "候補が"]}
 
 
 
@@ -102,21 +106,21 @@ def qtypes(card: str, src: dict, led: dict) -> list[str] | None:
 def role_errors(i: str, u: dict, src: dict, led: dict) -> list[str]:
     """役目・必要性・問い・行き先・引き継ぎ。単位と「行にない条件」の両方に当てる"""
     e, term, role = [], u["card"].startswith("TERM-"), u["role"]
-    if role not in ({SCOPE, DEFN} | MOVES if term else CLAIM_ROLES):
+    if role not in ({SCOPE, DEFN, PROC, ASSUME, AIM} | MOVES if term else CLAIM_ROLES):
         e.append(f"{i}：役目の語 {role}")
     if u["need"] not in NEEDS:
         e.append(f"{i}：必要性の語 {u['need']}")
     if u["need"] == "十分条件" and not role.endswith("仮定"):
         e.append(f"{i}：「十分条件」は仮定だけに使う")
-    if role == ASSUME and u["need"] == "教材の範囲" or role == "移す:主張の仮定" and u["need"] == "教材の範囲":
-        e.append(f"{i}：仮定の必要性は、数学（外れると崩れる）か十分条件")
-    if term and role in (SCOPE, DEFN):
+    if role.endswith("仮定") and u["need"] != "十分条件":
+        e.append(f"{i}：仮定の必要性は十分条件（外れると主張が意味を持たないなら、引き継ぐ定義域）")
+    if term and role not in MOVES:
         want, t, q = qtypes(u["card"], src, led), u.get("qtype"), u.get("about")
         if not want:
             e.append(f"{i}：主の問いが決まっていない（questions に書く）")
         elif t not in want:
             e.append(f"{i}：主の問いの型 {t}（このカードは {'・'.join(want)}）")
-        elif q not in QTYPES[t]:
+        elif q not in QTYPES[t.split("：")[0]]:
             e.append(f"{i}：主語 {q} は、この問いの型では使わない")
         elif ABOUT[q] != role:
             e.append(f"{i}：主語 {q} なら {ABOUT[q]}（台帳は {role}）")
@@ -128,18 +132,24 @@ def role_errors(i: str, u: dict, src: dict, led: dict) -> list[str]:
 
 def answer_errors(c: dict, u: dict) -> list[str]:
     """例の答えが、製本 ③ の決まった言い方と合うか。対象・主語が付いているかは「は、」で見る"""
-    a, role, e = c["answer"], u["role"], []
+    a, role, e, t = c["answer"], u["role"], [], (u.get("qtype") or "").split("：")[0]
+    if c.get("second"):                    # 2つ目の問い（出来上がった物が、この定義のものか）：材料の条件も、当たるかを分ける
+        role, t = DEFN, "当たるか"
     if role == DEFN:
         ok = a.endswith("ではない") and "は、" in a
     elif role in (SCOPE, "引き継ぐ定義域"):
         if u["need"] == "教材の範囲":
             ok = "この定義の" in a and "としては対象外" in a and "求められない" not in a and "作れない" not in a
-        elif u.get("qtype") == "量" or role != SCOPE:
+        elif t == "量" or role != SCOPE:
             ok = "求められない" in a
-        elif u.get("qtype") == "作れるか":
+        elif t in ("作れるか", "母数から"):
             ok = "作れない" in a
         else:
             ok = "対象外" in a
+    elif role == "移す:主張の引き継ぐ定義域":
+        ok = "とは読めない" in a
+    elif role == PROC:
+        ok = "この手続きとして定まらない" in a
     elif role.endswith("仮定"):
         ok = "この根拠では保証されない" in a
     else:
@@ -234,6 +244,8 @@ def errors(led: dict, src: dict) -> list[str]:
             if i not in known:
                 e.append(f"例「{c['case']}」：単位 {i} がない")
             else:
+                if c.get("second") and not any(c["second"] == q for q in led["questions"].get(known[i]["card"], [])):
+                    e.append(f"例「{c['case']}」：2つ目の問い「{c['second']}」が questions にない")
                 e += answer_errors(c, known[i])
     return e
 
@@ -253,7 +265,7 @@ def summary(led: dict) -> str:
            f"- 主張・関係の役目：{cnt(O, 'role')}", f"- 主張・関係の処置：{cnt(O, 'action')}",
            f"- 引き継ぐ先を書いた単位：概念 {sum(bool(u.get('inherits')) for u in T)}・主張と関係 {sum(bool(u.get('inherits')) for u in O)}",
            f"- 行にない条件：{len(led['missing'])}・定義の変更の候補：{len(led['candidates'])}",
-           f"- 前の版（v3）から変えた・足した単位：{sum('C-' in u.get('changed', '') for u in U)}", ""]
+           f"- 前の版（v4）から変えた単位：{sum('E-' in u.get('changed', '') for u in U)}", ""]
     out += ["## 単位", "", "| 単位 | 問い | 役目 | 必要性 | 材料 | 引き継ぐ | 処置 | 理由・迷い | 変えたわけ |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for u in U:
         act = u["action"] + (f"（{u['dest']}）" if u.get("dest") else "")
@@ -272,7 +284,7 @@ def summary(led: dict) -> str:
         by["・".join(q)].append(c)
     out += [f"| {q} | {'・'.join(v)} |" for q, v in by.items()]
     out += ["", "## 判定の例（外れる単位と、主の問いへの答え）", "", "| 例 | 外れる単位 | 答え |", "| --- | --- | --- |"]
-    out += [f"| {c['case']} | {'・'.join(c['fails']) or 'なし'} | {c['answer']} |" for c in led["cases"]]
+    out += [f"| {c['case']} | {'・'.join(c['fails']) or 'なし'} | {'（2つ目の問い）' if c.get('second') else ''}{c['answer']} |" for c in led["cases"]]
     return "\n".join(out) + "\n"
 
 
