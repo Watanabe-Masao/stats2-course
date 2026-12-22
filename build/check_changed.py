@@ -4,7 +4,7 @@
 使い方: python3 build/check_changed.py [比べる元（既定: origin/main）]
   - 比べる元からの差分＋まだコミットしていない変更＋新しいファイルを見る
   - 範囲の決め方（CLAUDE.md「確かめる」の表と同じ）
-      説明文だけ（CLAUDE.md・README・docs/）       → 何もしない
+      説明文だけ（CLAUDE.md・README・docs/ の .md） → 何もしない（docs/ の台帳の json・型・束と、build が読む .md は共通部分）
       単元（content/units/UXX・problems/UXX・migration の UXX）
                                                   → 単体テスト（生成の前と後）・build・その単元の旧版との突き合わせ・その単元のラボの版
       1つのラボ（tools/xx_lab/）                    → 単体テスト・build・そのラボの全部の版・check.js
@@ -21,7 +21,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DOCS = re.compile(r"^(CLAUDE\.md|README\.md|docs/(?!knowledge-net/schema/|math-lab/))")   # 型（schema）と見た目の値（math-lab）は build が使うので共通部分
+# 説明文は CLAUDE.md・README.md と、docs/ の下の .md だけ。docs/ の下でも .md でないもの（台帳の json・型・束）は build と試験が読むので共通部分
+# （issue 982：前は docs/book-links.json などの台帳だけを変えると「説明文だけ」になり、何も確かめなかった）。
+# build・試験が読む .md は DOCS_READ に挙げる（TestCheckChanged.test_docs_read_by_code_are_common が、コードの中の道と照らす）
+DOCS_READ = {"docs/production/06_独立レビュー手順書.md"}
+DOCS = re.compile(r"^(CLAUDE\.md|README\.md|docs/(?!knowledge-net/schema/|math-lab/).*\.md)$")
 UNIT = re.compile(r"^(?:content/units/(U\d+T?)/|content/problems/(U\d+T?)\.yaml$|migration/(?:old|waivers)/(U\d+T?)\.)")
 LAB = re.compile(r"^tools/([a-z0-9_]+_lab)/")
 
@@ -42,7 +46,7 @@ def classify(files: list[str]) -> tuple[list[str], set[str], set[str], list[str]
     """(説明文, 単元, ラボのフォルダ, 共通部分) に分ける。"""
     docs, units, labs, common = [], set(), set(), []
     for f in files:
-        if DOCS.match(f):
+        if DOCS.match(f) and f not in DOCS_READ:
             docs.append(f)
         elif m := UNIT.match(f):
             units.add(next(g for g in m.groups() if g))
