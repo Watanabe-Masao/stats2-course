@@ -573,6 +573,41 @@ class TestCheckChanged(unittest.TestCase):
                   "docs/knowledge-net/schema/kn-schema-v2.json"]:
             self.assertEqual(classify([f])[3], [f], f)
 
+    def test_docs_read_by_code_are_common(self):
+        """docs/ の下でも、build と試験が読むものは共通部分（issue 982）。
+        確かめる対象：台帳（docs/book-links.json など）・型・束と、コードが読む .md だけを変えたときに「説明文だけ」にならないこと。
+        想定する故障：台帳だけを直した途中のコミットで check_changed が「確かめるものはない」と出し、build が止まる変更に気づかない。
+        見つけ方：(1) build/・tests/ の .py に書いた docs の道（"docs" / … の形）を拾い、今あるファイルが全部 共通部分 に入るかを見る。
+          (2) docs/ の下の .md でないファイルは全部 共通部分。(3) ふつうの説明文（docs/authoring.md）は説明文のまま。
+        既存との違い：test_shared_parts_are_common は名前を挙げた分だけを見る。ここはコードと置き場から導く。
+        確かめられないこと：道を1つの文字（"docs/…"）や変数で作る読み方（拾うのは "docs" / … の形だけ。今の build と試験はこの形で読む）"""
+        from check_changed import classify
+        root = Path(__file__).resolve().parent.parent
+        read = set()
+        for f in [*sorted((root / "build").glob("*.py")), *sorted((root / "tests").glob("*.py"))]:
+            for m in re.finditer(r'"docs"((?:\s*/\s*"[^"]+")+)', f.read_text(encoding="utf-8")):
+                read.add("docs/" + "/".join(re.findall(r'"([^"]+)"', m.group(1))))
+        read = {p for p in read if (root / p).is_file()}
+        self.assertGreater(len(read), 5)   # 拾い方が壊れて 0 件のまま通るのを防ぐ
+        self.assertEqual(sorted(p for p in read if classify([p])[0]), [])
+        other = [str(p.relative_to(root)) for p in sorted((root / "docs").rglob("*")) if p.is_file() and p.suffix != ".md"]
+        self.assertEqual([p for p in other if classify([p])[0]], [])
+        self.assertEqual(classify(["docs/authoring.md", "CLAUDE.md", "README.md"])[0], ["docs/authoring.md", "CLAUDE.md", "README.md"])
+
+    def test_ci_shards_cover_all(self):
+        """CI のラボの組（.github/workflows/check.yml の labs）が、版を漏れなく分ける（issue 982）。
+        確かめる対象：shard の並びが 1〜n で、SHARD の分母が同じ n であること。
+        想定する故障：組の数を変えるときに分母か並びの片方だけを直し、どの組も受け持たない版が出る（全部の組が緑のまま）。
+        見つけ方：check.yml を読んで、並びと分母を照らす。
+        確かめられないこと：GitHub の側で、全部の組の成功をマージの条件にしているか（リポジトリの設定）"""
+        wf = yaml.safe_load((Path(__file__).resolve().parent.parent / ".github" / "workflows" / "check.yml").read_text(encoding="utf-8"))
+        labs = wf["jobs"]["labs"]
+        shards = labs["strategy"]["matrix"]["shard"]
+        env = next(s["env"] for s in labs["steps"] if "SHARD" in (s.get("env") or {}))
+        m = re.fullmatch(r"\$\{\{ matrix\.shard \}\}/(\d+)", env["SHARD"])
+        self.assertIsNotNone(m, env["SHARD"])
+        self.assertEqual(shards, list(range(1, int(m.group(1)) + 1)))
+
     @after_build
     def test_unit_assets_exist(self):
         import json

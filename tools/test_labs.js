@@ -7,8 +7,12 @@
 //  - ラボのモードが tool.yaml の modes と一致し、全モードを開いてボタンを押してもエラーが出ない
 const {chromium}=require('playwright');const path=require('path');const fs=require('fs');
 const ROOT=path.resolve(__dirname,'..');
-(async()=>{const read=f=>fs.existsSync(path.join(ROOT,f))?JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8')):[];
- const man=[...read('out/labs/manifest.json'),...read('out/site_manifest.json').map(v=>({...v,site:true}))].filter(v=>{const O=process.env.ONLY,A=process.env.ASSETS;  // ONLY=LAB-sigma,LAB-z（そのラボの全部の版）・ASSETS=LAB-prob@s6-free,…（その版だけ）で絞れる
+(async()=>{const read=f=>{if(!fs.existsSync(path.join(ROOT,f))){console.log('❌ '+f+' がない（python3 build/build.py を先に。ない一覧を空として進めない）');process.exit(1);}return JSON.parse(fs.readFileSync(path.join(ROOT,f),'utf8'));};
+ const every=[...read('out/labs/manifest.json'),...read('out/site_manifest.json').map(v=>({...v,site:true}))];
+ // 絞り込みの名前がどの版にも合わないときは止める（合った分だけで通さない。issue 982：範囲を黙って狭めない）
+ {const O=process.env.ONLY,A=process.env.ASSETS;const miss=[...(A?A.split(',').filter(a=>!every.some(v=>v.asset===a)):[]),...(O?O.split(',').filter(o=>!every.some(v=>v.asset===o||v.asset.startsWith(o+'@'))):[])];
+  if(miss.length){console.log('❌ 絞り込みの名前に合う版がない：'+miss.join('、'));process.exit(1);}}
+ const man=every.filter(v=>{const O=process.env.ONLY,A=process.env.ASSETS;  // ONLY=LAB-sigma,LAB-z（そのラボの全部の版）・ASSETS=LAB-prob@s6-free,…（その版だけ）で絞れる
    if(!O&&!A)return true;
    return (O&&O.split(',').some(o=>v.asset===o||v.asset.startsWith(o+'@')))||(A&&A.split(',').includes(v.asset));});
  // SHARD=k/n：版を n 組に分けて k 組目だけ（GitHub で別々の機械に分けて並行に走らせる。1台の中では同時に2つ走らせない）

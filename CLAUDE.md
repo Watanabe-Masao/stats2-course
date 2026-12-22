@@ -212,10 +212,10 @@
 
 | 変えたもの | ブランチの途中で確かめること |
 | --- | --- |
-| CLAUDE.md・README・docs/ だけ | なし |
+| CLAUDE.md・README・docs/ の .md だけ（build と試験が読む .md を除く） | なし |
 | 単元（content/units/UXX・problems/UXX・migration の UXX） | 単体テスト・build・その単元の旧版との突き合わせ・その単元のラボの版（1単元で数分） |
 | 1つのラボ（tools/xx_lab/） | 上に加えて、そのラボの全部の版と check.js |
-| 共通部分（build/・tests/・labkit・test_labs.js・templates/・content/*.yaml など） | 単体テスト・build・全単元の旧版との突き合わせ（ラボの版はマージ前の全部で） |
+| 共通部分（build/・tests/・labkit・test_labs.js・templates/・content/*.yaml・docs/ の下の台帳〔json〕・型・束 など） | 単体テスト・build・全単元の旧版との突き合わせ（ラボの版はマージ前の全部で） |
 
 - 終了コードをログに残して判定する：`… > ログ 2>&1; echo "EXIT=$?" >> ログ`。「✅ 範囲内 OK」または「✅ 全部 OK」と `EXIT=0` の両方を見てから次へ進む（`tail` などの終了コードで判定しない）。
 - ラボのテストを同時に2つ走らせない（ブラウザが落ちて誤った結果になる）。
