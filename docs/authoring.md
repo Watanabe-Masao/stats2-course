@@ -336,7 +336,7 @@ claims:
     statement: {text: X ～ B(n, p) なら E(X)＝np}
     premises: {subjects: [TERM-binom]}
     conclusion: {subjects: [TERM-expect]}
-    conditions: [{text: …, kind: 仮定}]   # 主張の仮定（掛かる先は claim）
+    conditions: [{text: …, kind: 仮定}]   # 主張の仮定（掛かる先は claim）。文にも前提を全部書く（④ の 3 の「文と条件の行の持ち分」）
     version: 1
 ```
 
