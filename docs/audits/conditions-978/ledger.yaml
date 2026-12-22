@@ -117,12 +117,9 @@ scope:
   - 1
   CLM-5a:
   - 1
-  - 2
   CLM-28b:
   - 2
   - 6
-  CLM-37:
-  - 1
   CLM-55:
   - 1
   REL-binom-normal:
@@ -335,7 +332,7 @@ missing:
   inherits:
   - TERM-bernoulli
   from: C-05
-  card_print: 369044056c8f
+  card_print: d22308c4be2b
 - id: CLM-55+1
   card: CLM-55
   text: m≧1
@@ -360,7 +357,7 @@ missing:
   inherits:
   - TERM-corr
   from: C-05
-  card_print: 6bd419b9954d
+  card_print: 4965a73e5b83
 - id: CLM-28b+1
   card: CLM-28b
   text: k−1−m≧1 の場合だけを扱う
@@ -370,6 +367,24 @@ missing:
   - TERM-chi2
   from: C-05
   card_print: 5fa5863310ff
+- id: CLM-5a+1
+  card: CLM-5a
+  text: 0＜p＜1
+  role: 引き継ぐ定義域
+  need: 数学
+  inherits:
+  - TERM-binom
+  - TERM-std
+  from: C-05 の決定（行から文へ移した）
+  card_print: 44b0f80ca97b
+- id: CLM-37+2
+  card: CLM-37
+  text: s_x・s_y を同じ割る数で求める
+  role: 手続きの設定
+  need: 数学
+  inherits: []
+  from: C-05 の決定（行から文へ移した）
+  card_print: 4965a73e5b83
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -389,7 +404,7 @@ cases:
   answer: この図は、この定義の棒グラフではない
 - case: p＝0 の二項分布で、標準化した量の極限を問う
   fails:
-  - CLM-5a#1
+  - CLM-5a+1
   answer: 標準化した量が求められない
 - case: 重なる区切り 1〜2・2〜3 で、2〜3 の度数を問う（INV-01）
   fails:
@@ -2008,7 +2023,7 @@ units:
   changed: B-06
   prints:
     row: aa2d5a22dc2a
-    card: 369044056c8f
+    card: d22308c4be2b
     from: {}
 - id: CLM-1#2.i
   card: CLM-1
@@ -2022,15 +2037,14 @@ units:
   - c
   inherits:
   - TERM-bernoulli
-  action: 未決
+  action: そのまま
   why: 各 Xᵢ が0か1。外れの文がこの部分に触れていない
-  changed: B-08・C-05・C-11
+  changed: B-08・C-05・C-11・C-05 の決定
   prints:
     row: 901e7e27def0
-    card: 369044056c8f
+    card: d22308c4be2b
     from:
       TERM-bernoulli: 00f5234dadef
-  doubt: 主張の文と行の両方に同じ前提がある。持ち方（文を自立した1文のまま残すか）を決めてから
 - id: CLM-1#2.ii
   card: CLM-1
   row: 2
@@ -2040,15 +2054,14 @@ units:
   materials: *id007
   inherits:
   - TERM-bernoulli
-  action: 未決
+  action: そのまま
   why: 成功確率 p がどの回も同じ
-  changed: B-08・C-05・C-11
+  changed: B-08・C-05・C-11・C-05 の決定
   prints:
     row: 901e7e27def0
-    card: 369044056c8f
+    card: d22308c4be2b
     from:
       TERM-bernoulli: 00f5234dadef
-  doubt: 主張の文と行の両方に同じ前提がある。持ち方（文を自立した1文のまま残すか）を決めてから
 - id: CLM-1#3
   card: CLM-1
   row: 3
@@ -2061,15 +2074,14 @@ units:
   - c
   inherits:
   - TERM-bernoulli
-  action: 未決
+  action: そのまま
   why: ''
-  changed: B-05・C-05・C-11
+  changed: B-05・C-05・C-11・C-05 の決定
   prints:
     row: ad5991119614
-    card: 369044056c8f
+    card: d22308c4be2b
     from:
       TERM-bernoulli: 00f5234dadef
-  doubt: 主張の文と行の両方に同じ前提がある。持ち方（文を自立した1文のまま残すか）を決めてから
 - id: CLM-2#1
   card: CLM-2
   row: 1
@@ -2081,39 +2093,17 @@ units:
   - c
   inherits:
   - TERM-normal
-  action: 未決
+  action: そのまま
   why: σ＞0 は正規分布の範囲から引き継ぐ
-  changed: B-05・C-05
+  changed: B-05・C-05・C-05 の決定
   prints:
     row: 6452f1631f7b
     card: ec5b26d8b799
     from:
       TERM-normal: 71fb7924f00b
-  doubt: 主張の文と行の両方に同じ前提がある。持ち方（文を自立した1文のまま残すか）を決めてから
 - id: CLM-5a#1
   card: CLM-5a
   row: 1
-  q: 標準化した量の分布は N(0, 1) に近づくか
-  role: 引き継ぐ定義域
-  need: 数学
-  materials:
-  - a
-  - d
-  inherits:
-  - TERM-binom
-  - TERM-std
-  action: 文を直す
-  why: 二項分布の範囲は0と1を許す。0＜p＜1 は、標準化の要件（標準偏差が0でない）から √(np(1−p))＞0 として出る。仮定（保証されない）ではなく、量の定義域（求められない）
-  changed: B-03
-  prints:
-    row: a8de2b48f255
-    card: f8ae3728e23f
-    from:
-      TERM-binom: bb153d07f7a8
-      TERM-std: 07019b821321
-- id: CLM-5a#2
-  card: CLM-5a
-  row: 2
   q: 標準化した量の分布は N(0, 1) に近づくか
   role: 仮定
   need: 十分条件
@@ -2122,10 +2112,10 @@ units:
   - c
   inherits: []
   action: そのまま
-  changed: B-06
+  changed: B-06・C-05 の決定（行が1つ上がった）
   prints:
     row: fce066b6c32e
-    card: f8ae3728e23f
+    card: 44b0f80ca97b
     from: {}
 - id: CLM-28b#2
   card: CLM-28b
@@ -2161,22 +2151,6 @@ units:
     row: d71a1e4d2280
     card: 5fa5863310ff
     from: {}
-- id: CLM-37#1
-  card: CLM-37
-  row: 1
-  q: 傾きは r·s_y/s_x に等しいか
-  role: 手続きの設定
-  need: 数学
-  materials:
-  - a
-  inherits: []
-  action: そのまま
-  why: s_x・s_y の記号の意味を決める設定。割る数が違っても計算はできるが、等式が √(n/(n−1)) 倍などずれて崩れる（傾きが0のときを除く）
-  changed: B-14・C-06
-  prints:
-    row: c3a50c76827c
-    card: 6bd419b9954d
-    from: {}
 - id: CLM-55#1
   card: CLM-55
   row: 1
@@ -2187,14 +2161,13 @@ units:
   - a
   - d
   inherits: []
-  action: 未決
+  action: そのまま
   why: ''
-  changed: B-05・C-05
+  changed: B-05・C-05・C-05 の決定
   prints:
     row: 2ffdf9cdc214
     card: d5629e64fdd9
     from: {}
-  doubt: 主張の文と行の両方に同じ前提がある。持ち方（文を自立した1文のまま残すか）を決めてから
 - id: REL-binom-normal#1
   card: REL-binom-normal
   row: 1
