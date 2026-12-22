@@ -1,4 +1,5 @@
-"""build/ の単体テスト。使い方: python3 -m unittest discover -s tests
+"""build/ の単体テスト。使い方: python3 build/run_tests.py pre（生成の前）・post（生成のあと。@after_build の試験）
+手で1つだけ走らせるときは python3 -m unittest discover -s tests -k 名前（生成物や道具がなければ飛ばす。全部の確認では飛ばさない）
 
 原本の検証・本文の構文・表示・生成物の検査・ラボの版が、誤りを見逃さないことを確かめる。
 「正しいものが通る」だけでなく「間違いを入れたら止まる」ことを1つずつ確かめる。
@@ -21,6 +22,7 @@ from labs import squeeze, validate_labs, variants  # noqa: E402
 from lint import lint_page  # noqa: E402
 from model import ROOT, load_course, load_yaml, numbers, parse_blocks, run_check, run_checks, validate  # noqa: E402
 from render_notion import COMP, NotionRenderer, for_phone, subscripts  # noqa: E402
+from run_tests import after_build, generated, need_tool, out_scratch  # noqa: E402
 
 COURSE = load_course()
 TARGET = load_yaml(Path(__file__).resolve().parent.parent / "publish" / "notion.yaml")
@@ -494,8 +496,7 @@ class TestVisuals(unittest.TestCase):
         import tempfile
         from labs import fig_url
         c = course()
-        (ROOT / "out").mkdir(exist_ok=True)   # CI の単体テストは build の前で、out がまだない
-        with tempfile.NamedTemporaryFile("w", suffix=".svg", dir=ROOT / "out", delete=False, encoding="utf-8") as f:
+        with tempfile.NamedTemporaryFile("w", suffix=".svg", dir=out_scratch(), delete=False, encoding="utf-8") as f:
             f.write("<svg>a</svg>")
         try:
             c.figures["FIG-T"] = {"id": "FIG-T", "file": str(Path(f.name).relative_to(ROOT))}
@@ -572,12 +573,11 @@ class TestCheckChanged(unittest.TestCase):
                   "docs/knowledge-net/schema/kn-schema-v2.json"]:
             self.assertEqual(classify([f])[3], [f], f)
 
+    @after_build
     def test_unit_assets_exist(self):
         import json
         from check_changed import unit_assets
-        man = Path(__file__).resolve().parent.parent / "out" / "site_manifest.json"
-        if not man.exists():
-            self.skipTest("build の前")
+        man = generated("site_manifest.json")
         have = {v["asset"] for v in json.loads(man.read_text(encoding="utf-8"))}
         for u in ["U05", "U10", "U24", "U31"]:
             a = unit_assets(u)
@@ -2748,6 +2748,7 @@ class TestBookCommonStops(unittest.TestCase):
         a["goal"] = ""
         self.assertTrue(any("BLK-A：目標（goal）がない" in e for e in book.block_errors(data)))
 
+    @after_build
     def test_review_pack_separates_answers(self):
         """外部レビューの束（build/review_pack.py）が、問いの答えを本文から抜いて答えの側へ移す（docs/production/11 の Z5）。
         確かめる対象：書き出しの章を本文と答えに分けたとき、答えの toggle の中身が本文に残らず、答えの側にあること。
@@ -2759,9 +2760,7 @@ class TestBookCommonStops(unittest.TestCase):
         検出の確かめ（2026-12-21）：答えの中の図も figs に入れる形に戻すと、FIG-CH11-rv1 が figs に入って落ちる"""
         import json as _json
         import review_pack
-        src = ROOT / "out" / "site" / "book" / "stats2.json"
-        if not src.exists():
-            self.skipTest("生成物がない（build のあとで走る）")
+        src = generated("site/book/stats2.json")
         ch = next(c for c in _json.loads(src.read_text(encoding="utf-8"))["chapters"] if c["id"] == "CH-10")
         body, ans = review_pack.chapter_text(ch, set(), [], [])
         self.assertIn("偏差平方和は", ans)   # 問2 の答えの1文
@@ -2972,6 +2971,7 @@ class TestCalcErrorIsPlaced(unittest.TestCase):
             datasets.resolve({"x": "{{val:1 / 0}}"}, "場所")
 
 
+@after_build
 class TestBookComplete(unittest.TestCase):
     """画面の候補の試験に渡す教科書の生成物が、原本の章と節をすべて持つ（build/book_complete.py。外の試験の点検 2026-12-13 の A12）。
     想定する故障：生成物がない・章や節が落ちても、screen_tests.sh が段を飛ばす／候補の試験が生成物から期待を作って通る。
@@ -2981,9 +2981,7 @@ class TestBookComplete(unittest.TestCase):
         import json as _json
 
         import book_complete
-        src = ROOT / "out" / "site" / "book" / "stats2.json"
-        if not src.exists():
-            self.skipTest("生成物がない（build のあとで走る）")
+        src = generated("site/book/stats2.json")
         data = _json.loads(src.read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / "b.json"
@@ -3000,21 +2998,45 @@ class TestBookComplete(unittest.TestCase):
 
 
 class TestNoPersonalInSite(unittest.TestCase):
-    """公開サイト（out/site）に個人の記録の置き場が出ない（CLAUDE.md 守ること 4。外の試験の点検 2026-12-13 の A13）。
-    当て直した結果：個人の記録は Notion の個人用の記録（publish/notion.yaml の personal_root）にあり、原本には置き場がない。
-    公開サイトは原本だけから作る。Notion のページには記録先へのリンクが出る（配布先の設定では空）。
+    """公開サイト（out/site）に個人の記録の置き場が出ない（CLAUDE.md 守ること 4。外の試験の点検 2026-12-13 の A13。issue 976）。
+    止めは build/site_private.py（build.py の最後と deploy_site.sh が、実物の out/site に当てる）。ここは、その検査器が見逃さないことを一時のフォルダで確かめる。
     想定する故障：公開サイトの生成に Notion の設定を読む所ができ、個人の記録の場所（personal_root）が公開物に出る。
-    見つけ方：生成した out/site の全部のファイルに personal_root の id がない。確かめられないこと：個人の記録そのものの形（原本にないので）"""
+    見つけ方：一時のフォルダに、id のない公開物（対照）と、id を置いた公開物（設定の形・ハイフンあり・大文字・走査の種類を限らない .md）を作る。
+      設定の鍵がないとき・公開物のフォルダがないときは、通さずに理由を出す。id が空（配布先）は通す。
+    既存との違い：前はこの試験が実物の out/site を読み、生成物がないと飛ばした（CI では毎回）。鍵の名前が変わっても飛ばした。
+    検出の確かめ（2026-12-22）：forms からハイフンありの形を外す・errors の鍵の確かめを外す、でそれぞれの行が落ちる
+    確かめられないこと：符号化した id、個人の記録そのものの形（原本にないので）"""
 
-    def test_personal_root_not_in_site(self):
+    PID = "0123456789abcdef0123456789abcdef"
+
+    def _errs(self, files: dict, cfg: dict | None = None):
+        import site_private
+        with tempfile.TemporaryDirectory() as d:
+            for name, text in files.items():
+                f = Path(d) / name
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(text, encoding="utf-8")
+            return site_private.errors(Path(d), {"personal_root": self.PID} if cfg is None else cfg)
+
+    def test_detects_every_form(self):
+        self.assertEqual(self._errs({"book/a.json": '{"goal": "読み終えたら言えること"}', "index.html": "<p>0123</p>"}), [])
+        hyphen = "01234567-89ab-cdef-0123-456789abcdef"
+        for name, text in {"book/a.json": f'{{"goal": "https://app.notion.com/p/{self.PID}"}}', "x.html": f"<a href='https://www.notion.so/{hyphen}'>",
+                           "fig/a.svg": f"<!-- {self.PID.upper()} -->", "notes.md": self.PID}.items():
+            e = self._errs({name: text})
+            self.assertEqual(len(e), 1, name)
+            self.assertIn(f"{name} に personal_root の id が出ている", e[0])
+
+    def test_missing_key_or_site_stops(self):
+        self.assertTrue(any("personal_root がない" in e for e in self._errs({"a.json": "{}"}, {"personal_page": self.PID})))
+        self.assertEqual(self._errs({"a.json": self.PID}, {"personal_root": ""}), [])   # 配布先の設定（空）：照らす id がない
+        import site_private
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(any("がない" in e for e in site_private.errors(Path(d) / "none", {"personal_root": self.PID})))
+
+    def test_real_config_has_the_key(self):
         cfg = yaml.safe_load((ROOT / "publish" / "notion.yaml").read_text(encoding="utf-8"))
-        pid = str(cfg.get("personal_root") or "")
-        site = ROOT / "out" / "site"
-        if not pid or not site.exists():
-            self.skipTest("personal_root が空か、生成物がない")
-        hit = [str(f.relative_to(site)) for f in site.rglob("*") if f.is_file() and f.suffix in (".json", ".html", ".js", ".svg", ".txt")
-               and pid in f.read_text(encoding="utf-8", errors="ignore")]
-        self.assertEqual(hit, [])
+        self.assertIn("personal_root", cfg)
 
 
 class TestProofUses(unittest.TestCase):
@@ -3307,8 +3329,7 @@ class TestBookCode(unittest.TestCase):
         # 実際の R（webR）で動かす経路（2026-12-09）：表の評価と同じ値を R が出すか、止まる式を止めるか。
         # 想定する故障：webR の呼び出しが壊れて何も照らさない・名前つきの値（quantile の 75%）や文字の表示を取り違える
         import shutil
-        if not (ROOT / "node_modules" / "webr").exists() or not shutil.which("node"):
-            self.skipTest("webR が入っていない（npm ci）")
+        need_tool((ROOT / "node_modules" / "webr").exists() and bool(shutil.which("node")), "webR（npm ci で入る）と node")
         got = self.B.run_r_real(["x <- c(1, 2, 2, 5)\nquantile(x, 0.75)\nvar(x)\nnames(which(table(x) == max(table(x))))",
                                  "x <- c(1)\nfoo(x)"])
         self.assertEqual(got[0], ["2.75", "3", '"2"'])
@@ -3730,3 +3751,50 @@ class TestReviewPack(unittest.TestCase):
             for f in ("`04_`", "`05_`", "`06_`"):
                 self.assertNotIn(f, opened, r)
                 self.assertIn(f, closed, r)
+
+
+class TestStageRules(unittest.TestCase):
+    """試験の段（生成の前・後）と、飛ばした試験の数え方（build/run_tests.py。issue 976）。
+    確かめる対象：生成物や道具がなくて走らなかった試験を、通ったに数えないこと。生成物を読む道と飛ばす道が1か所（run_tests）であること。
+    想定する故障：試験ごとに「なければ飛ばす」を書き、段の順のせいで CI では毎回飛ばされる（PR 971 の直し忘れが CI を通った）。
+    見つけ方：(1) 飛ばしが1件でもあれば止める理由が出る・生成の後の段が 0 件なら止める理由が出る。(2) 印の付いた試験だけが post に入る。
+      (3) tests/ の中に、生成物の置き場の道と、飛ばす呼び出しの直書きがない。
+    既存との違い：unittest は飛ばした数を出すだけで止めない。
+    確かめられないこと：文字をつないで作った道（"ou" + "t"）。CI では out/ がない所で pre が走るので、そこで読めずに落ちる"""
+
+    def test_skips_stop(self):
+        import run_tests
+        self.assertEqual(run_tests.verdict("pre", 10, [], True), [])
+        self.assertTrue(any("飛ばした試験が 1 件" in e for e in run_tests.verdict("pre", 10, [("t.x", "生成物がない")], True)))
+        self.assertTrue(any("0 件" in e for e in run_tests.verdict("post", 0, [], True)))
+        self.assertTrue(any("0 件" in e for e in run_tests.verdict("pre", 0, [("t.x", "道具がない")], True)))   # 全部を飛ばした段も 0 件
+        self.assertEqual(run_tests.verdict("post", 3, [], True), [])
+        self.assertTrue(run_tests.verdict("pre", 10, [], False))
+
+    def test_marks_split(self):
+        import run_tests
+
+        class T(unittest.TestCase):
+            def test_a(self):
+                pass
+
+            @run_tests.after_build
+            def test_b(self):
+                pass
+
+        @run_tests.after_build
+        class U(unittest.TestCase):
+            def test_c(self):
+                pass
+
+        parts = run_tests.split([T("test_a"), T("test_b"), U("test_c")])
+        self.assertEqual([[t._testMethodName for t in parts[k]] for k in ("pre", "post")], [["test_a"], ["test_b", "test_c"]])
+
+    def test_one_way_to_outputs_and_skips(self):
+        q = '"'
+        pats = {"生成物の置き場の道の直書き（generated・out_scratch を使う）": r"(?:ROOT|parent)\s*/\s*" + q + "out" + q + "|" + q + "out" + "/",
+                "飛ばす呼び出しの直書き（generated・need_tool を使う）": "skip" + "Test|Skip" + "Test|unittest[.]skip"}
+        hit = [f"{f.name}:{i}：{why}" for f in sorted(Path(__file__).resolve().parent.glob("test_*.py"))
+               for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1)
+               for why, pat in pats.items() if re.search(pat, line)]
+        self.assertEqual(hit, [])
