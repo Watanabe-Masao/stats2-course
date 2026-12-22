@@ -1,0 +1,1893 @@
+version: v3
+date: '2026-12-22'
+source: v2 は再レビュー依頼（main 201f2e3）の表。R978B と決定 D1・D2 を当てた
+books:
+  concepts: d3b3c50ab3d2
+  conditions: 7ed9b525656c
+  application: 758f04853a0f
+scope:
+  TERM-random-sampling:
+  - 1
+  TERM-bias:
+  - 1
+  TERM-strat-sampling:
+  - 1
+  TERM-cluster-sampling:
+  - 1
+  TERM-systematic-sampling:
+  - 1
+  TERM-multistage-sampling:
+  - 1
+  TERM-sampling-error:
+  - 1
+  TERM-nonsampling-error:
+  - 1
+  TERM-randomize:
+  - 1
+  TERM-census:
+  - 1
+  TERM-sample-survey:
+  - 1
+  TERM-obs-study:
+  - 1
+  TERM-experiment:
+  - 1
+  TERM-confound:
+  - 1
+  - 2
+  - 3
+  TERM-freqtable:
+  - 1
+  TERM-freq:
+  - 1
+  TERM-relfreq:
+  - 1
+  TERM-class:
+  - 1
+  - 2
+  TERM-classmark:
+  - 1
+  TERM-cumfreq:
+  - 1
+  TERM-cumrelfreq:
+  - 1
+  TERM-freqdens:
+  - 1
+  TERM-cumgraph:
+  - 1
+  TERM-stem:
+  - 1
+  TERM-bar:
+  - 1
+  TERM-pie:
+  - 1
+  TERM-band:
+  - 1
+  TERM-line:
+  - 1
+  TERM-hist:
+  - 1
+  TERM-boxplot:
+  - 1
+  TERM-crosstab:
+  - 1
+  TERM-assoc:
+  - 1
+  - 2
+  - 3
+  TERM-scatter:
+  - 1
+  - 2
+  TERM-normal:
+  - 1
+  TERM-rv:
+  - 1
+  TERM-dist:
+  - 1
+  - 2
+  TERM-cov:
+  - 1
+  TERM-binom:
+  - 1
+  TERM-poisson:
+  - 1
+  TERM-geom:
+  - 1
+  TERM-negbinom:
+  - 1
+  TERM-hyper:
+  - 1
+  TERM-expo:
+  - 1
+  TERM-pdf:
+  - 1
+  - 2
+  TERM-uniform:
+  - 1
+  - 2
+  TERM-bernoulli:
+  - 1
+  TERM-uncorr:
+  - 1
+  CLM-1:
+  - 1
+  - 2
+  - 3
+  CLM-2:
+  - 1
+  CLM-5a:
+  - 1
+  - 2
+  CLM-28b:
+  - 2
+  - 6
+  CLM-37:
+  - 1
+  CLM-55:
+  - 1
+  REL-binom-normal:
+  - 1
+  REL-xbar-popmean:
+  - 1
+  - 2
+  REL-unbvar-popvar:
+  - 1
+missing:
+- card: TERM-confound
+  text: 両群の総人数が正
+  role: 範囲の要件
+  need: 数学
+  from: 前から分かっていた
+- card: TERM-freq
+  text: 数える分類・区間が決まっている
+  role: 範囲の要件
+  need: 数学
+  from: v2
+- card: TERM-line
+  text: 横軸の距離が時間差に比例・縦軸が共通の線形の目盛り
+  role: 移す:主張の仮定
+  need: 十分条件
+  from: R978A
+- card: TERM-bar
+  text: 0 を基点に立てる・共通の線形の目盛り・比の分母が0でない
+  role: 移す:主張の仮定
+  need: 十分条件
+  from: R978A
+- card: TERM-assoc
+  text: 比べる列が2つ以上（列が1つなら、行ごとの割合はどれも1で「同じ」と言えるが、教材では関連を問わない）
+  role: 範囲の要件
+  need: 教材の範囲
+  from: B-10
+- card: TERM-band
+  text: 全体ごとに、分類が重ならず全体を覆う
+  role: 範囲の要件
+  need: 教材の範囲
+  from: B-11
+- card: TERM-sample-survey
+  text: 調べる対象が1つ以上（定義に「1つもなければ…調査は成り立たない」とある）
+  role: 定義の要件
+  need: 教材の範囲
+  from: B-12
+cases:
+- case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
+  fails:
+  - TERM-cumgraph#1.ii
+  answer: 対象外
+- case: 前年からの増減額（−3・5・2万円）で、棒グラフを描く
+  fails:
+  - TERM-bar#1.i
+  answer: 対象外
+- case: 気温 10℃ と 20℃ の棒を見て「2倍の暑さ」と読む
+  fails:
+  - TERM-bar#1.ii
+  answer: この根拠では保証されない
+- case: p＝0 の二項分布で、標準化した量の極限を問う
+  fails:
+  - CLM-5a#1
+  answer: 求められない
+- case: 重なる区切り（1〜2・2〜3）で数える（INV-01）
+  fails:
+  - TERM-freq#1
+  answer: 対象外
+- case: 重なる区切りの1つを、階級と呼んでよいか
+  fails:
+  - TERM-class#2
+  answer: 〜ではない
+- case: 10人のうち A 6人・B 4人・両方2人・どちらでもない2人の割合（合計100%）で円グラフを描く
+  fails:
+  - TERM-pie#1.iii
+  answer: 対象外
+- case: 1月1日・2日・10日を等間隔に並べた線の傾きを、変化の速さと読む（INV-05）
+  fails:
+  - TERM-line#1.iii
+  answer: この根拠では保証されない
+- case: 店番と売上で散布図を作る（INV-06）
+  fails:
+  - TERM-scatter#2
+  answer: 対象外
+- case: 複数回答の項目でクロス集計表を作る
+  fails:
+  - TERM-crosstab#1.ii
+  answer: 対象外
+- case: 途中の結果を見て、割り当ての確率を変える
+  fails:
+  - TERM-randomize#1
+  answer: 〜ではない
+- case: 集落の全員に頼み、一部が答えなかった（INV-08）
+  fails: []
+  answer: 集落抽出のまま（外れる単位なし）
+units:
+- id: TERM-random-sampling#1.i
+  card: TERM-random-sampling
+  row: 1
+  q: この選び方は無作為抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 確率が選ぶ前に決まっていること
+  prints:
+    row: d594cade95f9
+    card: 62c4c74c527d
+    from: {}
+- id: TERM-random-sampling#1.ii
+  card: TERM-random-sampling
+  row: 1
+  q: この選び方は無作為抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: どの要素も確率が正であること（確率が決まっていても0の要素があり得る）
+  prints:
+    row: d594cade95f9
+    card: 62c4c74c527d
+    from: {}
+- id: TERM-bias#1
+  card: TERM-bias
+  row: 1
+  q: 推定量の偏りはいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-expect
+  - TERM-estimator
+  action: そのまま
+  why: E(θ̂) がなければ偏りが定まらない。期待値の存在はデータではなくモデルで決まる（INV-07：コーシー分布の有限個の観測でも標本平均は計算できる）
+  prints:
+    row: 240a0274f0ee
+    card: db9c6f9942fd
+    from:
+      TERM-expect: 77d4b2af3e77
+      TERM-estimator: 49f458bf54fc
+- id: TERM-strat-sampling#1.i
+  card: TERM-strat-sampling
+  row: 1
+  q: この選び方は層化抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials: &id001
+  - a
+  - b
+  inherits: &id002 []
+  action: 分ける
+  why: すべての層から1つ以上を選ぶ。選ばない層があっても選び方はある。外れの文「扱えない」を「この定義の層化抽出ではない」に
+  changed: B-08
+  prints:
+    row: fd28d980ba60
+    card: 9a5a1ef383dd
+    from: {}
+- id: TERM-strat-sampling#1.ii
+  card: TERM-strat-sampling
+  row: 1
+  q: この選び方は層化抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials: *id001
+  inherits: *id002
+  action: 分ける
+  why: 各層の中で無作為に選ぶ。担当者が選んだ層があれば、この定義の層化抽出ではない。外れの文がこの場合に触れていない
+  changed: B-08
+  prints:
+    row: fd28d980ba60
+    card: 9a5a1ef383dd
+    from: {}
+- id: TERM-cluster-sampling#1
+  card: TERM-cluster-sampling
+  row: 1
+  q: この選び方は集落抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 文を直す
+  why: 「中を全部調べる」は調べる対象の決め方。答えなかった人がいても集落抽出のまま（INV-08）。文で調べる対象と答えた人を分ける
+  prints:
+    row: 0e4fb600169c
+    card: 4efdbd6fd429
+    from: {}
+- id: TERM-systematic-sampling#1
+  card: TERM-systematic-sampling
+  row: 1
+  q: この選び方は系統抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 外れの文「扱えない」
+  prints:
+    row: c5f467b7bbea
+    card: 9b00bf318bc1
+    from: {}
+- id: TERM-multistage-sampling#1
+  card: TERM-multistage-sampling
+  row: 1
+  q: この選び方は多段抽出か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 外れの文「扱えない」
+  prints:
+    row: f4666ba4bb19
+    card: a3819964a573
+    from: {}
+- id: TERM-sampling-error#1
+  card: TERM-sampling-error
+  row: 1
+  q: この推定の標本誤差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: θ_F が考えられないと比べる基準がない
+  prints:
+    row: 2f0d0c03d4ba
+    card: 5c19c74e0bb5
+    from: {}
+- id: TERM-nonsampling-error#1
+  card: TERM-nonsampling-error
+  row: 1
+  q: この誤差を標本誤差と非標本誤差に分けられるか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  inherits:
+  - TERM-sampling-error
+  action: 引き継ぎで足りる
+  why: 同じ条件が標本誤差の範囲。こちらは引き継ぎで足りる
+  prints:
+    row: 71f5f40384fe
+    card: 58f401d14ed6
+    from:
+      TERM-sampling-error: 24d163346fad
+- id: TERM-randomize#1
+  card: TERM-randomize
+  row: 1
+  q: この割り当ては無作為化か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 適応的な割り当て（途中の結果を見て確率を変える）は、この定義には入らない。広い意味では無作為化と呼ばれるので、外れの文を「この定義の無作為化ではない」に。入れるなら定義の変更として別に決める
+  changed: 迷い
+  prints:
+    row: e1beda4193bf
+    card: 43414a534485
+    from: {}
+- id: TERM-census#1
+  card: TERM-census
+  row: 1
+  q: この調査は全数調査か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 外れたら標本調査（もう片方の概念）。答えなかった人の扱いは外れの文にある
+  prints:
+    row: 7efa4b3d6968
+    card: c1cb9e014b6a
+    from: {}
+- id: TERM-sample-survey#1
+  card: TERM-sample-survey
+  row: 1
+  q: この調査は標本調査か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 外れの文「全部を調べたなら全数調査」は、全部に頼んで一部が答えた場合と取り違えうる（INV-08）。「全部を調べる対象にしたなら」に
+  prints:
+    row: ba8f5e167416
+    card: f1c2e83fbcbc
+    from: {}
+- id: TERM-obs-study#1
+  card: TERM-obs-study
+  row: 1
+  q: この研究は観察研究か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  prints:
+    row: e8f909fc55d8
+    card: 6f37dcf5d4a1
+    from: {}
+- id: TERM-experiment#1
+  card: TERM-experiment
+  row: 1
+  q: この研究は実験研究か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  prints:
+    row: bd8f761b473d
+    card: 7cc404c444bc
+    from: {}
+- id: TERM-confound#1.i
+  card: TERM-confound
+  row: 1
+  q: Z はこの比べ方で交絡か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  - c
+  inherits: []
+  action: 分ける
+  why: 処理に入る見込みの仕組み。設定・記録で決まらなければ見立て（INV-10）
+  prints:
+    row: fd0d11b3f753
+    card: 1cf6e8f243c7
+    from: {}
+- id: TERM-confound#1.ii
+  card: TERM-confound
+  row: 1
+  q: Z はこの比べ方で交絡か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - b
+  inherits: []
+  action: 分ける
+  why: 実際に群で Z の分布が違うこと。集計で決まる
+  prints:
+    row: fd0d11b3f753
+    card: 1cf6e8f243c7
+    from: {}
+- id: TERM-confound#2
+  card: TERM-confound
+  row: 2
+  q: Z はこの比べ方で交絡か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - c
+  inherits: []
+  action: そのまま
+  why: Z が結果に影響するか。問題文の設定なら確かな材料。現場の見立てなら ⑧ の2段目の答えだけに使い、根拠を残す
+  changed: B-07
+  prints:
+    row: 72a673eb6d8b
+    card: 1cf6e8f243c7
+    from: {}
+- id: TERM-confound#3
+  card: TERM-confound
+  row: 3
+  q: Z はこの比べ方で交絡か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  - c
+  inherits: []
+  action: そのまま
+  why: 時間の順は記録で決まることがあり、処理の結果として変わらないかは見立てが要ることがある
+  prints:
+    row: e96ef8f31493
+    card: 1cf6e8f243c7
+    from: {}
+- id: TERM-freqtable#1.i
+  card: TERM-freqtable
+  row: 1
+  q: この変数で、階級に分けた度数分布表を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 名義のデータでは区間がない
+  prints:
+    row: f83d3543ae03
+    card: a1a6e3eb1344
+    from: {}
+- id: TERM-freqtable#1.ii
+  card: TERM-freqtable
+  row: 1
+  q: この変数で、階級に分けた度数分布表を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - b
+  inherits: []
+  action: 分ける
+  why: n＝0 でも度数は全部0と数えられ、合計も n に合う。定まらないのは相対度数
+  changed: B-06
+  prints:
+    row: f83d3543ae03
+    card: a1a6e3eb1344
+    from: {}
+- id: TERM-freq#1
+  card: TERM-freq
+  row: 1
+  q: この分類の度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 重なる区切りでも個々の個数は数えられるが（INV-01）、この定義の度数は、重ならずもれのない区切りについて言う。外れの文は「合計がデータの個数にならないことがある」に（重なりともれが打ち消すと、合計は合う）
+  changed: D1
+  prints:
+    row: b97ddc9b68ba
+    card: 53351246f86f
+    from: {}
+- id: TERM-relfreq#1
+  card: TERM-relfreq
+  row: 1
+  q: この分類の相対度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - b
+  - d
+  inherits:
+  - TERM-freq
+  action: そのまま
+  prints:
+    row: d223c3f07d3f
+    card: 8ed6bca151cf
+    from:
+      TERM-freq: 9372786ba735
+- id: TERM-class#1
+  card: TERM-class
+  row: 1
+  q: この区切りの組の1つは階級か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 値が数直線に並ばなければ区間がなく、判定が意味を持たない
+  changed: B-01
+  prints:
+    row: ec99135f8024
+    card: bade8f51ad66
+    from: {}
+- id: TERM-class#2
+  card: TERM-class
+  row: 2
+  q: この区切りの組の1つは階級か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  inherits: []
+  action: 外れの文を直す
+  why: 主語は区切りの組。基準の定義が「互いに重ならず、すべての値を含むように分けた区間の1つ」。外れの文は度数#1 と同じ直し
+  changed: D1
+  prints:
+    row: 00323c8a9667
+    card: bade8f51ad66
+    from: {}
+- id: TERM-classmark#1
+  card: TERM-classmark
+  row: 1
+  q: この階級の階級値はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-class
+  action: そのまま
+  prints:
+    row: 0e06b3c333dc
+    card: 86b92a79dc17
+    from:
+      TERM-class: 9b810c13f705
+- id: TERM-cumfreq#1.i
+  card: TERM-cumfreq
+  row: 1
+  q: この値までの累積度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 値が量的で、小さい順に並ぶこと
+  prints:
+    row: 8bd0d8477212
+    card: bdae9a96100e
+    from: {}
+- id: TERM-cumfreq#1.ii
+  card: TERM-cumfreq
+  row: 1
+  q: この値までの累積度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-freqtable
+  - TERM-class
+  - TERM-freq
+  action: 引き継ぎで足りる
+  why: 重ならない・全部を含むは、度数分布表の定義と、階級#2・度数#1 から引き継ぐ
+  changed: D1
+  prints:
+    row: 8bd0d8477212
+    card: bdae9a96100e
+    from:
+      TERM-freqtable: 7fc14505feba
+      TERM-class: 9b810c13f705
+      TERM-freq: 9372786ba735
+- id: TERM-cumrelfreq#1
+  card: TERM-cumrelfreq
+  row: 1
+  q: この値までの累積相対度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - b
+  - d
+  inherits:
+  - TERM-cumfreq
+  action: そのまま
+  why: 累積度数が定まることを引き継ぐ（R978A の I978-05 の例）
+  prints:
+    row: d223c3f07d3f
+    card: 2eab1ba3e650
+    from:
+      TERM-cumfreq: d7f63b5e9cde
+- id: TERM-freqdens#1
+  card: TERM-freqdens
+  row: 1
+  q: この階級の度数密度はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-freq
+  - TERM-class
+  action: そのまま
+  prints:
+    row: d0c4331296b7
+    card: cc73329cc797
+    from:
+      TERM-freq: 9372786ba735
+      TERM-class: 9b810c13f705
+- id: TERM-cumgraph#1.i
+  card: TERM-cumgraph
+  row: 1
+  q: 累積度数グラフを描けるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-cumfreq
+  action: 引き継ぎで足りる
+  prints:
+    row: ddf66fec75c2
+    card: 87cda2abbe49
+    from:
+      TERM-cumfreq: d7f63b5e9cde
+- id: TERM-cumgraph#1.ii
+  card: TERM-cumgraph
+  row: 1
+  q: 累積度数グラフを描けるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: どの階級も両端が有限。上の端に点を打ち、最初の階級の下の端を0として結ぶので、「10未満」の階級では描き始めの点がない
+  changed: B-03
+  prints:
+    row: ddf66fec75c2
+    card: 87cda2abbe49
+    from: {}
+- id: TERM-stem#1.i
+  card: TERM-stem
+  row: 1
+  q: この値で幹葉図を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 分類（質的変数）は位に分けられない
+  prints:
+    row: f350ef7670a7
+    card: 91b02fab531b
+    from: {}
+- id: TERM-stem#1.ii
+  card: TERM-stem
+  row: 1
+  q: この値で幹葉図を作れるか
+  role: 移す:手続きの設定
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: 移す
+  dest: 新設：幹葉図の作り方（葉にする位の決め方）
+  why: 葉にする位を決めれば、小数の値も1つの値が1つの葉になる（INV-02）。決めるまでは作れない。既にある図で位が書かれていないのは材料の不足で、別の問い
+  doubt: 値を丸めて葉にすると、定義1文の「値を残したまま」を満たさない。移すときに「丸めずに書ける位を選ぶ」まで書くか
+  changed: B-09・B-14
+  prints:
+    row: f350ef7670a7
+    card: 91b02fab531b
+    from: {}
+- id: TERM-bar#1.i
+  card: TERM-bar
+  row: 1
+  q: この量で棒グラフを作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials: &id003
+  - a
+  - b
+  inherits: &id004 []
+  action: 分ける
+  why: 量が0以上。増減額のような負の量は、この定義の外（描く方法はある）
+  changed: B-03
+  prints:
+    row: e8ac099963d3
+    card: 6219cadb2622
+    from: {}
+- id: TERM-bar#1.ii
+  card: TERM-bar
+  row: 1
+  q: 棒の高さの比を量の比と読めるか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials: *id003
+  inherits: *id004
+  action: 移す
+  dest: 新設：棒の高さの比は量の比に等しい（比例尺度・0を基点・共通の線形の目盛り・比の分母が0でない）
+  why: 0 が量の無いことを表すこと（比例尺度）。比例尺度でなくても棒は描ける。崩れるのは読み方。100と120は、0からなら1.2倍、90からなら3倍
+  changed: B-03
+  prints:
+    row: e8ac099963d3
+    card: 6219cadb2622
+    from: {}
+- id: TERM-pie#1.i
+  card: TERM-pie
+  row: 1
+  q: この割合で円を分けられるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - b
+  - d
+  inherits: []
+  action: 分ける
+  why: 割合が0以上
+  prints:
+    row: b8a2ad880cf5
+    card: d1b3886dce08
+    from: {}
+- id: TERM-pie#1.ii
+  card: TERM-pie
+  row: 1
+  q: この割合で円を分けられるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials: &id005
+  - a
+  - b
+  - d
+  inherits: &id006 []
+  action: 分ける
+  why: 割合の合計が1。丸めた表示の合計が99%・101%でも、丸める前で判定する（INV-03）
+  changed: B-11
+  prints:
+    row: b8a2ad880cf5
+    card: d1b3886dce08
+    from: {}
+- id: TERM-pie#1.iii
+  card: TERM-pie
+  row: 1
+  q: この割合で円を分けられるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials: *id005
+  inherits: *id006
+  action: 分ける
+  why: 分類が重ならず、全体を覆う。合計1だけでは決まらない（10人のうち A 6人・B 4人・両方2人・どちらでもない2人でも、合計は100%）
+  changed: B-11
+  prints:
+    row: b8a2ad880cf5
+    card: d1b3886dce08
+    from: {}
+- id: TERM-band#1
+  card: TERM-band
+  row: 1
+  q: この割合で帯を分けられるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - b
+  - d
+  inherits: []
+  action: そのまま
+  why: pie と同じ形。丸めの扱いも同じ
+  prints:
+    row: 9c540293a9a6
+    card: 3c09890ab581
+    from: {}
+- id: TERM-line#1.i
+  card: TERM-line
+  row: 1
+  q: この値で折れ線グラフを作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 横軸の値に順序があること。材料の条件
+  changed: B-01
+  prints:
+    row: 74447e0c17d2
+    card: 755e8bf12fad
+    from: {}
+- id: TERM-line#1.ii
+  card: TERM-line
+  row: 1
+  q: この値で折れ線グラフを作れるか
+  qtype: 作れるか
+  about: 作り方
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - b
+  inherits: []
+  action: 分ける
+  why: その順に結ぶ。作り方の条件
+  prints:
+    row: 74447e0c17d2
+    card: 755e8bf12fad
+    from: {}
+- id: TERM-line#1.iii
+  card: TERM-line
+  row: 1
+  q: 線の傾きを変化の速さと読めるか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 移す
+  dest: 新設：線の傾きは変化の速さを表す（横軸の距離が時間差に比例・縦軸が共通の線形の目盛り）
+  why: 今の外れの文が言う「傾きが変化の速さを表す」の仮定。横軸の距離が時間差に比例し、縦軸が共通の線形の目盛り（INV-05：1月1日・2日・10日を等間隔に並べた線）
+  changed: B-06
+  prints:
+    row: 74447e0c17d2
+    card: 755e8bf12fad
+    from: {}
+- id: TERM-hist#1
+  card: TERM-hist
+  row: 1
+  q: この度数分布でヒストグラムを描けるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-freqdens
+  - TERM-freqtable
+  action: 引き継ぎで足りる
+  why: 幅が正で有限は、度数密度の要件と同じ
+  changed: B-09
+  prints:
+    row: efd7c5eccbcd
+    card: 709c2bb549ac
+    from:
+      TERM-freqdens: dcb8ef0d11cd
+      TERM-freqtable: 7fc14505feba
+- id: TERM-boxplot#1.i
+  card: TERM-boxplot
+  row: 1
+  q: このデータで箱ひげ図を描けるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-quartile
+  action: 引き継ぎで足りる
+  why: 値が量的。四分位数の要件（値が量的で、n≧2）から引き継ぐ
+  prints:
+    row: fbd3523dd78c
+    card: 2c0af897c368
+    from:
+      TERM-quartile: add46f461dc1
+- id: TERM-boxplot#1.ii
+  card: TERM-boxplot
+  row: 1
+  q: このデータで箱ひげ図を描けるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - b
+  - d
+  inherits:
+  - TERM-quartile
+  action: 引き継ぎで足りる
+  why: 四分位数が決まること（n≧2 は四分位数の定め方による）。四分位数の要件に n≧2 がある（原本で確かめた）
+  prints:
+    row: fbd3523dd78c
+    card: 2c0af897c368
+    from:
+      TERM-quartile: add46f461dc1
+- id: TERM-crosstab#1.i
+  card: TERM-crosstab
+  row: 1
+  q: この2変数でクロス集計表を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 質的変数（量は分類として扱えば使える）
+  prints:
+    row: ea34264f6995
+    card: 4e47518de15e
+    from: {}
+- id: TERM-crosstab#1.ii
+  card: TERM-crosstab
+  row: 1
+  q: この2変数でクロス集計表を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 各個体がちょうど1つのセルに入ること。材料の条件（複数回答は1人に値が2つ以上あり、この定義の2変数の値の組にならない）
+  changed: B-01
+  prints:
+    row: ea34264f6995
+    card: 4e47518de15e
+    from: {}
+- id: TERM-crosstab#1.iii
+  card: TERM-crosstab
+  row: 1
+  q: 欠測をどう扱うか
+  role: 移す:手続きの設定
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 移す
+  dest: 新設：クロス集計表の作り方（欠測の扱いと記録）
+  why: 除くか「不明」の分類を作るかで、対象と分母が変わる。外れではなく、作るときに決めて記録すること
+  changed: B-14
+  prints:
+    row: ea34264f6995
+    card: 4e47518de15e
+    from: {}
+- id: TERM-assoc#1
+  card: TERM-assoc
+  row: 1
+  q: この表で関連が見られるか
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - b
+  - d
+  inherits:
+  - TERM-crosstab
+  action: 文を直す
+  why: 行の条件だけ（比べる行がなければ、割合の違いを言えない）。列の条件は必要性が違うので、行にない条件に分けた
+  changed: B-10
+  prints:
+    row: 437e0baed9c6
+    card: b06f0d0b4026
+    from:
+      TERM-crosstab: def9a1404cd3
+- id: TERM-assoc#2
+  card: TERM-assoc
+  row: 2
+  q: 示された割合から関連の有無を判断できるか
+  role: 移す:判定の方法
+  need: 数学
+  materials:
+  - b
+  - c
+  inherits: []
+  action: 移す
+  dest: 新設：⑧ の判定に使える材料（丸めた値だけで決まるか）
+  why: 物の条件ではなく材料の条件。今の行の文「丸める前の割合で比べる」は、20%・30% のように丸めた値だけで向きが決まる場合も判断できないとし、⑧ の一般の決まりと食い違う（INV-09）。移す先では「示された値と合う丸める前の値の全部で答えが同じならその答え」に
+  prints:
+    row: 7a2557dea3f6
+    card: b06f0d0b4026
+    from: {}
+- id: TERM-assoc#3
+  card: TERM-assoc
+  row: 3
+  q: 行ごとに読んでも列ごとに読んでも同じ答えか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials:
+  - b
+  - d
+  inherits: []
+  action: 移す
+  dest: 新設：行ごとと列ごとで関連の有無の答えが同じ
+  why: 向きを替えても答えが同じという主張の仮定
+  changed: B-06
+  prints:
+    row: 50bf973915b7
+    card: b06f0d0b4026
+    from: {}
+- id: TERM-scatter#1
+  card: TERM-scatter
+  row: 1
+  q: このデータで散布図を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  prints:
+    row: 37e25e941a3f
+    card: b2b572091f31
+    from: {}
+- id: TERM-scatter#2
+  card: TERM-scatter
+  row: 2
+  q: このデータで散布図を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 材料（2つの変数の値）の条件。「この図は散布図か」と問うときは、店番で打った点の図はこの定義の散布図ではない、と別の問いで答える（INV-06）
+  changed: B-01
+  prints:
+    row: 84b410ed411d
+    card: b2b572091f31
+    from: {}
+- id: TERM-normal#1
+  card: TERM-normal
+  row: 1
+  q: 母数から正規分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: σ＝0 では密度の式が定まらない（密度で定義しているので、1点に集まる分布は含めない）
+  changed: B-06
+  prints:
+    row: f912441a2f22
+    card: b2733c56c083
+    from: {}
+- id: TERM-rv#1
+  card: TERM-rv
+  row: 1
+  q: この対応は確率変数か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 基準の定義が「結果の1つ1つに、実数を1つ対応させるもの」。対応が決まっていて、それが確率変数かを問う。外れの文「扱えない」を「確率変数ではない」に
+  changed: 迷い
+  prints:
+    row: 41c3aaac50ef
+    card: 6fc29a91f1ea
+    from: {}
+- id: TERM-dist#1
+  card: TERM-dist
+  row: 1
+  q: この値と確率の組は確率分布か（問いB）
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 外れの文「扱えない」を「確率分布ではない」に
+  prints:
+    row: 12321cbede89
+    card: b36aa23712ed
+    from: {}
+- id: TERM-dist#2.i
+  card: TERM-dist
+  row: 2
+  q: この値と確率の組は確率分布か（問いB）
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 離散は確率の合計が1
+  prints:
+    row: 7dc661989c5a
+    card: b36aa23712ed
+    from: {}
+- id: TERM-dist#2.ii
+  card: TERM-dist
+  row: 2
+  q: この値と確率の組は確率分布か（問いB）
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-pdf
+  action: 引き継ぎで足りる
+  why: 連続は密度の面積が1で、pdf#2 と同じ
+  prints:
+    row: 7dc661989c5a
+    card: b36aa23712ed
+    from:
+      TERM-pdf: 1c3056762bad
+- id: TERM-cov#1
+  card: TERM-cov
+  row: 1
+  q: X と Y の共分散はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-expect
+  action: そのまま
+  why: 有限分散は共分散があるための十分条件で、必要条件ではない（Y が定数なら X の分散が無限でも Cov＝0）。外れの文は「この教材の定義域」と書いており合う
+  prints:
+    row: 006746acbd54
+    card: 1244f7587637
+    from:
+      TERM-expect: 77d4b2af3e77
+- id: TERM-binom#1.i
+  card: TERM-binom
+  row: 1
+  q: 母数から二項分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 教材の範囲
+  materials: &id007
+  - a
+  inherits: &id008 []
+  action: 分ける
+  why: n は1以上の整数。n＝0 は確率1で0になる分布で、教材では扱わない
+  changed: B-06・B-08
+  prints:
+    row: aafbab5fa498
+    card: 1b246c890b1e
+    from: {}
+- id: TERM-binom#1.ii
+  card: TERM-binom
+  row: 1
+  q: 母数から二項分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials: *id007
+  inherits: *id008
+  action: 分ける
+  why: 0≦p≦1
+  changed: B-06・B-08
+  prints:
+    row: aafbab5fa498
+    card: 1b246c890b1e
+    from: {}
+- id: TERM-poisson#1
+  card: TERM-poisson
+  row: 1
+  q: 母数からポアソン分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: λ＝0 は、確率1で0になる分布として扱うこともできる。負の λ は数学としても不可
+  prints:
+    row: 73da426dd01d
+    card: 1b16069b0d18
+    from: {}
+- id: TERM-geom#1
+  card: TERM-geom
+  row: 1
+  q: 母数から幾何分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: p＝0 では確率の合計が0で、分布にならない
+  changed: B-06
+  prints:
+    row: 4edc1e8fd222
+    card: 85f8d2b6d264
+    from: {}
+- id: TERM-negbinom#1.i
+  card: TERM-negbinom
+  row: 1
+  q: 母数から負の二項分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 教材の範囲
+  materials: &id009
+  - a
+  inherits: &id010 []
+  action: 分ける
+  why: r は1以上の整数。整数でない r へ広げた定義もある
+  changed: B-06・B-08
+  prints:
+    row: c541e703dc47
+    card: e5dfa70d33db
+    from: {}
+- id: TERM-negbinom#1.ii
+  card: TERM-negbinom
+  row: 1
+  q: 母数から負の二項分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials: *id009
+  inherits: *id010
+  action: 分ける
+  why: 0＜p≦1。p＝0 では確率の合計が0
+  changed: B-06・B-08
+  prints:
+    row: c541e703dc47
+    card: e5dfa70d33db
+    from: {}
+- id: TERM-hyper#1.i
+  card: TERM-hyper
+  row: 1
+  q: 母数から超幾何分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials: &id011
+  - a
+  inherits: &id012 []
+  action: 分ける
+  why: N・M・n が整数で、0≦M≦N・0≦n≦N
+  changed: B-06・B-08
+  prints:
+    row: ff9420facc22
+    card: 2a6c0f080084
+    from: {}
+- id: TERM-hyper#1.ii
+  card: TERM-hyper
+  row: 1
+  q: 母数から超幾何分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 教材の範囲
+  materials: *id011
+  inherits: *id012
+  action: 分ける
+  why: n≧1。n＝0 は確率1で0になる分布で、教材では扱わない
+  changed: B-06・B-08
+  prints:
+    row: ff9420facc22
+    card: 2a6c0f080084
+    from: {}
+- id: TERM-expo#1
+  card: TERM-expo
+  row: 1
+  q: 母数から指数分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: λ＝0 では密度が0で、面積が1にならない
+  changed: B-06
+  prints:
+    row: 1bb925f2f179
+    card: 98a72c41c3be
+    from: {}
+- id: TERM-pdf#1
+  card: TERM-pdf
+  row: 1
+  q: この関数は確率密度関数か（問いB）
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  prints:
+    row: 4beec0f7e224
+    card: 4633802b7fca
+    from: {}
+- id: TERM-pdf#2
+  card: TERM-pdf
+  row: 2
+  q: この関数は確率密度関数か（問いB）
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  prints:
+    row: 10489005a54f
+    card: 4633802b7fca
+    from: {}
+- id: TERM-uniform#1
+  card: TERM-uniform
+  row: 1
+  q: 母数から一様分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: a＝b では密度の式が定まらない。正規分布の σ＝0 と同じ形
+  prints:
+    row: de4d138571ed
+    card: 84f184e8d2c6
+    from: {}
+- id: TERM-uniform#2
+  card: TERM-uniform
+  row: 2
+  q: この分布は一様分布か（問いB）
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  prints:
+    row: 6e6ac7c12c3b
+    card: 84f184e8d2c6
+    from: {}
+- id: TERM-bernoulli#1
+  card: TERM-bernoulli
+  row: 1
+  q: 母数からベルヌーイ分布を作れるか（問いA）
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: p＝1.2 なら失敗の確率が −0.2
+  changed: B-06
+  prints:
+    row: b39eb9e2e0c0
+    card: d97364af0352
+    from: {}
+- id: TERM-uncorr#1
+  card: TERM-uncorr
+  row: 1
+  q: X と Y は無相関か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-cov
+  action: 引き継ぎで足りる
+  why: 共分散の定義域をそのまま引き継ぐ
+  prints:
+    row: bab7812304ff
+    card: f47356cb6bb0
+    from:
+      TERM-cov: 87212f49d6c7
+- id: CLM-1#1
+  card: CLM-1
+  row: 1
+  q: 和は B(n, p) に従うか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  changed: B-06
+  prints:
+    row: aa2d5a22dc2a
+    card: 369044056c8f
+    from: {}
+- id: CLM-1#2.i
+  card: CLM-1
+  row: 2
+  q: 和は B(n, p) に従うか
+  role: 仮定
+  need: 十分条件
+  materials: &id013
+  - a
+  - b
+  - c
+  inherits: &id014 []
+  action: 行を正本にする
+  why: '各 Xᵢ が0か1。外れの文がこの部分に触れていない。文の直しは #307'
+  changed: B-08
+  prints:
+    row: 901e7e27def0
+    card: 369044056c8f
+    from: {}
+- id: CLM-1#2.ii
+  card: CLM-1
+  row: 2
+  q: 和は B(n, p) に従うか
+  role: 仮定
+  need: 十分条件
+  materials: *id013
+  inherits: *id014
+  action: 行を正本にする
+  why: '成功確率 p がどの回も同じ。文の直しは #307'
+  changed: B-08
+  prints:
+    row: 901e7e27def0
+    card: 369044056c8f
+    from: {}
+- id: CLM-1#3
+  card: CLM-1
+  row: 3
+  q: 和は B(n, p) に従うか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  - c
+  inherits: []
+  action: 行を正本にする
+  why: '文の直しは #307'
+  changed: B-05
+  prints:
+    row: ad5991119614
+    card: 369044056c8f
+    from: {}
+- id: CLM-2#1
+  card: CLM-2
+  row: 1
+  q: 標準化した量は N(0, 1) に従うか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - c
+  inherits:
+  - TERM-normal
+  action: 行を正本にする
+  why: 'σ＞0 は正規分布の範囲から引き継ぐ 文の直しは #307'
+  changed: B-05
+  prints:
+    row: 6452f1631f7b
+    card: ec5b26d8b799
+    from:
+      TERM-normal: 71fb7924f00b
+- id: CLM-5a#1
+  card: CLM-5a
+  row: 1
+  q: 標準化した量の分布は N(0, 1) に近づくか
+  role: 引き継ぐ定義域
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-binom
+  - TERM-std
+  action: 文を直す
+  why: 二項分布の範囲は0と1を許す。0＜p＜1 は、標準化の要件（標準偏差が0でない）から √(np(1−p))＞0 として出る。仮定（保証されない）ではなく、量の定義域（求められない）
+  changed: B-03
+  prints:
+    row: a8de2b48f255
+    card: f8ae3728e23f
+    from:
+      TERM-binom: bb153d07f7a8
+      TERM-std: 07019b821321
+- id: CLM-5a#2
+  card: CLM-5a
+  row: 2
+  q: 標準化した量の分布は N(0, 1) に近づくか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - c
+  inherits: []
+  action: そのまま
+  changed: B-06
+  prints:
+    row: fce066b6c32e
+    card: f8ae3728e23f
+    from: {}
+- id: CLM-28b#2
+  card: CLM-28b
+  row: 2
+  q: 統計量は χ² に近づくか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 外れの文が「範囲外で…保証されない」と2つの役目の言葉を混ぜる
+  changed: B-06
+  prints:
+    row: 78021419518e
+    card: 5fa5863310ff
+    from: {}
+- id: CLM-28b#6
+  card: CLM-28b
+  row: 6
+  q: 統計量は χ² に近づくか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 十分条件で、外れの文も「必ず崩れるとは言わない」と書いている。見本になる形
+  changed: B-06
+  prints:
+    row: d71a1e4d2280
+    card: 5fa5863310ff
+    from: {}
+- id: CLM-37#1
+  card: CLM-37
+  row: 1
+  q: 傾きは r·s_y/s_x に等しいか
+  role: 手続きの設定
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: 外れると計算はできるが、等式が √(n/(n−1)) 倍などずれる（傾きが0のときを除く）。s_x・s_y の記号の意味を決める設定
+  changed: B-14
+  prints:
+    row: c3a50c76827c
+    card: 6bd419b9954d
+    from: {}
+- id: CLM-55#1
+  card: CLM-55
+  row: 1
+  q: 全体の誤り率は α 以下か
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 行を正本にする
+  why: '文の直しは #307'
+  changed: B-05
+  prints:
+    row: 2ffdf9cdc214
+    card: d5629e64fdd9
+    from: {}
+- id: REL-binom-normal#1
+  card: REL-binom-normal
+  row: 1
+  q: 正規近似を勧められるか
+  role: 表の外（目安）
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  prints:
+    row: 4e427208e970
+    card: 5fe1650b9501
+    from: {}
+- id: REL-xbar-popmean#1
+  card: REL-xbar-popmean
+  row: 1
+  q: X̄ は μ の不偏推定量か
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  - c
+  inherits: []
+  action: 主張の行を正本にする
+  why: 残すつなぎ：どの要素も同じ確率で取り出すと、各 Xᵢ の期待値が母平均 μ になる。前提は CLM-20a
+  changed: D2
+  prints:
+    row: 986419bf68af
+    card: 11a1281b3035
+    from: {}
+- id: REL-xbar-popmean#2.i
+  card: REL-xbar-popmean
+  row: 2
+  q: X̄ は μ の一致推定量か
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  - c
+  inherits: []
+  action: 主張の行を正本にする
+  why: 残すつなぎ：上の取り出しを独立に行う（有限母集団なら戻して選ぶ）と、独立同分布になる。前提は CLM-20b
+  changed: D2
+  prints:
+    row: 1dc93cce0681
+    card: 11a1281b3035
+    from: {}
+- id: REL-xbar-popmean#2.ii
+  card: REL-xbar-popmean
+  row: 2
+  q: X̄ は μ の一致推定量か
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - c
+  inherits: []
+  action: 主張の行を正本にする
+  why: CLM-20b を指し、書き写さない。平均が有限なら分散が有限でなくても成り立つ（ヒンチン）ことは、CLM-20b の外れの文に既にある
+  changed: D2
+  prints:
+    row: 1dc93cce0681
+    card: 11a1281b3035
+    from: {}
+- id: REL-unbvar-popvar#1.i
+  card: REL-unbvar-popvar
+  row: 1
+  q: s² は σ² の不偏推定量か
+  role: 仮定
+  need: 十分条件
+  materials: &id015
+  - a
+  - b
+  - c
+  inherits: &id016 []
+  action: 主張の行を正本にする
+  why: 残すつなぎ：どの要素も同じ確率で取り出すと、各 Xᵢ の分布が母集団の分布になる。前提は CLM-11
+  changed: D2・B-08
+  prints:
+    row: b6a1966010cf
+    card: e6587470e805
+    from: {}
+- id: REL-unbvar-popvar#1.ii
+  card: REL-unbvar-popvar
+  row: 1
+  q: s² は σ² の不偏推定量か
+  role: 仮定
+  need: 十分条件
+  materials: *id015
+  inherits: *id016
+  action: 主張の行を正本にする
+  why: 残すつなぎ：独立に取り出す（有限母集団なら戻して選ぶ）。「分散が有限」「n≧2」は CLM-11 を指す
+  changed: D2・B-08
+  prints:
+    row: b6a1966010cf
+    card: e6587470e805
+    from: {}
