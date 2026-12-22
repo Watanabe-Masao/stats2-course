@@ -6,7 +6,7 @@
   - 範囲の決め方（CLAUDE.md「確かめる」の表と同じ）
       説明文だけ（CLAUDE.md・README・docs/）       → 何もしない
       単元（content/units/UXX・problems/UXX・migration の UXX）
-                                                  → 単体テスト・build・その単元の旧版との突き合わせ・その単元のラボの版
+                                                  → 単体テスト（生成の前と後）・build・その単元の旧版との突き合わせ・その単元のラボの版
       1つのラボ（tools/xx_lab/）                    → 単体テスト・build・そのラボの全部の版・check.js
       共通部分（build/・tests/・labkit・test_labs.js・templates/・content/*.yaml など）
                                                   → 単体テスト・build・全単元の旧版との突き合わせ（ラボの版はマージ前の全部で）
@@ -102,8 +102,9 @@ def main() -> None:
         print("説明文だけなので、確かめるものはない")
         print("✅ 範囲内 OK")
         return
-    run("単体テスト", [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"])
+    run("単体テスト（生成の前）", [sys.executable, "build/run_tests.py", "pre"])
     run("生成（検証・検算・生成物の検査）", [sys.executable, "build/build.py"])
+    run("単体テスト（生成の後。生成物を材料にする試験。issue 976）", [sys.executable, "build/run_tests.py", "post"])
     run("式の見本（#118 C5）", [sys.executable, "build/formula_fixture.py", "--check"])
     run("独立な見本（#118）", [sys.executable, "build/oracle.py", "--check"])
     # 公開の前の止め（代表の式のレビューの版）を、マージの前に知らせる（2026-11-11：#357 で実験室の反例の文を直し、

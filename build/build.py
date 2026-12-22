@@ -229,6 +229,10 @@ def main(argv: list[str]) -> int:
     if legacy_lines:
         print("旧版（publish/legacy.yaml）")
         print("\n".join(legacy_lines))
+    import site_private   # 生成物の検査の最後：公開サイトに個人の記録の場所が出ていないか（守ること 4。全部を書き出したあとで見る）
+    private_errors = site_private.errors(ROOT / "out" / "site", r.t)
+    if private_errors:
+        return fail("公開サイトに個人の記録の場所（publish/notion.yaml の personal_root）", private_errors)
     return 0
 
 

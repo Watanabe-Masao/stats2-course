@@ -9,6 +9,8 @@ dest="${1:?公開用リポジトリの手元のパスを指定する}"
 [ -f out/site/index.html ] || { echo "❌ out/site がない（python3 build/build.py を先に）"; exit 1; }
 # out/site が、origin/main と同じ HEAD の、書きかけの変更がない作業フォルダで作られたか（#330）。作業中のブランチの build を公開しない
 python3 build/site_stamp.py --check
+# 公開する out/site に個人の記録の場所が出ていないか（守ること 4。issue 976。build の最後と同じ検査を、写す直前にもう一度）
+python3 build/site_private.py
 # 公開の前の検査（#118 M9）：公開する代表の式は、今の版でレビュー済みでなければ止める
 python3 build/formulas.py --publish-check
 # 公開中の画面（knowledge-net）の型の改訂が、データの改訂以上か（#207）。画面の公開が遅れた日に教材だけを進めない

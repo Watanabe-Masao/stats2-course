@@ -19,7 +19,7 @@
 1. **原本だけを編集する**。Notion のページ本文を直接直さない。直したら `python3 build/build.py` で生成し、生成物で Notion を更新する。
 2. **ID を変えない・消さない**。不要になった問題は `retired: true` を付けて残す（個人の解答記録が ID を参照している）。
 3. **同じことを2か所に書かない**。段階名・アイコン・力・説明の型などは `content/*.yaml` から `{{...}}` で呼ぶ。
-4. **個人データを入れない**。学習記録・得点・回答は Notion の個人用ルートに置く。
+4. **個人データを入れない**。学習記録・得点・回答は Notion の個人用ルートに置く。その置き場（publish/notion.yaml の personal_root）は、公開サイトに出さない（渡辺さん 2026-12-22。#976）。build の最後と公開の前に build/site_private.py が止める。Notion はいずれ外す予定で、外すときはこの止めも一緒に見直す。
 5. **数値は検算式を書く**。問題には `checks`、本文の数値は unit.yaml の `checks` に書き、build が通ってから公開する。
 6. **スマホ前提**。表は2〜3列まで。冒頭は「ナビ＋ゴール＋タブ」だけ。説明はガイドへ。
 
@@ -206,6 +206,7 @@
 - **ブランチの途中のコミット**：`python3 build/check_changed.py` で、変えたものに合わせた範囲だけ確かめる（origin/main からの差分を見て、下の表のとおりに選ぶ）。
 - **依存の固定**：npm は package-lock.json と `npm ci`（playwright の版を変えるときは lock も直す）。CI は Python を uv で入れ、uv・npm をキャッシュし、ブラウザは Playwright の公式の実行環境（container。依存入り）から使う。Playwright の版を上げたら container の版も一緒に上げる（包括レビュー ST-01。2026-12-10）。段ごとの時間は各ジョブの概要に出す。
 - **マージの前（PR を「マージしてよい」と伝える前）**：PR を作ると GitHub が全部（`build/check_all.sh` を base と labs の8組に分けて並行）を走らせる（.github/workflows/check.yml。PR と main への取り込みでだけ走る）。その結果が成功であることを `gh api repos/{owner}/{repo}/actions/runs` で確かめてから伝える。手元で全部を走らせるのは、GitHub で落ちた原因を調べるときだけ。
+- **単体テストは生成の前と後の2つの段**（#976。2026-12-22）：`python3 build/run_tests.py pre`（生成物に頼らない試験）→ `build.py` → `python3 build/run_tests.py post`（生成物を材料にする試験。`@after_build` の印）。check_all.sh・check_changed.py・CI はこの順で走る。生成物や道具がなくて走らなかった試験は、通ったに数えない（飛ばしが1件でもあれば止まる）。試験の中で out/ の道や飛ばす呼び出しを直に書かず、`generated`・`need_tool`・`out_scratch` を使う。生成物そのものの決まり（公開サイトに出してはいけない物など）は、試験ではなく build の最後の止めに置く。
 - **画面のテスト**（#483 の C。2026-11-17）：CI の段 screen が、ブランチの生成物（out/site/net/stats2.json）を見本の代わりに入れて、公開中の画面（knowledge-net の main）の単体テストと、概念・関係を読む画面のテストの一部を走らせる（build/screen_tests.sh。手元でも同じ）。教材の概念・構造を変えて画面が読めない・画面のテストが落ちるものを、マージの前に見つける。落ちたら、画面の側を直す PR を knowledge-net に先に出す（画面を先に公開する）。
 - **公開**：公開サイトの更新（deploy_site.sh）と Notion への公開は、全部が通った main から行う。
 
