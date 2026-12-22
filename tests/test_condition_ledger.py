@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "build"))
 
 import condition_ledger as cl  # noqa: E402
 
-CARDS = {"TERM-scatter", "TERM-confound", "TERM-boxplot", "TERM-bar", "TERM-normal", "REL-xbar-popmean"}
+CARDS = {"TERM-hist", "TERM-scatter", "TERM-confound", "TERM-boxplot", "TERM-bar", "TERM-normal", "REL-xbar-popmean"}
 
 
 class TestConditionLedger(unittest.TestCase):
@@ -23,11 +23,14 @@ class TestConditionLedger(unittest.TestCase):
         cls.src = cl.load_source()
         led = cl._load(cl.DIR / "ledger.yaml")
         led["units"] = [u for u in led["units"] if u["card"] in CARDS]
+        led["missing"] = [m for m in led["missing"] if m["card"] in CARDS]
         led["scope"] = {k: v for k, v in led["scope"].items() if k in CARDS}
-        led["cases"] = [c for c in led["cases"] if c["fails"] and c["fails"][0].split("#")[0] in CARDS]
+        led["cases"] = [c for c in led["cases"] if c["fails"] and c["fails"][0].replace("+", "#").split("#")[0] in CARDS]
         led["books"] = cl.books(cls.src)
         for u in led["units"]:
             u["prints"] = cl.prints(u, cls.src)
+        for m in led["missing"]:
+            m["card_print"] = cl._h(cl.card_part(cls.src[m["card"]]))
         cls.led = led
 
     def broken(self, change):
@@ -50,6 +53,7 @@ class TestConditionLedger(unittest.TestCase):
             ("外れの文", "TERM-scatter#1：条件の文・外れの文", lambda u, s, l: s["TERM-scatter"]["conditions"]["math"][0].update(outside="x")),
             ("行の入れ替え", "TERM-confound#2：位置が変わった", swap),
             ("引き継ぎ先（四分位数）の要件だけ", "TERM-boxplot#1.ii：引き継ぎ先 TERM-quartile", lambda u, s, l: s["TERM-quartile"]["conditions"]["math"][0].update(text="値が量的で、n≧4")),
+            ("行にない条件を拾った元の、基準の定義", "TERM-bar+1：カードの基準の定義が変わった", lambda u, s, l: s["TERM-bar"]["basis"].update(text="x")),
             ("製本", "製本が変わった", lambda u, s, l: s["_books"].update(conditions="x")),
         ]:
             with self.subTest(name):
@@ -58,6 +62,7 @@ class TestConditionLedger(unittest.TestCase):
     def test_ledger_mistakes(self):
         def drop(u, s, l):
             l["units"] = [x for x in l["units"] if x["id"] != "TERM-confound#3"]
+        case = lambda l, i: next(c for c in l["cases"] if c["fails"] == [i])
         for name, want, change in [
             ("役目の語", "役目の語", lambda u, s, l: u["TERM-normal#1"].update(role="範囲")),
             ("引き継ぐ先の id", "引き継ぐ先 TERM-quartil がない", lambda u, s, l: u["TERM-boxplot#1.i"].update(inherits=["TERM-quartil"])),
@@ -67,7 +72,12 @@ class TestConditionLedger(unittest.TestCase):
             ("図表の中で問いを入れ替える", "主の問いの型", lambda u, s, l: u["TERM-scatter#2"].update(qtype="当たるか", about="対象を分ける", role=cl.DEFN)),
             ("材料の条件を定義の要件にする", "主語 材料 なら 範囲の要件", lambda u, s, l: u["TERM-scatter#2"].update(role=cl.DEFN)),
             ("見立てだけで決まる行", "見立て c だけ", lambda u, s, l: u["TERM-confound#2"].update(materials=["c"])),
-            ("例の答えと役目の食い違い", "と合わない", lambda u, s, l: next(c for c in l["cases"] if c["fails"] == ["TERM-bar#1.i"]).update(answer="〜ではない")),
+            ("基準の定義が指す概念の要件を落とす", "TERM-hist：基準の定義が指す TERM-relfreq", lambda u, s, l: u["TERM-hist#1"].update(inherits=["TERM-freqdens", "TERM-freqtable"])),
+            ("主の問いを書いていないカード", "主の問いが決まっていない", lambda u, s, l: l["questions"].pop("TERM-confound")),
+            ("行にない条件の役目", "TERM-bar+1：主語 作り方 なら 定義の要件", lambda u, s, l: next(m for m in l["missing"] if m["id"] == "TERM-bar+1").update(role=cl.SCOPE)),
+            ("教材の範囲なのに「求められない」と答える", "と合わない", lambda u, s, l: case(l, "TERM-bar#1.i").update(answer="求められない")),
+            ("否定の答えに主語がない", "と合わない", lambda u, s, l: case(l, "TERM-bar+1").update(answer="棒グラフではない")),
+            ("外れる単位のない例", "外れる単位がないのに", lambda u, s, l: case(l, "TERM-bar#1.i").update(fails=[])),
         ]:
             with self.subTest(name):
                 self.assertIn(want, self.broken(change))

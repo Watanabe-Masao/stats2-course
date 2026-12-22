@@ -32,18 +32,14 @@ MOVES = {"移す:主張の仮定", "移す:手続きの設定", "移す:判定�
 CLAIM_ROLES = {ASSUME, "引き継ぐ定義域", "手続きの設定", "表の外（目安）"}
 NEEDS = {"数学", "教材の範囲", "十分条件"}
 MATERIALS = set("abcd")
-ACTIONS = {"そのまま", "分ける", "外れの文を直す", "文を直す", "引き継ぎで足りる", "移す", "主張の行を正本にする", "行を正本にする"}
+ACTIONS = {"そのまま", "分ける", "外れの文を直す", "文を直す", "引き継ぎで足りる", "移す", "主張の行を正本にする", "未決"}
 # 条件の主語 → 役目（製本 ③ の「主の問いを、行を見る前に決める」）
 ABOUT = {"量": SCOPE, "材料": SCOPE, "作り方": DEFN, "手続き": DEFN, "母数": SCOPE, "候補": DEFN, "対象の範囲": SCOPE, "対象を分ける": DEFN}
 # 主の問いの型 → 使える主語
 QTYPES = {"量": {"量"}, "作れるか": {"材料", "作り方"}, "手続きか": {"手続き"}, "母数から": {"母数"}, "候補が": {"候補"}, "当たるか": {"対象の範囲", "対象を分ける"}}
-# 種類の名を指す確率変数（その値を問わず、当たるかを問う）。広げるときに足す
-KIND_NAMES = {"TERM-rv"}
-CHARTS = {"TERM-freqtable", "TERM-cumgraph", "TERM-stem", "TERM-bar", "TERM-pie", "TERM-band", "TERM-line", "TERM-hist", "TERM-boxplot", "TERM-crosstab", "TERM-scatter"}
+# 姿だけで主の問いが決まる組。ほかの姿と図表は、台帳の questions にカードごとに書く（ないと止まる）
+AUTO = {("number",): ["量"], ("operation",): ["量"], ("number", "operation"): ["量"], ("procedure",): ["手続きか"], ("distribution",): ["母数から", "候補が"]}
 
-
-# 判定の例（cases）：その単位が外れたときの答え（製本 ③ の「決まった言い方」）
-ANSWERS = {SCOPE: {"対象外", "求められない"}, "引き継ぐ定義域": {"求められない"}, DEFN: {"〜ではない"}, "移す:主張の仮定": {"この根拠では保証されない"}, ASSUME: {"この根拠では保証されない"}}
 
 
 def _load(p):
@@ -98,18 +94,63 @@ def books(src: dict) -> dict:
     return {b: _h(t) for b, t in src["_books"].items()}
 
 
-def qtype(card: str, o: dict, second: bool = False) -> str | None:
-    """カードの主の問いの型。行を見ずに、姿から決まる"""
-    forms = o.get("forms") or []
-    if card in CHARTS:
-        return "作れるか"
-    if "distribution" in forms:
-        return None                       # A 母数から／B 候補が の2つを持つ
-    if "procedure" in forms:
-        return "手続きか"
-    if {"number", "operation"} & set(forms) or "rv" in forms and card not in KIND_NAMES:
-        return "量"
-    return "当たるか"
+def qtypes(card: str, src: dict, led: dict) -> list[str] | None:
+    """カードの主の問いの型。書いてあればそれ、なければ姿だけで決まるもの。どちらでもなければ None"""
+    return led["questions"].get(card) or AUTO.get(tuple(sorted(src[card].get("forms") or [])))
+
+
+def role_errors(i: str, u: dict, src: dict, led: dict) -> list[str]:
+    """役目・必要性・問い・行き先・引き継ぎ。単位と「行にない条件」の両方に当てる"""
+    e, term, role = [], u["card"].startswith("TERM-"), u["role"]
+    if role not in ({SCOPE, DEFN} | MOVES if term else CLAIM_ROLES):
+        e.append(f"{i}：役目の語 {role}")
+    if u["need"] not in NEEDS:
+        e.append(f"{i}：必要性の語 {u['need']}")
+    if u["need"] == "十分条件" and not role.endswith("仮定"):
+        e.append(f"{i}：「十分条件」は仮定だけに使う")
+    if role == ASSUME and u["need"] == "教材の範囲" or role == "移す:主張の仮定" and u["need"] == "教材の範囲":
+        e.append(f"{i}：仮定の必要性は、数学（外れると崩れる）か十分条件")
+    if term and role in (SCOPE, DEFN):
+        want, t, q = qtypes(u["card"], src, led), u.get("qtype"), u.get("about")
+        if not want:
+            e.append(f"{i}：主の問いが決まっていない（questions に書く）")
+        elif t not in want:
+            e.append(f"{i}：主の問いの型 {t}（このカードは {'・'.join(want)}）")
+        elif q not in QTYPES[t]:
+            e.append(f"{i}：主語 {q} は、この問いの型では使わない")
+        elif ABOUT[q] != role:
+            e.append(f"{i}：主語 {q} なら {ABOUT[q]}（台帳は {role}）")
+    for d in u.get("inherits", []):
+        if d not in src:
+            e.append(f"{i}：引き継ぐ先 {d} がない")
+    return e
+
+
+def answer_errors(c: dict, u: dict) -> list[str]:
+    """例の答えが、製本 ③ の決まった言い方と合うか。対象・主語が付いているかは「は、」で見る"""
+    a, role, e = c["answer"], u["role"], []
+    if role == DEFN:
+        ok = a.endswith("ではない") and "は、" in a
+    elif role in (SCOPE, "引き継ぐ定義域"):
+        if u["need"] == "教材の範囲":
+            ok = "この定義の" in a and "としては対象外" in a and "求められない" not in a and "作れない" not in a
+        elif u.get("qtype") == "量" or role != SCOPE:
+            ok = "求められない" in a
+        elif u.get("qtype") == "作れるか":
+            ok = "作れない" in a
+        else:
+            ok = "対象外" in a
+    elif role.endswith("仮定"):
+        ok = "この根拠では保証されない" in a
+    else:
+        ok = False
+    if not ok:
+        e.append(f"例「{c['case']}」：{u['id']} は {role}・{u['need']} なので、答え「{a}」と合わない")
+    return e
+
+
+# 外れる単位のない例の答え（製本 ③ の「決まった言い方」）
+OPEN_ANSWERS = ("この情報からは判断できない", "この表示からは判断できない", "材料を確かめに戻る")
 
 
 def errors(led: dict, src: dict) -> list[str]:
@@ -130,31 +171,14 @@ def errors(led: dict, src: dict) -> list[str]:
             e.append(f"{i}：原本に {u['row']} 行目がない")
             continue
         by_row[(u["card"], u["row"])].append(i)
-        term = u["card"].startswith("TERM-")
         role = u["role"]
-        if role not in ({SCOPE, DEFN} | MOVES if term else CLAIM_ROLES):
-            e.append(f"{i}：役目の語 {role}")
-        if u["need"] not in NEEDS:
-            e.append(f"{i}：必要性の語 {u['need']}")
-        if role.endswith("仮定") != (u["need"] == "十分条件"):
-            e.append(f"{i}：仮定の必要性は「十分条件」（ほかの役目には使わない）")
+        e += role_errors(i, u, src, led)
         if not u["materials"] or set(u["materials"]) - MATERIALS:
             e.append(f"{i}：材料")
         elif u["materials"] == ["c"]:
             e.append(f"{i}：材料が見立て c だけ（③ では行の状態が決まらない）")
         if u["action"] not in ACTIONS:
             e.append(f"{i}：処置の語 {u['action']}")
-        # 主の問い
-        if term and role in (SCOPE, DEFN):
-            q = u.get("about")
-            want = qtype(u["card"], o)
-            t = u.get("qtype")
-            if want and t != want or not want and t not in ("母数から", "候補が"):
-                e.append(f"{i}：主の問いの型 {t}（姿からは {want or '母数から／候補が'}）")
-            if q not in QTYPES.get(t, ()):
-                e.append(f"{i}：主語 {q} は、この問いの型では使わない")
-            elif ABOUT[q] != role:
-                e.append(f"{i}：主語 {q} なら {ABOUT[q]}（台帳は {role}）")
         # 行き先
         if (role in MOVES) != (u["action"] == "移す"):
             e.append(f"{i}：移す役目と処置が合わない")
@@ -163,9 +187,6 @@ def errors(led: dict, src: dict) -> list[str]:
         for d in [u.get("dest")] if u.get("dest") else []:
             if not d.startswith("新設：") and d not in src:
                 e.append(f"{i}：移し先 {d} がない")
-        for d in u.get("inherits", []):
-            if d not in src:
-                e.append(f"{i}：引き継ぐ先 {d} がない")
         if u["action"] == "引き継ぎで足りる" and not any(rows(src[d]) for d in u.get("inherits", []) if d in src):
             e.append(f"{i}：引き継ぎで足りるのに、条件の行のある引き継ぎ先がない")
         if u["action"] == "主張の行を正本にする" and not str(rows(o)[u["row"] - 1].get("claim", "")).startswith("CLM-"):
@@ -186,16 +207,34 @@ def errors(led: dict, src: dict) -> list[str]:
         for k in ([n] if isinstance(n, int) else n):
             if (card, k) not in by_row:
                 e.append(f"{card}#{k}：台帳に単位がない")
-    role = {u["id"]: u["role"] for u in led["units"]}
-    for c in led["cases"]:
-        for i in c["fails"]:
-            if i not in role:
-                e.append(f"例「{c['case']}」：単位 {i} がない")
-            elif c["answer"] not in ANSWERS.get(role[i], ()):
-                e.append(f"例「{c['case']}」：{i} は {role[i]} なので、答え「{c['answer']}」と合わない")
+    known = {u["id"]: u for u in led["units"]}
     for m in led["missing"]:
         if m["card"] not in src:
-            e.append(f"行にない条件：{m['card']} がない")
+            e.append(f"行にない条件 {m['id']}：カードがない")
+            continue
+        if m["id"] in known:
+            e.append(f"行にない条件 {m['id']}：id が重なる")
+        known[m["id"]] = m
+        e += role_errors(m["id"], m, src, led)
+        if m.get("card_print") != _h(card_part(src[m["card"]])):
+            e.append(f"{m['id']}：カードの基準の定義が変わった（行にない条件を拾い直す）")
+    # 基準の定義が指す概念の要件を落としていないか（③ の「引き継ぐ」）
+    held = collections.defaultdict(set)
+    for u in known.values():
+        held[u["card"]].update(u.get("inherits", []))
+    for card in {u["card"] for u in known.values()}:
+        b = src.get(card, {}).get("basis")
+        for t in (b.get("terms") or []) if isinstance(b, dict) else []:
+            if rows(src.get(t, {})) and t not in held[card] and t not in led["no_inherit"].get(card, {}):
+                e.append(f"{card}：基準の定義が指す {t} の要件を、引き継ぐ先にも no_inherit（わけ）にも書いていない")
+    for c in led["cases"]:
+        if not c["fails"] and not c["answer"].startswith(OPEN_ANSWERS) and not c.get("holds"):
+            e.append(f"例「{c['case']}」：外れる単位がないのに、答えが「判断できない」「材料を確かめに戻る」でも、成り立つ例（holds）でもない")
+        for i in c["fails"]:
+            if i not in known:
+                e.append(f"例「{c['case']}」：単位 {i} がない")
+            else:
+                e += answer_errors(c, known[i])
     return e
 
 
@@ -213,16 +252,25 @@ def summary(led: dict) -> str:
            f"- 概念の役目：{cnt(T, 'role')}", f"- 概念の処置：{cnt(T, 'action')}", f"- 概念の必要性：{cnt(T, 'need')}",
            f"- 主張・関係の役目：{cnt(O, 'role')}", f"- 主張・関係の処置：{cnt(O, 'action')}",
            f"- 引き継ぐ先を書いた単位：概念 {sum(bool(u.get('inherits')) for u in T)}・主張と関係 {sum(bool(u.get('inherits')) for u in O)}",
-           f"- 行にない条件：{len(led['missing'])}",
-           f"- v2 から変えた単位（分けたものを含む）：{sum(bool(u.get('changed')) for u in U)}", ""]
-    out += ["## 単位", "", "| 単位 | 問い | 役目 | 必要性 | 材料 | 引き継ぐ | 処置 | 理由・迷い | v2 から |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+           f"- 行にない条件：{len(led['missing'])}・定義の変更の候補：{len(led['candidates'])}",
+           f"- 前の版（v3）から変えた・足した単位：{sum('C-' in u.get('changed', '') for u in U)}", ""]
+    out += ["## 単位", "", "| 単位 | 問い | 役目 | 必要性 | 材料 | 引き継ぐ | 処置 | 理由・迷い | 変えたわけ |", "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for u in U:
         act = u["action"] + (f"（{u['dest']}）" if u.get("dest") else "")
         why = u.get("why", "") + (f" 【迷い】{u['doubt']}" if u.get("doubt") else "")
         cells = [u["id"], u["q"], u["role"], u["need"], ",".join(u["materials"]), "・".join(u.get("inherits", [])), act, why.strip(), u.get("changed", "")]
         out.append("| " + " | ".join(c.replace("|", "｜") for c in cells) + " |")
-    out += ["", "## 行にない条件", "", "| カード | 条件 | 役目 | 必要性 | 出どころ |", "| --- | --- | --- | --- | --- |"]
-    out += [f"| {m['card']} | {m['text']} | {m['role']} | {m['need']} | {m['from']} |" for m in led["missing"]]
+    out += ["", "## 行にない条件（基準の定義・主張の文にあって、条件の行に無い）", "", "| id | 条件 | 役目 | 必要性 | 引き継ぐ | 出どころ |", "| --- | --- | --- | --- | --- | --- |"]
+    out += [f"| {m['id']} | {m['text']} | {m['role']} | {m['need']} | {'・'.join(m.get('inherits', []))} | {m['from']} |" for m in led["missing"]]
+    out += ["", "## 定義の変更の候補（決まるまで、答えの確定に使わない）", "", "| カード | 条件 | わけ | 案 |", "| --- | --- | --- | --- |"]
+    out += [f"| {m['card']} | {m['text']} | {m['why']} | {m['plan']} |" for m in led["candidates"]]
+    out += ["", "## 引き継がないと決めた、基準の定義が指す概念", "", "| カード | 概念 | わけ |", "| --- | --- | --- |"]
+    out += [f"| {c} | {t} | {w} |" for c, d in led["no_inherit"].items() for t, w in d.items()]
+    out += ["", "## 主の問いの型を、カードごとに書いたもの", "", "| 型 | カード |", "| --- | --- |"]
+    by = collections.defaultdict(list)
+    for c, q in led["questions"].items():
+        by["・".join(q)].append(c)
+    out += [f"| {q} | {'・'.join(v)} |" for q, v in by.items()]
     out += ["", "## 判定の例（外れる単位と、主の問いへの答え）", "", "| 例 | 外れる単位 | 答え |", "| --- | --- | --- |"]
     out += [f"| {c['case']} | {'・'.join(c['fails']) or 'なし'} | {c['answer']} |" for c in led["cases"]]
     return "\n".join(out) + "\n"
@@ -237,13 +285,16 @@ def main(argv: list[str]) -> int:
     led = _load(path)
     if argv[:1] == ["--stamp"]:
         ids = set(argv[1:])
-        unknown = ids - {"all"} - {u["id"] for u in led["units"]}
+        unknown = ids - {"all"} - {u["id"] for u in led["units"] + led["missing"]}
         if not ids or unknown:
             print("❌ 単位の id を書く", *sorted(unknown))
             return 1
         for u in led["units"]:
             if "all" in ids or u["id"] in ids:
                 u["prints"] = prints(u, src)
+        for m in led["missing"]:
+            if "all" in ids or m["id"] in ids:
+                m["card_print"] = _h(card_part(src[m["card"]]))
         if "all" in ids:
             led["books"] = books(src)
         path.write_text(dump(led), encoding="utf-8")
