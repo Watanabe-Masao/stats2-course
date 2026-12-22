@@ -278,6 +278,8 @@ def o_ch11_assoc(q, a):
     py, pn = F(y[0], sum(y)) * 100, F(n[0], sum(n)) * 100
     out = [f"カードあり{y[0]}÷{sum(y)}＝{num(py)}%", f"カードなし{n[0]}÷{sum(n)}＝{num(pn)}%"]
     out.append("関連が見られる" if py != pn else "関連は見られない")
+    # 差は、どちらが高いか（言葉）と人数も一緒に照らす
+    out.append(f"カードを{'持たない' if pn > py else '持つ'}人の方が、レジ袋を買った割合が{num(abs(pn - py))}ポイント高い（{sum(n)}人中と{sum(y)}人中）")
     return out
 
 

@@ -721,7 +721,8 @@ camp_a:
     - {expr: 'len(camp_a) == len(camp_b) == 4 and all(x >= 0 and exact(x) for x in camp_a + camp_b) and camp_a[0] <= camp_a[1] and camp_a[2] <= camp_a[3] and camp_b[0] <= camp_b[1] and camp_b[2] <= camp_b[3] and min(camp_a[1], camp_a[3], camp_b[1], camp_b[3]) > 0', why: 買った人は客の人数以下の整数、客は正, used_in: [CH-11 s-layer]}
     - {expr: 'camp_a[0] / camp_a[1] > camp_a[2] / camp_a[3] and camp_b[0] / camp_b[1] > camp_b[2] / camp_b[3] and (camp_a[0] + camp_b[0]) / (camp_a[1] + camp_b[1]) < (camp_a[2] + camp_b[2]) / (camp_a[3] + camp_b[3])', why: 店ごとにはありが高く、合わせるとなしが高い（向きが逆になる）, used_in: [CH-11 s-layer, FIG-CH11-layer]}
     - {expr: 'all((100 * x) % y == 0 for x, y in ((camp_a[0], camp_a[1]), (camp_a[2], camp_a[3]), (camp_b[0], camp_b[1]), (camp_b[2], camp_b[3]))) and (100 * (camp_a[0] + camp_b[0])) % (camp_a[1] + camp_b[1]) != 0 and (100 * (camp_a[2] + camp_b[2])) % (camp_a[3] + camp_b[3]) != 0', why: 店ごとの割合は整数の%、合わせた割合は割り切れないので「約」, used_in: [CH-11 s-layer]}
-    - {expr: 'camp_b[1] >= 5 * camp_a[1] and camp_a[3] >= 5 * camp_b[3] and camp_b[0] / camp_b[1] < camp_a[2] / camp_a[3]', why: ありの客のほとんどがB店、なしの客のほとんどがA店。B店はありでもA店のなしより売れにくい（「なぜ逆になるのか」の説明）, used_in: [CH-11 s-layer]}
+    - {expr: 'round(100 * (camp_a[0] + camp_b[0]) / (camp_a[1] + camp_b[1])) < round(100 * (camp_a[2] + camp_b[2]) / (camp_a[3] + camp_b[3]))', why: 合わせた割合の向きが、整数に丸めて示した数でも見える（図と表。端の表 4-15。店ごとの割合は整数の%なので、丸めで同じにならない）, used_in: [CH-11 s-layer, FIG-CH11-layer]}
+    - {expr: 'camp_b[1] >= 5 * camp_a[1] and camp_a[3] >= 5 * camp_b[3] and camp_b[0] / camp_b[1] < camp_a[2] / camp_a[3]', why: ありの客のほとんどがB店、なしの客のほとんどがA店。B店のありの割合が、A店のなしの割合より低い（だから、ありでもなしでもB店が低い。「なぜ逆になるのか」の説明）, used_in: [CH-11 s-layer]}
     - {expr: 'all(exact(n * x / y) for n, x, y in ((camp_a[3], camp_a[0], camp_a[1]), (camp_b[3], camp_b[0], camp_b[1]), (camp_a[1], camp_a[2], camp_a[3]), (camp_b[1], camp_b[2], camp_b[3])))', why: 問の、人数を入れ替えた表でも、買った人がちょうど整数になる, used_in: [CH-11 s-layer 問]}
     - {expr: '(camp_a[3] * camp_a[0] / camp_a[1] + camp_b[3] * camp_b[0] / camp_b[1]) / (camp_a[3] + camp_b[3]) > (camp_a[1] * camp_a[2] / camp_a[3] + camp_b[1] * camp_b[2] / camp_b[3]) / (camp_a[1] + camp_b[1]) and (100 * (camp_a[3] * camp_a[0] / camp_a[1] + camp_b[3] * camp_b[0] / camp_b[1])) % (camp_a[3] + camp_b[3]) != 0', why: 問で人数を入れ替えると、合わせてもありが高い（店ごとと同じ向き）。割合は割り切れないので「≒」, used_in: [CH-11 s-layer 問]}
 camp_b:
@@ -759,7 +760,8 @@ rv_ca:
     - {expr: 'len(rv_ca) == len(rv_cb) == 4 and all(x >= 0 and exact(x) for x in rv_ca + rv_cb) and rv_ca[0] <= rv_ca[1] and rv_ca[2] <= rv_ca[3] and rv_cb[0] <= rv_cb[1] and rv_cb[2] <= rv_cb[3] and min(rv_ca[1], rv_ca[3], rv_cb[1], rv_cb[3]) > 0', why: 合格した人は人数以下の整数、人数は正, used_in: [CH-11 s-review 問4]}
     - {expr: 'rv_ca[0] / rv_ca[1] > rv_ca[2] / rv_ca[3] and rv_cb[0] / rv_cb[1] > rv_cb[2] / rv_cb[3] and (rv_ca[0] + rv_cb[0]) / (rv_ca[1] + rv_cb[1]) < (rv_ca[2] + rv_cb[2]) / (rv_ca[3] + rv_cb[3])', why: 組ごとにはありが高く、合わせるとなしが高い, used_in: [CH-11 s-review 問4]}
     - {expr: 'all((100 * x) % y == 0 for x, y in ((rv_ca[0], rv_ca[1]), (rv_ca[2], rv_ca[3]), (rv_cb[0], rv_cb[1]), (rv_cb[2], rv_cb[3]), (rv_ca[0] + rv_cb[0], rv_ca[1] + rv_cb[1]), (rv_ca[2] + rv_cb[2], rv_ca[3] + rv_cb[3])))', why: 組ごとも合わせた割合も整数の%（「＝」で書ける）, used_in: [CH-11 s-review 問4]}
-    - {expr: 'rv_cb[1] > rv_ca[1] and rv_ca[3] > rv_cb[3] and rv_cb[0] / rv_cb[1] < rv_ca[2] / rv_ca[3]', why: 補習を受けた生徒はB組に多く、受けなかった生徒はA組に多い。B組はありでもA組のなしより合格しにくい（答えの例の説明）, used_in: [CH-11 s-review 問4]}
+    - {expr: 'rv_cb[1] > rv_ca[1] and rv_ca[3] > rv_cb[3] and rv_cb[0] / rv_cb[1] < rv_ca[2] / rv_ca[3]', why: 補習を受けた生徒はB組に多く、受けなかった生徒はA組に多い。B組のありの割合が、A組のなしの割合より低い（答えの例の説明）, used_in: [CH-11 s-review 問4]}
+    - {expr: 'rv_cb[1] / (rv_cb[1] + rv_cb[3]) > rv_ca[1] / (rv_ca[1] + rv_ca[3]) and rv_cb[3] > 0', why: 補習を受けた生徒の割合がB組で高い（問題文の「A組は希望した生徒だけに、B組は全員に勧めた」と合う）, used_in: [CH-11 s-review 問4]}
 rv_cb:
   name: 11.5 の問4の、B組の同じ数（人。あり合格・あり人数・なし合格・なし人数）
   unit: 人
