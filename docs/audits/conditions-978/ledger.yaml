@@ -1,9 +1,9 @@
-version: v5
+version: v5（概念の試しの56行は固めた。2026-12-22）
 date: '2026-12-22'
 source: v4 に、レビュー R978D の指摘を当てた
 books:
   concepts: d3b3c50ab3d2
-  conditions: 92e1a8e7297e
+  conditions: 34d97459cfbb
   application: 758f04853a0f
 scope:
   TERM-random-sampling:
@@ -478,6 +478,10 @@ cases:
   - TERM-scatter#2
   answer: この図は、この定義の散布図ではない
   second: 当たるか：出来上がりの図は、散布図か
+- case: 列が1つだけの表（3人と5人の2行）で、関連を問う
+  fails: []
+  answer: この表では関連は見られない（行ごとの割合がどれも1で同じ）
+  holds: true
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -719,7 +723,7 @@ units:
   - b
   inherits: []
   action: そのまま
-  why: 一部だけを対象にしたなら標本調査。「一部」が0個を含まないと読むなら、対象が1つも無い場合はどちらでもない（定義の変更の候補の決定による）。答えなかった人の扱いは外れの文にある
+  why: 一部だけを対象にしたなら標本調査。「一部」は0個を含まないと読むので、対象が1つも無い場合はどちらでもない（D3）。答えなかった人の扱いは外れの文にある
   prints:
     row: 7efa4b3d6968
     card: c1cb9e014b6a
@@ -738,7 +742,7 @@ units:
   - b
   inherits: []
   action: 外れの文を直す
-  why: 外れの文「全部を調べたなら全数調査」は、全部に頼んで一部が答えた場合と取り違えうる（INV-08）。「全部を調べる対象にしたなら」に。「一部」が0個を含まないと読むなら、対象が1つも無い場合もここで外れる
+  why: 外れの文「全部を調べたなら全数調査」は、全部に頼んで一部が答えた場合と取り違えうる（INV-08）。「全部を調べる対象にしたなら」に。「一部」は0個を含まないと読み、対象が1つも無い場合もここで外れる（D3）。外れの文に0個の場合を足す
   prints:
     row: ba8f5e167416
     card: f1c2e83fbcbc
@@ -2294,15 +2298,7 @@ units:
     card: e6587470e805
     from:
       TERM-unbvar: 3b9b3d55ae55
-candidates:
-- card: TERM-assoc
-  text: 比べる列が2つ以上
-  why: 基準の定義は行の条件だけで、列が1つなら「関連は見られない」と答えが出る。製本 ③ の役目の表の例「比べる行と列がどちらも2つ以上（関連）」と食い違う
-  plan: 勧め：足さない。③ の例を行だけに直す（片方が1種類しか無ければ関連は見られない、は、定数との共分散が0で無相関になるのと同じ形）
-- card: TERM-sample-survey
-  text: 調べる対象が1つ以上
-  why: definition の欄にだけあり、基準の定義に無い
-  plan: 勧め：足さない。「一部」は0個を含まないと読み、行#1 の外れの文に0個の場合を足す
+candidates: []
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
