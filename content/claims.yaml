@@ -41,8 +41,12 @@ claims:
       by: AI2
       date: '2026-11-20'
       version: fa0a89a
+    - method: 独立な確かめ
+      by: AI（#978 の C-05）
+      date: '2026-12-22'
+      version: 0d86627
     external: なし
-  version: 3   # 2026-12-22：前提を文に全部書き、定義域・手続きの設定の行を外した（④ の 3。#978 の C-05）
+  version: 3   # 2026-12-22：行にだけあった前提（n は決まった数）を文に書いた（④ の 3。#978 の C-05）
 - id: CLM-2
   label: ④-2
   kind: 従う
@@ -163,6 +167,10 @@ claims:
       by: AI3
       date: '2026-11-26'
       version: 62e8998
+    - method: 独立な確かめ
+      by: AI（#978 の C-05）
+      date: '2026-12-22'
+      version: 0d86627
     external: 2次資料
   version: 3   # 2026-12-22：前提を文に全部書き、定義域・手続きの設定の行を外した（④ の 3。#978 の C-05）
 - id: CLM-6a
@@ -602,6 +610,10 @@ claims:
       by: AI3
       date: '2026-11-26'
       version: 62e8998
+    - method: 独立な確かめ
+      by: AI（#978 の C-05）
+      date: '2026-12-22'
+      version: 0d86627
     external: 2次資料
   version: 3   # 2026-12-22：前提を文に全部書き、定義域・手続きの設定の行を外した（④ の 3。#978 の C-05）
 - id: CLM-20b
@@ -1298,7 +1310,7 @@ claims:
     - TERM-corr
   grounds:
   - source:
-      title: 最小二乗の解 b＝S_xy/S_xx（正規方程式）と r の定義 S_xy/√(S_xx·S_yy) から b＝r·√(S_yy/S_xx)。s_y/s_x＝√(S_yy/S_xx)（割る数が比で消える）
+      title: 最小二乗の解 b＝S_xy/S_xx（正規方程式）と r の定義 S_xy/√(S_xx·S_yy) から b＝r·√(S_yy/S_xx)。s_y/s_x＝√(S_yy/S_xx)（同じ割る数なので比で消える。違う割る数で求めると、比が √(n/(n−1)) 倍などずれる）
   verification:
     math:
     - method: 独立な確かめ
@@ -1309,6 +1321,10 @@ claims:
       by: AI3
       date: '2026-11-26'
       version: 62e8998
+    - method: 独立な確かめ
+      by: AI（#978 の C-05）
+      date: '2026-12-22'
+      version: 0d86627
     external: なし
   version: 3   # 2026-12-22：前提を文に全部書き、定義域・手続きの設定の行を外した（④ の 3。#978 の C-05）
 - id: CLM-38
