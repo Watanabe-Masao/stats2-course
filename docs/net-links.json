@@ -1798,6 +1798,9 @@
   }
  },
  "stats2:TERM-index": {
+  "definition": {
+   "平均→TERM-mean": 1
+  },
   "principle": {
    "倍率→TERM-growth": 2,
    "割合→TERM-ratio": 1
@@ -2021,12 +2024,12 @@
    "階級値→TERM-classmark": 1
   },
   "definition": {
-   "度数→TERM-freq": 2,
+   "度数→TERM-freq": 3,
    "度数分布表→TERM-freqtable": 1,
    "度数密度→TERM-freqdens": 1,
-   "階級→TERM-class": 1,
-   "階級の幅→TERM-class": 1,
-   "階級値→TERM-classmark": 1
+   "階級→TERM-class": 3,
+   "階級の幅→TERM-class": 2,
+   "階級値→TERM-classmark": 2
   },
   "principle": {
    "名義尺度→TERM-scale": 1,
@@ -2510,7 +2513,10 @@
    "割合→TERM-ratio": 1
   },
   "definition": {
+   "倍率→TERM-growth": 2,
    "割合→TERM-ratio": 2,
+   "増減率→TERM-growth": 1,
+   "指数→TERM-index": 1,
    "百分率→TERM-ratio": 1
   },
   "principle": {
