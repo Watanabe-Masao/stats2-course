@@ -1,6 +1,6 @@
-version: v11（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決。割合#3・#4 は確かめの前）
+version: v12（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決）
 date: '2026-12-25'
-source: v10 に、割合と質的変数のカードの直しを当てた
+source: v11 に、割合の行3 の確かめ（J-01）を当てた
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -935,6 +935,10 @@ cases:
   fails:
   - TERM-ratio#3
   answer: 1人あたり1,500円とは言えるが、この定義の割合としては対象外（単位あたりの量）
+- case: 来店客200人の、店員10人に対する割合を問う
+  fails:
+  - TERM-ratio#3
+  answer: 店員1人あたり20人とは言えるが、どちらも人数でも数える物が違うので、この定義の割合としては対象外（単位あたりの量）
 - case: 最高気温20℃の、前日の10℃に対する割合を問う
   fails:
   - TERM-ratio#4
@@ -1685,7 +1689,7 @@ units:
     row: b8a2ad880cf5
     card: d1b3886dce08
     from:
-      TERM-ratio: f52b94f85218
+      TERM-ratio: fbb59e523888
   changed: C-01 の型
 - id: TERM-pie#1.ii
   card: TERM-pie
@@ -1743,7 +1747,7 @@ units:
     row: 9c540293a9a6
     card: 3c09890ab581
     from:
-      TERM-ratio: f52b94f85218
+      TERM-ratio: fbb59e523888
   changed: C-01 の型
 - id: TERM-line#1.i
   card: TERM-line
@@ -2978,7 +2982,7 @@ units:
   why: B が0でないこと。0 で割ることになり、割合が定まらない。人数・個数のように負にならない量なら、これだけで B＞0 になる。何を B にするかは、問いの側で決める
   prints:
     row: 9e2e062dfc51
-    card: 8e4c6a90c25c
+    card: df97d674fd3c
     from: {}
 - id: TERM-ratio#1.ii
   card: TERM-ratio
@@ -2997,7 +3001,7 @@ units:
   why: B が負でないこと。割り算はできるが、もとにする量を正の量に限っている（基準の定義と外れの文）。0 の場合と必要性が違うので分けた
   prints:
     row: 9e2e062dfc51
-    card: 8e4c6a90c25c
+    card: df97d674fd3c
     from: {}
 - id: TERM-ratio#2
   card: TERM-ratio
@@ -3016,7 +3020,7 @@ units:
   why: A が負でも割り算はできる。教材が0以上の量どうしに限っている
   prints:
     row: 17a6f30d7d04
-    card: 8e4c6a90c25c
+    card: df97d674fd3c
     from: {}
 - id: TERM-ratio#3
   card: TERM-ratio
@@ -3029,12 +3033,12 @@ units:
   materials: *id009
   inherits: []
   action: そのまま
-  why: 数は出るが、違う種類の量なら単位あたりの量で、割合ではない（第6章6.1）。単位が違うだけ（g と kg）なら外れない。そろえて計算する
+  why: 数は出るが、違う種類の量なら単位あたりの量で、割合ではない（第6章6.1）。数えた数どうしでも、数える物が違えば外れる（来店客÷店員）。単位が違うだけ（g と kg）なら外れない。そろえて計算する
   prints:
-    row: b5e59177b989
-    card: 8e4c6a90c25c
+    row: 0e911bcb9d9d
+    card: df97d674fd3c
     from: {}
-  changed: R978F の相談6（カードに足した行）
+  changed: R978F の相談6（カードに足した行）。#978 のコメント 8055330640 の J-01
 - id: TERM-ratio#4
   card: TERM-ratio
   row: 4
@@ -3049,7 +3053,7 @@ units:
   why: 間隔尺度の値の比は、単位の選び方で変わる（第5章5.2）
   prints:
     row: 22f5e4237458
-    card: 8e4c6a90c25c
+    card: df97d674fd3c
     from: {}
   changed: R978F の相談6（カードに足した行）
 - id: TERM-qual#1
