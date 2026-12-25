@@ -10,9 +10,12 @@ math-lab は knowledge-net の中にある（2026-11-04 に別のリポジトリ
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -37,7 +40,31 @@ FILES = (
 )
 
 
+# 元を読めないとき、読み直すまで待つ秒数（GitHub の一時的な 503 で CI の base が落ちた。PR 997）
+RETRY_WAITS = (3, 10, 30)
+
+
+def temporary(e: Exception) -> bool:
+    """待てば直りうる失敗か（サーバーの不調・回数の制限・通信の途切れ）。404 などは、元の場所か版の間違いなので待たない。"""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code >= 500 or e.code == 429
+    return isinstance(e, (OSError, http.client.HTTPException))
+
+
 def fetch(url: str) -> str:
+    """元を読む。一時的な失敗なら待って読み直し、それでも読めなければ失敗をそのまま返す（写しで代わりにしない）。"""
+    for wait in RETRY_WAITS:
+        try:
+            return fetch_once(url)
+        except Exception as e:  # noqa: BLE001
+            if not temporary(e):
+                raise
+            print(f"⏳ 元を読めない（{e}）。{wait}秒待って読み直す：{url}")
+            time.sleep(wait)
+    return fetch_once(url)
+
+
+def fetch_once(url: str) -> str:
     headers = {"User-Agent": "stats2-course-sync"}
     if url.startswith("https://api.github.com/") and os.environ.get("GITHUB_TOKEN"):   # CI では回数の制限を避ける
         headers["Authorization"] = f"Bearer {os.environ['GITHUB_TOKEN']}"
