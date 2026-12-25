@@ -2401,7 +2401,7 @@
    "標本→TERM-sample": 3,
    "標本平均→TERM-sample-mean": 1,
    "正規分布→TERM-normal": 1,
-   "母集団→TERM-population": 2,
+   "母集団→TERM-population": 1,
    "統計量→TERM-statistic": 2
   },
   "example": {
@@ -2415,7 +2415,6 @@
   "misconceptions.0": {
    "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 1,
-   "母集団→TERM-population": 1,
    "統計量→TERM-statistic": 1
   },
   "misconceptions.1": {

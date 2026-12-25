@@ -5351,7 +5351,7 @@ units:
     card: f3ca1b0b0e38
     from:
       TERM-statistic: d20cea904b5d
-      TERM-parameter: 6d4871958411
+      TERM-parameter: c66928919aec
 - id: TERM-sample-mean#1
   card: TERM-sample-mean
   row: 1
@@ -5742,7 +5742,7 @@ units:
     card: a791cc08a749
     from:
       TERM-statistic: d20cea904b5d
-      TERM-parameter: 6d4871958411
+      TERM-parameter: c66928919aec
   changed: R978M の P-5（迷い5）
 - id: TERM-conf-level#1
   card: TERM-conf-level
@@ -5829,7 +5829,7 @@ units:
     from:
       TERM-conf-level: 50898db48bbd
       TERM-ci: 36251aa62f25
-      TERM-parameter: 6d4871958411
+      TERM-parameter: c66928919aec
   changed: R978M の P-3（迷い2・迷い7）
 - id: CLM-57#1
   card: CLM-57
@@ -6650,7 +6650,7 @@ units:
   why: どの母集団の、どの性質かが決まれば、母集団の全部の値から1つに決まる。量を問うので、外れたら「求められない」にそろえる。母集団と性質のどちらが決まらなくても、答えは同じなので分けない。その性質が1つの数に定まることも、答えが同じなので、同じ行に入れた。性質の側のカードに要件があるときは、そのカードの答え方に従う。カードを直した（v31）
   prints:
     row: '720609715507'
-    card: 15de6fcfc1d3
+    card: 209f2974a40f
     from:
       TERM-population: c317f83b60f4
 - id: TERM-frame#1

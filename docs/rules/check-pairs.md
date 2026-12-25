@@ -793,7 +793,7 @@ U01・U02 の純粋な計算の問題（Q-U01-010・Q-U02-003・Q-U02-032 など
 
 ### 2026-12-25 その42（#978：第2〜5章の10語。母集団と個体の線、抽出枠と多段抽出、尺度の行）
 
-〈母集団〉version 3、〈抽出枠〉version 4、〈母数〉〈個体〉〈尺度〉version 2。端と、使うカードへの当て直しは docs/audits/conditions-978/entry-edges.md。
+〈標本〉version 12、〈母集団〉version 3、〈抽出枠〉version 4、〈母数〉〈個体〉〈尺度〉version 2。端と、使うカードへの当て直しは docs/audits/conditions-978/entry-edges.md。
 
 | 相手 | 判定 | 理由 |
 | --- | --- | --- |
