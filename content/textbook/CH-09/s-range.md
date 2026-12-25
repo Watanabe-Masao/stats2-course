@@ -6,7 +6,7 @@
 
 2つの店の範囲は、店Aが{{val:max(shopA)}}−{{val:min(shopA)}}＝{{val:max(shopA) - min(shopA)}}個、店Bが{{val:max(shopB)}}−{{val:min(shopB)}}＝{{val:max(shopB) - min(shopB)}}個。店Bの方が大きく散らばることが、1つの数に出る。
 
-ただし範囲は、端の2つの値だけで決まる。第8章の{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）では、範囲は{{val:max(buy10)}}−{{val:min(buy10)}}＝{{val:max(buy10) - min(buy10)}}千円である。ところが、いちばん大きい{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えるだけで、範囲は{{val:buy10_small - min(buy10)}}千円に縮む。ほかの9人は何も変わっていない。1人の値が範囲のほとんどを決めている。
+ただし範囲は、端の2つの値だけで決まる。第8章8.2の{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）では、範囲は{{val:max(buy10)}}−{{val:min(buy10)}}＝{{val:max(buy10) - min(buy10)}}千円である。ところが、いちばん大きい{{val:max(buy10)}}千円を{{data:buy10_small}}千円に替えるだけで、範囲は{{val:buy10_small - min(buy10)}}千円に縮む。ほかの9人は何も変わっていない。1人の値が範囲のほとんどを決めている。
 
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、購入額{{val:len(buy10)}}件の範囲（最大値−最小値）を求める。どのソフトでも{{val:max(buy10) - min(buy10)}}千円になることを確かめよう。貼り方は第8章8.2と同じ（Excelは空いているセル1つ、Rはコンソール）。MAX関数は最大値、MIN関数は最小値を返す。PythonはNumPyを使わず、初めから付いているmaxとminで求める。Rのrange() は範囲ではなく最小値と最大値の2つを返すので、範囲はmax−minで求める。自分のデータで試すときは、Excelは波括弧を含む配列の全体をセルの範囲に置き換え（=MAX(A1:A10)-MIN(A1:A10)のように、{ } は残さない）、RとPythonは並べた値を替える。
