@@ -2194,15 +2194,14 @@
   "concept": "TERM-ma",
   "index": 0,
   "id": "F-ma-center",
-  "label": "中央移動平均（平均を窓の真ん中の時点に置く）",
+  "label": "中央移動平均（平均を窓の真ん中の時点に置く。窓の幅 m＝2h＋1 は奇数）",
   "tex": "M_{t}=\\dfrac{\\sum_{i=t-h}^{t+h}x_{i}}{2h+1}",
   "symbols": [
    {
     "symbol": "M",
     "meaning": "移動平均（時点 t に置く値を Mₜ と書く）",
     "key": "M",
-    "kind": "data",
-    "concept": "TERM-ma"
+    "kind": "data"
    },
    {
     "symbol": "x",
@@ -2215,7 +2214,7 @@
     "meaning": "平均を置く時点（窓の真ん中）",
     "key": "t",
     "kind": "value",
-    "range": "窓が記録の最初と最後からはみ出さない時点だけ",
+    "range": "窓が記録の最初と最後からはみ出さない時点だけ（h＋1 から、最後の時点の h 期前まで）",
     "domain": {
      "min": 1,
      "integer": true
@@ -2321,6 +2320,7 @@
     "線形",
     "単位の整合"
    ],
+   "representative": true,
    "conditions": [
     {
      "text": "窓が最初の時点からはみ出さない（t＞h）",
@@ -2350,8 +2350,7 @@
     "symbol": "M",
     "meaning": "移動平均（時点 t に置く値を Mₜ と書く）",
     "key": "M",
-    "kind": "data",
-    "concept": "TERM-ma"
+    "kind": "data"
    },
    {
     "symbol": "x",
@@ -2454,6 +2453,7 @@
     "線形",
     "単位の整合"
    ],
+   "representative": true,
    "conditions": [
     {
      "text": "窓が最初の時点からはみ出さない（m≦t）",
@@ -2470,6 +2470,313 @@
      }
     }
    ]
+  }
+ },
+ {
+  "concept": "TERM-acf",
+  "index": 0,
+  "id": "F-acf-def",
+  "label": "ラグ k の自己相関の定義",
+  "tex": "r_{k}=\\dfrac{\\sum_{t=1}^{T-k}(x_{t}-x̄)(x_{t+k}-x̄)}{\\sum_{t=1}^{T}(x_{t}-x̄)^{2}}",
+  "symbols": [
+   {
+    "symbol": "r",
+    "meaning": "自己相関（k 期ずらしたときの値を rₖ と書く）",
+    "key": "r",
+    "kind": "data",
+    "concept": "TERM-acf"
+   },
+   {
+    "symbol": "k",
+    "meaning": "ずらす期の数（ラグ）",
+    "key": "k",
+    "kind": "value",
+    "range": "0以上 T−1 以下の整数",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "x",
+    "meaning": "時系列の値（時点 t の値を xₜ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "x̄",
+    "meaning": "系列全体の平均",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "t",
+    "meaning": "時点",
+    "key": "t",
+    "kind": "index"
+   },
+   {
+    "symbol": "T",
+    "meaning": "時点の数",
+    "key": "T",
+    "kind": "value",
+    "domain": {
+     "min": 2,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "r",
+     "args": [
+      {
+       "sym": "k"
+      }
+     ]
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "t",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "op": "sub",
+        "args": [
+         {
+          "sym": "T"
+         },
+         {
+          "sym": "k"
+         }
+        ]
+       },
+       "args": [
+        {
+         "op": "mul",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "sym": "t"
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          },
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "op": "add",
+               "args": [
+                {
+                 "sym": "t"
+                },
+                {
+                 "sym": "k"
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "sum",
+       "var": "t",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "sym": "T"
+       },
+       "args": [
+        {
+         "op": "pow",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "sym": "t"
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          },
+          {
+           "num": 2
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "有界",
+    "不変",
+    "条件しだい"
+   ],
+   "representative": true,
+   "conditions": [
+    {
+     "text": "ずらす期の数は、時点の数より小さい（k＜T）",
+     "tree": {
+      "op": "lt",
+      "args": [
+       {
+        "sym": "k"
+       },
+       {
+        "sym": "T"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "concept": "TERM-corr",
+  "index": 0,
+  "id": "F-corr-def",
+  "label": "相関係数の定義",
+  "tex": "r=\\dfrac{s_{xy}}{\\sqrt{v_x}\\sqrt{v_y}}",
+  "symbols": [
+   {
+    "symbol": "r",
+    "meaning": "相関係数",
+    "key": "r",
+    "kind": "value",
+    "concept": "TERM-corr",
+    "range": "−1 以上 1 以下",
+    "domain": {
+     "min": -1,
+     "max": 1
+    }
+   },
+   {
+    "symbol": "s_xy",
+    "meaning": "x と y のデータの共分散",
+    "key": "sxy",
+    "kind": "value",
+    "concept": "TERM-data-cov"
+   },
+   {
+    "symbol": "v_x",
+    "meaning": "x のデータの分散（√v_x がデータの標準偏差）",
+    "key": "vx",
+    "kind": "value",
+    "concept": "TERM-data-var",
+    "range": "0より大きい（x が全部同じではない）",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   },
+   {
+    "symbol": "v_y",
+    "meaning": "y のデータの分散（√v_y がデータの標準偏差）",
+    "key": "vy",
+    "kind": "value",
+    "concept": "TERM-data-var",
+    "range": "0より大きい（y が全部同じではない）",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "r"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "sym": "sxy"
+      },
+      {
+       "op": "mul",
+       "args": [
+        {
+         "op": "sqrt",
+         "args": [
+          {
+           "sym": "vx"
+          }
+         ]
+        },
+        {
+         "op": "sqrt",
+         "args": [
+          {
+           "sym": "vy"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "有界",
+    "対称",
+    "不変",
+    "条件しだい"
+   ],
+   "representative": true
   }
  },
  {
@@ -5964,6 +6271,158 @@
   }
  },
  {
+  "concept": "TERM-partial-corr",
+  "index": 0,
+  "id": "F-partial-corr-def",
+  "label": "偏相関係数（z の分を除いた x と y の相関）",
+  "tex": "r_{xy·z}=\\dfrac{r_{xy}-r_{xz}r_{yz}}{\\sqrt{(1-r_{xz}^{2})(1-r_{yz}^{2})}}",
+  "symbols": [
+   {
+    "symbol": "r_{xy·z}",
+    "meaning": "z と直線的に一緒に動く分を除いた、x と y の偏相関係数",
+    "key": "rp",
+    "kind": "value",
+    "concept": "TERM-partial-corr",
+    "range": "−1 以上 1 以下",
+    "domain": {
+     "min": -1,
+     "max": 1
+    }
+   },
+   {
+    "symbol": "r_xy",
+    "meaning": "x と y の相関係数",
+    "key": "rxy",
+    "kind": "value",
+    "concept": "TERM-corr",
+    "range": "−1 以上 1 以下",
+    "domain": {
+     "min": -1,
+     "max": 1
+    }
+   },
+   {
+    "symbol": "r_xz",
+    "meaning": "x と z の相関係数",
+    "key": "rxz",
+    "kind": "value",
+    "concept": "TERM-corr",
+    "range": "−1 より大きく 1 より小さい",
+    "domain": {
+     "min": -1,
+     "max": 1,
+     "minOpen": true,
+     "maxOpen": true
+    }
+   },
+   {
+    "symbol": "r_yz",
+    "meaning": "y と z の相関係数",
+    "key": "ryz",
+    "kind": "value",
+    "concept": "TERM-corr",
+    "range": "−1 より大きく 1 より小さい",
+    "domain": {
+     "min": -1,
+     "max": 1,
+     "minOpen": true,
+     "maxOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "rp"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sub",
+       "args": [
+        {
+         "sym": "rxy"
+        },
+        {
+         "op": "mul",
+         "args": [
+          {
+           "sym": "rxz"
+          },
+          {
+           "sym": "ryz"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "sqrt",
+       "args": [
+        {
+         "op": "mul",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "num": 1
+            },
+            {
+             "op": "pow",
+             "args": [
+              {
+               "sym": "rxz"
+              },
+              {
+               "num": 2
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "op": "sub",
+           "args": [
+            {
+             "num": 1
+            },
+            {
+             "op": "pow",
+             "args": [
+              {
+               "sym": "ryz"
+              },
+              {
+               "num": 2
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "有界",
+    "対称",
+    "条件しだい"
+   ],
+   "representative": true
+  }
+ },
+ {
   "concept": "TERM-ols",
   "index": 0,
   "id": "F-ols-intercept",
@@ -6097,6 +6556,161 @@
   }
  },
  {
+  "concept": "TERM-regcoef",
+  "index": 1,
+  "id": "F-ols-slope-r",
+  "label": "単回帰の傾きを、相関係数で書く",
+  "tex": "b=r\\dfrac{\\sqrt{v_y}}{\\sqrt{v_x}}",
+  "symbols": [
+   {
+    "symbol": "b",
+    "meaning": "単回帰の傾き",
+    "key": "b",
+    "kind": "value",
+    "concept": "TERM-regcoef"
+   },
+   {
+    "symbol": "r",
+    "meaning": "x と y の相関係数",
+    "key": "r",
+    "kind": "value",
+    "concept": "TERM-corr",
+    "range": "−1 以上 1 以下",
+    "domain": {
+     "min": -1,
+     "max": 1
+    }
+   },
+   {
+    "symbol": "v_y",
+    "meaning": "y のデータの分散（√v_y がデータの標準偏差）",
+    "key": "vy",
+    "kind": "value",
+    "concept": "TERM-data-var",
+    "range": "0より大きい（y が全部同じではない）",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   },
+   {
+    "symbol": "v_x",
+    "meaning": "x のデータの分散（√v_x がデータの標準偏差）",
+    "key": "vx",
+    "kind": "value",
+    "concept": "TERM-data-var",
+    "range": "0より大きい（x が全部同じではない）",
+    "domain": {
+     "min": 0,
+     "minOpen": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "b"
+    },
+    {
+     "op": "mul",
+     "args": [
+      {
+       "sym": "r"
+      },
+      {
+       "op": "div",
+       "args": [
+        {
+         "op": "sqrt",
+         "args": [
+          {
+           "sym": "vy"
+          }
+         ]
+        },
+        {
+         "op": "sqrt",
+         "args": [
+          {
+           "sym": "vx"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "単位の整合",
+    "条件しだい"
+   ],
+   "representative": true
+  }
+ },
+ {
+  "concept": "TERM-resid",
+  "index": 0,
+  "id": "F-resid-def",
+  "label": "残差の定義",
+  "tex": "e=y-ŷ",
+  "symbols": [
+   {
+    "symbol": "e",
+    "meaning": "残差",
+    "key": "e",
+    "kind": "value",
+    "concept": "TERM-resid"
+   },
+   {
+    "symbol": "y",
+    "meaning": "観測した値",
+    "key": "y",
+    "kind": "value"
+   },
+   {
+    "symbol": "ŷ",
+    "meaning": "予測値（その x で、回帰式が見込む y の値）",
+    "key": "yhat",
+    "kind": "value"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "e"
+    },
+    {
+     "op": "sub",
+     "args": [
+      {
+       "sym": "y"
+      },
+      {
+       "sym": "yhat"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "単位の整合"
+   ],
+   "representative": true
+  }
+ },
+ {
   "concept": "TERM-r2",
   "index": 0,
   "id": "F-r2-def",
@@ -6172,6 +6786,76 @@
    "properties": [
     "有界",
     "同値",
+    "条件しだい"
+   ],
+   "representative": true
+  }
+ },
+ {
+  "concept": "TERM-r2",
+  "index": 1,
+  "id": "F-r2-decomp",
+  "label": "変動の分解（切片のある直線を最小二乗法で当てはめたとき）",
+  "tex": "SST=SSR+SSE",
+  "symbols": [
+   {
+    "symbol": "SST",
+    "meaning": "全変動。目的変数の偏差の2乗の和 Σ(yᵢ−ȳ)²",
+    "key": "SST",
+    "kind": "value",
+    "range": "0以上",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "SSR",
+    "meaning": "回帰変動。予測値の、平均からのずれの2乗の和 Σ(ŷᵢ−ȳ)²",
+    "key": "SSR",
+    "kind": "value",
+    "range": "0以上",
+    "domain": {
+     "min": 0
+    }
+   },
+   {
+    "symbol": "SSE",
+    "meaning": "残差変動。残差の2乗の和 Σ(yᵢ−ŷᵢ)²",
+    "key": "SSE",
+    "kind": "value",
+    "range": "0以上",
+    "domain": {
+     "min": 0
+    },
+    "concept": "TERM-resid"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "SST"
+    },
+    {
+     "op": "add",
+     "args": [
+      {
+       "sym": "SSR"
+      },
+      {
+       "sym": "SSE"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "単位の整合",
     "条件しだい"
    ],
    "representative": true
@@ -6956,6 +7640,78 @@
   }
  },
  {
+  "concept": "TERM-slr",
+  "index": 0,
+  "id": "F-slr-line",
+  "label": "回帰直線（単回帰の回帰式）",
+  "tex": "ŷ=a+bx",
+  "symbols": [
+   {
+    "symbol": "ŷ",
+    "meaning": "予測値（x のときに見込む y の値）",
+    "key": "yhat",
+    "kind": "value"
+   },
+   {
+    "symbol": "a",
+    "meaning": "切片（x＝0 のときの見込みの値）",
+    "key": "a",
+    "kind": "value",
+    "concept": "TERM-ols"
+   },
+   {
+    "symbol": "b",
+    "meaning": "傾き（x が1大きいときの見込みの差）",
+    "key": "b",
+    "kind": "value",
+    "concept": "TERM-regcoef"
+   },
+   {
+    "symbol": "x",
+    "meaning": "説明変数の値",
+    "key": "x",
+    "kind": "value"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "yhat"
+    },
+    {
+     "op": "add",
+     "args": [
+      {
+       "sym": "a"
+      },
+      {
+       "op": "mul",
+       "args": [
+        {
+         "sym": "b"
+        },
+        {
+         "sym": "x"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "線形",
+    "単位の整合"
+   ],
+   "representative": true
+  }
+ },
+ {
   "concept": "TERM-std-normal",
   "index": 0,
   "id": "F-stdnorm-pdf",
@@ -7489,6 +8245,143 @@
     "非負",
     "単位の整合"
    ]
+  }
+ },
+ {
+  "concept": "TERM-data-cov",
+  "index": 0,
+  "id": "F-data-cov-def",
+  "label": "データの共分散の定義（n で割る）",
+  "tex": "s_{xy}=\\dfrac{\\sum_{i=1}^{n}(x_{i}-x̄)(y_{i}-ȳ)}{n}",
+  "symbols": [
+   {
+    "symbol": "s_xy",
+    "meaning": "データの共分散",
+    "key": "sxy",
+    "kind": "value",
+    "concept": "TERM-data-cov"
+   },
+   {
+    "symbol": "x",
+    "meaning": "x の値（i 番目を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "y",
+    "meaning": "y の値（i 番目を yᵢ と書く）",
+    "key": "y",
+    "kind": "data"
+   },
+   {
+    "symbol": "x̄",
+    "meaning": "x の平均",
+    "key": "xbar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "ȳ",
+    "meaning": "y の平均",
+    "key": "ybar",
+    "kind": "value",
+    "concept": "TERM-mean"
+   },
+   {
+    "symbol": "i",
+    "meaning": "何番目の組か",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "n",
+    "meaning": "組の個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "sxy"
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "num": 1
+       },
+       "upper": {
+        "sym": "n"
+       },
+       "args": [
+        {
+         "op": "mul",
+         "args": [
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "x",
+             "args": [
+              {
+               "sym": "i"
+              }
+             ]
+            },
+            {
+             "sym": "xbar"
+            }
+           ]
+          },
+          {
+           "op": "sub",
+           "args": [
+            {
+             "op": "fn",
+             "name": "y",
+             "args": [
+              {
+               "sym": "i"
+              }
+             ]
+            },
+            {
+             "sym": "ybar"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sym": "n"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "線形",
+    "対称",
+    "不変",
+    "単位の整合"
+   ],
+   "representative": true
   }
  }
 ]
