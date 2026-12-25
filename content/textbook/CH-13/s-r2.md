@@ -17,7 +17,7 @@ $$
 
 アイスの偏差の2乗の和は{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}で、ちょうど{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5))}}＋{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}になる。2乗の和でも、同じように分かれる。分かれるのは2乗の和（と、それをnで割った分散）で、平方根をとった標準偏差は、ふつうは足しても元に戻らない。第9章9.3で、2乗の式は散らばりを部分に分けるときに使うと予告したのは、このことである。
 
-**変動の分解。** yの偏差の2乗の和を**全変動**、直線の分の2乗の和を**回帰変動**、残差の2乗の和を**残差変動**という。順に偏差平方和（SST）、回帰平方和（SSR）、残差平方和（SSE）とも呼ぶ。切片のある直線を最小二乗法で当てはめたときは、いつも次の式が成り立つ。
+**変動の分解。** yの偏差の2乗の和を**全変動**、直線の分の2乗の和を**回帰変動**、残差の2乗の和を**残差変動**という。順にyの偏差平方和（SST）、回帰平方和（SSR）、残差平方和（SSE）とも呼ぶ。切片のある直線を最小二乗法で当てはめたときは、いつも次の式が成り立つ。
 
 $$
 \underbrace{\sum_{i=1}^{n}(y_i-\bar{y})^2}_{\text{全変動}}=\underbrace{\sum_{i=1}^{n}(\hat{y}_i-\bar{y})^2}_{\text{回帰変動}}+\underbrace{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}_{\text{残差変動}}
