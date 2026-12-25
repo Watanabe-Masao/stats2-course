@@ -1172,13 +1172,14 @@
    "推定量→TERM-estimator": 1
   },
   "definition": {
-   "分散→TERM-var": 1,
-   "母数→TERM-parameter": 1
+   "分散→TERM-var": 2,
+   "母数→TERM-parameter": 2
   },
   "principle": {
    "中央値→TERM-median": 2,
    "分散→TERM-var": 1,
    "推定量→TERM-estimator": 1,
+   "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 2,
    "母平均→TERM-pop-mean": 1
   },
@@ -3635,11 +3636,13 @@
    "自由度→TERM-df": 1
   },
   "definition": {
+   "ウェルチの t 検定→TERM-welch": 1,
    "不偏分散→TERM-unbvar": 1,
    "標本平均→TERM-sample-mean": 1,
    "標準化→TERM-std": 1,
    "標準正規分布→TERM-std-normal": 1,
-   "独立→TERM-indep": 1
+   "独立→TERM-indep": 1,
+   "自由度→TERM-df": 1
   },
   "principle": {
    "標本→TERM-sample": 1,
