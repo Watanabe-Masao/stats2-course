@@ -1,6 +1,6 @@
-version: v7（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた）
+version: v8（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた）
 date: '2026-12-25'
-source: v6 に、レビュー R978E の指摘を当てた
+source: v7 に、擬相関・残差・最小二乗法・自己相関のカードの直しを当てた
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -151,6 +151,9 @@ scope:
   - 1
   - 2
   - 3
+  TERM-resid:
+  - 1
+  - 2
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -463,7 +466,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: c05e6fabd896
+  card_print: 1c9ab0ba4ce2
 - id: TERM-spurious+2.i
   card: TERM-spurious
   text: 相関係数が0ではない（材料はデータ。どれくらい離れていれば気にするかは製本 ⑧。丸めて 0.00 と出た表示だけなら、この表示からは判断できない）
@@ -473,17 +476,17 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: c05e6fabd896
+  card_print: 1c9ab0ba4ce2
 - id: TERM-spurious+2.ii
   card: TERM-spurious
-  text: 離れているのは、両方に関係する第3の変数などのためである（材料は設定か見立て）
+  text: 離れているのは、両方に効く第3の変数（共通の原因）か、性質の違う群の混ざりのためである（材料は設定か見立て。偶然だけ・データの選び方のためなら外れる）
   role: 定義の要件
   need: 教材の範囲
   qtype: 当たるか
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: c05e6fabd896
+  card_print: 1c9ab0ba4ce2
 - id: TERM-spurious+3
   card: TERM-spurious
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -495,7 +498,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）。R978E の F-03
-  card_print: c05e6fabd896
+  card_print: 1c9ab0ba4ce2
 - id: TERM-slr+1
   card: TERM-slr
   text: 説明変数 x の値が全部同じではない
@@ -507,6 +510,17 @@ missing:
   - TERM-ols
   from: BLK-B（基準の定義から拾った）
   card_print: aaba7bbb2102
+- id: TERM-slr+2
+  card: TERM-slr
+  text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
+  role: 手続きの要件
+  need: 教材の範囲
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-resid
+  from: 残差のカードに足した要件（2026-12-25 の相談）
+  card_print: aaba7bbb2102
 - id: TERM-r2+1
   card: TERM-r2
   text: 目的変数が量的
@@ -517,6 +531,17 @@ missing:
   inherits:
   - TERM-dev
   from: BLK-B（基準の定義から拾った）。R978E の F-07
+  card_print: e13cb6d7dfcf
+- id: TERM-r2+2
+  card: TERM-r2
+  text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-resid
+  from: 残差のカードに足した要件（2026-12-25 の相談）
   card_print: e13cb6d7dfcf
 - id: TERM-ma+1
   card: TERM-ma
@@ -577,6 +602,28 @@ missing:
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-08
   card_print: aee65878d440
+- id: TERM-ols+1
+  card: TERM-ols
+  text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
+  role: 手続きの要件
+  need: 教材の範囲
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-resid
+  from: 残差のカードに足した要件（2026-12-25 の相談）
+  card_print: 56fedfb77394
+- id: TERM-regcoef+1
+  card: TERM-regcoef
+  text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-resid
+  from: 残差のカードに足した要件（2026-12-25 の相談）
+  card_print: 29867b6beb41
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -763,6 +810,22 @@ cases:
   fails:
   - TERM-spurious+3
   answer: 数は出るが、この定義の擬相関としては対象外
+- case: 同じ組の作り方のデータで、最小二乗法の係数が定まるかを問う（10店の広告費と、別の10店の売上）
+  fails:
+  - TERM-ols+1
+  answer: 数は出るが、組になっていないデータなので、この手続きとして定まらない
+- case: 10店の広告費と、別の10店の売上を、並んだ順に組にして、広告費の回帰係数を問う
+  fails:
+  - TERM-regcoef+1
+  answer: 数は出るが、この定義の回帰係数としては対象外
+- case: 店番から売上を見込む式で、1店の残差を問う
+  fails:
+  - TERM-resid#2
+  answer: 数は出るが、この定義の残差としては対象外
+- case: 直接の因果がなく、共通の原因も群の混ざりもないと設定された2つの変数で、たまたま出た相関
+  fails:
+  - TERM-spurious+2.ii
+  answer: その設定のもとで、この相関は、この定義の擬相関ではない
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -2567,11 +2630,11 @@ units:
   - a
   - c
   inherits: []
-  action: 外れの文を直す
-  why: 相関があるもののうち、擬相関とそうでないものを分ける条件。外れの文「扱えない」を「この定義の擬相関ではない」に。直接の因果がないことは相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
+  action: そのまま
+  why: 相関があるもののうち、擬相関とそうでないものを分ける条件。直接の因果がないことは相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
   prints:
-    row: c62f53535c22
-    card: c05e6fabd896
+    row: 85d5acff57ec
+    card: 1c9ab0ba4ce2
     from: {}
 - id: TERM-ols#1
   card: TERM-ols
@@ -2585,10 +2648,10 @@ units:
   - a
   - b
   inherits: []
-  action: 外れの文を直す
-  why: 2乗の和の最小は、x が全部同じでも存在する。定まらないのは係数の組。不偏などの保証に使う仮定は、この行ではなく主張（CLM-56 など）が持つ。外れの文のかっこ（平均の点を通るどの傾きの直線でも同じ）は、x が全部同じ単回帰でだけ正しい。「単回帰では」に限る
+  action: そのまま
+  why: 2乗の和の最小は、x が全部同じでも存在する。定まらないのは係数の組。不偏などの保証に使う仮定は、この行ではなく主張（CLM-56 など）が持つ
   prints:
-    row: a7e8e08dd2fa
+    row: 7a3d86ab1cef
     card: 56fedfb77394
     from: {}
   changed: R978E の F-04
@@ -2611,9 +2674,45 @@ units:
     row: ccb6c41d02d5
     card: 29867b6beb41
     from:
-      TERM-ols: 1921c71baa84
+      TERM-ols: 9bc96d4ee55a
   doubt: 説明変数が2つ以上のとき、係数の組が1つに決まらなくても、重なりに入らない説明変数の係数は1つに決まる。「求められない」と答えてよいのは、その係数自体が決まらないときだけ。必要性の分け方は、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
   changed: R978E の F-02
+- id: TERM-resid#1
+  card: TERM-resid
+  row: 1
+  q: この観測値の残差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 別々の個体の値でも数は出るが、組み方を表すだけになる。共分散#1 と同じ条件・同じ必要性
+  prints:
+    row: d7b814ca39c5
+    card: ff3991f5aec0
+    from: {}
+- id: TERM-resid#2
+  card: TERM-resid
+  row: 2
+  q: この観測値の残差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 数は出るが、番号や点の付け方で変わる。0 と 1 のダミー変数は、差が1通りなので満たす
+  prints:
+    row: 4f5c42a7c81d
+    card: ff3991f5aec0
+    from: {}
 - id: TERM-r2#1
   card: TERM-r2
   row: 1
@@ -2719,10 +2818,10 @@ units:
   - a
   - b
   inherits: []
-  action: 外れの文を直す
-  why: 間隔が違っても計算はできる。外れの文は「ラグの意味がなくなる」で止まっていて、この定義の自己相関として扱えるかを言っていない。移動平均#1 と同じ結びにそろえる
+  action: そのまま
+  why: 間隔が違っても計算はできる。変わるのは「k 期ずらす」の意味。移動平均#1 と同じ
   prints:
-    row: c835335b4796
+    row: 24cf267de0d0
     card: aee65878d440
     from: {}
 - id: TERM-acf#3
@@ -2745,11 +2844,7 @@ units:
     card: aee65878d440
     from:
       TERM-data-var: c3f2923a1d4a
-candidates:
-- card: TERM-spurious
-  text: 「第3の変数など」の「など」に何が入るか
-  why: 基準の定義では閉じていないので、偶然だけで出た相関を擬相関と呼ぶかが決まらない。定義の欄は「共通の原因」と「性質の違う群の混ざり」の2つを挙げている
-  plan: 決まった（2026-12-25。レビュー役との相談。#978）：共通の原因と群の混ざりに限り、「など」を外す。偶然の相関と、データの選び方で出る相関は含めず、カードに一言添える。カードの直し（別の PR）で当てる
+candidates: []
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす

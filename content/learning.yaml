@@ -264,8 +264,8 @@ learning:
     op: add
     from: TERM-confound
     to: TERM-spurious
-    version: 2
-    reason: 擬相関は、両方に関係する第3の変数で生まれる見かけの相関として学ぶので、その第3の変数の考え（交絡）を先に知っておく。
+    version: 3
+    reason: 擬相関は、両方に効く第3の変数（共通の原因）などで生まれる見かけの相関として学ぶので、その第3の変数の考え（交絡）を先に知っておく。
     units: [U28, U32]
   - id: LRN-sigma-mean   # 元：REL-sigma-mean
     op: add

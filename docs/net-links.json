@@ -3409,7 +3409,7 @@
  },
  "stats2:TERM-spurious": {
   "short": {
-   "変数→TERM-variable": 2
+   "変数→TERM-variable": 1
   },
   "definition": {
    "変数→TERM-variable": 2,
