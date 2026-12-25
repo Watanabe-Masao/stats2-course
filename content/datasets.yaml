@@ -361,7 +361,7 @@ taste_we:
     - {expr: 'all(x >= 0 and x % 1 == 0 for x in taste_we + notaste_we + taste_wd + notaste_wd)', why: 販売数（個）は0以上の整数, used_in: [CH-03 s-confound]}
     - {expr: 'len(taste_we) + len(taste_wd) == 5 and len(notaste_we) + len(notaste_wd) == 5', why: 「試食をした5日・しなかった5日」の言い方（10日間）, used_in: [CH-03 s-confound]}
     - {expr: 'len(taste_we) > len(taste_wd) and len(notaste_wd) > len(notaste_we)', why: 試食をした日は土日に多く、しなかった日は平日に多い（決め方が曜日を見た）, used_in: [CH-03 s-confound]}
-    - {expr: 'min(taste_we + notaste_we) > max(taste_wd + notaste_wd)', why: どの土日も、どの平日より多く売れた（曜日が販売数に影響する）, used_in: [CH-03 s-confound]}
+    - {expr: 'min(taste_we + notaste_we) > max(taste_wd + notaste_wd)', why: どの土日も、どの平日より多く売れた（表の数から言えるのはここまで。曜日が販売数に影響するかは見立て）, used_in: [CH-03 s-confound]}
     - {expr: 'mean(notaste_we) <= mean(taste_we) and mean(taste_wd) >= mean(notaste_wd)', why: 「土日は…平日より1日あたり（試食なしの土日−試食ありの平日）個以上多く」の差が、4つの組の中でいちばん小さい差, used_in: [CH-03 s-confound]}
     - {expr: 'mean(taste_we) - mean(notaste_we) == mean(taste_wd) - mean(notaste_wd)', why: 同じ曜日どうしの差が、土日と平日で同じ（「同じ曜日どうしでは差は○個」と1つの数で言う）, used_in: [CH-03 s-confound]}
     - {expr: '(sum(taste_we) + sum(taste_wd)) / 5 - (sum(notaste_we) + sum(notaste_wd)) / 5 > 3 * (mean(taste_we) - mean(notaste_we)) > 0', why: 全体で比べた差が、同じ曜日どうしの差よりずっと大きい（差の多くが曜日から来る）, used_in: [CH-03 s-confound]}
