@@ -13,6 +13,8 @@
 - 06_見つけ方.md：06 の「効いた見つけ方」の表（当たった回の多い順。前の指摘の ID は省く）
 - figs/：本文の図の SVG（明るい表示と暗い表示）。図の代わりのテキスト（読み上げ）は 01_ の図の行に添える（外部レビュー BLK-B1-10：束に公開の書き出しがなく、代わりのテキストがあるかを確かめられなかった）
 - figs_答え/：答えだけが指す図（読者役は自分の答えを固めるまで開かない。外部レビュー BLK-B1-09：初読役が問1の答えの表を解く前に見た）
+- 08_端の表/：塊の章の端の表の今の版（docs/production/edges/）。issue のコメントに残る古い版の表は 05_ から外す（渡辺さん 2026-12-25：
+  第11章の外部レビューの束に、決まりが変わる前の表が全文あり、今の版がなかった。読者役は開かない）
 - 07_前回のレビュー/：--prev で渡した前回のレビューの記録の原文（再審査のとき必須。読者役は開かない。整合役が前回の指摘の全件の状態の表を作る。外部レビュー B1R2：前回の42件の原文がなく、8件を閉じられなかった）
 確かめられないこと：画面の見た目（実機は別に見る）、本文の外の単元・問題（必要なら依頼文で原本のブランチを指す）
 """
@@ -118,6 +120,30 @@ def planned_text(ch: dict, rows: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
+EDGES = ROOT / "docs" / "production" / "edges"
+_EDGE_TABLE = re.compile(r"^\| *# *\| *端 *\|", re.M)
+
+
+def edge_files(chapters: list[str]) -> list[Path]:
+    """塊の章の端の表の今の版（正本。同じ章の表が2つあれば、どちらが今の版か決まらないので止める）"""
+    out = []
+    for c in chapters:
+        hit = sorted(EDGES.glob(f"*/{c}.md"))
+        if len(hit) > 1:
+            raise ValueError(f"{c} の端の表が2つある：{'・'.join(str(p.relative_to(ROOT)) for p in hit)}")
+        out += hit
+    return out
+
+
+def without_old_edges(comments: list[str], chapters: list[str]) -> list[str]:
+    """issue のコメントから、端の表の古い版（表そのもの）を外し、外したことを1行で残す。chapters は、今の版を束に入れる章"""
+    if not chapters:   # 今の版がない塊では外さない（表が束から消えてしまう）
+        return comments
+    where = "・".join(f"`08_端の表/{c}.md`" for c in chapters)
+    return [f"（ここにあった端の表は古い版なので外した：{b.splitlines()[0].lstrip('# ')}。今の版は {where}）" if _EDGE_TABLE.search(b) else b
+            for b in comments]
+
+
 def finding_ways() -> str:
     """06 の「これまでのレビューで効いた見つけ方」の表を、当たった回の多い順に写す。記録の列（前の指摘の ID）は渡さない
     （読者役に過去の指摘の一覧を渡さない。06 の 2）。正本は 06 の表で、ここは写すだけ"""
@@ -139,14 +165,14 @@ def request(blk: dict, chs: list[dict], sha: str, files: list[str], prev: list[s
     written = [c for c in chs if c.get("status") != "planned"]
     roles = (
         "役ごとに、**別々の新しい会話**に分ける。前の役の結果は、次の役に渡さない（最後の整合役だけが全部を読む）。"
-        "読者役（初読・適用）には、答え・作者の意図・過去の指摘の一覧を渡さない（`02_` と `05_` は開かない）。\n\n"
+        "読者役（初読・適用）には、答え・作者の意図・過去の指摘の一覧を渡さない（`02_` と `05_` は開かない。`08_` も同じ）。\n\n"
         "役ごとに開いてよい物（ここにない物は開かない。外部レビュー BLK-A5-37）：\n\n"
         "| 役 | 開いてよい物 | 開かない物 |\n| --- | --- | --- |\n"
-        "| 初読役 | `01_`・`03_`・`figs/`。自分の答えを固めたあと、`02_` の該当の問いと、そこが指す `figs_答え/` の図だけ | `04_`・`05_`・`06_` |\n"
-        "| 封印役 | `01_`・`03_`。照らすときに適用役の答え | `02_`・`04_`・`05_`・`06_` |\n"
-        "| 適用役 | `01_`・`03_`・`figs/`・封印役の問題だけ | `02_`・`figs_答え/`・`04_`・`05_`・`06_` |\n"
-        "| 数学役 | `01_`〜`03_`・`figs/`・`figs_答え/`・原本。第1段を固めたあと `06_` | `04_`・`05_` |\n"
-        "| 整合役 | 全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`） | — |\n\n"
+        "| 初読役 | `01_`・`03_`・`figs/`。自分の答えを固めたあと、`02_` の該当の問いと、そこが指す `figs_答え/` の図だけ | `04_`・`05_`・`06_`・`08_` |\n"
+        "| 封印役 | `01_`・`03_`。照らすときに適用役の答え | `02_`・`04_`・`05_`・`06_`・`08_` |\n"
+        "| 適用役 | `01_`・`03_`・`figs/`・封印役の問題だけ | `02_`・`figs_答え/`・`04_`・`05_`・`06_`・`08_` |\n"
+        "| 数学役 | `01_`〜`03_`・`figs/`・`figs_答え/`・原本。第1段を固めたあと `06_`・`08_` | `04_`・`05_` |\n"
+        "| 整合役 | 全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`・`08_`） | — |\n\n"
         "1. **初読役（R2）**：`01_` と `03_` と `figs/` だけを読む。前から順に読み、止まった所・読み返した所・自分の知識で補った所を、節と本文の引用で書く。"
         "章末の問いに自分で答えを書いて**ファイルに固めてから**、`02_答え.md` の該当の問いだけを開いて照らす\n"
         "2. **封印役（R5 の準備）**：`01_` と `03_` だけを読み、転移の課題を5つ作り、答えを先に書いて封印する（適用役には問題だけを渡す）。"
@@ -167,12 +193,12 @@ def request(blk: dict, chs: list[dict], sha: str, files: list[str], prev: list[s
     )
     if prev and written:
         # 再審査：前回の指摘の原文は過去の指摘の一覧なので、読者役は開かない（06 の 2）。数学役は第1段のあと、整合役は 05_ と同じとき
-        for r, cell in (("初読役", "`04_`・`05_`・`06_`"), ("封印役", "`02_`・`04_`・`05_`・`06_`"), ("適用役", "`02_`・`figs_答え/`・`04_`・`05_`・`06_`")):
+        for r, cell in (("初読役", "`04_`・`05_`・`06_`・`08_`"), ("封印役", "`02_`・`04_`・`05_`・`06_`・`08_`"), ("適用役", "`02_`・`figs_答え/`・`04_`・`05_`・`06_`・`08_`")):
             head, sep, tail = roles.partition(f"| {r} |")
             line, nl, rest = tail.partition("\n")
             roles = head + sep + line.replace(f"{cell} |", f"{cell}・`07_` |") + nl + rest
-        roles = roles.replace("第1段を固めたあと `06_` | `04_`・`05_` |", "第1段を固めたあと `06_`・`07_` | `04_`・`05_` |")
-        roles = roles.replace("全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`）", "全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`・`07_`）")
+        roles = roles.replace("第1段を固めたあと `06_`・`08_` | `04_`・`05_` |", "第1段を固めたあと `06_`・`07_`・`08_` | `04_`・`05_` |")
+        roles = roles.replace("全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`・`08_`）", "全部（1〜4 の記録を固めてから `04_`・`05_`・`06_`・`07_`・`08_`）")
         roles += ("\n**再審査**：`07_前回のレビュー/` に前回の記録の原文がある（" + "・".join(prev) + "）。"
                   "整合役は、前回の指摘の**全件**について状態の表（対応済み〔根拠つき〕・一部・未対応・取り下げ〔理由〕）を作る。"
                   "原文で要求を確かめてから閉じ、推測で閉じない。新しい指摘は、出どころ（今回の直しで生じた／前回の見落とし／範囲外）を分ける\n")
@@ -300,13 +326,15 @@ def main(argv: list[str]) -> int:
         chk.append(f"- 記号 {s['sym']}：{s['means']}")
     (out_dir / "04_塊の確かめ.md").write_text("\n".join(chk) + "\n", encoding="utf-8")
     files.append("04_塊の確かめ.md")
+    edges = edge_files(blk["chapters"])
     for n in issues:
         r = subprocess.run(["gh", "api", f"repos/Watanabe-Masao/stats2-course/issues/{n}", "--jq", ".title + \"\\n\\n\" + .body"],
                            capture_output=True, text=True)
-        cm = subprocess.run(["gh", "api", f"repos/Watanabe-Masao/stats2-course/issues/{n}/comments", "--paginate", "--jq", ".[].body"],
+        cm = subprocess.run(["gh", "api", f"repos/Watanabe-Masao/stats2-course/issues/{n}/comments", "--paginate", "--jq", ".[].body | @json"],
                             capture_output=True, text=True)
         if r.returncode == 0:
-            (out_dir / f"05_issue_{n}.md").write_text(f"# issue {n}：{r.stdout}\n\n---\n\n{cm.stdout}", encoding="utf-8")
+            bodies = without_old_edges([json.loads(x) for x in cm.stdout.splitlines() if x], [p.stem for p in edges])
+            (out_dir / f"05_issue_{n}.md").write_text(f"# issue {n}：{r.stdout}\n\n---\n\n" + "\n".join(bodies), encoding="utf-8")
             files.append(f"05_issue_{n}.md")
     only_ans = [f for f in dict.fromkeys(ans_figs) if f not in figs]   # 本文にも出る図は figs/ に置く（読者役が見てよい）
     for d, ids in (("figs", dict.fromkeys(figs)), ("figs_答え", only_ans)):
@@ -328,6 +356,11 @@ def main(argv: list[str]) -> int:
         for x in prev:
             shutil.copy(x, out_dir / "07_前回のレビュー" / x.name)
         files.append("07_前回のレビュー/")
+    if edges:
+        (out_dir / "08_端の表").mkdir()
+        for x in edges:
+            shutil.copy(x, out_dir / "08_端の表" / x.name)
+        files.append("08_端の表/")
     (out_dir / "00_依頼文.md").write_text(request(blk, chs, sha, files, [x.name for x in prev]), encoding="utf-8")
     z = out_dir.with_suffix(".zip")
     with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
