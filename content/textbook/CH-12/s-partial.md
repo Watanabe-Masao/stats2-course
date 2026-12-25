@@ -40,7 +40,7 @@ $r_{xy}$・$r_{xz}$・$r_{yz}$ は、2つずつの相関係数である。左辺
 
 この例では、広告費と売上が{{val:statistics.correlation(ad5, sale5)|.2f}}、広告費と売場面積が{{val:statistics.correlation(ad5, area5)|.2f}}、売上と売場面積が{{val:statistics.correlation(sale5, area5)|.2f}}で、丸める前の値を式に入れると、残りどうしの相関係数と同じ{{val:(lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5))|.2f}}になる。{{val:statistics.correlation(ad5, sale5)|.2f}}のうちの多くは、広さの違いと直線的に一緒に動く分だった、と読める。
 
-丸めた値を式に入れるときは気をつける。$r_{xz}$ や $r_{yz}$ が1に近いと、分母が小さくなり、丸めのわずかな違いが大きく広がる。符号まで変わることもある。
+丸めた値を式に入れるときは気をつける。$r_{xz}$ や $r_{yz}$ が1に近いと、分母が小さくなり、丸めのわずかな違いが大きく広がる。符号まで変わることもある。例えば、$r_{xz}$ も $r_{yz}$ も0.95で、$r_{xy}$ が0.904なら、約{{val:(0.904 - 0.95 * 0.95) / (1 - 0.95 ** 2)|.2f}}になる。0.904を0.90に丸めてから入れると、約{{val:(0.90 - 0.95 * 0.95) / (1 - 0.95 ** 2)|.2f}}になってしまう。
 
 求めるときは、3つの値がそろった個体だけを使う。2つずつの相関係数を違う個体から求めて式に入れると、−1から1の外の数が出ることもある。xかyの値がzの直線で完全に決まると、残りが全部0になり、求められない（円で書いた売上と千円で書いた売上など）。どれか1つの値が全部同じときも求められない。店が3つだけなら、求められても必ず1か−1になる。5つでもまだ少ないので、上の{{val:(lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5))|.2f}}は計算の仕方の例として読む。
 
