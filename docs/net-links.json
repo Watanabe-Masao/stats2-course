@@ -3728,8 +3728,7 @@
    "移動平均→TERM-ma": 1
   },
   "counterexample": {
-   "最小二乗法→TERM-ols": 1,
-   "移動平均→TERM-ma": 1
+   "平均→TERM-mean": 2
   },
   "misconceptions.0": {
    "移動平均→TERM-ma": 2
