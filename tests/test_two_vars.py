@@ -233,6 +233,14 @@ class TestTimeSeries(unittest.TestCase):
         self.assertIn("3, 9, 6, 3, 9, 6の、ラグ1〜3", t)
         for k, v in zip((1, 2, 3), re.findall(rf"\| [123] \| \d組で{NUM} \| {NUM} \|", t)):
             self.assertAlmostEqual(float(v[1].replace("−", "-")), acf([3, 9, 6, 3, 9, 6], k), 9)
+        # 候補の例：短い候補（5か月）は、2倍のラグも山なのに、折れ線を3月から進むと外れる。毎年くり返す12か月だけが当たる
+        base, *high = map(int, re.search(r"ふだんの月が(\d+)、1月が(\d+)、3月が(\d+)、8月が(\d+)の売上が4年続くと、5か月も候補", t).groups())
+        year = [base] * 12; year[0], year[2], year[7] = high
+        m = year * 4; r = [1] + [acf(m, k) for k in range(1, 34)]
+        peak = lambda k: r[k] > 0 and r[k] > max(r[k - 1], r[k + 1]) + 1e-9
+        cand = [k for k in range(2, 17) if peak(k) and peak(2 * k)]
+        self.assertIn(5, cand); self.assertGreater(m[2 + 5], base); self.assertGreater(m[2 + 10], base); self.assertEqual(m[2 + 15], base)
+        self.assertEqual([k for k in cand if all(m[i] > base for s in (0, 2, 7) for i in range(s, 48, k))], [12])
         t = expand("CH-14/s-growth", day28=x)
         w = [sum(x[7 * k:7 * k + 7]) for k in range(4)]
         self.assertIn(f"約{(w[1] / w[0] - 1) * 100:.1f}%増", t)
