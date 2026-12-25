@@ -1142,6 +1142,13 @@ cof14:
   values: [10, 11, 9, 10, 12, 18, 14, 11, 11, 10, 12, 13, 19, 15]
   assumptions:
     - {expr: 'len(cof14) == 14 and exact(mean(cof14[:7])) and mean(cof14[7:]) - mean(cof14[:7]) == 1 and all(cof14[7 * k + 5] == max(cof14[7 * k:7 * k + 7]) for k in range(2)) and cof14[0] < cof14[7] < cof14[6]', why: 2週目は1日あたり1杯多い。土曜はどちらの週もいちばん多い。2週目の月曜は前の日より少なく前の週の月曜より多い, used_in: [CH-14 s-review]}
+rain20:
+  name: 14.5 の問で、大雨だった20日目（3週目の土曜）の日販
+  unit: '個'
+  values: [18]
+  assumptions:
+    - {expr: 'rain20[0] < mean(day28) < min(day28[5], day28[12], day28[26])', why: 土曜のうち、20日目だけがふだんより少ない, used_in: [CH-14 s-acf]}
+    - {expr: '(lambda x: (lambda d: (lambda r: (lambda p: p(7) and p(14) and not any(p(k) and p(2 * k) for k in (2, 3, 4, 5, 6, 8, 9)))(lambda k: r[k] > 0 and r[k] > r[k - 1] and r[k] > r[k + 1]))([sum(a * b for a, b in zip(d, d[k:])) / sum(v * v for v in d) for k in range(0, 20)]))([v - mean(x) for v in x]))(day28[:19] + rain20 + day28[20:])', why: 20日目を替えても、間隔の候補は7日だけ, used_in: [CH-14 s-acf]}
 ly4_one:
   name: 14.6 の、前年の同じ週の合計（4週目と比べる）
   unit: '個'

@@ -1054,6 +1054,26 @@ def o_ch14_acf(q, a):
     return [f"足すのは{len(range(n - k))}組しかなく", f"{n}日は{k}日の3回分に足りない", "3日の間隔なら、6日ずらしても重なる"]
 
 
+def _candidates(x):
+    """間隔の候補：自分と2倍のラグがどちらも山で、3回分以上"""
+    r = [1] + [_acf(x, k) for k in range(1, len(x) - 1)]
+    peak = lambda k: r[k] > 0 and r[k] > max(r[k - 1], r[k + 1])
+    return [k for k in range(2, len(x) // 3 + 1) if peak(k) and peak(2 * k)]
+
+
+def o_ch14_step(q, a):
+    x = list(D("day28")); rain, low = (int(v) for v in re.search(r"(\d+)日目（3週目の土曜）だけが、大雨で(\d+)個", q).groups())
+    x[rain - 1] = low
+    sat = x[5::7]; mean = F(sum(x), len(x))
+    assert _candidates(x) == [7] and rain == 20 and [i for i, v in enumerate(sat) if v < mean] == [2]      # 候補は7日だけのまま、外れるのは20日目だけ
+    y = ([14, 10, 20, 10, 10, 10, 10, 16] + [10] * 4) * 4                 # 14.5 本文の店（本文の数との照らしは test_two_vars）
+    run = y[0::7]
+    assert 7 in _candidates(y) and run[3:] == [10] * 4 and all(set(y[s + 7 * k] for k in range(2, 6)) == {10} for s in (2, 7))
+    mon = [(7 * k) % 12 + 1 for k in range(7)]
+    return [f"{'・'.join(str(d) for d in range(6, 29, 7))}日目は、{'・'.join(num(v) for v in sat)}個で、{rain}日目だけが外れる",
+            f"{mon[0]}月、{mon[1]}月、次の年の{mon[2]}月は{'・'.join(num(v) for v in run[:3])}と高いが、その次の{mon[3]}月は{run[3]}で、そのあとの{'・'.join(f'{m}月' for m in mon[4:])}も{run[4]}である"]
+
+
 def o_ch14_growth(q, a):
     now, was = (int(v) for v in re.search(r"売上は(\d+)万円で、昨日の(\d+)万円", q).groups())
     r = F(now, was) - 1
@@ -1136,6 +1156,7 @@ ORACLES = {
     "CH-14/s-ma#問（移動平均を求める）": o_ch14_ma,
     "CH-14/s-ma-read#問（ならして読む）": o_ch14_maread,
     "CH-14/s-acf#問（コレログラムを読む）": o_ch14_acf,
+    "CH-14/s-acf#問（折れ線で候補を確かめる）": o_ch14_step,
     "CH-14/s-growth#問（報告を直す）": o_ch14_growth,
     "CH-14/s-review#問1（ならす）": o_ch14_rv1,
     "CH-14/s-review#問2（言えること・言えないこと）": o_ch14_rv2,
