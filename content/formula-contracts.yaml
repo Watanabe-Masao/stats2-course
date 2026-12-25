@@ -285,6 +285,70 @@ contracts:
   properties: [線形, 単位の整合]
   representative: true
   review: [Σ の範囲が 1〜n で、n で割ること（度数分布表の平均・重み付きの平均とは別の式）]
+- formula: F-ma-center
+  kinds: [定義]
+  properties: [線形, 単位の整合]
+  representative: true
+  conditions:
+  - text: 窓が最初の時点からはみ出さない（t＞h）
+    tree: {op: gt, args: [{sym: t}, {sym: h}]}
+  review: [割る数 2h＋1 が、Σ で足す個数と同じこと, 窓が最後の時点からはみ出さないことは、記号 t の範囲の文で言うこと]
+- formula: F-ma-back
+  kinds: [定義]
+  properties: [線形, 単位の整合]
+  representative: true
+  conditions:
+  - text: 窓が最初の時点からはみ出さない（m≦t）
+    tree: {op: le, args: [{sym: m}, {sym: t}]}
+  review: [t−m＋1 から t までがちょうど m 個で、m で割ること, 中央移動平均と足す値は同じで、置く時点だけが違うこと]
+- formula: F-data-cov-def
+  kinds: [定義]
+  properties: [線形, 対称, 不変, 単位の整合]
+  representative: true
+  note: 対称は x と y を入れ替えるとき。不変は x や y に同じ数を足すとき（掛けると、その倍率だけ変わる）
+  review: [n で割ること（n−1 で割る形・確率変数の共分散 F-cov-def と取り違えない）]
+- formula: F-corr-def
+  kinds: [定義]
+  properties: [有界, 対称, 不変, 条件しだい]
+  representative: true
+  note: 不変は x や y に同じ数を足すとき・正の同じ数を掛けるとき（負の数を片方に掛けると符号が変わる）
+  review: [x か y が全部同じ値なら求められないこと, 共分散と2つの分散は同じ割る数（n）でそろえること]
+- formula: F-partial-corr-def
+  kinds: [定義]
+  properties: [有界, 対称, 条件しだい]
+  representative: true
+  note: 対称は x と y を入れ替えるとき。z は入れ替えられない。3つの相関係数は、同じ個体の3つの変数から求めたものに限る（勝手に選んだ3つの数では、値が −1〜1 を出ることがある）
+  review: [r_xz か r_yz が ±1 なら求められないこと, 3つの相関係数が同じ個体のデータから求めたものであること]
+- formula: F-resid-def
+  kinds: [定義]
+  properties: [単位の整合]
+  representative: true
+  review: [引く向き（観測した値 − 予測値）]
+- formula: F-acf-def
+  kinds: [定義]
+  properties: [有界, 不変, 条件しだい]
+  representative: true
+  conditions:
+  - text: ずらす期の数は、時点の数より小さい（k＜T）
+    tree: {op: lt, args: [{sym: k}, {sym: T}]}
+  note: 不変は全部の値に同じ数を足すとき・0でない同じ数を掛けるとき
+  review: [分子の和は T−k 個、分母の和は T 個で、平均は系列全体の1つを使うこと（ずらした対の相関係数とは一般に違う）, 値が全部同じなら求められないこと]
+- formula: F-slr-line
+  kinds: [定義]
+  properties: [線形, 単位の整合]
+  representative: true
+  review: [左辺は観測した y ではなく予測値 ŷ であること, a と b は最小二乗法で決めた値であること（目で引いた直線も同じ形の回帰式で、係数の決め方が違う）]
+- formula: F-ols-slope-r
+  kinds: [恒等式]
+  properties: [単位の整合, 条件しだい]
+  representative: true
+  review: [y の散らばり ÷ x の散らばり の向き, y が全部同じなら傾きは0だが、相関係数が求められないので、この式は使えないこと]
+- formula: F-r2-decomp
+  kinds: [恒等式]
+  properties: [非負, 単位の整合, 条件しだい]
+  representative: true
+  review: [切片のある直線を最小二乗法で当てはめたときだけ成り立つこと, 平方根をとった量では成り立たないこと]
+  review_refs: [CLM-51]
 - formula: F-data-var-def
   kinds: [定義]
   properties: [非負, 不変, 単位の整合]

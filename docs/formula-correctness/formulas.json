@@ -2191,6 +2191,288 @@
   }
  },
  {
+  "concept": "TERM-ma",
+  "index": 0,
+  "id": "F-ma-center",
+  "label": "中央移動平均（平均を窓の真ん中の時点に置く）",
+  "tex": "M_{t}=\\dfrac{\\sum_{i=t-h}^{t+h}x_{i}}{2h+1}",
+  "symbols": [
+   {
+    "symbol": "M",
+    "meaning": "移動平均（時点 t に置く値を Mₜ と書く）",
+    "key": "M",
+    "kind": "data",
+    "concept": "TERM-ma"
+   },
+   {
+    "symbol": "x",
+    "meaning": "時系列の値（時点 i の値を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "t",
+    "meaning": "平均を置く時点（窓の真ん中）",
+    "key": "t",
+    "kind": "value",
+    "range": "窓が記録の最初と最後からはみ出さない時点だけ",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "i",
+    "meaning": "窓の中の時点",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "h",
+    "meaning": "窓の真ん中から端までの期の数（窓の幅 m＝2h＋1。3日なら h＝1）",
+    "key": "h",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "M",
+     "args": [
+      {
+       "sym": "t"
+      }
+     ]
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "op": "sub",
+        "args": [
+         {
+          "sym": "t"
+         },
+         {
+          "sym": "h"
+         }
+        ]
+       },
+       "upper": {
+        "op": "add",
+        "args": [
+         {
+          "sym": "t"
+         },
+         {
+          "sym": "h"
+         }
+        ]
+       },
+       "args": [
+        {
+         "op": "fn",
+         "name": "x",
+         "args": [
+          {
+           "sym": "i"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "op": "add",
+       "args": [
+        {
+         "op": "mul",
+         "args": [
+          {
+           "num": 2
+          },
+          {
+           "sym": "h"
+          }
+         ]
+        },
+        {
+         "num": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "線形",
+    "単位の整合"
+   ],
+   "conditions": [
+    {
+     "text": "窓が最初の時点からはみ出さない（t＞h）",
+     "tree": {
+      "op": "gt",
+      "args": [
+       {
+        "sym": "t"
+       },
+       {
+        "sym": "h"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
+  "concept": "TERM-ma",
+  "index": 1,
+  "id": "F-ma-back",
+  "label": "後方移動平均（平均を窓の最後の時点に置く）",
+  "tex": "M_{t}=\\dfrac{\\sum_{i=t-m+1}^{t}x_{i}}{m}",
+  "symbols": [
+   {
+    "symbol": "M",
+    "meaning": "移動平均（時点 t に置く値を Mₜ と書く）",
+    "key": "M",
+    "kind": "data",
+    "concept": "TERM-ma"
+   },
+   {
+    "symbol": "x",
+    "meaning": "時系列の値（時点 i の値を xᵢ と書く）",
+    "key": "x",
+    "kind": "data"
+   },
+   {
+    "symbol": "t",
+    "meaning": "平均を置く時点（窓の最後）",
+    "key": "t",
+    "kind": "value",
+    "range": "窓が記録の最初からはみ出さない時点だけ（t≧m）",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "i",
+    "meaning": "窓の中の時点",
+    "key": "i",
+    "kind": "index"
+   },
+   {
+    "symbol": "m",
+    "meaning": "窓の幅（平均する値の個数）",
+    "key": "m",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "M",
+     "args": [
+      {
+       "sym": "t"
+      }
+     ]
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "sum",
+       "var": "i",
+       "lower": {
+        "op": "add",
+        "args": [
+         {
+          "op": "sub",
+          "args": [
+           {
+            "sym": "t"
+           },
+           {
+            "sym": "m"
+           }
+          ]
+         },
+         {
+          "num": 1
+         }
+        ]
+       },
+       "upper": {
+        "sym": "t"
+       },
+       "args": [
+        {
+         "op": "fn",
+         "name": "x",
+         "args": [
+          {
+           "sym": "i"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "sym": "m"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "定義"
+   ],
+   "properties": [
+    "線形",
+    "単位の整合"
+   ],
+   "conditions": [
+    {
+     "text": "窓が最初の時点からはみ出さない（m≦t）",
+     "tree": {
+      "op": "le",
+      "args": [
+       {
+        "sym": "m"
+       },
+       {
+        "sym": "t"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ },
+ {
   "concept": "TERM-indep",
   "index": 0,
   "id": "F-indep-def",
