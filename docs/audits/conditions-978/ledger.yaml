@@ -1,6 +1,6 @@
-version: v5（概念の試しの56行は固めた。2026-12-22）
-date: '2026-12-22'
-source: v4 に、レビュー R978D の指摘を当てた
+version: v7（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた）
+date: '2026-12-25'
+source: v6 に、レビュー R978E の指摘を当てた
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -127,6 +127,30 @@ scope:
   - 2
   REL-unbvar-popvar:
   - 1
+  TERM-data-cov:
+  - 1
+  - 2
+  TERM-corr:
+  - 1
+  TERM-partial-corr:
+  - 1
+  TERM-spurious:
+  - 1
+  TERM-ols:
+  - 1
+  TERM-regcoef:
+  - 1
+  TERM-r2:
+  - 1
+  TERM-extrap:
+  - 1
+  TERM-ma:
+  - 1
+  - 2
+  TERM-acf:
+  - 1
+  - 2
+  - 3
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -383,6 +407,176 @@ missing:
   inherits: []
   from: C-05 の決定（行から文へ移した）
   card_print: 4965a73e5b83
+- id: TERM-data-cov+1
+  card: TERM-data-cov
+  text: n≧1（値の組が1つ以上ある）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-dev
+  from: BLK-B（基準の定義から拾った）
+  card_print: 585ba7ad9016
+- id: TERM-corr+1
+  card: TERM-corr
+  text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-data-cov
+  - TERM-data-sd
+  from: BLK-B（基準の定義から拾った）
+  card_print: 6f7304acaf88
+- id: TERM-partial-corr+1
+  card: TERM-partial-corr
+  text: r_xy・r_xz・r_yz がどれも求められる（x・y・z のどれも、値がすべて同じではない）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-corr
+  from: BLK-B（基準の定義から拾った）
+  card_print: 5b2cb1f96b9f
+- id: TERM-partial-corr+2
+  card: TERM-partial-corr
+  text: 3つの値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-data-cov
+  - TERM-data-sd
+  from: BLK-B（基準の定義から拾った）
+  card_print: 5b2cb1f96b9f
+- id: TERM-spurious+1
+  card: TERM-spurious
+  text: 2つの変数の相関係数が求められる
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-corr
+  from: BLK-B（基準の定義から拾った）
+  card_print: c05e6fabd896
+- id: TERM-spurious+2.i
+  card: TERM-spurious
+  text: 相関係数が0ではない（材料はデータ。どれくらい離れていれば気にするかは製本 ⑧。丸めて 0.00 と出た表示だけなら、この表示からは判断できない）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-01
+  card_print: c05e6fabd896
+- id: TERM-spurious+2.ii
+  card: TERM-spurious
+  text: 離れているのは、両方に関係する第3の変数などのためである（材料は設定か見立て）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-01
+  card_print: c05e6fabd896
+- id: TERM-spurious+3
+  card: TERM-spurious
+  text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-data-cov
+  - TERM-data-sd
+  from: BLK-B（基準の定義から拾った）。R978E の F-03
+  card_print: c05e6fabd896
+- id: TERM-slr+1
+  card: TERM-slr
+  text: 説明変数 x の値が全部同じではない
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-ols
+  from: BLK-B（基準の定義から拾った）
+  card_print: aaba7bbb2102
+- id: TERM-r2+1
+  card: TERM-r2
+  text: 目的変数が量的
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-dev
+  from: BLK-B（基準の定義から拾った）。R978E の F-07
+  card_print: e13cb6d7dfcf
+- id: TERM-ma+1
+  card: TERM-ma
+  text: 窓の幅 m が 1≦m≦T の整数
+  role: 範囲の要件
+  need: 数学
+  qtype: 作れるか
+  about: 材料
+  inherits: []
+  from: BLK-B（基準の定義から拾った）
+  card_print: 973f326c6a33
+- id: TERM-ma+2
+  card: TERM-ma
+  text: 中央移動平均では、窓の幅 m が奇数
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 作れるか
+  about: 材料
+  inherits: []
+  from: BLK-B（基準の定義から拾った）
+  card_print: 973f326c6a33
+- id: TERM-ma+3
+  card: TERM-ma
+  text: 窓が系列からはみ出す時点では求めない（端だけ短い窓で埋めない）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 作れるか
+  about: 作り方
+  inherits: []
+  from: BLK-B（基準の定義から拾った）
+  card_print: 973f326c6a33
+- id: TERM-ma+4
+  card: TERM-ma
+  text: 窓の置き方（中央か後方か）を決める
+  role: 移す:手続きの設定
+  need: 数学
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-09
+  card_print: 973f326c6a33
+  dest: 新設：移動平均の求め方（窓の置き方を、中央か後方のどちらかに決める）
+- id: TERM-acf+1.i
+  card: TERM-acf
+  text: ラグ k が整数（整数でないと、x_{t＋k} がない）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-08
+  card_print: aee65878d440
+- id: TERM-acf+1.ii
+  card: TERM-acf
+  text: ラグ k が 0≦k≦T−1（負の k や T 以上の k は、約束を足せば広げられる）
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-08
+  card_print: aee65878d440
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -495,6 +689,80 @@ cases:
   fails: []
   answer: この表では関連は見られない（行ごとの割合がどれも1で同じ）
   holds: true
+- case: 10店の広告費と、別の10店の売上を、並んだ順に組にして共分散を求める
+  fails:
+  - TERM-data-cov#1
+  answer: 数は出るが、この定義のデータの共分散としては対象外
+- case: どの店も広告費が5万円のデータで、広告費と売上の相関係数を問う
+  fails:
+  - TERM-corr#1
+  answer: 割る数が0になり、求められない
+- case: x が税抜き価格、z がその1.1倍（丸めなし）のデータで、z の分を除いた x と y の偏相関係数を問う
+  fails:
+  - TERM-partial-corr#1
+  answer: x から z の分を除いた残りがなく、求められない
+- case: r_xz＝1.00 と丸めた表示だけで、偏相関係数が求められるかを問う
+  fails: []
+  answer: この表示からは判断できない（ちょうど1なら求められず、0.998 で r_yz も ±1 でなければ求められる）
+- case: 問題文に「広告が売上を直接増やした」とある、広告費と売上の相関
+  fails:
+  - TERM-spurious#1
+  answer: その設定のもとで、この広告費と売上の相関は、この定義の擬相関ではない
+- case: 相関係数 0.8 だけを示して、擬相関かを問う
+  fails: []
+  answer: この情報からは判断できない（直接の因果があるかは、相関係数の値からは決まらない）
+- case: 5店とも売場面積が100m²のデータで、面積から売上を見込む直線を最小二乗法で求める
+  fails:
+  - TERM-ols#1
+  answer: 傾きと切片が1組に決まらず、この手続きとして定まらない
+- case: 同じ5店のデータで、売場面積の回帰係数を問う
+  fails:
+  - TERM-regcoef#1
+  answer: 1つに決まらず、求められない
+- case: 5日とも販売数が20個のデータで、決定係数を問う
+  fails:
+  - TERM-r2#1
+  answer: 割る数が0になり、求められない
+- case: 気温（℃）と、その2倍の値を両方とも説明変数にした最小二乗法で、決定係数を問う（販売数は日によって違う）
+  fails: []
+  answer: 係数は1組に決まらないが、予測値は1つに決まるので、決定係数は求められる
+  holds: true
+- case: 気温5〜30℃のデータで求めた直線で、30℃の日を予測する
+  fails:
+  - TERM-extrap#1
+  answer: 30℃は範囲の端で範囲の中に入るので、この予測は、この定義の外挿ではない
+- case: 休業日を詰めて並べた日販で、7日の移動平均を求める
+  fails:
+  - TERM-ma#1
+  answer: 計算はできるが、この定義の移動平均としては対象外
+- case: 10日分の日販で、窓の幅12日の移動平均を求める
+  fails:
+  - TERM-ma+1
+  answer: 窓が入る時点がなく、作れない
+- case: 12か月の窓を、そのまま中央に置いて移動平均を求める
+  fails:
+  - TERM-ma+2
+  answer: 真ん中の月がなく、この定義の中央移動平均としては対象外（12か月は後方移動平均で求める）
+- case: 最初の6日だけ、あるだけの日数で平均して埋めた、7日の後方移動平均の列
+  fails:
+  - TERM-ma+3
+  answer: この列は、この定義の移動平均ではない
+- case: 毎日の販売数が全部同じ系列で、ラグ7の自己相関を問う
+  fails:
+  - TERM-acf#1
+  answer: 割る数が0になり、求められない
+- case: 休業日を詰めて並べた日販で、ラグ7の自己相関を問う
+  fails:
+  - TERM-acf#2
+  answer: 計算はできるが、この定義の自己相関としては対象外
+- case: 直接の因果がないと設定された2つの変数で、相関係数がちょうど0
+  fails:
+  - TERM-spurious+2.i
+  answer: 第3の変数の見立てがなくても決まり、この2つの変数の相関は、この定義の擬相関ではない
+- case: 店番と売上の相関が擬相関かを問う
+  fails:
+  - TERM-spurious+3
+  answer: 数は出るが、この定義の擬相関としては対象外
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -2213,7 +2481,275 @@ units:
     card: e6587470e805
     from:
       TERM-unbvar: 3b9b3d55ae55
-candidates: []
+- id: TERM-data-cov#1
+  card: TERM-data-cov
+  row: 1
+  q: このデータの共分散はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 組み方を決めれば数は出るが、x と y の関係ではなく組み方を表す。散布図#1 と同じ条件・同じ必要性
+  prints:
+    row: 3a11185fa291
+    card: 585ba7ad9016
+    from: {}
+- id: TERM-data-cov#2
+  card: TERM-data-cov
+  row: 2
+  q: このデータの共分散はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-dev
+  action: そのまま
+  why: 偏差のカードも「データが量」を持つが、外れの文は分類の場合だけ。段階に付けた点で符号まで変わる場合は、この行にしかない
+  prints:
+    row: c2b820390f03
+    card: 585ba7ad9016
+    from:
+      TERM-dev: a2fd0f685a4a
+- id: TERM-corr#1
+  card: TERM-corr
+  row: 1
+  q: このデータの相関係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 値がすべて同じではないなら n≧2 も成り立つので、2つの部分に分けない
+  prints:
+    row: 9853b0e760b4
+    card: 6f7304acaf88
+    from: {}
+- id: TERM-partial-corr#1
+  card: TERM-partial-corr
+  row: 1
+  q: z の分を除いた、x と y の偏相関係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない
+  prints:
+    row: e95a58d3dc27
+    card: 5b2cb1f96b9f
+    from: {}
+- id: TERM-spurious#1
+  card: TERM-spurious
+  row: 1
+  q: この2つの変数の相関は擬相関か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - c
+  inherits: []
+  action: 外れの文を直す
+  why: 相関があるもののうち、擬相関とそうでないものを分ける条件。外れの文「扱えない」を「この定義の擬相関ではない」に。直接の因果がないことは相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
+  prints:
+    row: c62f53535c22
+    card: c05e6fabd896
+    from: {}
+- id: TERM-ols#1
+  card: TERM-ols
+  row: 1
+  q: このデータで最小二乗法の係数が1組に定まるか
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 2乗の和の最小は、x が全部同じでも存在する。定まらないのは係数の組。不偏などの保証に使う仮定は、この行ではなく主張（CLM-56 など）が持つ。外れの文のかっこ（平均の点を通るどの傾きの直線でも同じ）は、x が全部同じ単回帰でだけ正しい。「単回帰では」に限る
+  prints:
+    row: a7e8e08dd2fa
+    card: 56fedfb77394
+    from: {}
+  changed: R978E の F-04
+- id: TERM-regcoef#1
+  card: TERM-regcoef
+  row: 1
+  q: この説明変数の回帰係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-ols
+  action: 引き継ぎで足りる
+  why: 行の文も「最小二乗法の要件」を指していて、同じ条件
+  prints:
+    row: ccb6c41d02d5
+    card: 29867b6beb41
+    from:
+      TERM-ols: 1921c71baa84
+  doubt: 説明変数が2つ以上のとき、係数の組が1つに決まらなくても、重なりに入らない説明変数の係数は1つに決まる。「求められない」と答えてよいのは、その係数自体が決まらないときだけ。必要性の分け方は、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
+  changed: R978E の F-02
+- id: TERM-r2#1
+  card: TERM-r2
+  row: 1
+  q: この回帰式の決定係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 係数が1組に決まらなくても、最小二乗法の予測値は1つに決まるので、決定係数は求められる。最小二乗法の要件は引き継がない。「0〜1に収まる」「割合と読める」ための条件（切片を含む最小二乗法）は、主張 CLM-51 が持つ
+  prints:
+    row: f24d8c71cac3
+    card: e13cb6d7dfcf
+    from: {}
+- id: TERM-extrap#1
+  card: TERM-extrap
+  row: 1
+  q: この予測は外挿か
+  qtype: 手続きか
+  about: 手続き
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 外れの文が、もう「外挿ではなく内挿」と否定の形になっている
+  doubt: 説明変数が2つ以上のとき、どれも1つずつは範囲の中でも、組としてはデータのない所になることがある。基準の定義の「説明変数の値の範囲の外」がどちらを指すかは、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
+  prints:
+    row: 04cb81fb4a7f
+    card: 85b207b38f78
+    from: {}
+- id: TERM-ma#1
+  card: TERM-ma
+  row: 1
+  q: この系列とこの窓で移動平均を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 間隔が違っても m 個の平均の計算はできる。変わるのは「m 期の平均」という意味
+  prints:
+    row: dde8f8de1e7a
+    card: 973f326c6a33
+    from: {}
+- id: TERM-ma#2
+  card: TERM-ma
+  row: 2
+  q: この系列とこの窓で移動平均を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-mean
+  action: 引き継ぎで足りる
+  why: 平均のカードの要件と同じ条件で、段階に付けた点の例も平均の側にある
+  prints:
+    row: f40614b69c83
+    card: 973f326c6a33
+    from:
+      TERM-mean: 4ff5fc187af9
+- id: TERM-acf#1
+  card: TERM-acf
+  row: 1
+  q: この系列の、ラグ k の自己相関はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 値がすべて同じではないなら T≧2 も成り立つので、分けない
+  prints:
+    row: 9121d4ff1fdf
+    card: aee65878d440
+    from: {}
+- id: TERM-acf#2
+  card: TERM-acf
+  row: 2
+  q: この系列の、ラグ k の自己相関はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 間隔が違っても計算はできる。外れの文は「ラグの意味がなくなる」で止まっていて、この定義の自己相関として扱えるかを言っていない。移動平均#1 と同じ結びにそろえる
+  prints:
+    row: c835335b4796
+    card: aee65878d440
+    from: {}
+- id: TERM-acf#3
+  card: TERM-acf
+  row: 3
+  q: この系列の、ラグ k の自己相関はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-data-var
+  action: 引き継ぎで足りる
+  why: データの分散のカードの要件と同じ条件
+  prints:
+    row: 45fcc4b267e1
+    card: aee65878d440
+    from:
+      TERM-data-var: c3f2923a1d4a
+candidates:
+- card: TERM-spurious
+  text: 「第3の変数など」の「など」に何が入るか
+  why: 基準の定義では閉じていないので、偶然だけで出た相関を擬相関と呼ぶかが決まらない。定義の欄は「共通の原因」と「性質の違う群の混ざり」の2つを挙げている
+  plan: 決まった（2026-12-25。レビュー役との相談。#978）：共通の原因と群の混ざりに限り、「など」を外す。偶然の相関と、データの選び方で出る相関は含めず、カードに一言添える。カードの直し（別の PR）で当てる
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
@@ -2399,5 +2935,8 @@ questions:
   - 定まるか
   - 保証が使えるか
   TERM-eqtransform:
+  - 定まるか
+  - 保証が使えるか
+  TERM-slr:
   - 定まるか
   - 保証が使えるか

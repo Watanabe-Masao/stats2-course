@@ -54,6 +54,7 @@ class TestConditionLedger(unittest.TestCase):
             ("行の入れ替え", "TERM-confound#2：位置が変わった", swap),
             ("引き継ぎ先（四分位数）の要件だけ", "TERM-boxplot#1.ii：引き継ぎ先 TERM-quartile", lambda u, s, l: s["TERM-quartile"]["conditions"]["math"][0].update(text="値が量的で、n≧4")),
             ("行にない条件を拾った元の、基準の定義", "TERM-bar+1：カードの基準の定義が変わった", lambda u, s, l: s["TERM-bar"]["basis"].update(text="x")),
+            ("行にない条件の移し先", "行にない条件 TERM-bar+1：移し先がない", lambda u, s, l: next(m for m in l["missing"] if m["id"] == "TERM-bar+1").update(role="移す:手続きの設定")),
             ("製本", "製本が変わった", lambda u, s, l: s["_books"].update(conditions="x")),
         ]:
             with self.subTest(name):
