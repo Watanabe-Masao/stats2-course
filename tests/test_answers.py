@@ -315,7 +315,15 @@ def o_ch11_rv2(q, a):
     t = [D("buy_20"), D("buy_40"), D("buy_60")]
     x = t[1][0]
     dens = [sum(t[1]), sum(r[0] for r in t), sum(map(sum, t))]
-    return [f"{x}÷{d}＝{num(F(x, d) * 100)}%" for d in dens]
+    out = [f"{x}÷{d}＝{num(F(x, d) * 100)}%" for d in dens]
+    # 章のはじめの問いへの答え（EXT-07）：弁当を選んだ割合（行）が最も高い年代と、弁当を買った人の内訳（列）で最も多い年代。取り違えると落ちる
+    ages = ("20代", "40代", "60代")
+    row = [F(r[0], sum(r)) * 100 for r in t]
+    col = [F(r[0], dens[1]) * 100 for r in t]
+    top, most = row.index(max(row)), col.index(max(col))
+    out += ["・".join(f"{k}{num(v)}%" for k, v in zip(ages, row)) + f" で、{ages[top]}が最も高い",
+            f"{ages[most]}が{num(col[most])}% で最も多く、{ages[top]}は約{round(float(col[top]))}%"]
+    return out
 
 
 def o_ch11_rv3(q, a):
