@@ -1111,3 +1111,59 @@ rent5:
   name: 同じ5つの部屋の家賃
   unit: '万円'
   values: [9, 8, 8, 6, 4]
+# ---- 第14章 時系列（issue 948） ----
+day28:
+  name: 第14章の、おにぎりの日販4週（月曜から）
+  unit: '個'
+  values: [20, 18, 19, 21, 25, 35, 30, 21, 19, 18, 23, 26, 37, 31, 20, 21, 21, 22, 27, 38, 33, 23, 20, 22, 24, 27, 39, 34]
+  assumptions:
+    - {expr: 'len(day28) == 28 and [mean(day28[7 * k:7 * k + 7]) for k in range(4)] == [24, 25, 26, 27] and exact(mean(day28), 1)', why: 週ごとの1日あたり平均は、週に1個ずつ増える, used_in: [CH-14 s-line・s-trend・s-growth]}
+    - {expr: 'all(day28[7 * k + 5] == max(day28[7 * k:7 * k + 7]) and day28[7 * k + 6] > max(day28[7 * k:7 * k + 5]) and day28[7 * k] < mean(day28[7 * k:7 * k + 7]) for k in range(4))', why: 土日はどの週も平日より多く、月曜はどの週もその週の平均より少ない, used_in: [CH-14 s-line・s-growth]}
+    - {expr: 'all(11 <= day28[7 * k + 5] - mean(day28[7 * k:7 * k + 7]) <= 12 and 1.4 < day28[7 * k + 5] / mean(day28[7 * k:7 * k + 7]) < 1.5 for k in range(4))', why: 土曜はその週の平均より12個ほど多く、1.5倍くらい, used_in: [CH-14 s-trend]}
+    - {expr: '(lambda d: (lambda r: r[7] > 0 and r[14] > 0 and r[7] > r[6] + 0.2 and r[7] > r[8] + 0.2 and r[14] > r[13] + 0.1 and r[14] > r[15] + 0.1 and max(r[1:7]) < r[7] and not any(r[k] > r[k - 1] and r[k] > r[k + 1] for k in (2, 3, 4, 5, 6, 8, 9)))([sum(a * b for a, b in zip(d, d[k:])) / sum(v * v for v in d) for k in range(0, 16)]))([v - mean(day28) for v in day28])', why: ラグ7と14が山で、3回分以上で比べられるラグ9までに、ほかの山がない, used_in: [CH-14 s-acf]}
+    - {expr: '(lambda m: max(m) - min(m) <= 3.5 and m[0] == 24 and m[-1] == 27 and m != sorted(m))([mean(day28[i:i + 7]) for i in range(22)]) and (lambda m: max(m[:7]) - min(m[:7]) > 8)([mean(day28[i:i + 3]) for i in range(26)])', why: 7日の線は24から27へ少しでこぼこに上がり、3日の線には山が残る, used_in: [CH-14 s-ma-read]}
+    - {expr: 'day28[21] - day28[14] > 1 and day28[7] < day28[6] and day28[7] > day28[0] and exact((day28[7] - day28[6]) / day28[6], 1) and exact((day28[7] - day28[0]) * 100 / day28[0])', why: 4週目の月曜は週に1個の増え方と合わない。2週目の月曜は、前の日より少なく前の週の月曜より多い, used_in: [CH-14 s-trend・s-growth]}
+maq6:
+  name: 14.3 の問の来店数
+  unit: '百人'
+  values: [12, 15, 9, 18, 21, 15]
+  assumptions:
+    - {expr: 'len(maq6) == 6 and all(exact(mean(maq6[i:i + 3])) for i in range(4))', why: 3日の平均が全部整数, used_in: [CH-14 s-ma]}
+acf6:
+  name: 14.5 の例題の記録
+  unit: '個'
+  values: [2, 6, 4, 2, 6, 4]
+  assumptions:
+    - {expr: 'len(acf6) == 6 and acf6[:3] == acf6[3:] and len(set(acf6[:3])) == 3 and exact(mean(acf6))', why: 3日ごとに同じ値が戻る。ずらした2列の相関係数は1, used_in: [CH-14 s-acf]}
+    - {expr: '(lambda d: (lambda r: r[0] < 0 and r[1] < 0 and r[2] == 0.5 and all(exact(v, 2) for v in r))([sum(a * b for a, b in zip(d, d[k:])) / sum(v * v for v in d) for k in (1, 2, 3)]))([v - mean(acf6) for v in acf6])', why: ラグ3だけが正で、2回分なので半分, used_in: [CH-14 s-acf]}
+cof14:
+  name: 14.7 の、冷たいコーヒーの日販2週（月曜から）
+  unit: '杯'
+  values: [10, 11, 9, 10, 12, 18, 14, 11, 11, 10, 12, 13, 19, 15]
+  assumptions:
+    - {expr: 'len(cof14) == 14 and exact(mean(cof14[:7])) and mean(cof14[7:]) - mean(cof14[:7]) == 1 and all(cof14[7 * k + 5] == max(cof14[7 * k:7 * k + 7]) for k in range(2)) and cof14[0] < cof14[7] < cof14[6]', why: 2週目は1日あたり1杯多い。土曜はどちらの週もいちばん多い。2週目の月曜は前の日より少なく前の週の月曜より多い, used_in: [CH-14 s-review]}
+rain20:
+  name: 14.5 の問で、大雨だった20日目（3週目の土曜）の日販
+  unit: '個'
+  values: [18]
+  assumptions:
+    - {expr: 'rain20[0] < mean(day28) < min(day28[5], day28[12], day28[26])', why: 土曜のうち、20日目だけがふだんより少ない, used_in: [CH-14 s-acf]}
+    - {expr: '(lambda x: (lambda d: (lambda r: (lambda p: p(7) and p(14) and not any(p(k) and p(2 * k) for k in (2, 3, 4, 5, 6, 8, 9)))(lambda k: r[k] > 0 and r[k] > r[k - 1] and r[k] > r[k + 1]))([sum(a * b for a, b in zip(d, d[k:])) / sum(v * v for v in d) for k in range(0, 20)]))([v - mean(x) for v in x]))(day28[:19] + rain20 + day28[20:])', why: 20日目を替えても、間隔の候補は7日だけ, used_in: [CH-14 s-acf]}
+ly4_one:
+  name: 14.6 の、前年の同じ週の合計（4週目と比べる）
+  unit: '個'
+  values: [210]
+  assumptions:
+    - {expr: 'sum(day28[:7]) < sum(day28[21:]) < ly4_one[0] and exact((ly4_one[0] - sum(day28[21:])) * 100 / ly4_one[0]) and exact((sum(day28[21:]) - sum(day28[:7])) * 100 / sum(day28[:7]), 1)', why: 3週間前より多く、前年の同じ週より少ない, used_in: [CH-14 s-growth]}
+wk2:
+  name: 14.6 の、毎週同じように売れる店の、平日と土日の日販
+  unit: '個'
+  values: [10, 20]
+  assumptions:
+    - {expr: 'wk2[1] > wk2[0] > 0', why: 土日の多い月ほど合計が増える, used_in: [CH-14 s-growth]}
+up12:
+  name: 14.2 の、毎月1ずつ増えた1年の売上
+  unit: '百万円'
+  values: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21]
+  assumptions:
+    - {expr: 'len(up12) == 12 and all(b - a == 1 for a, b in zip(up12, up12[1:]))', why: 1年でちょうど1回分。毎月1ずつ増える, used_in: [CH-14 s-trend]}
