@@ -3448,13 +3448,9 @@
   },
   "definition": {
    "不偏分散→TERM-unbvar": 1,
-   "期待値→TERM-expect": 1,
    "標本→TERM-sample": 3,
-   "標本分布→TERM-sampdist": 1,
    "標本平均→TERM-sample-mean": 2,
-   "標準誤差→TERM-se": 1,
-   "母数→TERM-parameter": 1,
-   "確率→TERM-prob": 1
+   "母数→TERM-parameter": 1
   },
   "principle": {
    "平均→TERM-mean": 1,

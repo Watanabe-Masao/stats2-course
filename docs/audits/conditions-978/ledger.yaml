@@ -4119,7 +4119,7 @@ units:
   why: 式に μ が書いてあるかではなく、値が標本の値と分かっている定数だけで決まるかで分ける（(X₁＋μ)−(X₂＋μ) は X₁−X₂ なので統計量。母標準偏差10が分かっているときの (X̄−50)÷(10÷√n) も統計量）。カードの行に「分かっている定数」を足した（推定量の行と同じ線）。分布が分からない母数で変わることは、外れる理由にならない。〈標本〉からの引き継ぎは読み方で分ける：手元の値から計算した数として読むときは標本#1〜#3、分布・期待値・標準誤差を問うときは標本#4。確率を考えずにまとめた平均も、統計量の値と呼んでよい
   prints:
     row: f4e4848afaef
-    card: 815b17537d95
+    card: 053c3f36b302
     from:
       TERM-sample: 0265c00c5bfa
       TERM-rv: 1619e9458dd4
@@ -4140,7 +4140,7 @@ units:
   why: 数の組や区間も統計量と呼ぶ本はあるが、この教材は実数1つに限る。区間は2つの統計量から作る。標本の出方によって値が定まらない回があっても（応募で0件の回の平均、2人とも買わない回の 1÷（標本の購入率））、統計量ではある。ただし、期待値・標準誤差・標本分布は、値が定まる回に限ると書いて、はじめて言える。書かなければ求められない・作れない（だまって限ると、〈偏り〉の反例「定まらない」に −1/3 と答えることになる）。定まらない回の確率が0なら、書かなくても答えは変わらない。カードの行・基準の定義・定義・読み方をそう直した
   prints:
     row: c3e21dd14358
-    card: 815b17537d95
+    card: 053c3f36b302
     from: {}
   changed: R978I の L-3（I-02・迷い4）
 - id: TERM-estimator#1
@@ -4163,7 +4163,7 @@ units:
     row: 42ed637c54ce
     card: f3ca1b0b0e38
     from:
-      TERM-statistic: a285af8e38f4
+      TERM-statistic: d20cea904b5d
       TERM-parameter: befa92b6034c
 - id: TERM-sample-mean#1
   card: TERM-sample-mean
@@ -4184,7 +4184,7 @@ units:
     row: 2f5ff6266d12
     card: b57ef4a6868b
     from:
-      TERM-statistic: a285af8e38f4
+      TERM-statistic: d20cea904b5d
 - id: TERM-sampdist#1
   card: TERM-sampdist
   row: 1
@@ -4202,9 +4202,9 @@ units:
   why: 統計量と標本の出方の、どちらを決めなくても分布が1つに決まらない。役目・必要性・材料・答えが同じなので分けない。確率の値が分かるかは情報の条件で、行に入れない（モデルとして1つに決めていれば足りる）。値が定まらない回がある統計量で、その回の扱い（限るか）を決めていないときも、この行が外れる（行の文に足した）。③ の表の「A 母数から作れるか」の母数を「母数など、分布を決めるもの」と読んで、A に入れる
   prints:
     row: 51d438c49dfb
-    card: c91758bba2f3
+    card: b00f3cb9c8f5
     from:
-      TERM-statistic: a285af8e38f4
+      TERM-statistic: d20cea904b5d
       TERM-dist: e690b397838e
   changed: R978I の 迷い4・迷い5
 - id: TERM-se#1
@@ -4229,7 +4229,7 @@ units:
     card: cfffd600a2aa
     from:
       TERM-estimator: d56fb5f2e34a
-      TERM-sampdist: 3ab928b1edef
+      TERM-sampdist: 65de58eb7ba0
       TERM-sd: 4536796604ae
   changed: R978I の L-6（I-04・迷い6）
 candidates: []
