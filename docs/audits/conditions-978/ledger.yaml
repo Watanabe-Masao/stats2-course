@@ -1,6 +1,6 @@
-version: v8（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた）
+version: v10（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。割合・質的変数・標本の7行は独立なレビュー R978F を当てた。直しの確かめの前）
 date: '2026-12-25'
-source: v7 に、擬相関・残差・最小二乗法・自己相関のカードの直しを当てた
+source: v8 に、第11章で使う3語（割合・質的変数・標本）を足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -154,6 +154,16 @@ scope:
   TERM-resid:
   - 1
   - 2
+  TERM-ratio:
+  - 1
+  - 2
+  TERM-qual:
+  - 1
+  TERM-sample:
+  - 1
+  - 2
+  - 3
+  - 4
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -624,6 +634,40 @@ missing:
   - TERM-resid
   from: 残差のカードに足した要件（2026-12-25 の相談）
   card_print: 29867b6beb41
+- id: TERM-qual+1
+  card: TERM-qual
+  text: 値の尺度が、名義尺度か順序尺度である
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-scale
+  from: 第11章の3語（基準の定義から拾った）
+  card_print: 1945add79ce0
+- id: TERM-qual+2
+  card: TERM-qual
+  text: 値の決め方が決まっていて、尺度が決まる
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-scale
+  from: 第11章の3語（基準の定義から拾った）
+  card_print: 1945add79ce0
+- id: TERM-sample+1
+  card: TERM-sample
+  text: 母集団と、何を1つの個体とするかが決まっていて、個体を1つずつ区別できる
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか：値の組として、この母集団の標本か
+  about: 対象の範囲
+  inherits:
+  - TERM-population
+  - TERM-individual
+  from: 第11章の3語（基準の定義から拾った）
+  card_print: 880094ffe6b5
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -826,6 +870,69 @@ cases:
   fails:
   - TERM-spurious+2.ii
   answer: その設定のもとで、この相関は、この定義の擬相関ではない
+- case: 来店客が0人の日の購入率を問う
+  fails:
+  - TERM-ratio#1.i
+  answer: 割る数が0になり、求められない（0%ではない）
+- case: 前年の利益が−10万円、今年が5万円のときの、前年に対する割合を問う
+  fails:
+  - TERM-ratio#1.ii
+  answer: −0.5 という数は出るが、この定義の割合としては対象外
+- case: 前年からの増減額 −3万円の、前年の売上100万円に対する割合を問う
+  fails:
+  - TERM-ratio#2
+  answer: −0.03 という数は出るが、この定義の割合としては対象外（増減率として書く）
+- case: 前年の売上100万円、今年の売上120万円の、前年比を問う
+  fails: []
+  answer: 割合は 1.2（120%）。比べる量がもとにする量の一部でなければ、1 を超えてよい
+  holds: true
+- case: 「よく買う売場」をいくつでも選べる設問で、売場の1つ1つを分類として、1つの質的変数として扱えるかを問う
+  fails:
+  - TERM-qual#1
+  answer: 1人に値が1つに決まらず、この定義の質的変数としては対象外（売場ごとの「選んだ・選ばない」に分ければ、それぞれは質的変数）
+- case: 重ならず、もれのない年代から1つだけ選んでもらう設問で、答えない人がいた
+  fails: []
+  answer: この項目は質的変数のまま（答えない人は欠測として扱いを書く）
+  holds: true
+- case: 客ごとの購入額（円）が、質的変数かを問う
+  fails:
+  - TERM-qual+1
+  answer: 比例尺度なので、この項目は、この定義の質的変数ではない
+- case: 年齢を、1歳ごとに記録するか年代で記録するかを決めていない段階で、質的変数かを問う
+  fails:
+  - TERM-qual+2
+  answer: 尺度が決まらず、対象外
+- case: 地域の7店に、隣の地区の3店を混ぜた10個の値が、地域の全店の標本かを問う
+  fails:
+  - TERM-sample#1
+  answer: この10個の値の組は、地域の全店の標本ではない
+- case: 100人に頼み、1人も答えなかった
+  fails:
+  - TERM-sample#2
+  answer: 集まった値がなく、この調べの結果は、この母集団の標本ではない
+- case: 5店の全部を調べ、全部の値がそろった
+  fails:
+  - TERM-sample#3
+  answer: この5個の値の組は、母集団の値そのもので、この5店の標本ではない
+- case: 5店の全部に頼み、4店が答えた
+  fails: []
+  answer: この4個の値の組は、5店の標本である
+  holds: true
+- case: 2店（3個と9個）から復元抽出で2回選び、3・9 が出た
+  fails: []
+  answer: この値の組は、2店の標本である（全部の値が現れても、復元抽出なので標本のまま）
+  holds: true
+- case: 母集団の全員に頼んだ調査で、全員が答えたかどうかが書かれていない
+  fails: []
+  answer: この情報からは判断できない（全員が答えたなら母集団の値そのもの、1人以上の一部だけなら標本）
+- case: 店の前で声をかけ、応じた30人の値の組を、確率変数の組として扱えるかを問う
+  fails:
+  - TERM-sample#4
+  answer: 値の組としては標本だが、この定義の、確率変数として扱う標本としては対象外
+- case: 「最近の客」とだけ決めて集めた値の組が、その母集団の標本かを問う
+  fails:
+  - TERM-sample+1
+  answer: どの客が入るかが決まっていないので、対象外
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -2844,7 +2951,175 @@ units:
     card: aee65878d440
     from:
       TERM-data-var: c3f2923a1d4a
-candidates: []
+- id: TERM-ratio#1.i
+  card: TERM-ratio
+  row: 1
+  q: もとにする量 B に対する、比べる量 A の割合はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  - d
+  inherits: []
+  action: 分ける
+  why: B が0でないこと。0 で割ることになり、割合が定まらない。人数・個数のように負にならない量なら、これだけで B＞0 になる。何を B にするかは、問いの側で決める
+  prints:
+    row: 9e2e062dfc51
+    card: 2b318e2f9732
+    from: {}
+- id: TERM-ratio#1.ii
+  card: TERM-ratio
+  row: 1
+  q: もとにする量 B に対する、比べる量 A の割合はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  - d
+  inherits: []
+  action: 分ける
+  why: B が負でないこと。割り算はできるが、もとにする量を正の量に限っている（基準の定義と外れの文）。0 の場合と必要性が違うので分けた
+  prints:
+    row: 9e2e062dfc51
+    card: 2b318e2f9732
+    from: {}
+- id: TERM-ratio#2
+  card: TERM-ratio
+  row: 2
+  q: もとにする量 B に対する、比べる量 A の割合はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  - d
+  inherits: []
+  action: そのまま
+  why: A が負でも割り算はできる。教材が0以上の量どうしに限っている
+  prints:
+    row: 17a6f30d7d04
+    card: 2b318e2f9732
+    from: {}
+- id: TERM-qual#1
+  card: TERM-qual
+  row: 1
+  q: この変数は質的変数か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-variable
+  action: 外れの文を直す
+  why: 基準の定義は「値を1つ対応させる変数のうち、尺度が名義か順序のもの」で、分けるのは尺度の側（+1）。値が1つに決まることは、その前の「1つの変数になっているか」の条件で、クロス集計表#1.ii とそろう。設問・分類の決め方で判定し、無回答（値の記録がない）だけでは外れない。外れの文は「度数を足しても個体の数にならないことがある」に（重なりともれが打ち消すと合う。度数#1 と同じ型）し、「この定義の質的変数としては扱えない」を足す
+  prints:
+    row: 24271b697ed8
+    card: 1945add79ce0
+    from:
+      TERM-variable: 6cebac8827ac
+  changed: R978F の H-01
+- id: TERM-sample#1
+  card: TERM-sample
+  row: 1
+  q: この取り方で集まった値の組は、この母集団の標本か
+  qtype: 当たるか：値の組として、この母集団の標本か
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-population
+  action: 文を直す
+  why: 外の個体の値が1つでも混ざれば、この母集団の標本ではない。「その個体の値」は、その個体について得た値と読む。測り間違い・答え違いがあっても当たる（ずれは非標本誤差で扱う）。文をそう書く
+  prints:
+    row: 6c78c0b5cffe
+    card: 880094ffe6b5
+    from:
+      TERM-population: 858f5c8832b9
+  changed: R978F の相談5
+- id: TERM-sample#2
+  card: TERM-sample
+  row: 2
+  q: この取り方で集まった値の組は、この母集団の標本か
+  qtype: 当たるか：値の組として、この母集団の標本か
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 1つも集まらなければ標本はない。取り方と結果は問えるので、範囲の要件ではなく、否定で答える。平均・割合が求められないことは、その量の側の範囲の要件
+  prints:
+    row: 32323d1847c6
+    card: 880094ffe6b5
+    from: {}
+- id: TERM-sample#3
+  card: TERM-sample
+  row: 3
+  q: この取り方で集まった値の組は、この母集団の標本か
+  qtype: 当たるか：値の組として、この母集団の標本か
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 文を直す
+  why: 外れるのは「同じ個体を2度入れない取り方」で、かつ「母集団の全部の個体の値がそろった」とき。成り立つ側は「または」になるので、部分に分けず、③ の一般の決め方で当てる。全部を集めるつもりだったかは関係なく、募集に全員が応じた場合も外れる（第2章2.3 と同じ）。文をそう書く。外れの文の「母数」は、値が正しく集まったときに限る
+  prints:
+    row: fedb542f9644
+    card: 880094ffe6b5
+    from: {}
+  changed: R978F の H-03・相談4
+- id: TERM-sample#4
+  card: TERM-sample
+  row: 4
+  q: この標本を、確率変数の組 X₁, …, Xₙ として扱えるか
+  qtype: 当たるか：確率変数として扱えるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 文を直す
+  why: 姿の条件。確率変数として読む問いの範囲の要件で、値の組としての標本を判定する問いでは当てない（製本 ③ の 2）。外れても、値の組としては標本のまま。行は選ばれ方だけを言うが、原理の欄と第2章2.1 は、選んだ個体の全部の値が集まるときに限っている。文をそろえる。カードを直すまで、くじで選んだが答えない個体がある場面の答えには使わない
+  prints:
+    row: e101b658f66c
+    card: 880094ffe6b5
+    from: {}
+  changed: R978F の H-02
+  doubt: 偏りの基準の定義（と製本 ① の 2026-11-10 の決定）は、回答を含む取り方の全体で期待値をとり、応募や無回答でも偏りは定まるとする。推定量・統計量は、この組 X₁, …, Xₙ の関数。この行が外れるときに統計量まで対象外と読むと食い違うので、カードの文を決めるときに一緒に決める
+candidates:
+- card: TERM-ratio
+  text: A と B が同じ種類の量（どちらも個数・どちらも金額 など）
+  why: 第6章6.1 は、違う種類の量の割り算を「単位あたりの量」と分けているが、カードは読み方の欄にしか書いていない（R978F の相談6）
+  plan: 基準の定義と条件の行に足す。範囲の要件・教材の範囲。単位をそろえることは条件にしない
+- card: TERM-ratio
+  text: A も B も、0 が「その量が無い」を表す量（比例尺度）
+  why: 今の行だけだと、10℃ に対する 20℃ の割合が 2 で通る（R978F の相談6）
+  plan: 基準の定義と条件の行に足す。範囲の要件・教材の範囲
+- card: TERM-sample
+  text: 選んだ個体の全部の値が集まる（確率変数として読む問い）
+  why: 行4 と基準の定義は選ばれ方だけを言い、原理の欄と第2章2.1 と違う（R978F の H-02）
+  plan: 基準の定義・定義・行4 をそろえる。先に、偏り・推定量・統計量との食い違い（標本#4 の迷い）を決める
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
