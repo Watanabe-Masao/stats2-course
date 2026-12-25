@@ -18,7 +18,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     values: [cov0, r0, cov, r, ratio]
   - key: strata
     name: 層別と擬相関
-    purpose: 冬と夏の2群（群の中は r＝0）。群の中心の差 d を広げると、合わせた r だけが大きくなる。季節（0・1）で取り除いた偏相関は0
+    purpose: 冬と夏の2群（群の中は r＝0）。群の中心の差 d を広げると、合わせた r だけが大きくなる。季節（0・1）で見込める分を除いた偏相関は0
     set: [d]
     values: [r, rA, rB, rxz, ryz, rp]
   - key: partial

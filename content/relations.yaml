@@ -1394,11 +1394,11 @@ relations:
     from: TERM-corr
     to: TERM-spurious
     type: 定める
-    description: 擬相関は「相関があっても直接の関係とは限らない」という、相関の読み方の注意。
+    description: 擬相関は、2つの変数の相関係数が0から離れて見えることの、起き方に付ける名前。相関係数が定義に直接出る。
     basis:
       units:
       - U28
-    version: 2
+    version: 3
   - id: REL-resid-ols
     from: TERM-resid
     to: TERM-ols

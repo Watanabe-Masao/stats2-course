@@ -176,6 +176,20 @@ learning:
     version: 1
     reason: 折れ線グラフは、時点ごとの量的な値の変わり方を見る図。まず量的変数とは何かを知ってから、その値を時点の順に結ぶ図を学ぶ。
     units: [U05, U05T]
+  - id: LRN-line-trend   # 範囲表63（#944。check-pairs.md その34）
+    op: add
+    from: TERM-line
+    to: TERM-trend
+    version: 1
+    reason: トレンドは、時点の順に結んだ折れ線を見て、ゆっくりした動きとくり返す動きを見分けるところから学ぶ。
+    units: [U05T]
+  - id: LRN-trend-ma
+    op: add
+    from: TERM-trend
+    to: TERM-ma
+    version: 1
+    reason: 移動平均は、くり返しや細かい上下をならしてトレンドを見るために使う。何を残したいのか（トレンド）を知ってから、ならし方を学ぶ。
+    units: [U05T]
   - id: LRN-quant-class   # issue 790
     op: add
     from: TERM-quant

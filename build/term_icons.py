@@ -193,6 +193,8 @@ add("TERM-uniform", AX() + R(10, 20, 28, 20, 0, op=".18") + P("M10 40V20h28v20")
 add("TERM-bernoulli", AX() + R(13, 26, 6, 14, 1, fill=True) + R(29, 14, 6, 26, 1, fill=True) + T("0", 16, 47, 8) + T("1", 32, 47, 8))
 
 # ── 時系列
+# トレンド：細かい波を薄く、右上がりの直線の矢印を濃く（移動平均の、ならした曲線と形で分ける）
+add("TERM-trend", P("M5 36 l5 -7 l5 6 l5 -10 l5 6 l5 -10 l5 6 l5 -9", stroke_opacity=".45") + P("M6 28 L42 9 M34 8 L42 9 L39 16", stroke_width="3.2"))
 add("TERM-ma", P("M5 30 l5 -9 l5 12 l5 -14 l5 10 l5 -12 l5 9 l5 -8", stroke_opacity=".45") + P("M5 27 C15 25 25 22 43 18", stroke_width="3.2"))
 add("TERM-acf", P("M6 26h36") + "".join(P(f"M{x} 26v{h}") + D(x, 26+h, 2.2) for x, h in [(9, -16), (15, -11), (21, -6), (27, 4), (33, -3), (39, 2)]))
 

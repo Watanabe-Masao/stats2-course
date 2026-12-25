@@ -38,7 +38,7 @@
 </div>
 
 <div id="m-strata" class="mode">
- <p class="mut" style="margin:0">冬（●）と夏（▲）の2つの群。群の中では x と y に関係がないのに、2群を合わせると r が出る（擬相関）。群の中心を離すと、合わせた r だけが大きくなる。</p>
+ <p class="mut" style="margin:0">冬（●）と夏（▲）の2つの群。群の中では x と y に直線の関係がない（どちらも r＝0）。群の中心を離すと、2群を合わせた r だけが大きくなる。</p>
  <div class="ctl pic" id="tbox"></div>
  <input type="range" id="td" min="0" max="8" step="0.5" value="4" data-name="群の中心の差 d">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
@@ -46,7 +46,7 @@
 </div>
 
 <div id="m-partial" class="mode">
- <p class="mut" style="margin:0">第3の変数 z の影響を直線的に取り除いた x と y の相関（偏相関係数）。r_xy・z＝(r_xy−r_xz r_yz)÷√((1−r_xz²)(1−r_yz²))。</p>
+ <p class="mut" style="margin:0">第3の変数 z と直線的に一緒に動く分を除いた x と y の相関（偏相関係数）。r_xy・z＝(r_xy−r_xz r_yz)÷√((1−r_xz²)(1−r_yz²))。</p>
  <input type="range" id="pxy" min="-0.95" max="0.95" step="0.05" value="0.8" data-name="r_xy">
  <input type="range" id="pxz" min="-0.95" max="0.95" step="0.05" value="0.8" data-name="r_xz">
  <input type="range" id="pyz" min="-0.95" max="0.95" step="0.05" value="0.8" data-name="r_yz">
@@ -156,7 +156,7 @@ function tVals(){const d=+$("td").value,A=BASE.map(([x,y])=>[4+x,4+y]),B=BASE.ma
 function tRender(){const T=tVals(),D={x0:0,x1:16,y0:0,y1:16,sx:4,sy:4};
  scatter($("tbox"),T.all,D,{h:230,label:"2群の散布図",shape:T.all.map((p,i)=>i<6?"c":"t"),colors:T.all.map((p,i)=>i<6?"var(--neg)":"var(--pos)"),xlab:"x",ylab:"y",legend:false});
  $("tbox").insertAdjacentHTML("beforeend",`<div class="legend mut"><span>● 冬（青）</span><span>▲ 夏（橙）</span><span>点線＝全体の平均</span></div>`);
- $("tsum").innerHTML=`<div>2群を合わせた r＝<b>${f(T.r,4)}</b></div><div>冬だけ r＝${f(T.rA,4)}、夏だけ r＝${f(T.rB,4)}</div><div>季節 z（冬0・夏1）の影響を取り除いた偏相関 r_xy・z＝<b>${f(T.rp,4)}</b></div><div class="mut">合わせた r は「季節」という共通の原因から生まれた見かけの相関。群ごと（層別）に見るか、偏相関で季節を取り除く。</div>`;}
+ $("tsum").innerHTML=`<div>2群を合わせた r＝<b>${f(T.r,4)}</b></div><div>冬だけ r＝${f(T.rA,4)}、夏だけ r＝${f(T.rB,4)}</div><div>季節 z（冬0・夏1）で見込める分を除いた偏相関 r_xy・z＝<b>${f(T.rp,4)}</b></div><div class="mut">群の中はどちらも r＝0 なので、合わせた r が0でなければ、群の中心のずれから出ている。その相関が、両方に効く季節のために出ていて、x と y の間に効く道はないと見立てれば、擬相関を疑う。群ごと（層別）に見るか、季節で見込める分を除いた偏相関を見る。</div>`;}
 LK.register("strata",{name:"層別と擬相関",
  init(){LK.stepper($("td"),tRender);tRender();},
  apply(s){if(s.d!==undefined)LK.setRange("td",s.d);tRender();},
@@ -170,7 +170,7 @@ function pRender(){const P=pVals(),H=150,cx={x:[60,120],y:[280,120],z:[170,30]};
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="3つの変数の相関">`+edge("x","y",P.rxy,"r_xy "+f(P.rxy,2))+edge("x","z",P.rxz,"r_xz "+f(P.rxz,2))+edge("y","z",P.ryz,"r_yz "+f(P.ryz,2));
  ["x","y","z"].forEach(k=>s+=`<circle cx="${cx[k][0]}" cy="${cx[k][1]}" r="16" fill="var(--card)" stroke="var(--fg)"/><text x="${cx[k][0]}" y="${cx[k][1]+5}" font-size="14" text-anchor="middle" fill="var(--fg)">${k}</text>`);
  $("pplot").innerHTML=s+`</svg><div class="legend mut"><span>線の太さ＝相関の強さ</span><span><i class="sw" style="background:var(--pos)"></i>正</span><span><i class="sw" style="background:var(--neg)"></i>負</span></div>`;
- $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z を取り除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">z と x・y の両方に強い相関があると、r_xy の多くは z を通した見かけの関係。偏相関が残っても、ほかの交絡がないとは言えない。</div>`;}
+ $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z で見込める分を除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">z と x・y の両方に強い相関があると、r_xy の多くは、z と直線的に一緒に動く分。偏相関が残っても、ほかの交絡がないとは言えない。</div>`;}
 LK.register("partial",{name:"偏相関",
  init(){["pxy","pxz","pyz"].forEach(id=>LK.stepper($(id),pRender));pRender();},
  apply(s){if(s.rxy!==undefined)LK.setRange("pxy",s.rxy);if(s.rxz!==undefined)LK.setRange("pxz",s.rxz);if(s.ryz!==undefined)LK.setRange("pyz",s.ryz);pRender();},
