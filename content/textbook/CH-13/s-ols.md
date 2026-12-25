@@ -53,7 +53,7 @@ a＝{{val:mean(ice5)}}−{{val:statistics.linear_regression(tmp5, ice5).slope}}�
 
 {{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}が{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}まで小さくなった。ほかのどんな直線を引いても、この{{val:len(tmp5)}}日では{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}より小さくならない。
 
-**回帰直線の残差の和は0になる。** 上の表の右の列を足すと、ちょうど0になる。切片のある直線を最小二乗法で求めれば、どのデータでもそうなる。さらに、xと残差を組ごとに掛けて足した和も0になる。残った残差には、xにつれて直線的に増える分も減る分も残っていない、ということである。
+**回帰直線の残差の和は0になる。** 上の表の右の列を足すと、ちょうど0になる。切片のある直線を最小二乗法で求めれば、どのデータでもそうなる。第12章12.7で「残り」と呼んだのも、回帰直線の残差である。さらに、xと残差を組ごとに掛けて足した和も0になる。残った残差には、xにつれて直線的に増える分も減る分も残っていない、ということである。
 
 **ほかの引き方では、そうなるとは限らない。** ŷ＝12＋xの残差は、和は{{val:sum(y - 12 - x for x, y in zip(tmp5, ice5))}}だが、気温と掛けて足すと{{val:sum(x * (y - 12 - x) for x, y in zip(tmp5, ice5))}}になる。原点を通すと決めた直線（切片なし）を最小二乗法で引くと、逆に、xと掛けた和は0でも、残差の和は0とは限らない。
 
@@ -102,7 +102,7 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 **1本に決まらないとき、決まっても当てにならないとき。**
 
 - **xの値が全部同じ**：3日とも{{val:mean(tmp5)}}℃で、アイスが{{val:mean(ice5) - 2}}, {{val:mean(ice5)}}, {{val:mean(ice5) + 2}}個だったとする。平均の点({{val:mean(tmp5)}}, {{val:mean(ice5)}})を通る直線なら、傾きがいくつでも残差は同じで、2乗の和も同じ{{val:2 ** 2 + 2 ** 2}}になる。直線は1本に決まらない。1組しかないときも同じである。{{val:mean(tmp5)}}℃の日の予測値だけは、どの直線でも平均の{{val:mean(ice5)}}個になる。
-- **組が2つだけ**：xが違えば、2点を結ぶ直線が回帰直線になり、残差はどちらも0になる。合っているのは、2点なら必ず直線で結べるからで、「よく当たる」証拠にはならない。
+- **組が2つだけ**：xが違えば、2点を結ぶ直線が回帰直線になり、残差はどちらも0になる。2点ならいつもそうなるので（第12章12.3）、「よく当たる」証拠にはならない。
 - **yの値が全部同じ**：xが違えば直線は決まり、傾きは0、切片はそのyの値になる。
 
 ::: caution 外れた1点が直線を動かすことがある
@@ -111,7 +111,7 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 - **xの平均ちょうど（{{val:mean(tmp5)}}℃）で{{val:far_mid}}個売れた日を加える**：傾きは{{val:statistics.linear_regression(tmp5 + [24], ice5 + [far_mid]).slope}}のままで、切片だけが{{val:statistics.linear_regression(tmp5, ice5).intercept}}から{{val:statistics.linear_regression(tmp5 + [24], ice5 + [far_mid]).intercept}}に上がる。直線が平行に持ち上がる。
 - **xの端の遠く（{{val:hot_t}}℃）で{{val:hot_i}}個だった日を加える**：傾きは{{val:statistics.linear_regression(tmp5, ice5).slope}}から−{{val:-statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope}}になる。暑すぎて客が減った1日のために、「暑いほど売れる」がほとんど消える（下の図）。
 
-しかも、直線がその点に引き寄せられるので、その点の残差がいちばん大きいとは限らない。{{val:hot_t}}℃の日の残差は−{{val:round(-(hot_i - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * hot_t), 6)}}個だが、金曜の残差は{{val:round(ice5[4] - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * tmp5[4], 6)}}個で、こちらの方が大きい。残差の大きさだけで外れた点を探さず、散布図を見る。見つけたら、消す前に理由を確かめる（第10章10.3）。記録の誤りなら直す。本当にあった値なら残し、その点を含めた直線と、除いた直線を並べて示す。
+しかも、直線がその点に引き寄せられるので、その点の残差がいちばん大きいとは限らない。{{val:hot_t}}℃の日の残差は−{{val:round(-(hot_i - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * hot_t), 6)}}個だが、金曜の残差は{{val:round(ice5[4] - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * tmp5[4], 6)}}個で、こちらの方が大きい。残差の大きさだけで外れた点を探さず、散布図を見る。見つけたときの扱いは、第12章12.4と同じである。残すなら、その点を含めた直線と、除いた直線を並べて示す。
 :::
 
 {{fig:FIG-CH13-out}}

@@ -35,7 +35,7 @@ r_{xy\cdot z}=\frac{r_{xy}-r_{xz}\,r_{yz}}{\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}
 $$
 
 ::: read 式を読む
-$r_{xy}$・$r_{xz}$・$r_{yz}$ は、2つずつの相関係数である。左辺の「・z」は、zの分を除いたことを表す。分子は、もとの相関係数から、xとyがどちらもzと直線的に一緒に動くために出る分 $r_{xz}r_{yz}$ を引いている。分母は、除いたあとの残りの散らばりに合わせて割り直すためのものである。$r_{xz}$ も $r_{yz}$ も0（zがどちらとも直線的に関係しない）なら、もとの相関係数と同じ値になる。
+$r_{xy}$・$r_{xz}$・$r_{yz}$ は、2つずつの相関係数である。左辺の「・z」は、zの分を除いたことを表す（このzは第3の量の名前で、z得点ではない）。分子は、もとの相関係数から、xとyがどちらもzと直線的に一緒に動くために出る分 $r_{xz}r_{yz}$ を引いている。分母は、除いたあとの残りの散らばりに合わせて割り直すためのものである。$r_{xz}$ も $r_{yz}$ も0（zがどちらとも直線的に関係しない）なら、もとの相関係数と同じ値になる。
 :::
 
 この例では、広告費と売上が{{val:statistics.correlation(ad5, sale5)|.2f}}、広告費と売場面積が{{val:statistics.correlation(ad5, area5)|.2f}}、売上と売場面積が{{val:statistics.correlation(sale5, area5)|.2f}}で、丸める前の値を式に入れると、残りどうしの相関係数と同じ{{val:(lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5))|.2f}}になる。{{val:statistics.correlation(ad5, sale5)|.2f}}のうちの多くは、広さの違いと直線的に一緒に動く分だった、と読める。
