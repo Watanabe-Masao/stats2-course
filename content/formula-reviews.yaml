@@ -517,22 +517,22 @@ reviews:
   fingerprint: da4f4c3b5ffe23a2
 - formula: F-ratio-def
   points: [B がもとにする量で B＞0 のときだけ（B＜0 は定義の外）]
-  judgement: B の domain は下限0を含まない B＞0、conditions.math の1行目も「B＞0（要件）」。outside は、B＝0 は 0 で割るので定まらないこと、B＜0 はこの本の定義の外であることを言い分けている。反例（来店客0人の購入率）も B＝0 の場合で、条件と合う
+  judgement: B の domain は下限0を含まない B＞0 で、行1と合う。外れの文は、B＝0 は計算できない、B＜0 はこの本の定義の外、と分けている。反例（来店客0人）も B＝0 で合う
   by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
-  date: '2026-12-10'
-  fingerprint: 68a5c89ace5bd6a1
+  date: '2026-12-25'
+  fingerprint: ad50e4c7a3bc67b0
 - formula: F-ratio-def
   points: [A≧0（この本の割合）]
-  judgement: A の domain は下限0、conditions.math の2行目は「A≧0（要件）」で、outside は負の量（増減額など）を差か増減率で言うと書き分けている。p の domain の下限0は A≧0・B＞0 から出る p＝A/B≧0 と一致し、契約の非負とも合う
+  judgement: A の domain は下限0で、行2と合う。A≧0・B＞0 から p≧0 が出て、p の domain と合う。足した行3・行4 は、A と B に何を入れてよいかの条件で、式と domain を変えない
   by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
-  date: '2026-12-10'
-  fingerprint: 68a5c89ace5bd6a1
+  date: '2026-12-25'
+  fingerprint: ad50e4c7a3bc67b0
 - formula: F-ratio-def
   points: [A が B の一部なら 0≦p≦1、前年比のように A＞B もある]
-  judgement: p の domain に上限はなく、A＞B で p＞1 になる場合を型の上で閉じていない。basis.text・definition・conditions.data は、一部なら 0〜1、前年比なら 1 を超えると書き分けている。0≦A≦B なら 0≦p≦1 になることと、A・B を同じ正の数倍しても p が変わらないこと（契約の note の不変）は、ランダムな分数2万組で確かめた
+  judgement: p の domain に上限はなく、A＞B なら p＞1 になる。基準の定義と data 欄も同じ。A と B を同じ正の数倍しても p が変わらないことと合わせ、分数2万組で確かめた
   by: 独立なレビュー（式を書いていない別のエージェント。PR で渡辺さんが確かめる）
-  date: '2026-12-10'
-  fingerprint: 68a5c89ace5bd6a1
+  date: '2026-12-25'
+  fingerprint: ad50e4c7a3bc67b0
 - formula: F-growth-def
   points: [基準が前の値 B で B＞0 のときだけ]
   judgement: B の意味は「前の値（基準。正のときだけ）」で domain は B＞0、conditions.math の1行目も「B＞0（要件）」。outside の「負の基準では、増えたのに率が負になる」は B＝−100・A＝−50 で r＝−0.5 になり正しい。conditions.data は後の値で割らないこと（100→80 は 20%）を書いている
