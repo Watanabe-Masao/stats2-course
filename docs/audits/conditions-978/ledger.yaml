@@ -1,6 +1,6 @@
-version: v12（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決）
+version: v13（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決）
 date: '2026-12-25'
-source: v11 に、割合の行3 の確かめ（J-01）を当てた
+source: v12 に、基準の定義の文の「定義の要件」を「範囲の要件」に置き換えた 28 枚の指紋を取り直した（役目は変えていない）
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -198,7 +198,7 @@ missing:
   - TERM-class
   - TERM-freq
   from: C-01（D1 の波及）
-  card_print: a1a6e3eb1344
+  card_print: b8c3f27be575
 - id: TERM-hist+1
   card: TERM-hist
   text: 隣り合う階級の境目が一致する
@@ -319,7 +319,7 @@ missing:
   about: 作り方
   inherits: []
   from: C-02 の型
-  card_print: 91b02fab531b
+  card_print: 5b5a81fc46b8
 - id: TERM-band+3
   card: TERM-band
   text: 区切りの長さを割合に比例させる
@@ -349,7 +349,7 @@ missing:
   about: 作り方
   inherits: []
   from: E-01
-  card_print: b2b572091f31
+  card_print: 6968a1e08b5a
 - id: TERM-cumgraph+2
   card: TERM-cumgraph
   text: n≧1（累積相対度数が求められる）
@@ -444,7 +444,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: 6f7304acaf88
+  card_print: b70447227702
 - id: TERM-partial-corr+1
   card: TERM-partial-corr
   text: r_xy・r_xz・r_yz がどれも求められる（x・y・z のどれも、値がすべて同じではない）
@@ -455,7 +455,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 5b2cb1f96b9f
+  card_print: 90b019cfe628
 - id: TERM-partial-corr+2
   card: TERM-partial-corr
   text: 3つの値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -467,7 +467,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: 5b2cb1f96b9f
+  card_print: 90b019cfe628
 - id: TERM-spurious+1
   card: TERM-spurious
   text: 2つの変数の相関係数が求められる
@@ -543,7 +543,7 @@ missing:
   inherits:
   - TERM-dev
   from: BLK-B（基準の定義から拾った）。R978E の F-07
-  card_print: e13cb6d7dfcf
+  card_print: d16f018c0adb
 - id: TERM-r2+2
   card: TERM-r2
   text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -554,7 +554,7 @@ missing:
   inherits:
   - TERM-resid
   from: 残差のカードに足した要件（2026-12-25 の相談）
-  card_print: e13cb6d7dfcf
+  card_print: d16f018c0adb
 - id: TERM-ma+1
   card: TERM-ma
   text: 窓の幅 m が 1≦m≦T の整数
@@ -564,7 +564,7 @@ missing:
   about: 材料
   inherits: []
   from: BLK-B（基準の定義から拾った）
-  card_print: 973f326c6a33
+  card_print: c913fee22888
 - id: TERM-ma+2
   card: TERM-ma
   text: 中央移動平均では、窓の幅 m が奇数
@@ -574,7 +574,7 @@ missing:
   about: 材料
   inherits: []
   from: BLK-B（基準の定義から拾った）
-  card_print: 973f326c6a33
+  card_print: c913fee22888
 - id: TERM-ma+3
   card: TERM-ma
   text: 窓が系列からはみ出す時点では求めない（端だけ短い窓で埋めない）
@@ -584,7 +584,7 @@ missing:
   about: 作り方
   inherits: []
   from: BLK-B（基準の定義から拾った）
-  card_print: 973f326c6a33
+  card_print: c913fee22888
 - id: TERM-ma+4
   card: TERM-ma
   text: 窓の置き方（中央か後方か）を決める
@@ -592,7 +592,7 @@ missing:
   need: 数学
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-09
-  card_print: 973f326c6a33
+  card_print: c913fee22888
   dest: 新設：移動平均の求め方（窓の置き方を、中央か後方のどちらかに決める）
 - id: TERM-acf+1.i
   card: TERM-acf
@@ -603,7 +603,7 @@ missing:
   about: 量
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-08
-  card_print: aee65878d440
+  card_print: e54d0ddd6ac9
 - id: TERM-acf+1.ii
   card: TERM-acf
   text: ラグ k が 0≦k≦T−1（負の k や T 以上の k は、約束を足せば広げられる）
@@ -613,7 +613,7 @@ missing:
   about: 量
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-08
-  card_print: aee65878d440
+  card_print: e54d0ddd6ac9
 - id: TERM-ols+1
   card: TERM-ols
   text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -635,7 +635,7 @@ missing:
   inherits:
   - TERM-resid
   from: 残差のカードに足した要件（2026-12-25 の相談）
-  card_print: 29867b6beb41
+  card_print: a5b8caf1611e
 - id: TERM-qual+1
   card: TERM-qual
   text: 値の尺度が、名義尺度か順序尺度である
@@ -1339,7 +1339,7 @@ units:
   why: 名義のデータでは区間がない
   prints:
     row: f83d3543ae03
-    card: a1a6e3eb1344
+    card: b8c3f27be575
     from:
       TERM-class: 9b810c13f705
       TERM-freq: 9372786ba735
@@ -1360,7 +1360,7 @@ units:
   changed: B-06
   prints:
     row: f83d3543ae03
-    card: a1a6e3eb1344
+    card: b8c3f27be575
     from: {}
 - id: TERM-freq#1
   card: TERM-freq
@@ -1397,7 +1397,7 @@ units:
   action: そのまま
   prints:
     row: d223c3f07d3f
-    card: 8ed6bca151cf
+    card: d2ca576f0703
     from:
       TERM-freq: 9372786ba735
 - id: TERM-class#1
@@ -1454,7 +1454,7 @@ units:
   action: そのまま
   prints:
     row: 0e06b3c333dc
-    card: 86b92a79dc17
+    card: 437fed6f57b5
     from:
       TERM-class: 9b810c13f705
 - id: TERM-cumfreq#1.i
@@ -1496,7 +1496,7 @@ units:
     row: 8bd0d8477212
     card: bdae9a96100e
     from:
-      TERM-freqtable: 7fc14505feba
+      TERM-freqtable: 42e059dc4100
       TERM-class: 9b810c13f705
       TERM-freq: 9372786ba735
 - id: TERM-cumrelfreq#1
@@ -1516,7 +1516,7 @@ units:
   why: 累積度数が定まることを引き継ぐ（R978A の I978-05 の例）
   prints:
     row: d223c3f07d3f
-    card: 2eab1ba3e650
+    card: 12fce0ff979e
     from:
       TERM-cumfreq: d7f63b5e9cde
 - id: TERM-freqdens#1
@@ -1536,7 +1536,7 @@ units:
   action: そのまま
   prints:
     row: d0c4331296b7
-    card: cc73329cc797
+    card: adebed3833f4
     from:
       TERM-freq: 9372786ba735
       TERM-class: 9b810c13f705
@@ -1595,7 +1595,7 @@ units:
   why: 分類（質的変数）は位に分けられない
   prints:
     row: f350ef7670a7
-    card: 91b02fab531b
+    card: 5b5a81fc46b8
     from: {}
 - id: TERM-stem#1.ii
   card: TERM-stem
@@ -1612,7 +1612,7 @@ units:
   changed: B-09・B-14・C-01
   prints:
     row: f350ef7670a7
-    card: 91b02fab531b
+    card: 5b5a81fc46b8
     from: {}
   qtype: 作れるか
   about: 材料
@@ -1630,7 +1630,7 @@ units:
   changed: B-09・B-14・C-01
   prints:
     row: f350ef7670a7
-    card: 91b02fab531b
+    card: 5b5a81fc46b8
     from: {}
   dest: 新設：幹葉図の作り方（葉にする位を、全部の値が丸めずに書ける位の中から選ぶ）
 - id: TERM-bar#1.i
@@ -1689,7 +1689,7 @@ units:
     row: b8a2ad880cf5
     card: d1b3886dce08
     from:
-      TERM-ratio: fbb59e523888
+      TERM-ratio: af15bf77683e
   changed: C-01 の型
 - id: TERM-pie#1.ii
   card: TERM-pie
@@ -1747,7 +1747,7 @@ units:
     row: 9c540293a9a6
     card: 3c09890ab581
     from:
-      TERM-ratio: fbb59e523888
+      TERM-ratio: af15bf77683e
   changed: C-01 の型
 - id: TERM-line#1.i
   card: TERM-line
@@ -1807,9 +1807,9 @@ units:
     row: efd7c5eccbcd
     card: 709c2bb549ac
     from:
-      TERM-freqdens: dcb8ef0d11cd
-      TERM-freqtable: 7fc14505feba
-      TERM-relfreq: 84f252c2ed4a
+      TERM-freqdens: 965249cf290f
+      TERM-freqtable: 42e059dc4100
+      TERM-relfreq: 92abef2fe40b
 - id: TERM-boxplot#1.i
   card: TERM-boxplot
   row: 1
@@ -1829,7 +1829,7 @@ units:
     row: fbd3523dd78c
     card: 2c0af897c368
     from:
-      TERM-quartile: add46f461dc1
+      TERM-quartile: 1f3b30135fba
 - id: TERM-boxplot#1.ii
   card: TERM-boxplot
   row: 1
@@ -1849,7 +1849,7 @@ units:
     row: fbd3523dd78c
     card: 2c0af897c368
     from:
-      TERM-quartile: add46f461dc1
+      TERM-quartile: 1f3b30135fba
 - id: TERM-crosstab#1.i
   card: TERM-crosstab
   row: 1
@@ -1866,7 +1866,7 @@ units:
   why: 質的変数（量は分類として扱えば使える）
   prints:
     row: b5ee597258cd
-    card: 5205f4cd4245
+    card: fec5d9b907a3
     from: {}
 - id: TERM-crosstab#1.ii
   card: TERM-crosstab
@@ -1886,7 +1886,7 @@ units:
   changed: B-01・C-11
   prints:
     row: b5ee597258cd
-    card: 5205f4cd4245
+    card: fec5d9b907a3
     from:
       TERM-freq: 9372786ba735
 - id: TERM-crosstab#1.iii
@@ -1905,7 +1905,7 @@ units:
   changed: B-14・C-06
   prints:
     row: b5ee597258cd
-    card: 5205f4cd4245
+    card: fec5d9b907a3
     from: {}
 - id: TERM-assoc#1
   card: TERM-assoc
@@ -1927,7 +1927,7 @@ units:
     row: f0014f0dff17
     card: 4bbf5c3ec7f4
     from:
-      TERM-crosstab: 638885d08b0c
+      TERM-crosstab: eb520e5caf0e
 - id: TERM-scatter#1
   card: TERM-scatter
   row: 1
@@ -1943,7 +1943,7 @@ units:
   action: そのまま
   prints:
     row: 37e25e941a3f
-    card: b2b572091f31
+    card: 6968a1e08b5a
     from: {}
 - id: TERM-scatter#2
   card: TERM-scatter
@@ -1962,7 +1962,7 @@ units:
   changed: B-01
   prints:
     row: 84b410ed411d
-    card: b2b572091f31
+    card: 6968a1e08b5a
     from: {}
 - id: TERM-normal#1
   card: TERM-normal
@@ -2664,7 +2664,7 @@ units:
     row: b6a1966010cf
     card: e6587470e805
     from:
-      TERM-unbvar: 3b9b3d55ae55
+      TERM-unbvar: 2e20e62e381b
 - id: TERM-data-cov#1
   card: TERM-data-cov
   row: 1
@@ -2719,7 +2719,7 @@ units:
   why: 値がすべて同じではないなら n≧2 も成り立つので、2つの部分に分けない
   prints:
     row: 9853b0e760b4
-    card: 6f7304acaf88
+    card: b70447227702
     from: {}
 - id: TERM-partial-corr#1
   card: TERM-partial-corr
@@ -2737,7 +2737,7 @@ units:
   why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない
   prints:
     row: e95a58d3dc27
-    card: 5b2cb1f96b9f
+    card: 90b019cfe628
     from: {}
 - id: TERM-spurious#1
   card: TERM-spurious
@@ -2793,7 +2793,7 @@ units:
   why: 行の文も「最小二乗法の要件」を指していて、同じ条件
   prints:
     row: ccb6c41d02d5
-    card: 29867b6beb41
+    card: a5b8caf1611e
     from:
       TERM-ols: 9bc96d4ee55a
   doubt: 説明変数が2つ以上のとき、係数の組が1つに決まらなくても、重なりに入らない説明変数の係数は1つに決まる。「求められない」と答えてよいのは、その係数自体が決まらないときだけ。必要性の分け方は、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
@@ -2850,7 +2850,7 @@ units:
   why: 係数が1組に決まらなくても、最小二乗法の予測値は1つに決まるので、決定係数は求められる。最小二乗法の要件は引き継がない。「0〜1に収まる」「割合と読める」ための条件（切片を含む最小二乗法）は、主張 CLM-51 が持つ
   prints:
     row: f24d8c71cac3
-    card: e13cb6d7dfcf
+    card: d16f018c0adb
     from: {}
 - id: TERM-extrap#1
   card: TERM-extrap
@@ -2887,7 +2887,7 @@ units:
   why: 間隔が違っても m 個の平均の計算はできる。変わるのは「m 期の平均」という意味
   prints:
     row: dde8f8de1e7a
-    card: 973f326c6a33
+    card: c913fee22888
     from: {}
 - id: TERM-ma#2
   card: TERM-ma
@@ -2906,9 +2906,9 @@ units:
   why: 平均のカードの要件と同じ条件で、段階に付けた点の例も平均の側にある
   prints:
     row: f40614b69c83
-    card: 973f326c6a33
+    card: c913fee22888
     from:
-      TERM-mean: 4ff5fc187af9
+      TERM-mean: 2e8e89959b29
 - id: TERM-acf#1
   card: TERM-acf
   row: 1
@@ -2925,7 +2925,7 @@ units:
   why: 値がすべて同じではないなら T≧2 も成り立つので、分けない
   prints:
     row: 9121d4ff1fdf
-    card: aee65878d440
+    card: e54d0ddd6ac9
     from: {}
 - id: TERM-acf#2
   card: TERM-acf
@@ -2943,7 +2943,7 @@ units:
   why: 間隔が違っても計算はできる。変わるのは「k 期ずらす」の意味。移動平均#1 と同じ
   prints:
     row: 24cf267de0d0
-    card: aee65878d440
+    card: e54d0ddd6ac9
     from: {}
 - id: TERM-acf#3
   card: TERM-acf
@@ -2962,7 +2962,7 @@ units:
   why: データの分散のカードの要件と同じ条件
   prints:
     row: 45fcc4b267e1
-    card: aee65878d440
+    card: e54d0ddd6ac9
     from:
       TERM-data-var: c3f2923a1d4a
 - id: TERM-ratio#1.i
@@ -2982,7 +2982,7 @@ units:
   why: B が0でないこと。0 で割ることになり、割合が定まらない。人数・個数のように負にならない量なら、これだけで B＞0 になる。何を B にするかは、問いの側で決める
   prints:
     row: 9e2e062dfc51
-    card: df97d674fd3c
+    card: bb5ef0c534ff
     from: {}
 - id: TERM-ratio#1.ii
   card: TERM-ratio
@@ -3001,7 +3001,7 @@ units:
   why: B が負でないこと。割り算はできるが、もとにする量を正の量に限っている（基準の定義と外れの文）。0 の場合と必要性が違うので分けた
   prints:
     row: 9e2e062dfc51
-    card: df97d674fd3c
+    card: bb5ef0c534ff
     from: {}
 - id: TERM-ratio#2
   card: TERM-ratio
@@ -3020,7 +3020,7 @@ units:
   why: A が負でも割り算はできる。教材が0以上の量どうしに限っている
   prints:
     row: 17a6f30d7d04
-    card: df97d674fd3c
+    card: bb5ef0c534ff
     from: {}
 - id: TERM-ratio#3
   card: TERM-ratio
@@ -3036,7 +3036,7 @@ units:
   why: 数は出るが、違う種類の量なら単位あたりの量で、割合ではない（第6章6.1）。数えた数どうしでも、数える物が違えば外れる（来店客÷店員）。単位が違うだけ（g と kg）なら外れない。そろえて計算する
   prints:
     row: 0e911bcb9d9d
-    card: df97d674fd3c
+    card: bb5ef0c534ff
     from: {}
   changed: R978F の相談6（カードに足した行）。#978 のコメント 8055330640 の J-01
 - id: TERM-ratio#4
@@ -3053,7 +3053,7 @@ units:
   why: 間隔尺度の値の比は、単位の選び方で変わる（第5章5.2）
   prints:
     row: 22f5e4237458
-    card: df97d674fd3c
+    card: bb5ef0c534ff
     from: {}
   changed: R978F の相談6（カードに足した行）
 - id: TERM-qual#1
