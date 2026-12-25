@@ -1,6 +1,6 @@
-version: v19（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた）
+version: v20（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した）
 date: '2026-12-25'
-source: v18（〈標本〉のカードの直しまで）に、第19〜21章で使う6語（7行）の振り分けを足した
+source: v19（第19〜21章の6語）に、カードの直しを反映した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -485,7 +485,7 @@ missing:
   inherits:
   - TERM-dev
   from: BLK-B（基準の定義から拾った）
-  card_print: 585ba7ad9016
+  card_print: e36f98fe7d51
 - id: TERM-corr+1
   card: TERM-corr
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -497,7 +497,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: b70447227702
+  card_print: 4fe86b940948
 - id: TERM-partial-corr+1
   card: TERM-partial-corr
   text: r_xy・r_xz・r_yz がどれも求められる（x・y・z のどれも、値がすべて同じではない）
@@ -531,7 +531,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+2.i
   card: TERM-spurious
   text: 相関係数が0ではない（材料はデータ。どれくらい離れていれば気にするかは製本 ⑧。丸めて 0.00 と出た表示だけなら、この表示からは判断できない）
@@ -541,7 +541,7 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+2.ii
   card: TERM-spurious
   text: 離れているのは、両方に効く第3の変数（共通の原因）か、性質の違う群の混ざりのためである（材料は設定か見立て。偶然だけ・データの選び方のためなら外れる。時間そのものは原因に、後から区切った時期は群に数えない）
@@ -551,7 +551,7 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+3
   card: TERM-spurious
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -563,7 +563,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）。R978E の F-03
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-slr+1
   card: TERM-slr
   text: 説明変数 x の値が全部同じではない
@@ -799,7 +799,18 @@ missing:
   about: 対象を分ける
   inherits: []
   from: 第19〜21章の6語（基準の定義から拾った。「統計量である」と「推定に使う」の2つの「かつ」で、後ろだけが外れることがある（検定だけに使う統計量）。同じ式が推定量にも検定統計量にもなるが、どちらに使うかを言えば決まる。カードの行には足さない。R978I の 迷い7）
-  card_print: 38a588121eb6
+  card_print: f3ca1b0b0e38
+- id: TERM-sample-mean+1
+  card: TERM-sample-mean
+  text: X₁, …, Xₙ は、足すことに意味のある値
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-mean
+  from: 第19〜21章の6語（〈平均〉から引き継ぐ。基準の定義を〈平均〉から作る形にした。0・1 は個数を数えるので当たる。R978I の 迷い8）
+  card_print: b57ef4a6868b
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -1331,6 +1342,10 @@ cases:
   fails: []
   answer: −1/3（期待値は 5/3）
   holds: true
+- case: 客20人の血液型に、A＝1・B＝2・O＝3・AB＝4 と番号を付けて足し、20で割った。標本平均を問う
+  fails:
+  - TERM-sample-mean+1
+  answer: 番号の平均は計算できるが、この定義の標本平均としては対象外（番号の付け方で値が変わる）
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -1392,7 +1407,7 @@ units:
     card: db9c6f9942fd
     from:
       TERM-expect: 9a80b0b86331
-      TERM-estimator: 49f458bf54fc
+      TERM-estimator: d56fb5f2e34a
 - id: TERM-strat-sampling#1.i
   card: TERM-strat-sampling
   row: 1
@@ -1514,7 +1529,7 @@ units:
     card: 5c19c74e0bb5
     from:
       TERM-frame: d2197b7a945c
-      TERM-estimator: 49f458bf54fc
+      TERM-estimator: d56fb5f2e34a
   changed: C-01 の型・C-06
 - id: TERM-nonsampling-error#1
   card: TERM-nonsampling-error
@@ -1538,7 +1553,7 @@ units:
     from:
       TERM-sampling-error: 24d163346fad
       TERM-frame: d2197b7a945c
-      TERM-estimator: 49f458bf54fc
+      TERM-estimator: d56fb5f2e34a
   changed: C-01 の型・C-06・C-11
 - id: TERM-randomize#1
   card: TERM-randomize
@@ -3065,7 +3080,7 @@ units:
   why: 組み方を決めれば数は出るが、x と y の関係ではなく組み方を表す。散布図#1 と同じ条件・同じ必要性
   prints:
     row: 3a11185fa291
-    card: 585ba7ad9016
+    card: e36f98fe7d51
     from: {}
 - id: TERM-data-cov#2
   card: TERM-data-cov
@@ -3084,7 +3099,7 @@ units:
   why: 偏差のカードも「データが量」を持つが、外れの文は分類の場合だけ。段階に付けた点で符号まで変わる場合は、この行にしかない
   prints:
     row: c2b820390f03
-    card: 585ba7ad9016
+    card: e36f98fe7d51
     from:
       TERM-dev: a2fd0f685a4a
 - id: TERM-corr#1
@@ -3103,7 +3118,7 @@ units:
   why: 値がすべて同じではないなら n≧2 も成り立つので、2つの部分に分けない
   prints:
     row: 9853b0e760b4
-    card: b70447227702
+    card: 4fe86b940948
     from: {}
 - id: TERM-partial-corr#1
   card: TERM-partial-corr
@@ -3118,9 +3133,9 @@ units:
   - b
   inherits: []
   action: そのまま
-  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない
+  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない。PR 1006 で「x・y・z の値がどれも全部同じではなく」が行に入り、拾った単位 TERM-partial-corr+1 と重なる（まとめるかは次の見直しで決める）
   prints:
-    row: e95a58d3dc27
+    row: 40493cf5fe30
     card: 8a1f15f70e9a
     from: {}
 - id: TERM-spurious#1
@@ -3138,8 +3153,8 @@ units:
   action: そのまま
   why: 相関があるもののうち、擬相関とそうでないものを分ける条件。効く道がないこと（途中の量・逆向きも含める）は相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
   prints:
-    row: 158adaa9b0b7
-    card: 64d2d48a929c
+    row: 9e4b3d01845f
+    card: 5dbe9a919017
     from: {}
 - id: TERM-ols#1
   card: TERM-ols
@@ -4100,11 +4115,11 @@ units:
   inherits:
   - TERM-sample
   - TERM-rv
-  action: 文を直す
-  why: 式に μ が書いてあるかではなく、値が標本の値と分かっている定数だけで決まるかで分ける（(X₁＋μ)−(X₂＋μ) は X₁−X₂ なので統計量。母標準偏差10が分かっているときの (X̄−50)÷(10÷√n) も統計量）。カードの行は「標本の値だけで」で、推定量の行より狭いので、「分かっている定数」を足す。分布が分からない母数で変わることは、外れる理由にならない。〈標本〉からの引き継ぎは読み方で分ける：手元の値から計算した数として読むときは標本#1〜#3、分布・期待値・標準誤差を問うときは標本#4。確率を考えずにまとめた平均も、統計量の値と呼んでよい
+  action: そのまま
+  why: 式に μ が書いてあるかではなく、値が標本の値と分かっている定数だけで決まるかで分ける（(X₁＋μ)−(X₂＋μ) は X₁−X₂ なので統計量。母標準偏差10が分かっているときの (X̄−50)÷(10÷√n) も統計量）。カードの行に「分かっている定数」を足した（推定量の行と同じ線）。分布が分からない母数で変わることは、外れる理由にならない。〈標本〉からの引き継ぎは読み方で分ける：手元の値から計算した数として読むときは標本#1〜#3、分布・期待値・標準誤差を問うときは標本#4。確率を考えずにまとめた平均も、統計量の値と呼んでよい
   prints:
-    row: 127566efcd2f
-    card: c350c09995bb
+    row: f4e4848afaef
+    card: 053c3f36b302
     from:
       TERM-sample: 0265c00c5bfa
       TERM-rv: 1619e9458dd4
@@ -4121,11 +4136,11 @@ units:
   - a
   - d
   inherits: []
-  action: 文を直す
-  why: 数の組や区間も統計量と呼ぶ本はあるが、この教材は実数1つに限る。区間は2つの統計量から作る。標本の出方によって値が定まらない回があっても（応募で0件の回の平均、2人とも買わない回の 1÷（標本の購入率））、統計量ではある。ただし、期待値・標準誤差・標本分布は、値が定まる回に限ると書いて、はじめて言える。書かなければ求められない・作れない（だまって限ると、〈偏り〉の反例「定まらない」に −1/3 と答えることになる）。定まらない回の確率が0なら、書かなくても答えは変わらない
+  action: そのまま
+  why: 数の組や区間も統計量と呼ぶ本はあるが、この教材は実数1つに限る。区間は2つの統計量から作る。標本の出方によって値が定まらない回があっても（応募で0件の回の平均、2人とも買わない回の 1÷（標本の購入率））、統計量ではある。ただし、期待値・標準誤差・標本分布は、値が定まる回に限ると書いて、はじめて言える。書かなければ求められない・作れない（だまって限ると、〈偏り〉の反例「定まらない」に −1/3 と答えることになる）。定まらない回の確率が0なら、書かなくても答えは変わらない。カードの行・基準の定義・定義・読み方をそう直した
   prints:
-    row: 739530ae6932
-    card: c350c09995bb
+    row: c3e21dd14358
+    card: 053c3f36b302
     from: {}
   changed: R978I の L-3（I-02・迷い4）
 - id: TERM-estimator#1
@@ -4146,9 +4161,9 @@ units:
   why: 基準の定義が「統計量」なので、統計量#1 と同じ条件。値が実数1つ（統計量#2）も引き継ぐ。近い値を出すかは問わない（標本の最大値も μ の推定量で、よしあしは偏り・ばらつきで比べる）
   prints:
     row: 42ed637c54ce
-    card: 38a588121eb6
+    card: f3ca1b0b0e38
     from:
-      TERM-statistic: f7e8c9b81c9f
+      TERM-statistic: d20cea904b5d
       TERM-parameter: befa92b6034c
 - id: TERM-sample-mean#1
   card: TERM-sample-mean
@@ -4167,9 +4182,9 @@ units:
   why: n＝0 なら0で割ることになる。n は個数なので、整数であることは分けない。n＝1 は範囲の内（X̄＝X₁）。期待値が μ、分散が σ²÷n になることは主張で、ここの条件ではない
   prints:
     row: 2f5ff6266d12
-    card: d0e74926c9a3
+    card: b57ef4a6868b
     from:
-      TERM-statistic: f7e8c9b81c9f
+      TERM-statistic: d20cea904b5d
 - id: TERM-sampdist#1
   card: TERM-sampdist
   row: 1
@@ -4184,12 +4199,12 @@ units:
   - TERM-statistic
   - TERM-dist
   action: そのまま
-  why: 統計量と標本の出方の、どちらを決めなくても分布が1つに決まらない。役目・必要性・材料・答えが同じなので分けない。確率の値が分かるかは情報の条件で、行に入れない（モデルとして1つに決めていれば足りる）。値が定まらない回がある統計量で、その回の扱い（限るか）を決めていないときも、この行が外れる。③ の表の「A 母数から作れるか」の母数を「母数など、分布を決めるもの」と読んで、A に入れる
+  why: 統計量と標本の出方の、どちらを決めなくても分布が1つに決まらない。役目・必要性・材料・答えが同じなので分けない。確率の値が分かるかは情報の条件で、行に入れない（モデルとして1つに決めていれば足りる）。値が定まらない回がある統計量で、その回の扱い（限るか）を決めていないときも、この行が外れる（行の文に足した）。③ の表の「A 母数から作れるか」の母数を「母数など、分布を決めるもの」と読んで、A に入れる
   prints:
-    row: 3fc567b14b89
-    card: c91758bba2f3
+    row: 51d438c49dfb
+    card: b00f3cb9c8f5
     from:
-      TERM-statistic: f7e8c9b81c9f
+      TERM-statistic: d20cea904b5d
       TERM-dist: e690b397838e
   changed: R978I の 迷い4・迷い5
 - id: TERM-se#1
@@ -4208,24 +4223,16 @@ units:
   - TERM-sampdist
   - TERM-sd
   action: 引き継ぎで足りる
-  why: 標準誤差は標本分布の標準偏差なので、標準偏差・分散の要件をそのまま引き継ぐ。推定量の期待値が定まらないとき（コーシー分布の標本平均）は、期待値の要件を先に見て「求められない」。分散が0（全部を調べる設計）は範囲の内で、標準誤差は0。外れの文「標準誤差が定まらない」は、〈分散〉と同じ形（∞ なら「この定義の標準誤差（有限の値）としては対象外」、期待値が定まらないなら「求められない」）に直す（カードの PR で）
+  why: 標準誤差は標本分布の標準偏差なので、標準偏差・分散の要件をそのまま引き継ぐ。推定量の期待値が定まらないとき（コーシー分布の標本平均）は、期待値の要件を先に見て「求められない」。分散が0（全部を調べる設計）は範囲の内で、標準誤差は0。外れの文「標準誤差が定まらない」は、〈分散〉と同じ形（∞ なら「この定義の標準誤差（有限の値）としては対象外」、期待値が定まらないなら「求められない」）に直した
   prints:
-    row: b560fff653c7
-    card: 10c2214ef189
+    row: 491ef4cf7ff1
+    card: cfffd600a2aa
     from:
-      TERM-estimator: 49f458bf54fc
-      TERM-sampdist: 3523a24b0e6c
+      TERM-estimator: d56fb5f2e34a
+      TERM-sampdist: 65de58eb7ba0
       TERM-sd: 4536796604ae
   changed: R978I の L-6（I-04・迷い6）
-candidates:
-- card: TERM-sample-mean
-  text: X₁, …, Xₙ は量的変数の値（足すことに意味がある）
-  why: 〈平均（算術平均）〉の基準の定義と条件の行にはあるが、標本平均の基準の定義にも行にも、引き継ぎ先の統計量・標本にもない。血液型に付けた番号の平均も、文のとおりなら標本平均になる。標本比率の 0・1 は個数を数えているので、足すことに意味がある
-  plan: 足す（R978I の 迷い8）。同じ文は書かず、基準の定義を「値の平均（算術平均）として作る統計量」にして〈平均〉を terms に足し、引き継ぐ。カードの PR で当てる
-- card: TERM-statistic
-  text: 値が定まらない回があってもよい。期待値・標準誤差・標本分布は、どの回に限るかを書いて言う。値は、標本の値と分かっている定数だけで決まる
-  why: 行2 の「値が実数1つ」を文のとおりに当てると、〈偏り〉の反例の 1÷（標本の購入率）も、応募の標本平均も、統計量から外れる
-  plan: R978I の 迷い3・迷い4。基準の定義・定義・行1・行2 を直し、この語をたどって定義している36枚に当て直す。カードの PR で当てる
+candidates: []
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす

@@ -3449,8 +3449,8 @@
   },
   "definition": {
    "不偏分散→TERM-unbvar": 1,
-   "標本→TERM-sample": 2,
-   "標本平均→TERM-sample-mean": 1,
+   "標本→TERM-sample": 3,
+   "標本平均→TERM-sample-mean": 2,
    "母数→TERM-parameter": 1
   },
   "principle": {
