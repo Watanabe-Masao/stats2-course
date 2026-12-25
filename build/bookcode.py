@@ -141,6 +141,18 @@ def _mode1(xs):
     return ms[0]
 
 
+def _count(n: float, r: float, same: bool) -> float:
+    """n 個から r 個（same＝順番を区別しない）。1段ずつ掛け、区別しないなら 1〜r で割る（教材の math.perm・math.comb とは別に、数え方から書く）"""
+    if n != int(n) or r != int(r) or not 0 <= r <= n:
+        raise ValueError(f"場合の数の n＝{n:g}・r＝{r:g} は 0≦r≦n の整数（Excel は #NUM!）")
+    out = 1
+    for k in range(int(r)):
+        out = out * (int(n) - k)
+        if same:
+            out //= k + 1
+    return float(out)
+
+
 def _quart(k: float, lo: int, hi: int) -> float:
     """QUARTILE の k（整数 lo〜hi だけを認める。Excel は小数を切り捨てるが、本文はその書き方をしない）"""
     if k != int(k) or not lo <= k <= hi:
@@ -212,6 +224,9 @@ EXCEL = {
     # 回帰直線（第13章）。並びは y が先・x が後（逆に書くと別の直線になる）
     "SLOPE": lambda ys, xs: _slope(_vec(xs), _vec(ys)),
     "RSQ": lambda ys, xs: _corr(_vec(xs), _vec(ys)) ** 2,
+    # 場合の数（第15章 15.4）。0≦r≦n の整数だけを認める（Excel は r＞n や負の数で #NUM!。小数は切り捨てるが、本文はその書き方をしない）
+    "PERMUT": lambda n, r: _count(n, r, False),
+    "COMBIN": lambda n, r: _count(n, r, True),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
@@ -231,6 +246,8 @@ R = {
     "diff": lambda xs: [b - a for a, b in zip(_vec(xs), _vec(xs)[1:])],
     "cor": lambda xs, ys: _corr(_vec(xs), _vec(ys)),
     "cov": lambda xs, ys: _cross(_vec(xs), _vec(ys)) / (len(_vec(xs)) - 1) if len(_vec(xs)) > 1 else _no("cov は組が1つだと NA"),   # n−1 で割る
+    "choose": lambda n, r: _count(n, r, True),   # 場合の数（第15章 15.4）
+    "factorial": lambda n: _count(n, n, False),
     "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
     "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
     "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
@@ -318,11 +335,13 @@ SHAPES = {
               "COVARIANCE.P(A, A)", "ROUND(CORREL(A, A), N)",   # 第12章 12.2・12.3
               "ROUND(SLOPE(A, A), N)", "ROUND(RSQ(A, A), N)",   # 第13章 13.2・13.4
               "ROUND(F(A) - N, N)",
+              "PERMUT(N, N)", "COMBIN(N, N)",   # 第15章 15.4
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "F((X - F(X)) * (X - F(X)))", "round(cor(X, X), N)",   # 第12章 12.2・12.3
           "round(cov(X, X) / F(X), N)", "round(cor(X, X) ** N, N)",   # 第13章 13.2・13.4
+          "choose(N, N)", "choose(N, N) * factorial(N)",   # 第15章 15.4
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",

@@ -1406,6 +1406,76 @@ def paths(sp: dict) -> str:
     return c.done(y + 14)
 
 
+def _leaves(node) -> list[list[str]]:
+    """listing の枝分かれ（辞書＝次の段がある、並び＝最後の段）を、枝の先までの道すじに開く"""
+    if isinstance(node, dict):
+        return [[str(k), *rest] for k, v in node.items() for rest in _leaves(v)]
+    return [[str(x)] for x in node]
+
+
+def listing(sp: dict) -> str:
+    """樹形図で書き出して数える（第15章 15.1・15.2。issue 1034）。確率を付けない枝分かれで、枝の先が1通り。枝の数は段ごとに違ってよい。
+    sp：{stages: [段の名前…], branches: {選んだ物: {…} か [最後の段の物…]}}。右の番号と下の「全部で何通り」は図の中で数える"""
+    stages, root = sp["stages"], sp["branches"]
+    leaves = _leaves(root)
+    assert all(len(p) == len(stages) for p in leaves) and len({tuple(p) for p in leaves}) == len(leaves)
+    c = Canvas()
+    x0, right, top, row = 14, 316, 52, 27
+    colw = (right - x0 - 26) / len(stages)
+    xs = [x0 + 26 + k * colw for k in range(len(stages))]
+    for x, name in zip(xs, stages):
+        c.text(x, 20, name, 12.5, INK2)
+    c.text(right, 20, "番号", 12.5, INK2, "middle")
+    num = [0]
+
+    def draw(node, depth: int) -> float:
+        """枝を描き、この節の高さ（枝の先の真ん中）を返す"""
+        items = list(node.items()) if isinstance(node, dict) else [(str(v), None) for v in node]
+        ys = []
+        for name, sub in items:
+            if sub is None:
+                y = top + num[0] * row
+                num[0] += 1
+                c.text(right, y + 4.5, str(num[0]), 13, BLUE, "middle", "bold")
+            else:
+                y = draw(sub, depth + 1)
+            c.text(xs[depth], y + 4.5, str(name), 14, INK, weight="bold")
+            if sub is not None:   # 名前の右端から、次の段の名前の左まで
+                x1 = xs[depth] + sum(_w(ch) for ch in str(name)) * 14 + 6
+                for y2 in kids.pop():
+                    c.add(f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{xs[depth + 1] - 6:.1f}" y2="{y2:.1f}" stroke="{INK3}" stroke-width="1.4"/>')
+            ys.append(y)
+        kids.append(ys)
+        return (ys[0] + ys[-1]) / 2
+
+    kids: list[list[float]] = []
+    y0 = draw(root, 0)
+    for y in kids.pop():
+        c.add(f'<line x1="{x0}" y1="{y0:.1f}" x2="{xs[0] - 6:.1f}" y2="{y:.1f}" stroke="{INK3}" stroke-width="1.4"/>')
+    y = top + len(leaves) * row + 8
+    c.text(14, y, f"全部で{len(leaves)}通り", 13.5, INK, weight="bold")
+    return c.done(y + 12)
+
+
+def listing_alt(sp: dict) -> str:
+    """樹形図の読み上げの代わりの文：枝の先までの道すじを全部言う"""
+    leaves = _leaves(sp["branches"])
+    return (f"樹形図。{'、'.join(sp['stages'])}の順に枝が分かれる。" + "、".join(f"{k}は{'→'.join(p)}" for k, p in enumerate(leaves, 1)) + f"。全部で{len(leaves)}通り。")
+
+
+def arrange_alt(sp: dict) -> str | None:
+    """並べた一覧（役割あり）の読み上げの代わりの文：帯ごとの組と、帯の中の並べ方を言う。全部を出せない人数・役割なしは説明を読む"""
+    import itertools
+    import math
+    n, r = sp["n"], sp["r"]
+    if sp.get("role") != "あり" or math.comb(n, r) > 6:
+        return None
+    gs = list(itertools.combinations("ABCDEFGHIJ"[:n], r))
+    return (f"{n}人から{r}人を順番に並べた一覧。同じ{r}人の組ごとに帯が1本あり、帯は{len(gs)}本。"
+            + "".join(f"{'・'.join(g)}の帯には、{'、'.join('→'.join(p) for p in itertools.permutations(g))}。" for g in gs)
+            + f"1つの組の中の並べ方は{math.factorial(r)}通り、全部で{math.perm(n, r)}通り。")
+
+
 def arrange(sp: dict) -> str:
     """並べて数える（#45 の U09。解説付き再生の静止図）：n 人から r 人。組（帯1本）ごとに、役割ありならその中の並べ方、なしなら組を1つ。
     画面の場面（math-lab の list）と同じ書き出し（組は役割ありで 6、なしで 18 まで）。下に順列・組合せの数の行。"""
@@ -1416,7 +1486,8 @@ def arrange(sp: dict) -> str:
     groups = list(itertools.combinations(names, r))
     perm, comb, rf = math.perm(n, r), math.comb(n, r), math.factorial(r)
     c = Canvas()
-    c.text(16, 18, f"{n} 人から {r} 人。役割を{'区別する' if role else '区別しない'}（{perm if role else comb} 通り）", 12.5, INK2)
+    head = sp.get("title") or f"{n} 人から {r} 人。役割を{'区別する' if role else '区別しない'}"   # title：教科書は「順番」で言う（第15章）
+    c.text(16, 18, f"{head}（{perm if role else comb} 通り）", 12.5, INK2)
     y = 26
     shown = groups[:6] if role else groups[:18]
     if role:
@@ -1661,7 +1732,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2010,7 +2081,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:

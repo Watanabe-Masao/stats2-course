@@ -1072,5 +1072,39 @@
    "第15章→CH-15": 1,
    "自己相関→TERM-acf": 3
   }
+ },
+ "CH-15": {
+  "s-oneway": {
+   "第16章→CH-16": 1
+  },
+  "s-perm": {
+   "組合せ→TERM-comb": 1,
+   "階乗→TERM-fact": 5,
+   "順列→TERM-perm": 6
+  },
+  "s-comb": {
+   "標本→TERM-sample": 6,
+   "母集団→TERM-population": 1,
+   "第19章→CH-19": 1,
+   "第21章→CH-21": 1,
+   "第2章→CH-02": 1,
+   "組合せ→TERM-comb": 11,
+   "階乗→TERM-fact": 1,
+   "順列→TERM-perm": 8
+  },
+  "s-choose": {
+   "確率→TERM-prob": 1,
+   "第16章→CH-16": 1,
+   "組合せ→TERM-comb": 4,
+   "順列→TERM-perm": 3
+  },
+  "s-review": {
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 3,
+   "第16章→CH-16": 1,
+   "組合せ→TERM-comb": 4,
+   "階乗→TERM-fact": 2,
+   "順列→TERM-perm": 5
+  }
  }
 }

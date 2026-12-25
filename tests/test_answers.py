@@ -14,6 +14,7 @@
 """
 from __future__ import annotations
 
+import itertools
 import math
 import re
 import sys
@@ -1110,6 +1111,103 @@ def o_ch14_rv4(q, a):
     return [f"({n6}−{n5})÷{n5}＝{num(up)}", f"({n6}−{y6})÷{y6}＝{num(dn)}", f"{num(-dn * 100)}%少ない", f"5月より{num(up * 100)}%多い"]
 
 
+# ---- 第15章（場合の数。issue 1034）：式（順列・組合せの公式）を使わず、書き出して数える ----
+def _ways(xs, r, order=True, reuse=False, ok=lambda p: True, key=None):
+    """xs から r 個を1つずつ順に選んだ列を全部書き出し、同じとみなすもの（key）をまとめた数。order＝False なら順番を区別しない"""
+    out = [[]]
+    for _ in range(r):
+        out = [p + [i] for p in out for i in range(len(xs)) if reuse or i not in p]
+    key = key or (lambda p: tuple(p) if order else tuple(sorted(p)))
+    return len({key([xs[i] for i in p]) for p in out if ok([xs[i] for i in p])})
+
+
+def _ints(q, pat):
+    return [int(v) for v in re.search(pat, q, re.S).groups()]
+
+
+def o_ch15_oneway(q, a):
+    assert "違う2枚のポスター" in q and "同じポスター2枚" in q and "4人から、研修に行く2人" in q
+    pair = _ways("ABCD", 2, order=False)
+    return [f"(1) {_ways('PQ', 2)}通り", f"(2) {_ways('PP', 2)}通り", f"(3) {pair}通り", f"同じなら{pair}通り", f"区別して{_ways('ABCD', 2)}通り", "AB・AC・AD・BC・BD・CD"]
+
+
+def o_ch15_product(q, a):
+    b, d = _ints(q, r"弁当が(\d+)種類、飲み物が(\d+)種類")
+    both = [(i, j) for i in range(b) for j in range(d)]
+    tea = [(i, j) for i, j in both if i > 0 or j == 0]                       # 弁当0は飲み物0（お茶）だけ
+    top, k1, n1, k2, n2, wrong = _ints(q, r"1〜(\d+)の番号札で、(\d+)の倍数は(\d+)枚、(\d+)の倍数は(\d+)枚ある。.*?札は(\d+)枚ある")
+    A, B = {k for k in range(1, top + 1) if k % k1 == 0}, {k for k in range(1, top + 1) if k % k2 == 0}
+    assert (len(A), len(B), len(A) + len(B)) == (n1, n2, wrong)
+    return [f"{b}×{d}＝{len(both)}通り", f"{b - 1}×{d}＋1×1＝{len(tea)}通り", f"{b}＋{d}＝{b + d}通り", "と".join(map(str, sorted(A & B))) + "は両方の倍数",
+            f"{n1}＋{n2}−{len(A & B)}＝{len(A | B)}枚"]
+
+
+def o_ch15_perm(q, a):
+    n, r = _ints(q, r"違う(\d+)つの商品から(\d+)つ"); m, = _ints(q, r"(\d+)人から、月曜と火曜"); k, = _ints(q, r"(\d+)人全員")
+    assert "₇P₂を「7!÷2!」" in q
+    assert _ways(range(5), 5) == 120 and math.prod(range(1, 8)) // 2 == math.prod(range(3, 8))   # 7!÷2! は7つから5つ（7×6×5×4×3）
+    return [f"₆P₃＝{n}×{n - 1}×{n - 2}＝{_ways(range(n), r)}通り", f"{m}×{m}＝{_ways(range(m), 2, reuse=True)}通り", f"{k}!＝{_ways(range(k), k)}通り",
+            f"残す{7 - 2}つの並べ方{7 - 2}!", f"7!÷{7 - 2}!＝7×6＝{_ways(range(7), 2)}になる", "7つから5つを並べる数"]
+
+
+def o_ch15_comb(q, a):
+    n, r = _ints(q, r"\(1\) (\d+)人から、同じ係をする(\d+)人"); r2, = _ints(q, r"\(2\) 8人から、同じ係をする(\d+)人"); x, y = _ints(q, r"赤い札(\d+)枚と白い札(\d+)枚")
+    row = _ways("R" * x + "W" * y, x + y)
+    one = {_ways(range(n), 1), _ways(range(n), 1, order=False)}
+    assert len(one) == 1 and r2 == n - r
+    return [f"₈C₂＝8×7÷2＝{_ways(range(n), r, order=False)}通り", f"(2) {_ways(range(n), r2, order=False)}通り。選ばない{n - r2}人", f"{x + y}つの場所から赤の場所を{x}つ",
+            f"₆C₂＝6×5÷2＝{row}通り", f"どちらも{one.pop()}通り"]
+
+
+def _halves(people, size):
+    """2組に分ける分け方：(1組目, 2組目) の列と、組を見分けないときの集合"""
+    named = {(g, tuple(p for p in people if p not in g)) for g in itertools.combinations(people, size)}
+    return len(named), len({frozenset(v) for v in named})
+
+
+def o_ch15_choose(q, a):
+    assert "3桁の番号" in q and "0から始まってもよい" in q and "6人を3人ずつの2組" in q and "2種類の飲み物から3本" in q and "新商品3つと定番3つから2つ" in q
+    nums = [f"{k:03d}" for k in range(1000)]
+    named, plain = _halves("ABCDEF", 3)
+    items = ["新1", "新2", "新3", "定1", "定2", "定3"]
+    al, no = _ways(items, 2, order=False), _ways(items, 2, order=False, ok=lambda p: all(v[0] == "定" for v in p))
+    new = _ways(items, 2, order=False, ok=lambda p: any(v[0] == "新" for v in p))
+    assert al - no == new
+    return [f"10³＝{len(nums)}通り", f"10×9×8＝{sum(1 for v in nums if len(set(v)) == 3)}通り", f"₆C₃＝{named}通り", f"{named}÷2＝{plain}通り",
+            f"0・1・2・3本の{_ways('XY', 3, order=False, reuse=True)}通り", f"₆C₂＝{al}通り", f"₃C₂＝{no}通りを引いて、{new}通り"]
+
+
+def o_ch15_rv1(q, a):
+    n, = _ints(q, r"(\d+)人のサークル")
+    a3, c3 = _ways(range(n), 3), _ways(range(n), 3, order=False)
+    lead = _ways(range(n), 3, key=lambda p: (p[0], tuple(sorted(p[1:]))))
+    pair = _ways(range(n - 1), 2, order=False)
+    return [f"₉P₃＝9×8×7＝{a3}通り", f"₉C₃＝{a3}÷{a3 // c3}＝{c3}通り", f"{n}×{n}＝{_ways(range(n), 2, reuse=True)}通り", f"会長は{n}通り", f"残りの{n - 1}人から2人",
+            f"9×₈C₂＝9×{pair}＝{lead}通り"]
+
+
+def o_ch15_rv2(q, a):
+    assert "赤い札2枚と白い札1枚" in q
+    row = _ways("RRW", 3)
+    return [f"6÷2＝{row}通り", "0!は1である", "選ぶ数が0か1のときは同じ数"]
+
+
+def o_ch15_rv3(q, a):
+    p5 = "ABCDE"
+    od, sm, re2 = _ways(p5, 2), _ways(p5, 2, order=False), _ways(p5, 2, reuse=True)
+    assert [f"({k}) {v}通りになる場面" in q for k, v in ((1, od), (2, sm), (3, re2))] == [True] * 3
+    return [f"5×4＝{od}通り", f"{od}÷2＝{sm}通り", f"5×5＝{re2}通り"]
+
+
+def o_ch15_rv4(q, a):
+    x, y, r, wrong = _ints(q, r"新商品(\d+)つと定番(\d+)つの6つから、チラシに載せる(\d+)つ.*?＝(\d+)通りある")
+    items = [f"新{i}" for i in range(x)] + [f"定{i}" for i in range(y)]
+    cnt = lambda f: _ways(items, r, order=False, ok=lambda p: f(sum(v[0] == "新" for v in p)))  # noqa: E731
+    al, none, one, two = cnt(lambda k: True), cnt(lambda k: k == 0), cnt(lambda k: k == 1), cnt(lambda k: k == 2)
+    assert one + 2 * two == wrong and al - none == one + two == wrong - two
+    return [f"そのような選び方は{two}通り", f"₆C₃−₄C₃＝{al}−{none}＝{al - none}通り", f"2×₄C₂＋1×₄C₁＝{one}＋{two}＝{one + two}通り", f"{wrong}から、2回目に数えた{two}通りを引いても"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1162,6 +1260,15 @@ ORACLES = {
     "CH-14/s-review#問2（言えること・言えないこと）": o_ch14_rv2,
     "CH-14/s-review#問3（データを作る）": o_ch14_rv3,
     "CH-14/s-review#問4（報告を直す）": o_ch14_rv4,
+    "CH-15/s-oneway#問（書き出して数える）": o_ch15_oneway,
+    "CH-15/s-product#問（掛けるか、足すか）": o_ch15_product,
+    "CH-15/s-perm#問（順列で数える）": o_ch15_perm,
+    "CH-15/s-comb#問（組合せで数える）": o_ch15_comb,
+    "CH-15/s-choose#問（数え方を選ぶ）": o_ch15_choose,
+    "CH-15/s-review#問1（数え方を選ぶ）": o_ch15_rv1,
+    "CH-15/s-review#問2（条件を確かめる）": o_ch15_rv2,
+    "CH-15/s-review#問3（場面を作る）": o_ch15_rv3,
+    "CH-15/s-review#問4（説明を直す）": o_ch15_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
