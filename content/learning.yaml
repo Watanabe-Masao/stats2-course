@@ -148,13 +148,6 @@ learning:
     version: 2
     reason: プールした比率は、帰無仮説（2群の割合が等しい）のもとで2群を合わせて使う値なので、帰無仮説を先に知っておく。
     units: [U26]
-  - id: LRN-freqtable-mode   # 元：REL-freqtable-mode
-    op: add
-    from: TERM-freqtable
-    to: TERM-mode
-    version: 2
-    reason: この教材では度数分布表から最頻値（度数が最大の階級の階級値）を求めるので、度数分布表を先に学ぶ。
-    units: [U04, U06]
   - id: LRN-corr-acf   # 元：REL-corr-acf
     op: add
     from: TERM-corr
@@ -224,6 +217,13 @@ learning:
     to: TERM-mode
     version: 1
     reason: 度数分布表から最頻値を読むときは、度数がいちばん多い階級の階級値を使う（最頻値の基準の定義の括弧で「同じ名前で呼ぶ」側なので定めるにはしない）。階級値を先に学ぶ。
+    units: [U06]
+  - id: LRN-freqdens-mode   # issue 978（R978R の M-03）。「度数分布表 → 最頻値」は、ヒストグラム・度数密度を通ってたどれるので外した
+    op: add
+    from: TERM-freqdens
+    to: TERM-mode
+    version: 1
+    reason: 階級の幅がそろわない度数分布表から最頻値を読むときは、度数密度がいちばん高い階級の階級値を使う（最頻値の基準の定義の括弧で「同じ名前で呼ぶ」側なので定めるにはしない）。度数密度を先に学ぶ。
     units: [U06]
   - id: LRN-scatter-corr   # 元：REL-scatter-corr
     op: add
