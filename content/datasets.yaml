@@ -667,6 +667,7 @@ buy_20:
     - {expr: 'buy_20[1] / sum(buy_20) < buy_40[1] / sum(buy_40) < buy_60[1] / sum(buy_60)', why: 惣菜の行ごとの割合が20代・40代・60代の順に上がる（11.2 の「この表の数として言える」並び。BLK-B1-22）, used_in: [CH-11 s-share]}
     - {expr: '100 * buy_20[1] * sum(buy_40) * sum(buy_60) + 100 * buy_40[1] * sum(buy_20) * sum(buy_60) + 100 * buy_60[1] * sum(buy_20) * sum(buy_40) == 100 * sum(buy_20) * sum(buy_40) * sum(buy_60)', why: 惣菜の行ごとの割合を列の方向に足すと、たまたまちょうど100%（11.2 の注意の「この表の惣菜も」。BLK-B1-34）, used_in: [CH-11 s-share]}
     - {expr: 'all((100 * buy_40[0]) % d == 0 for d in (sum(buy_40), buy_20[0] + buy_40[0] + buy_60[0], sum(buy_20) + sum(buy_40) + sum(buy_60))) and len({buy_40[0] / sum(buy_40), buy_40[0] / (buy_20[0] + buy_40[0] + buy_60[0]), buy_40[0] / (sum(buy_20) + sum(buy_40) + sum(buy_60))}) == 3', why: 40代の弁当の人数を、行・列・総数のどれで割っても整数の%で、3つとも違う（11.5 の問2）, used_in: [CH-11 s-review 問2]}
+    - {expr: 'buy_20[0] / sum(buy_20) > buy_40[0] / sum(buy_40) > buy_60[0] / sum(buy_60) and buy_40[0] > max(buy_20[0], buy_60[0]) and (100 * buy_20[0]) % (buy_20[0] + buy_40[0] + buy_60[0]) != 0', why: 弁当の行ごとの割合は20代が最も高く、弁当を買った人数（列ごとの割合）は40代が最も多い。20代の列ごとの割合は割り切れないので「約」を付ける（章のはじめの問いへの答え。EXT-07）, used_in: [CH-11 s-review 問2]}
 buy_40:
   name: 同じ日の昼に同じ3品のどれか1つを買った40代の客（人）
   unit: 人
