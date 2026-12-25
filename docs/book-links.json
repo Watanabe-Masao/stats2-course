@@ -836,7 +836,7 @@
    "クロス集計表→TERM-crosstab": 2,
    "交絡→TERM-confound": 4,
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 20,
+   "割合→TERM-ratio": 21,
    "変数→TERM-variable": 1,
    "度数→TERM-freq": 2,
    "第12章→CH-12": 1,
@@ -845,7 +845,7 @@
    "第8章→CH-08": 1,
    "質的変数→TERM-qual": 1,
    "量的変数→TERM-quant": 1,
-   "関連→TERM-assoc": 6
+   "関連→TERM-assoc": 7
   }
  }
 }
