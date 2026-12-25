@@ -2432,6 +2432,7 @@
    "相関係数→TERM-corr": 3
   },
   "example": {
+   "擬相関→TERM-spurious": 1,
    "相関係数→TERM-corr": 2
   },
   "misconceptions.0": {

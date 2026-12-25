@@ -1595,10 +1595,11 @@ def scatter_alt(sp: dict) -> str | None:
         return None
     pts = [(Fraction(str(a)), Fraction(str(b))) for a, b in sp["points"]]
     mx = sum(a for a, _ in pts) / len(pts); my = sum(b for _, b in pts) / len(pts)
-    where = lambda a, b: "線の上" if a == mx or b == my else ("右" if a > mx else "左") + ("上" if b > my else "下")  # noqa: E731
+    where = lambda a, b: "平均の点" if a == mx and b == my else (f"縦の線に乗り、横の線より{'上' if b > my else '下'}") if a == mx else (f"横の線に乗り、縦の線より{'右' if a > mx else '左'}") if b == my else ("右" if a > mx else "左") + ("上" if b > my else "下")  # noqa: E731
     return (f"散布図。横軸は{sp['x']['label']}、縦軸は{sp['y']['label']}。横軸の平均{_num(float(mx))}を通る縦の線と、縦軸の平均{_num(float(my))}を通る横の線で、4つに分けてある。"
             f"点は{len(pts)}個で、" + "、".join(f"({_num(float(a))}, {_num(float(b))})は{where(a, b)}" for a, b in pts)
-            + "。線の上にない点と平均の点を向かい合う角にした長方形があり、面積が偏差の積の大きさを表す。")
+            + "。線の上にない点と平均の点を向かい合う角にした長方形があり、面積が偏差の積の大きさを表す。右上・左下の長方形は積が正、左上・右下は負。偏差の積の平均（共分散）は"
+            + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
 ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
