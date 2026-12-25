@@ -349,6 +349,39 @@ def o_ch11_rv4(q, a):
     return out
 
 
+
+def o_ch11_rv5(q, a):
+    # 11.5 の問5：報告の%（整数に四捨五入）と合う元の人数を全部並べ、4つの文がどの場合も成り立つかを見る。答えの例の「言える」「言えない」と比べる
+    pct, ans, came = ([int(v) for v in D(k)] for k in ("lib_pct", "lib_ans", "lib_came"))
+    fits = [[F(100 * x, n) for x in range(n + 1) if math.floor(F(100 * x, n) + F(1, 2)) == p] for p, n in zip(pct, ans)]
+    h, u, w = fits
+    gaps = [z - x for x in h for z in w]
+    whole = [F(ans[2] * z / 100 + k, came[2]) * 100 for z in w for k in range(came[2] - ans[2] + 1)]   # 答えなかった人のうち k 人が借りた
+    sure = [all(len({x, y, z}) > 1 for x in h for y in u for z in w), all(x == y for x in h for y in u),
+            all(g == pct[2] - pct[0] for g in gaps), all(math.floor(v + F(1, 2)) == pct[2] for v in whole)]
+    assert any(x == y for x in h for y in u), "高校生と大学生は、違うと決まる（「決められない」にならない）"
+    out = [f"({i + 1}) {'言える' if ok else '言えない'}。" for i, ok in enumerate(sure)]
+    out.append("言えるのは" + "".join(f"({i + 1})" for i, ok in enumerate(sure) if ok) + "だけ")
+    # (3) の理由：答えた人数が書いてあるので、差は合う人数の組の分だけの候補に絞れる。範囲で「までしか分からない」と言うと誤り（EXT-1005-01）
+    assert min(gaps) > 0 and "までしか" not in a
+    m = re.search(r"高校生(\d+)人（[^）]*）・社会人(\d+)人（[^）]*）ならちょうど(\d+)ポイントだが、高校生(\d+)人（[^）]*）・社会人(\d+)人", a)
+    x1, z1, _, x2, z2 = map(int, m.groups())
+    hi, wo = (lambda x: F(100 * x, ans[0])), (lambda z: F(100 * z, ans[2]))
+    assert {hi(x1), hi(x2)} <= set(h) and {wo(z1), wo(z2)} <= set(w), "報告の%と合わない人数を例にしている"
+    assert wo(z1) - hi(x1) == pct[2] - pct[0] != wo(z2) - hi(x2)
+    out += [f"高校生{x1}人（{num(hi(x1))}%）・社会人{z1}人（{num(wo(z1))}%）ならちょうど{num(wo(z1) - hi(x1))}ポイント",
+            f"高校生{x2}人（約{float(hi(x2)):.1f}%）・社会人{z2}人（{num(wo(z2))}%）なら約{float(wo(z2) - hi(x2)):.1f}ポイント"]
+    # (4) の決め手：答えなかった人のうち借りた人数だけが分かっても、来た人全体の%（整数）が決まらない場合がある（EXT-1005-02）
+    settled = all(len({math.floor(F(100 * (z * ans[2] / 100 + k), came[2]) + F(1, 2)) for z in w}) == 1 for k in range(came[2] - ans[2] + 1))
+    out += [f"答えた{ans[2]}人の中の割合", f"答えなかった{came[2] - ans[2]}人",
+            "答えなかった人が借りたかどうかが分かれば決まる" if settled else "答えなかった人も含めて、借りた人の数が分かれば決まる"]
+    # (2) の例：同じになる組と、違う組
+    x, y, y2 = map(int, re.search(r"人のうち(\d+)人（[^）]*）、大学生\d+人のうち(\d+)人（[^）]*）なら同じだが、大学生が(\d+)人", a).groups())
+    un = lambda v: F(100 * v, ans[1])  # noqa: E731
+    assert hi(x) in h and {un(y), un(y2)} <= set(u) and hi(x) == un(y) != un(y2)
+    return out + [f"{x}人（約{float(hi(x)):.1f}%）", f"{y}人（約{float(un(y)):.1f}%）", f"{y2}人（約{float(un(y2)):.1f}%）"]
+
+
 def o_ch07_q2(q, a):
     x = listed(q, r"30人の得点([\d, ]+)を")
     n = len(x)
@@ -889,6 +922,7 @@ ORACLES = {
     "CH-11/s-review#問2（何を全体にするか）": o_ch11_rv2,
     "CH-11/s-review#問3（関連を読む）": o_ch11_rv3,
     "CH-11/s-review#問4（層で向きが変わる）": o_ch11_rv4,
+    "CH-11/s-review#問5（報告を読む）": o_ch11_rv5,
     "CH-12/s-cov#問（共分散を求める）": o_ch12_cov,
     "CH-12/s-corr#問（相関係数を求める）": o_ch12_corr,
     "CH-12/s-layer#問（分けると、どう変わるか）": o_ch12_layer,
