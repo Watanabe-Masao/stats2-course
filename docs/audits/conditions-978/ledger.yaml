@@ -1744,8 +1744,8 @@ units:
   action: 分ける
   why: 質的変数（量は分類として扱えば使える）
   prints:
-    row: e7267131a23c
-    card: 4e47518de15e
+    row: b5ee597258cd
+    card: 5205f4cd4245
     from: {}
 - id: TERM-crosstab#1.ii
   card: TERM-crosstab
@@ -1764,8 +1764,8 @@ units:
   why: 各個体がちょうど1つのセルに入ること。材料の条件（複数回答は1人に値が2つ以上あり、この定義の2変数の値の組にならない）
   changed: B-01・C-11
   prints:
-    row: e7267131a23c
-    card: 4e47518de15e
+    row: b5ee597258cd
+    card: 5205f4cd4245
     from:
       TERM-freq: 9372786ba735
 - id: TERM-crosstab#1.iii
@@ -1783,8 +1783,8 @@ units:
   why: 除くか「不明」の分類を作るかを決めないと、対象と分母が決まらない。作るときに決めて記録する
   changed: B-14・C-06
   prints:
-    row: e7267131a23c
-    card: 4e47518de15e
+    row: b5ee597258cd
+    card: 5205f4cd4245
     from: {}
 - id: TERM-assoc#1
   card: TERM-assoc
@@ -1806,7 +1806,7 @@ units:
     row: f0014f0dff17
     card: 4bbf5c3ec7f4
     from:
-      TERM-crosstab: e18592afb79d
+      TERM-crosstab: 638885d08b0c
 - id: TERM-scatter#1
   card: TERM-scatter
   row: 1
