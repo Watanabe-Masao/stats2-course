@@ -297,7 +297,8 @@ def o_ch11_layer(q, a):
             f"{num(yes)}÷{ya + yb}≒{round(float(pyes))}%", f"A店{xa}人×{num(na * 100)}%＝{num(xa * na)}人",
             f"B店{xb}人×{num(nb * 100)}%＝{num(xb * nb)}人", f"{num(no)}÷{xa + xb}≒{round(float(pno))}%",
             ("もとの表とは逆に" if (pyes > pno) != (was_yes > was_no) else "もとの表と同じく") + f"、合わせても{'あり' if pyes > pno else 'なし'}の方が高く",
-            "店ごとの向きと同じ" if same else "店ごとの向きと逆"]
+            "店ごとの向きと同じ" if same else "店ごとの向きと逆",
+            f"合わせた差は約{round(float(pyes - pno))}ポイントで、店ごとの差（どちらも{num((ra - na) * 100)}ポイント）よりずっと大きい" if ra - na == rb - nb and pyes - pno > 3 * (ra - na) * 100 else "店ごとの差の言い方が合わない"]
 
 
 def o_ch11_rv1(q, a):
@@ -376,10 +377,13 @@ def o_ch11_rv5(q, a):
     out += [f"答えた{ans[2]}人の中の割合", f"答えなかった{came[2] - ans[2]}人",
             "答えなかった人が借りたかどうかが分かれば決まる" if settled else "答えなかった人も含めて、借りた人の数が分かれば決まる"]
     # (2) の例：同じになる組と、違う組
-    x, y, y2 = map(int, re.search(r"人のうち(\d+)人（[^）]*）、大学生\d+人のうち(\d+)人（[^）]*）なら同じだが、大学生が(\d+)人", a).groups())
+    x, y, x3, y2 = map(int, re.search(r"(\d+)人と(\d+)人なら、どちらも約[\d.]+% で同じだが、(\d+)人と(\d+)人なら、", a).groups())
     un = lambda v: F(100 * v, ans[1])  # noqa: E731
-    assert hi(x) in h and {un(y), un(y2)} <= set(u) and hi(x) == un(y) != un(y2)
-    return out + [f"{x}人（約{float(hi(x)):.1f}%）", f"{y}人（約{float(un(y)):.1f}%）", f"{y2}人（約{float(un(y2)):.1f}%）"]
+    assert x == x3 and hi(x) in h and {un(y), un(y2)} <= set(u) and hi(x) == un(y) != un(y2)
+    # 候補は、報告の%と合う人数の全部を挙げる（S11b-01：手順を教えるので、抜けや余分を止める）
+    k = lambda v, n: "・".join(str(int(p * n / 100)) for p in v) + "人"  # noqa: E731
+    return out + [f"どちらも約{float(hi(x)):.1f}%", f"大学生が約{float(un(y2)):.1f}%", f"高校生{ans[0]}人なら{k(h, ans[0])}、大学生{ans[1]}人なら{k(u, ans[1])}",
+                  f"社会人{ans[2]}人で{pct[2]}% になるのは{k(w, ans[2])}"]
 
 
 def o_ch07_q2(q, a):
