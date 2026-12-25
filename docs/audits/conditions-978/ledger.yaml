@@ -1,6 +1,6 @@
-version: v28（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した）
+version: v29（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。第2〜5章の10語は v29 で足し、独立なレビューを待つ）
 date: '2026-12-25'
-source: v27（第32〜35章の6語）に、カードの直しを反映した
+source: v28 に、第2〜5章で使う10語の行を足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -309,6 +309,31 @@ scope:
   - 2
   TERM-multcomp:
   - 1
+  TERM-population:
+  - 1
+  TERM-parameter:
+  - 1
+  TERM-frame:
+  - 1
+  TERM-sigma:
+  - 1
+  - 2
+  TERM-eqtransform:
+  - 1
+  - 2
+  - 3
+  - 4
+  TERM-function:
+  - 1
+  TERM-individual:
+  - 1
+  TERM-variable:
+  - 1
+  TERM-quant:
+  - 1
+  TERM-scale:
+  - 1
+  - 2
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -1068,6 +1093,140 @@ missing:
   - TERM-ms
   from: 第32〜35章の6語（カードの行にあった条件。値が出てから決まるので、その回の F が求められるかの条件。カードでは読み方に置いた。R978O の迷い1）
   card_print: df9cad8700ce
+- id: TERM-population+1
+  card: TERM-population
+  text: 性質を知りたい個体の、全部の集まりである（知りたいことの一部だけ、選べた範囲だけの集まりではない）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: 7c1c9dd46cc8
+- id: TERM-parameter+1
+  card: TERM-parameter
+  text: その性質が、その母集団の値（または分布）から、1つの有限の数に決まる（割る数が0でない、期待値がある など）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-population
+  from: 第2〜5章の10語（基準の定義から拾った。「母集団の値から決まり」の部分）
+  card_print: 15de6fcfc1d3
+- id: TERM-frame+1
+  card: TERM-frame
+  text: 調べる対象を選ぶ、または頼む元に、実際に使う一覧である
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: 2f0a5f762789
+- id: TERM-eqtransform+1
+  card: TERM-eqtransform
+  text: 両辺の全体に、同じ操作（同じ数・式を足す・引く・掛ける・割る）をする
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: e06badf70c0d
+- id: TERM-eqtransform+2
+  card: TERM-eqtransform
+  text: 等号で結ばれた式（等式）である
+  role: 手続きの要件
+  need: 教材の範囲
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: e06badf70c0d
+- id: TERM-function+1
+  card: TERM-function
+  text: 定義域の値の1つ1つに、出てくる値がちょうど1つ決まる
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った。反例が外している条件）
+  card_print: f8b72717bf71
+- id: TERM-individual+1
+  card: TERM-individual
+  text: 何を1つの個体とするか（人・店・日・レシートなど）が決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: b07701477e5f
+- id: TERM-individual+2
+  card: TERM-individual
+  text: 1行に、1つの個体だけを書く（度数分布表・クロス集計表の1行は、個体ではない）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（定義の欄と短い文から拾った。基準の定義には、表の行の話がない）
+  card_print: b07701477e5f
+- id: TERM-variable+1
+  card: TERM-variable
+  text: 何を個体とするかが決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-individual
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: dcee24f94d60
+- id: TERM-quant+1
+  card: TERM-quant
+  text: 尺度が、間隔尺度か比例尺度である
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-scale
+  from: 第2〜5章の10語（基準の定義から拾った）
+  card_print: a6ac61374950
+- id: TERM-quant+2
+  card: TERM-quant
+  text: どの個体にも、値がちょうど1つ決まる
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-variable
+  from: 第2〜5章の10語（基準の定義から拾った。〈質的変数〉#1 と同じ形）
+  card_print: a6ac61374950
+- id: TERM-scale+1
+  card: TERM-scale
+  text: 間隔尺度と言うには、差の大きさに、どこでも同じ意味がある（目盛りの間隔がそろっている）
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った。比例尺度と言うときにも要る）
+  card_print: d48fb972262c
+- id: TERM-scale+2
+  card: TERM-scale
+  text: 順序尺度と言うには、値の間に大小の順がある
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第2〜5章の10語（基準の定義から拾った。間隔尺度・比例尺度と言うときにも要る）
+  card_print: d48fb972262c
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -2149,6 +2308,182 @@ cases:
   fails:
   - TERM-adjr2#1.ii
   answer: 切片のない式なので、この定義の自由度調整済み決定係数としては対象外
+- case: 地域の全105店の売場の満足度を知りたい。10月1日に営業している105店の全部を集まりとした。母集団かを問う
+  fails: []
+  answer: 母集団である
+  holds: true
+- case: 地域の全105店について知りたいが、台帳に載る100店だけを集まりとした。母集団かを問う
+  fails:
+  - TERM-population+1
+  answer: 知りたい全体の一部なので、この100店は、105店について知りたいときの母集団ではない
+- case: 「うちの店の来店客」とだけ決めた。どの期間の、来店1回ずつか人かは決めていない。母集団かを問う
+  fails:
+  - TERM-population#1
+  answer: どの要素が入るかが決まらないので、対象外（期間と、何を1つと数えるかを決めれば問える）
+- case: ある店の今月の全レシート1万枚の、1枚あたりの平均購入額を問う。1万枚の合計は2,500万円
+  fails: []
+  answer: 2,500円
+  holds: true
+- case: 「この店の客の平均購入額」を母数として問う。1回の会計あたりか、1人の1か月の合計かは決めていない
+  fails:
+  - TERM-parameter#1
+  answer: どの性質かが決まらないので、求められない
+- case: 今月、返品した客が1人もいない店で、「返品した客の、返品額の平均」を母数として問う
+  fails:
+  - TERM-parameter+1
+  answer: 返品した客が0人で割れないので、求められない
+- case: 全100店のうち10店だけを調べた。全100店の平均の廃棄率を問う
+  fails: []
+  answer: この情報からは判断できない（母数は1つに決まっているが、残りの90店の値が分からない）
+- case: 地域の105店を知りたいとき、100店が載った店舗台帳からくじで10店を選んだ。この台帳は抽出枠かを問う
+  fails: []
+  answer: 抽出枠である（母集団を全部は覆っていない）
+  holds: true
+- case: 電話番号の一覧から番号を選び、住民1人に聞く。4人家族が1つの番号を共有し、誰に聞くかは決めていない。この一覧は、住民を選ぶ抽出枠かを問う
+  fails:
+  - TERM-frame#1
+  answer: 番号を選んでも聞く相手が1人に決まらないので、この一覧は、住民1人を選ぶ抽出枠ではない
+- case: 会員名簿は持っているが使わず、店頭で通りかかった人に声をかけた。会員名簿は、この調査の抽出枠かを問う
+  fails:
+  - TERM-frame+1
+  answer: 選ぶ元に使っていないので、会員名簿は、この調査の抽出枠ではない
+- case: 販売数 2, 4, 6 個の、Σxᵢ（i は1から3）を問う
+  fails: []
+  answer: '12'
+  holds: true
+- case: 販売数の表を見せて「Σxᵢ はいくつか」とだけ聞く。何日目から何日目までかは決めていない
+  fails:
+  - TERM-sigma#1
+  answer: どこまで足すかが決まらないので、求められない
+- case: Σxᵢ の下端が1、上端が0のときの和を問う
+  fails: []
+  answer: 0（足す項がない）
+  holds: true
+- case: 1＋1/2＋1/3＋… と、下端から順に限りなく足した和を問う
+  fails:
+  - TERM-sigma#2
+  answer: 部分和がいくらでも大きくなるので、有限の値としては求められない
+- case: 1−1/2＋1/3−1/4＋… の項を、足す順を決めずに、集合にわたって足した和を問う
+  fails:
+  - TERM-sigma#2
+  answer: 足す順で値が変わるので、求められない（順を決めれば約0.693）
+- case: 3x＋6＝21 の両辺から6を引き、両辺を3で割った。解が元と同じと言えるかを問う
+  fails: []
+  answer: この根拠の保証が使える（x＝5）
+  holds: true
+- case: 0×x＝0 の両辺を0で割って x＝1 とした。式の変形の手続きとして定まるかを問う
+  fails:
+  - TERM-eqtransform#1.i
+  answer: 0で割っているので、この手続きとして定まらない
+- case: x＝2 の両辺に0を掛けて、0＝0 とした。解が元と同じと言えるかを問う
+  fails:
+  - TERM-eqtransform#1.ii
+  answer: この根拠では保証されない（どの x でも成り立つ等式になり、解が増えている）
+- case: (x²−1)÷(x−1)＝2 を、分母を払って x²−1＝2(x−1) とし、x がどの値でもよいとして解いた。解が元と同じと言えるかを問う
+  fails:
+  - TERM-eqtransform#2
+  - TERM-eqtransform#3
+  answer: この根拠では保証されない（x＝1 が加わるが、元の等式では使えない値）
+- case: x＝2 の両辺に (x−3) を掛けた。解が元と同じと言えるかを問う
+  fails:
+  - TERM-eqtransform#3
+  answer: この根拠では保証されない（x＝3 が加わっている）
+- case: x(x−3)＝2x の両辺を x で割った。解が元と同じと言えるかを問う
+  fails:
+  - TERM-eqtransform#4
+  answer: この根拠では保証されない（x＝0 が消えている）
+- case: 3x＋6＝21 の左辺の 3x だけを3で割って、x＋6＝7 とした。式の変形の手続きとして定まるかを問う
+  fails:
+  - TERM-eqtransform+1
+  answer: 両辺の全体を割っていないので、この手続きとして定まらない
+- case: −2x＜6 の両辺を −2 で割る。式の変形の手続きとして定まるかを問う
+  fails:
+  - TERM-eqtransform+2
+  answer: 不等式なので、この手続きとして定まらない（不等号の向きの決まりが別に要る）
+- case: 送料が f(x)＝2x＋5（百円。x は重さ kg で、0より大きく20以下）と決まっている。関数かを問う
+  fails: []
+  answer: 関数である
+  holds: true
+- case: f(x)＝1÷x とだけ書き、0 を入れてよいかを決めていない。関数かを問う
+  fails:
+  - TERM-function#1
+  answer: 入れてよい値の範囲が決まらないので、対象外（0を除くと決めれば、関数である）
+- case: 0以上の x に、2乗すると x になる実数 y を対応させる。関数かを問う
+  fails:
+  - TERM-function+1
+  answer: x＝4 に 2 と −2 の2つが対応するので、この対応は、x から y への関数ではない
+- case: 送料の表に、重さ5kg の行が2つあり、送料が違う。重さから送料への関数かを問う
+  fails:
+  - TERM-function+1
+  answer: 5kg に2つの値が対応するので、この表の対応は、関数ではない
+- case: 会員番号のある記録で、10月の来店を、1回につき1行にした。客を1行にした表かを問う
+  fails:
+  - TERM-individual#1.ii
+  answer: 来店を個体にした表で、同じ客が2行以上に分かれるので、この表は、客を個体にした表ではない
+- case: 会員番号を消した来店の記録を、客を1行にした表とみてよいかを問う。どの行が同じ客かは、だれにも決められない
+  fails:
+  - TERM-individual#1.i
+  answer: 客を区別できないので、対象外（来店を個体にした表としてなら読める）
+- case: 「1行が1つの対象」とだけ聞いた表で、対象が人か来店かを決めていない。この個体を1行にした表かを問う
+  fails:
+  - TERM-individual+1
+  answer: 何を個体とするかが決まっていないので、対象外
+- case: 満足度の段階ごとに人数を書いた度数分布表。回答者を1行にした表かを問う
+  fails:
+  - TERM-individual+2
+  answer: 1行が1つの段階なので、この表は、回答者を個体にした表ではない
+- case: 10店のある日の記録の、販売個数の列。変数かを問う
+  fails: []
+  answer: 変数である
+  holds: true
+- case: 「よく買う売場（いくつでも）」の答えを、1つの項目とする。変数かを問う
+  fails:
+  - TERM-variable#1
+  answer: 1人に値が2つ以上入りうるので（売場ごとの「選んだ・選ばない」に分ければ変数になる）、この1つの項目は、変数ではない
+- case: 10店のうち1店だけ、最高気温の記録を忘れた。最高気温の列は変数かを問う
+  fails: []
+  answer: 変数である（1店の値の記録がない）
+  holds: true
+- case: 「売上」という項目だけを決め、1店ごとか1日ごとかを決めていない。変数かを問う
+  fails:
+  - TERM-variable+1
+  answer: 何を個体とするかが決まっていないので、対象外
+- case: 商品の重さを、どの商品も g で記録した列。量的変数かを問う
+  fails: []
+  answer: 量的変数である
+  holds: true
+- case: 商品の重さの列に、kg と g で書いた値が混ざり、どの行がどちらの単位かは記録がない。量的変数かを問う
+  fails:
+  - TERM-quant#1
+  answer: 値の差が何の差かが決まらないので、対象外
+- case: 満足度の5段階に1〜5の点を付けた。段階の間隔が等しいとはみなさない。量的変数かを問う
+  fails:
+  - TERM-quant+1
+  answer: 順序尺度なので、この点の列は、量的変数ではない
+- case: 1人が買った商品の重さを、商品ごとに何個でも書く欄。1つの項目として、量的変数かを問う
+  fails:
+  - TERM-quant+2
+  answer: 1人に値が2つ以上入るので、この定義の量的変数としては対象外
+- case: 年齢を、1歳ごとに記録するか、20代・30代のようにまとめて記録するかを決めていない。尺度を問う
+  fails:
+  - TERM-scale#1
+  answer: 値の決め方が決まっていないので、対象外
+- case: 気温℃の値が、比例尺度かを問う
+  fails:
+  - TERM-scale#2
+  answer: 0℃ が「温度が無い」ではないので、気温℃は、比例尺度ではない
+- case: 販売個数の値が、比例尺度かを問う
+  fails: []
+  answer: 比例尺度である
+  holds: true
+- case: 満足度の5段階が、間隔尺度かを問う。段階の間隔が等しいという根拠はない
+  fails:
+  - TERM-scale+1
+  answer: 差の大きさが決まっていないので、この5段階は、間隔尺度ではない
+- case: 店番（301・305・309）が、順序尺度かを問う。番号は、店を見分けるためだけに付けた
+  fails:
+  - TERM-scale+2
+  answer: 番号の大小に意味がないので、この店番は、順序尺度ではない
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -6232,6 +6567,321 @@ units:
       TERM-type1: 9b3628b6b25d
       TERM-alpha: 2bbb09b97a69
   changed: R978O の T-6・迷い7・迷い9
+- id: TERM-population#1
+  card: TERM-population
+  row: 1
+  q: この言い方で決めた集まりは、知りたいことの母集団か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-individual
+  action: そのまま
+  why: どの要素が入るかが決まらなければ、集まりが1つに決まらず、母集団かを問えない。要素を1つずつ区別できることも、外れたときの答えが同じなので分けない。〈標本〉の「行にない条件」が、この条件を引き継いでいる
+  prints:
+    row: 15db514fbb8d
+    card: 7c1c9dd46cc8
+    from:
+      TERM-individual: 78dd272dddbd
+- id: TERM-parameter#1
+  card: TERM-parameter
+  row: 1
+  q: この母数の値はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-population
+  action: 外れの文を直す
+  why: どの母集団の、どの性質かが決まれば、母集団の全部の値から1つに決まる。量を問うので、外れたら「求められない」にそろえる。母集団と性質のどちらが決まらなくても、答えは同じなので分けない
+  prints:
+    row: 8cd576e5f60b
+    card: 15de6fcfc1d3
+    from:
+      TERM-population: 858f5c8832b9
+- id: TERM-frame#1
+  card: TERM-frame
+  row: 1
+  q: この一覧は、この調査の抽出枠か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 項目を選んでも調べる要素が決まらない一覧では、要素の選ばれる確率を言えない。カードは「抽出の一覧として使えない」と書いているので、当たるかを分ける条件と読む。1項目が要素の集まり（集落抽出）に当たるのはよい。母集団を全部覆うことは、条件ではない（覆わない抽出枠もある）
+  prints:
+    row: b6a0b6075c49
+    card: 2f0a5f762789
+    from: {}
+- id: TERM-sigma#1
+  card: TERM-sigma
+  row: 1
+  q: この和はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 何を、どこからどこまで足すかが決まらなければ、和は1つに決まらない。項と範囲のどちらが決まらなくても、答えは同じ。上端が下端より小さいときは、範囲は決まっていて、和は0（空の和）
+  prints:
+    row: 4382956d9ed0
+    card: 8544083b0e80
+    from: {}
+- id: TERM-sigma#2
+  card: TERM-sigma
+  row: 2
+  q: この和はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: '項が無限に続くときだけの条件。順を決めて書いた和なら部分和の収束、集合にわたって足す和なら絶対収束で、どちらの読み方かは #1（何をどう足すか）で決まる。1つの和に当たるのはどちらか片方で、外れたときの答えも同じなので分けない'
+  prints:
+    row: aebe3557193f
+    card: 8544083b0e80
+    from: {}
+- id: TERM-eqtransform#1.i
+  card: TERM-eqtransform
+  row: 1
+  q: この書き換えは、式の変形の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 0 で割る操作は、定まらない。割る数が0でないこと
+  prints:
+    row: 223dde1e43b3
+    card: e06badf70c0d
+    from: {}
+- id: TERM-eqtransform#1.ii
+  card: TERM-eqtransform
+  row: 1
+  q: 書き換えた等式の解は、元の等式の解と同じと言えるか（問いB）
+  qtype: 保証が使えるか
+  about: 保証の仮定
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 0 を掛ける操作は計算できるが、どんな等式も 0＝0 になり、解が増えうる。元の等式がどの値でも成り立つときは、0 を掛けても解は変わらないので、十分条件
+  prints:
+    row: 223dde1e43b3
+    card: e06badf70c0d
+    from: {}
+- id: TERM-eqtransform#2
+  card: TERM-eqtransform
+  row: 2
+  q: 書き換えた等式の解は、元の等式の解と同じと言えるか（問いB）
+  qtype: 保証が使えるか
+  about: 保証の仮定
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 範囲を広げると、元の等式では使えない値が解に加わりうる。範囲の中で定まらない式を足す・引く・掛けると、その値が解から落ちうる。どちらも、該当する値がなければ解は変わらない
+  prints:
+    row: ebe026d34113
+    card: e06badf70c0d
+    from: {}
+- id: TERM-eqtransform#3
+  card: TERM-eqtransform
+  row: 3
+  q: 書き換えた等式の解は、元の等式の解と同じと言えるか（問いB）
+  qtype: 保証が使えるか
+  about: 保証の仮定
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 文字を含む式を掛けるときの条件。計算はできるので、手続きとしては定まる。解が変わらないことの側に置く
+  prints:
+    row: 510b52684f83
+    card: e06badf70c0d
+    from: {}
+- id: TERM-eqtransform#4
+  card: TERM-eqtransform
+  row: 4
+  q: 書き換えた等式の解は、元の等式の解と同じと言えるか（問いB）
+  qtype: 保証が使えるか
+  about: 保証の仮定
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: '文字を含む式で割るときの条件。g＝0 になる解があれば、それが消える。問いは #3 と同じ'
+  prints:
+    row: 41e2cd8248fb
+    card: e06badf70c0d
+    from: {}
+- id: TERM-function#1
+  card: TERM-function
+  row: 1
+  q: この対応は関数か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 「入れる値の1つ1つに、ちょうど1つ」を判定するには、入れてよい値の全部が決まっていないといけない。決まらなければ、関数とも関数でないとも言えない
+  prints:
+    row: dde9162eb28d
+    card: f8b72717bf71
+    from: {}
+- id: TERM-individual#1.i
+  card: TERM-individual
+  row: 1
+  q: この表は、この個体を1行にした表か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 個体を区別できなければ、同じ個体が2行に分かれているかを問えない
+  prints:
+    row: ba8c28de9f37
+    card: b07701477e5f
+    from: {}
+- id: TERM-individual#1.ii
+  card: TERM-individual
+  row: 1
+  q: この表は、この個体を1行にした表か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 同じ客を来店のたびに1行にすると、客を個体にした表ではなく、来店を個体にした表になる。復元抽出のように、選び直すと決めた場合は、選ばれた1回ずつを1行にするので外れない
+  prints:
+    row: ba8c28de9f37
+    card: b07701477e5f
+    from: {}
+- id: TERM-variable#1
+  card: TERM-variable
+  row: 1
+  q: この項目は変数か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-individual
+  action: 外れの文を直す
+  why: 基準の定義の「値を1つ対応させる」そのもの。設問・記録の決め方で判定し、値の記録がない（欠測）だけでは外れない。〈質的変数〉では、同じ条件が「1つの変数になっているか」の範囲の要件になる（問いが違う）
+  prints:
+    row: 46f34b9507f6
+    card: dcee24f94d60
+    from:
+      TERM-individual: 78dd272dddbd
+- id: TERM-quant#1
+  card: TERM-quant
+  row: 1
+  q: この変数は量的変数か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-scale
+  action: 外れの文を直す
+  why: kg と g が混ざった列は、値の差が何の差かが決まらず、尺度を問えない。どの行がどちらの単位か分かっていて、そろえ直せば当てられる。〈質的変数〉の「値の決め方が決まっていて、尺度が決まる」と同じ役目
+  prints:
+    row: 905f24ec2b43
+    card: a6ac61374950
+    from:
+      TERM-scale: 0432999cb7e5
+- id: TERM-scale#1
+  card: TERM-scale
+  row: 1
+  q: この値の尺度は、4つのうちどれか
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-variable
+  action: 外れの文を直す
+  why: 値の決め方（何を区別するか・順番・単位と0の位置）が決まらなければ、どの比べ方に意味があるかを問えない
+  prints:
+    row: 165811a35343
+    card: d48fb972262c
+    from:
+      TERM-variable: 6cebac8827ac
+- id: TERM-scale#2
+  card: TERM-scale
+  row: 2
+  q: この値は比例尺度か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 0 が「無い」を表さなければ、比は単位の選び方で変わる。4つの段階のどれかを分ける条件のうち、比例尺度の分だけが行にある
+  prints:
+    row: 9fecaba71c9a
+    card: d48fb972262c
+    from: {}
 candidates: []
 no_inherit:
   TERM-random-sampling:
