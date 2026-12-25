@@ -2642,7 +2642,8 @@
    "独立→TERM-indep": 1
   },
   "counterexample": {
-   "独立→TERM-indep": 1
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
   },
   "misconceptions.0": {
    "独立→TERM-indep": 1
