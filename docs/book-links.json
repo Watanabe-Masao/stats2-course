@@ -267,8 +267,8 @@
    "第8章→CH-08": 1
   },
   "s-change": {
-   "倍率→TERM-growth": 9,
-   "割合→TERM-ratio": 2,
+   "倍率→TERM-growth": 10,
+   "割合→TERM-ratio": 1,
    "増減率→TERM-growth": 8
   },
   "s-point": {
@@ -278,7 +278,7 @@
   },
   "s-chain": {
    "倍率→TERM-growth": 16,
-   "割合→TERM-ratio": 4,
+   "割合→TERM-ratio": 3,
    "増減率→TERM-growth": 14
   },
   "s-growth": {
