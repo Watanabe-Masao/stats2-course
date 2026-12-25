@@ -1,6 +1,6 @@
-version: v14（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決。第12〜14章のカードの直し（擬相関・移動平均・自己相関）と〈トレンド〉の3行を足した。独立な確かめは
+version: v16（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当てた）
 date: '2026-12-25'
-source: v13（基準の定義の文の「定義の要件」を「範囲の要件」に置き換えた 28 枚の指紋の取り直し）に、第12〜14章のカードの直しと〈トレンド〉を足した（#944）
+source: v15（第15〜18章で使う16語を足した）に、R978G の指摘を当てた
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -170,6 +170,42 @@ scope:
   - 2
   - 3
   - 4
+  TERM-perm:
+  - 1
+  - 2
+  - 3
+  TERM-comb:
+  - 1
+  - 2
+  - 3
+  TERM-fact:
+  - 1
+  TERM-sample-space:
+  - 1
+  TERM-event:
+  - 1
+  TERM-complement:
+  - 1
+  TERM-exclusive:
+  - 1
+  TERM-indep:
+  - 1
+  TERM-cond:
+  - 1
+  TERM-prob:
+  - 1
+  TERM-prior:
+  - 1
+  TERM-likelihood:
+  - 1
+  TERM-posterior:
+  - 1
+  TERM-expect:
+  - 1
+  TERM-var:
+  - 1
+  TERM-sd:
+  - 1
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -674,6 +710,73 @@ missing:
   - TERM-individual
   from: 第11章の3語（基準の定義から拾った）
   card_print: 880094ffe6b5
+- id: TERM-sample-space+1
+  card: TERM-sample-space
+  text: 何を1回の試行とし、何を1つの結果とするかが決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits: []
+  from: BLK-C（基準の定義の「1回の試行で起こりうる結果」と data の1行目から拾った）
+  card_print: 39ec879b6c59
+- id: TERM-prob+1
+  card: TERM-prob
+  text: どの事象でも P(A)≧0、P(Ω)＝1、互いに排反な事象の和の確率は確率の和（確率の公理）
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-exclusive
+  from: BLK-C（基準の定義から拾った）。公理は「0以上」「全体が1」「排反なら足せる」の3つの「かつ」で、1つだけが外れることがある（反例の合計 1.1）。〈確率分布〉の「0以上」「合計1」と同じ形なので、条件に足す。R978G の G-01・G-06
+  card_print: 5f915c76f12b
+- id: TERM-cond+1
+  card: TERM-cond
+  text: A・B は、同じ標本空間の上の、同じ確率 P の事象
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-prob
+  - TERM-event
+  from: BLK-C（式の記号の表の「事象」と、独立#1・ベイズの定理の主張の行から拾った。カードの行にない）
+  card_print: ebf69062e9b1
+- id: TERM-likelihood+1
+  card: TERM-likelihood
+  text: 原因・仮説 H の確率が0ではない（P(H)＞0）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-cond
+  from: BLK-C（基準の定義が指す条件付き確率から拾った。母数の関数としての尤度は、製本 ① の 6 の 3 が未決なので入れない）
+  card_print: f8fe438fe8f4
+- id: TERM-posterior+1
+  card: TERM-posterior
+  text: 観測した結果 D の確率が0ではない（P(D)＞0）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-cond
+  from: BLK-C（基準の定義が指す条件付き確率から拾った）
+  card_print: 65fa0d1e370c
+- id: TERM-expect+1
+  card: TERM-expect
+  text: X は確率変数で、その分布が決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-rv
+  - TERM-dist
+  from: BLK-C（式の記号の表の X・p(x)・f(x) から拾った）。R978G の G-02
+  card_print: 79dbacb30b5c
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -950,6 +1053,149 @@ cases:
 - case: 500g の、2kg に対する割合を問う
   fails: []
   answer: 割合は 0.25（単位をそろえて 500÷2000）
+  holds: true
+- case: 5人から2.5人を並べる数を問う
+  fails:
+  - TERM-perm#1.i
+  answer: 個数が整数でなく、求められない
+- case: 3品から4品を取り出して並べる並べ方の数を問う
+  fails:
+  - TERM-perm#1.ii
+  answer: 0通りとは数えられるが、この定義の順列としては対象外
+- case: 赤玉2個と白玉1個を1列に並べる並べ方の数を、₃P₃ で問う
+  fails:
+  - TERM-perm#2
+  answer: 並べ方は3通りと数えられるが、この定義の順列としては対象外（6通りではない）
+- case: 同じ数字を何度使ってもよい4桁の暗証番号の数を、₁₀P₄ で問う
+  fails:
+  - TERM-perm#3
+  answer: 10000通りと数えられるが、この定義の順列としては対象外（5040通りではない）
+- case: 同じ数字を何度使ってもよい4桁の暗証番号の数え方が、順列かを問う
+  fails:
+  - TERM-perm#3
+  answer: 重複順列で、この数え方は、この定義の順列ではない
+  second: 当たるか：この数え方は、順列か
+- case: 5人から、役を分けずに2人を選ぶ数え方が、順列かを問う
+  fails: []
+  answer: この数え方は、順列ではない（順番を区別しないので、基準の定義に当たらない。組合せ）
+  holds: true
+  second: 当たるか：この数え方は、順列か
+- case: 5人から0人を取り出して並べる並べ方の数を問う
+  fails: []
+  answer: 並べ方は1通り（r＝0 は範囲の内）
+  holds: true
+- case: 3種類の飲み物から、同じ種類を選んでもよいことにして2本を選ぶ選び方の数を、₃C₂ で問う
+  fails:
+  - TERM-comb#3
+  answer: 6通りと数えられるが、この定義の組合せとしては対象外（3通りではない）
+- case: 3種類の飲み物から、同じ種類を選んでもよいことにして2本を選ぶ数え方が、組合せかを問う
+  fails:
+  - TERM-comb#3
+  answer: 重複組合せで、この数え方は、この定義の組合せではない
+  second: 当たるか：この数え方は、組合せか
+- case: 見分けのつかない赤玉3個から2個を選ぶ選び方の数を、₃C₂ で問う
+  fails:
+  - TERM-comb#2
+  answer: 1通りと数えられるが、この定義の組合せとしては対象外（3通りではない）
+- case: 2.5 の階乗を問う
+  fails:
+  - TERM-fact#1
+  answer: 1 から順に掛けて 2.5 で終わらないので、求められない
+- case: さいころ1回の結果を「偶数の目」「3以下の目」の2つにした集まりが、標本空間かを問う
+  fails:
+  - TERM-sample-space#1
+  answer: 2 が重なり 5 が漏れるので、この集まりは、この試行の標本空間ではない
+- case: ゆがんださいころを1回投げるときの {1, …, 6} が、標本空間かを問う
+  fails: []
+  answer: この集まりは標本空間である（同じ確率で起きるかは問わない）
+  holds: true
+- case: 何回投げるかを決めずに、{1, …, 6} がさいころの標本空間かを問う
+  fails:
+  - TERM-sample-space+1
+  answer: 1回の試行が決まらず、対象外
+- case: さいころ1回の標本空間で、「1回目が6で2回目が1」が事象かを問う
+  fails:
+  - TERM-event#1
+  answer: この組は、1回投げの標本空間の事象ではない
+- case: さいころ1回で「7の目が出る」（どの結果も含まない集まり）が、事象かを問う
+  fails: []
+  answer: 空の集まりも、この標本空間の事象である（確率は0）
+  holds: true
+- case: 2回投げの「6が少なくとも1回出る」に対して、1回投げの「6以外の目」が余事象かを問う
+  fails:
+  - TERM-complement#1
+  answer: 2つの標本空間が違うので、対象外（2回投げの標本空間で取り直す）
+- case: ある店の「今日は雨」と、別々に決めた標本空間の「さいころが6」が、排反かを問う
+  fails:
+  - TERM-exclusive#1
+  answer: 同じ標本空間の事象ではないので、対象外（2つを組にした標本空間を決めれば問える）
+- case: さいころ1回で、「2の目」と「偶数」が排反かを問う
+  fails: []
+  answer: 2つの事象は排反ではない（2 が共通の結果）
+  holds: true
+- case: さいころ1回で、「7の目」（∅）と「偶数」が独立かを問う
+  fails: []
+  answer: 2つの事象は独立である（どちらの側も 0 で、積の式が成り立つ。条件付き確率が求められなくてもよい）
+  holds: true
+- case: さいころ1回（どの目も 1/6）で、「偶数」と「4以上」が独立かを問う
+  fails: []
+  answer: 2つの事象は独立ではない（両方が起こる確率は 1/3 で、積の 1/4 と違う）
+  holds: true
+- case: 去年の客の割合で決めた P(会員) と、今年の客の割合で決めた P(買う) で、会員と買うが独立かを問う
+  fails:
+  - TERM-indep#1
+  answer: 同じ確率で決めた事象ではないので、対象外
+- case: さいころ1回で、「7の目」が出たもとで偶数の確率を問う
+  fails:
+  - TERM-cond#1
+  answer: 割る数が0になり、求められない（0ではない）
+- case: 明日の天気を、晴れ 0.6・雨 0.5・曇り 0 と割り当てたものが、確率かを問う
+  fails:
+  - TERM-prob+1
+  answer: 合計が 1.1 なので、この割り当ては、確率ではない
+- case: 天気の標本空間で決めた「雨 0.3」と、別に決めたくじの標本空間の「当たり 0.2」を並べた2つの数が、1つの確率の割り当てかを問う
+  fails:
+  - TERM-prob#1
+  answer: 1つの標本空間の事象への割り当てになっていないので、対象外（それぞれの標本空間の中でなら問える）
+- case: 陽性者の中での病気の割合 0.154 を、同じ陽性の結果に対する事前確率として使う
+  fails:
+  - TERM-prior#1
+  answer: 確率としては出るが、この定義の事前確率としては対象外（同じ陽性を2回使う）
+- case: 1回目の検査のあとの 0.154 を、（病気かどうかを決めたもとで独立な）2回目の検査の事前確率として使う
+  fails: []
+  answer: 2回目の結果をまだ使っていないので、2回目の検査に対する事前確率である
+  holds: true
+- case: 陽性だった人について、病気でないときの尤度として「陰性になる確率 0.95」を使う
+  fails:
+  - TERM-likelihood#1.i
+  answer: 条件付き確率ではあるが、この定義の、陽性についての尤度としては対象外（0.05 を使う）
+- case: 陽性と陰性が1回ずつ出た人の、2回の検査を見たあとの確率を、陽性だけで条件付けて 0.154 とする
+  fails:
+  - TERM-posterior#1
+  answer: 1回目だけを見たあとの確率ではあるが、この定義の、2回とも見たあとの事後確率としては対象外（病気かどうかを決めたもとで2回が独立なら、約 0.019）
+- case: だれでも必ず陰性になる検査（感度も偽陽性率も0）で、陽性を見たあとの病気の確率を問う
+  fails:
+  - TERM-posterior+1
+  answer: 陽性の確率が0なので、求められない
+- case: コーシー分布に従う X の期待値を問う
+  fails:
+  - TERM-expect#1.i
+  answer: 正の側も負の側も ∞ になり、求められない（左右対称でも0とは言えない）
+- case: 確率 1/2ᵏ で 2ᵏ 円もらえるくじ（k＝1, 2, …）の、賞金の期待値を問う
+  fails:
+  - TERM-expect#1.ii
+  answer: 和は ∞ で、この定義の期待値としては対象外（∞ と言う決め方もある）
+- case: 自由度2の t 分布の分散を問う
+  fails:
+  - TERM-var#1
+  answer: 期待値は0だが2乗の期待値が ∞ で、この定義の分散としては対象外
+- case: コーシー分布に従う X の分散を問う
+  fails:
+  - TERM-expect#1.i
+  answer: 引き継いだ期待値の要件が先に外れ、分散も求められない
+- case: いつも3になる X の、標準偏差を問う
+  fails: []
+  answer: 標準偏差は0（値が全部同じでも範囲の内。標準化はできない）
   holds: true
 units:
 - id: TERM-random-sampling#1.i
@@ -3211,6 +3457,477 @@ units:
     card: 880094ffe6b5
     from: {}
   changed: R978F の H-02
+- id: TERM-perm#1.i
+  card: TERM-perm
+  row: 1
+  q: 異なる n 個から r 個を取り出して1列に並べる並べ方の数 ₙPᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
+  prints:
+    row: 5608550ae841
+    card: 8bf16baecd5e
+    from: {}
+- id: TERM-perm#1.ii
+  card: TERM-perm
+  row: 1
+  q: 異なる n 個から r 個を取り出して1列に並べる並べ方の数 ₙPᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: r≦n であること。5個から6個は取り出せないので、並べ方は0通りと数えられる。基準の定義が 0≦r≦n に限り、階乗の式の (n−r)! も r≦n でないと決まらないので、0通りまで広げず、教材の範囲の外とする。外れの文「数は決まらない」は強すぎるので、「r＞n なら取り出せず、並べ方は0通りと数えられるが、この定義の順列の数としては対象外」に
+  changed: R978G の 迷い1
+  prints:
+    row: 5608550ae841
+    card: 8bf16baecd5e
+    from: {}
+- id: TERM-perm#2
+  card: TERM-perm
+  row: 2
+  q: 異なる n 個から r 個を取り出して1列に並べる並べ方の数 ₙPᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 区別できないものがあっても並べ方の数は数えられるが、ₙPᵣ の数ではない。問いが「いくつか」なので、「この定義の順列ではない」ではなく「対象外」と言う。どの数え方かを選ぶ問い（「この数え方は、順列か」。第15章の目標）は2つ目の問いで、そこでは定義の要件になり「〜ではない」と答える（散布図#2 と同じ扱い）
+  changed: R978G の 迷い2
+  prints:
+    row: 0eaf07885144
+    card: 8bf16baecd5e
+    from: {}
+- id: TERM-perm#3
+  card: TERM-perm
+  row: 3
+  q: 異なる n 個から r 個を取り出して1列に並べる並べ方の数 ₙPᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: '何度でも使えるなら重複順列の数で、数は出る。外れの文は #2 と同じ直し。どの数え方かを選ぶ問い（「この数え方は、順列か」。第15章の目標）は2つ目の問いで、そこでは定義の要件になり「〜ではない」と答える（散布図#2 と同じ扱い）'
+  changed: R978G の 迷い2
+  prints:
+    row: bf47b1f3eb4c
+    card: 8bf16baecd5e
+    from: {}
+- id: TERM-comb#1.i
+  card: TERM-comb
+  row: 1
+  q: 異なる n 個から r 個を選ぶ選び方の数 ₙCᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
+  prints:
+    row: e1a399291410
+    card: 6ee512d6bb7a
+    from: {}
+- id: TERM-comb#1.ii
+  card: TERM-comb
+  row: 1
+  q: 異なる n 個から r 個を選ぶ選び方の数 ₙCᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: r≦n であること。5個から6個は取り出せないので、選び方は0通りと数えられる。基準の定義が 0≦r≦n に限り、階乗の式の (n−r)! も r≦n でないと決まらないので、0通りまで広げず、教材の範囲の外とする。外れの文「数は決まらない」は強すぎるので、「r＞n なら取り出せず、選び方は0通りと数えられるが、この定義の組合せの数としては対象外」に
+  changed: R978G の 迷い1
+  prints:
+    row: e1a399291410
+    card: 6ee512d6bb7a
+    from: {}
+- id: TERM-comb#2
+  card: TERM-comb
+  row: 2
+  q: 異なる n 個から r 個を選ぶ選び方の数 ₙCᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 区別できないものがあっても選び方の数は数えられるが、ₙCᵣ の数ではない。問いが「いくつか」なので、「この定義の組合せではない」ではなく「対象外」と言う。どの数え方かを選ぶ問い（「この数え方は、組合せか」。第15章の目標）は2つ目の問いで、そこでは定義の要件になり「〜ではない」と答える（散布図#2 と同じ扱い）
+  changed: R978G の 迷い2
+  prints:
+    row: de25f2a74d9c
+    card: 6ee512d6bb7a
+    from: {}
+- id: TERM-comb#3
+  card: TERM-comb
+  row: 3
+  q: 異なる n 個から r 個を選ぶ選び方の数 ₙCᵣ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: '何度でも使えるなら重複組合せの数で、数は出る。外れの文は #2 と同じ直し。どの数え方かを選ぶ問い（「この数え方は、組合せか」。第15章の目標）は2つ目の問いで、そこでは定義の要件になり「〜ではない」と答える（散布図#2 と同じ扱い）'
+  changed: R978G の 迷い2
+  prints:
+    row: fd8c2f7187a3
+    card: 6ee512d6bb7a
+    from: {}
+- id: TERM-fact#1
+  card: TERM-fact
+  row: 1
+  q: n! はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 1 から n までを掛ける数なので、n が0以上の整数でないと決まらない。0!＝1 は決めごとで、範囲の内
+  prints:
+    row: ca78453d998b
+    card: 227ce55d7b69
+    from: {}
+- id: TERM-sample-space#1
+  card: TERM-sample-space
+  row: 1
+  q: この結果の集まりは、この試行の標本空間か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 外れの文を直す
+  why: 「重ならない」と「全部含む」は、どちらも外れると否定で答え、材料も同じなので分けない。どの結果も同じ確率で起きることは条件ではない（誤解の欄）。外れの文「標本空間として扱えない」を「標本空間ではない」に（確率変数#1・確率分布#1 と同じ型）
+  prints:
+    row: fddea41bb808
+    card: 39ec879b6c59
+    from: {}
+- id: TERM-event#1
+  card: TERM-event
+  row: 1
+  q: この結果の集まりは、この標本空間の事象か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-sample-space
+  action: 外れの文を直す
+  why: Ω の部分集合かどうかで、事象とそうでないものを分ける。Ω 全体と ∅ も当たる。外れの文「事象として扱えない」を「この Ω の事象ではない」に（反例の欄の言い方と同じ）
+  prints:
+    row: 56dc3a8d6a84
+    card: 4022ef24ea8f
+    from:
+      TERM-sample-space: 3e279a694610
+- id: TERM-complement#1
+  card: TERM-complement
+  row: 1
+  q: この事象は、A の余事象か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-event
+  - TERM-sample-space
+  action: そのまま
+  why: A と候補を、同じ1つの Ω の上で決めることは、問いが意味を持つための条件。Ω が決まらないと「残り」が決まらない。「A に入らない結果を全部集めた」は定義そのものなので、条件に足さない（無相関の Cov＝0 と同じ扱い）
+  prints:
+    row: 2e0cebbaf84a
+    card: 81aa710c7302
+    from:
+      TERM-event: 783b8198ad5f
+      TERM-sample-space: 3e279a694610
+- id: TERM-exclusive#1
+  card: TERM-exclusive
+  row: 1
+  q: A と B は排反か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-event
+  action: そのまま
+  why: 2つの事象が同じ Ω の上にないと、共通の結果があるかを問えない。A∩B＝∅ は定義そのもの（判定の基準）なので、条件に足さない
+  prints:
+    row: aa6f76ce98f0
+    card: 05a346bde9c8
+    from:
+      TERM-event: 783b8198ad5f
+- id: TERM-indep#1
+  card: TERM-indep
+  row: 1
+  q: A と B は独立か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-event
+  - TERM-prob
+  action: そのまま
+  why: 同じ Ω の上の、同じ確率 P で決まった2つの事象でないと、P(A∩B) と P(A)P(B) を比べられない。確率変数の独立も、値の事象の組で同じ条件（製本 ① の 6 の 4 の暫定）。積の式は定義そのもの（判定の基準）なので、条件に足さない
+  prints:
+    row: 11cdcf2a2bcc
+    card: f12f10122fee
+    from:
+      TERM-event: 783b8198ad5f
+      TERM-prob: 05f63b9ec41b
+- id: TERM-cond#1
+  card: TERM-cond
+  row: 1
+  q: A が起きたと分かったうえでの、B の確率 P(B|A) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  - d
+  inherits: []
+  action: そのまま
+  why: P(A)＝0 だと割る数が0になる。定義は式（F-cond-def）で、B の確率が0でもよい
+  prints:
+    row: 38c3d5b41d96
+    card: ebf69062e9b1
+    from: {}
+- id: TERM-prob#1
+  card: TERM-prob
+  row: 1
+  q: この割り当ては確率か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-sample-space
+  - TERM-event
+  action: 外れの文を直す
+  why: 確率は、1つの Ω の事象の全部に数を対応させるもの。Ω を決めないと「全体が1」を確かめられない。行の文は「割り当てる」と言っていて、比べる・足すときの条件ではないので、範囲の要件のまま残す。比べる・足すと言っているのは外れの文だけなので、「1つの標本空間の事象への割り当てになっていないので、確率かどうかを問う対象外」に直し、別々の Ω の確率を比べられない話は読み方（data）へ移す
+  changed: R978G の 迷い3・G-06
+  prints:
+    row: 4ff7129d0a11
+    card: 5f915c76f12b
+    from:
+      TERM-sample-space: 3e279a694610
+      TERM-event: 783b8198ad5f
+      TERM-exclusive: 7e6b8966d79a
+- id: TERM-prior#1
+  card: TERM-prior
+  row: 1
+  q: 結果 D を見る前の、H の確率 P(H) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  - c
+  inherits:
+  - TERM-prob
+  - TERM-event
+  action: 文を直す
+  why: D で条件付けた数も確率としては出るが、D に対する事前確率ではない。D は、これから更新に使う結果と読む。行の文を「P(H) は、これから更新に使う結果 D で条件付けない、同じ確率 P のもとでの H の確率（前に見た別の結果で更新してあってもよい）」に直す（書かないと、1回目の検査のあとの確率を2回目の事前確率にする正しい使い方が、外れに読める）。「D で条件付けない」と「同じ確率 P のもとで」は、役目・必要性・答えが同じなので分けない。外れの文は「同じ P のもとで」が外れた場合（別の集団の割合を使う）にも触れる。どの集団の割合を使うかの当否は、見立て（⑧）
+  changed: R978G の 迷い4
+  prints:
+    row: 9b6fe1394601
+    card: 4ca03312fa9e
+    from:
+      TERM-prob: 05f63b9ec41b
+      TERM-event: 783b8198ad5f
+- id: TERM-likelihood#1.i
+  card: TERM-likelihood
+  row: 1
+  q: 原因 H のもとで、観測した結果 D が起こる確率 P(D|H) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: D は、実際に観測した結果であること。違う結果についての条件付き確率も数は出るが、観測した D についての尤度ではない。行の文を「D は、実際に観測した結果（D を固定し、H だけを替えて見る）」に直し、外れの文も1つの尤度についての言い方にする
+  changed: R978G の 迷い5・G-03
+  prints:
+    row: c3a9a6219096
+    card: f8fe438fe8f4
+    from: &id010 {}
+- id: TERM-likelihood#1.ii
+  card: TERM-likelihood
+  row: 1
+  q: 2つの尤度を比べてよいか（主の問いではない）
+  role: 移す:判定の方法
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 移す
+  dest: 新設：尤度の読み方（比べる尤度は、どれも同じ観測結果 D についての数）
+  why: 比べる尤度が、どれも同じ D についての数であること。1つの尤度の値は、比べる相手がなくても定まるので、主の問い「いくつか」の条件ではない。カードの読み方（data）へ移す
+  changed: R978G の 迷い5
+  prints:
+    row: c3a9a6219096
+    card: f8fe438fe8f4
+    from: *id010
+- id: TERM-posterior#1
+  card: TERM-posterior
+  row: 1
+  q: 観測した結果 D を見たあとの、H の確率 P(H|D) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: D は、見た結果の全部と決めて読む。1回目の陽性だけを D とした 0.154 は、1回目を見たあとの事後確率としては正しい。2回とも見たのに1回目だけで条件付けると、この D についての事後確率ではない。外れの文を「見た結果の一部だけで条件付けた数は、その一部を見たあとの確率ではあるが、見た結果の全部についての、この定義の事後確率としては対象外」に直し、反例の欄の「事後確率ではない」も合わせる
+  changed: R978G の 迷い6
+  prints:
+    row: b9b7c9972410
+    card: 65fa0d1e370c
+    from: {}
+- id: TERM-expect#1.i
+  card: TERM-expect
+  row: 1
+  q: X の期待値 E(X) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 正の側の和も負の側の和も ∞ になるとき。足す順で値が変わり、定まらない（コーシー分布）
+  prints:
+    row: 51e21ee03139
+    card: 79dbacb30b5c
+    from: {}
+- id: TERM-expect#1.ii
+  card: TERM-expect
+  row: 1
+  q: X の期待値 E(X) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 片側の和だけが ∞ になるとき。∞ と決めても食い違いは出ないので、期待値を ∞ とする決め方もあるが、この定義は有限の値に限る。両側が ∞ のとき（#1.i）は決めようがなく、答えが違うので分ける。外れの文は「正の側も負の側も ∞ なら求められない。片側だけ ∞ なら、∞ と言う流儀もあるが、この定義の期待値としては対象外」に
+  changed: R978G の 迷い7
+  prints:
+    row: 51e21ee03139
+    card: 79dbacb30b5c
+    from: {}
+- id: TERM-var#1
+  card: TERM-var
+  row: 1
+  q: X の分散 V(X) はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-expect
+  action: 外れの文を直す
+  why: 期待値が有限でも、2乗の期待値が ∞ なら分散は ∞ と言えるが、この定義は有限の値に限る。2乗の期待値が有限なら期待値も有限なので、行は1つで足りる。期待値が定まらないとき（コーシー分布）は、引き継いだ期待値の要件を先に見て「求められない」と答える。外れの文は「E(X²) が ∞ なら、この定義の分散（有限の値）としては対象外。期待値が定まらないときは、分散も求められない」に
+  changed: R978G の 迷い8
+  prints:
+    row: 6c8809918de4
+    card: 30c0bf1a88af
+    from:
+      TERM-expect: 77d4b2af3e77
+- id: TERM-sd#1
+  card: TERM-sd
+  row: 1
+  q: X の標準偏差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-var
+  action: 引き継ぎで足りる
+  why: 分散の平方根なので、分散の要件をそのまま引き継ぐ。分散が0のときは標準偏差も0で、範囲の内
+  prints:
+    row: 2473098c2cc1
+    card: 0d61c53a26ff
+    from:
+      TERM-var: aecd60249509
 candidates:
 - card: TERM-sample
   text: 確率変数の組として読むのは、値の決まり方を確率のモデルで表すとき
@@ -3408,3 +4125,9 @@ questions:
   TERM-slr:
   - 定まるか
   - 保証が使えるか
+  TERM-perm:
+  - 量
+  - 当たるか：この数え方は、順列か
+  TERM-comb:
+  - 量
+  - 当たるか：この数え方は、組合せか
