@@ -767,3 +767,38 @@ rv_cb:
   name: 11.5 の問4の、B組の同じ数（人。あり合格・あり人数・なし合格・なし人数）
   unit: 人
   values: [40, 80, 8, 20]
+lib_pct:
+  name: 11.5 の問5の、ある図書館に来て答えた人のうち、その日に本を借りた人の割合（整数に四捨五入。高校生・大学生・社会人）
+  unit: "%"
+  values: [27, 27, 41]
+  assumptions:
+    - {expr: 'len(lib_pct) == len(lib_ans) == len(lib_came) == 3 and all(exact(a) and exact(c) and 0 < a < c for a, c in zip(lib_ans, lib_came))', why: 3つの区分。どの区分にも、答えた人と答えなかった人がいる, used_in: [CH-11 s-review 問5]}
+    - {expr: 'lib_hs[0] * lib_ans[1] == lib_un[0] * lib_ans[0] and lib_hs[0] * lib_ans[1] != lib_un[1] * lib_ans[0]', why: 高校生と大学生の割合は、合う人数によって、同じにも違うにもなる, used_in: [CH-11 s-review 問5]}
+    - {expr: 'exact(100 * lib_hs[1] / lib_ans[0]) and exact(100 * lib_wk[1] / lib_ans[2]) and exact(100 * lib_wk[0] / lib_ans[2], 1) and 100 * lib_wk[1] / lib_ans[2] - 100 * lib_hs[1] / lib_ans[0] == lib_pct[2] - lib_pct[0] and not exact(100 * lib_hs[2] / lib_ans[0], 1)', why: 社会人と高校生の差は、合う人数によって、示した%の差とちょうど同じにも、違うにもなる（「約」を付けるのは割り切れない方だけ）, used_in: [CH-11 s-review 問5]}
+    - {expr: 'lib_pct[0] == lib_pct[1] and lib_pct[2] - lib_pct[0] >= 2 and lib_pct[0] not in (33, 20, 30)', why: 社会人の割合は、丸める前でも高校生より高い。11.3 の注意の例（33%・20%・30%）と違う数にして、読んだ例を思い出すだけでは答えられないようにする, used_in: [CH-11 s-review 問5]}
+lib_ans:
+  name: 11.5 の問5の、答えた人（人。高校生・大学生・社会人）
+  unit: 人
+  values: [300, 150, 200]
+lib_came:
+  name: 11.5 の問5の、来た人（人。高校生・大学生・社会人）
+  unit: 人
+  values: [330, 170, 500]
+lib_hs:
+  name: 11.5 の問5の答えの例で、報告の%と合う、本を借りた高校生の人数の全部（人）
+  unit: 人
+  values: [80, 81, 82]
+  assumptions:
+    - {expr: 'lib_hs == [x for x in range(lib_ans[0] + 1) if -0.5 <= 100 * x / lib_ans[0] - lib_pct[0] < 0.5]', why: 示した割合（整数に四捨五入）と合う人数の全部, used_in: [CH-11 s-review 問5]}
+lib_un:
+  name: 11.5 の問5の答えの例で、報告の%と合う、本を借りた大学生の人数の全部（人）
+  unit: 人
+  values: [40, 41]
+  assumptions:
+    - {expr: 'lib_un == [x for x in range(lib_ans[1] + 1) if -0.5 <= 100 * x / lib_ans[1] - lib_pct[1] < 0.5]', why: 示した割合（整数に四捨五入）と合う人数の全部, used_in: [CH-11 s-review 問5]}
+lib_wk:
+  name: 11.5 の問5の答えの例で、報告の%と合う、本を借りた社会人の人数の全部（人）
+  unit: 人
+  values: [81, 82]
+  assumptions:
+    - {expr: 'lib_wk == [x for x in range(lib_ans[2] + 1) if -0.5 <= 100 * x / lib_ans[2] - lib_pct[2] < 0.5]', why: 示した割合（整数に四捨五入）と合う人数の全部, used_in: [CH-11 s-review 問5]}
