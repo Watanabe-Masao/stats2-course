@@ -808,12 +808,12 @@
    "第7章→CH-07": 1
   },
   "s-assoc": {
-   "割合→TERM-ratio": 25,
+   "割合→TERM-ratio": 26,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 2,
    "第31章→CH-31": 1,
    "第6章→CH-06": 1,
-   "関連→TERM-assoc": 13
+   "関連→TERM-assoc": 14
   },
   "s-layer": {
    "交絡→TERM-confound": 5,
