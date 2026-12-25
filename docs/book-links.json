@@ -78,7 +78,7 @@
    "観察研究→TERM-obs-study": 12
   },
   "s-confound": {
-   "交絡→TERM-confound": 14,
+   "交絡→TERM-confound": 15,
    "実験研究→TERM-experiment": 1,
    "第1章→CH-01": 1,
    "第2章→CH-02": 1,
@@ -799,7 +799,7 @@
   },
   "s-share": {
    "クロス集計表→TERM-crosstab": 1,
-   "割合→TERM-ratio": 31,
+   "割合→TERM-ratio": 30,
    "帯グラフ→TERM-band": 2,
    "度数→TERM-freq": 2,
    "第2章→CH-02": 1,
@@ -808,7 +808,7 @@
    "第7章→CH-07": 1
   },
   "s-assoc": {
-   "割合→TERM-ratio": 25,
+   "割合→TERM-ratio": 31,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 1,
    "第31章→CH-31": 1,
@@ -827,9 +827,9 @@
    "個体→TERM-individual": 2,
    "割合→TERM-ratio": 29,
    "変数→TERM-variable": 1,
+   "帯グラフ→TERM-band": 1,
    "度数→TERM-freq": 2,
    "第12章→CH-12": 1,
-   "第31章→CH-31": 1,
    "第3章→CH-03": 1,
    "第8章→CH-08": 1,
    "質的変数→TERM-qual": 1,
@@ -898,7 +898,7 @@
    "個体→TERM-individual": 1,
    "変数→TERM-variable": 2,
    "平均→TERM-mean": 1,
-   "擬相関→TERM-spurious": 20,
+   "擬相関→TERM-spurious": 21,
    "相関係数→TERM-corr": 11,
    "第2章→CH-02": 1,
    "第32章→CH-32": 1,

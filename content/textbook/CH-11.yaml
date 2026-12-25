@@ -54,7 +54,7 @@ figures:
       cats: [惣菜, 弁当, パン]   # 本文が比べる惣菜を端に置き、帯の起点をそろえる（第7章7.7 の注意。BLK-B1-08）
       rows: [[20代, ["{{val:buy_20[1]}}", "{{val:buy_20[0]}}", "{{val:buy_20[2]}}"]], [40代, ["{{val:buy_40[1]}}", "{{val:buy_40[0]}}", "{{val:buy_40[2]}}"]], [60代, ["{{val:buy_60[1]}}", "{{val:buy_60[0]}}", "{{val:buy_60[2]}}"]]]
       total: false
-      lines: ["年代ごとの人数：20代{{val:sum(buy_20)}}人・40代{{val:sum(buy_40)}}人・60代{{val:sum(buy_60)}}人（帯の長さはどれも100%）"]
+      lines: ["年代ごとの人数：20代{{val:sum(buy_20)}}人・40代{{val:sum(buy_40)}}人・60代{{val:sum(buy_60)}}人（帯の長さはどれも100%）", "狭い区切り：20代の惣菜{{val:100 * buy_20[1] / sum(buy_20)|.0f}}%・60代のパン{{val:100 * buy_60[2] / sum(buy_60)|.0f}}%"]
 sections:
   - {id: s-crosstab, number: "11.1", title: 2つの分類を1つの表にする, lead: 組ごとに数え、合計を添える, teaches: [TERM-crosstab]}
   - {id: s-share, number: "11.2", title: どの割合で読むか, lead: 何を全体にするかで、答える問いが変わる}
