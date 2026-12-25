@@ -7,7 +7,7 @@ prev: U05
 next: U06
 prereq: [U05, U01]
 used_by: [U06, U28]
-terms: [TERM-ratio, TERM-point, TERM-geomean, TERM-ma, TERM-acf, TERM-corr]
+terms: [TERM-ratio, TERM-point, TERM-geomean, TERM-trend, TERM-ma, TERM-acf, TERM-corr]
 labs: [LAB-ts]
 goal: 売上の「増えた・減った」を、**基準（分母）・期間の数・時間の順番をはっきりさせて説明でき**、増減率の重ね方、平均成長率（幾何平均）、移動平均、自己相関を使い分けられる。
 stage_goals:

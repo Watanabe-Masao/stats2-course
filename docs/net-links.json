@@ -758,7 +758,7 @@
    "量的変数→TERM-quant": 1
   },
   "principle": {
-   "平均→TERM-mean": 2,
+   "平均→TERM-mean": 1,
    "標準偏差→TERM-sd": 1
   }
  },
@@ -3421,6 +3421,7 @@
    "相関係数→TERM-corr": 2
   },
   "example": {
+   "平均→TERM-mean": 1,
    "相関係数→TERM-corr": 1
   },
   "counterexample": {
@@ -3717,6 +3718,21 @@
   "misconceptions.0": {
    "平均→TERM-mean": 1,
    "条件付き確率→TERM-cond": 1
+  }
+ },
+ "stats2:TERM-trend": {
+  "principle": {
+   "平均→TERM-mean": 1
+  },
+  "example": {
+   "移動平均→TERM-ma": 1
+  },
+  "counterexample": {
+   "最小二乗法→TERM-ols": 1,
+   "移動平均→TERM-ma": 1
+  },
+  "misconceptions.0": {
+   "移動平均→TERM-ma": 2
   }
  },
  "stats2:TERM-type1": {
