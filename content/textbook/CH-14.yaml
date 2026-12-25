@@ -12,28 +12,28 @@ requires:
   - {concept: TERM-bar, by: CH-07}
   - {concept: TERM-mean, by: CH-08}
   - {concept: TERM-dev, by: CH-08}        # 14.5：偏差の積
-  - {concept: TERM-data-std, by: CH-10}   # 14.5：相関係数との違い
+  - {concept: TERM-data-sd, by: CH-09}   # 14.5：相関係数との違い
   - {concept: TERM-corr, by: CH-12}
   - {concept: TERM-spurious, by: CH-12}
   - {concept: TERM-extrap, by: CH-13}
 figures:
   - id: FIG-CH14-line
-    caption: "おにぎりの日販{{val:len(day28)}}日。横の目盛りは、初めの月曜を1とした日の番号"
-    spec: {type: dots, panels: [{x: 日, y: 日販（個）, connect: true, groups: [{y: {dataset: day28}}]}]}
+    caption: "おにぎりの日販{{val:len(day28)}}日。横の目盛りは、初めの月曜を1とした日の番号（7・14・21・28は日曜）"
+    spec: {type: dots, panels: [{x: 日, x_step: 7, y: 日販（個）, connect: true, say: 週の終わりごとに山があり、全体としては少しずつ高くなる, groups: [{y: {dataset: day28}}]}]}
   - id: FIG-CH14-place
-    caption: 同じ記録の、7日の中央移動平均と後方移動平均
-    spec: {type: dots, panels: [{x: 日, y: 日販（個）, connect: true, groups: [{label: 日販, y: {dataset: day28}}, {label: 7日の中央移動平均, y: {dataset: day28}, ma: 7}, {label: 7日の後方移動平均, y: {dataset: day28}, ma: 7, place: back}]}]}
+    caption: 同じ記録の、3日の中央移動平均と後方移動平均
+    spec: {type: dots, panels: [{x: 日, x_step: 7, y: 日販（個）, connect: true, say: 中央と後方の線は同じ形で、後方が1日あとにずれている, groups: [{label: 日販, y: {dataset: day28}}, {label: 3日の中央移動平均, y: {dataset: day28}, ma: 3}, {label: 3日の後方移動平均, y: {dataset: day28}, ma: 3, place: back}]}]}
   - id: FIG-CH14-width
     caption: 窓の幅が3日と7日の中央移動平均
     spec:
       type: dots
       share: true
       panels:
-        - {title: 3日でならす, x: 日, y: 日販（個）, connect: true, groups: [{label: 日販, y: {dataset: day28}}, {label: 中央移動平均, y: {dataset: day28}, ma: 3}]}
-        - {title: 7日でならす, x: 日, y: 日販（個）, connect: true, groups: [{label: 日販, y: {dataset: day28}}, {label: 中央移動平均, y: {dataset: day28}, ma: 7}]}
+        - {title: 3日でならす, x: 日, x_step: 7, y: 日販（個）, connect: true, say: 週ごとの山が、低くなって残っている, groups: [{label: 日販, y: {dataset: day28}}, {label: 中央移動平均, y: {dataset: day28}, ma: 3}]}
+        - {title: 7日でならす, x: 日, x_step: 7, y: 日販（個）, connect: true, say: 週ごとの山がほとんど消え、少しずつ上がる線になる, groups: [{label: 日販, y: {dataset: day28}}, {label: 中央移動平均, y: {dataset: day28}, ma: 7}]}
   - id: FIG-CH14-acf
     caption: "おにぎりの日販{{val:len(day28)}}日のコレログラム（ラグ1〜16）"
-    spec: {type: dots, panels: [{x: ラグ（日）, y: 自己相関, zero_line: true, stem: true, groups: [{y: {dataset: day28}, acf: 16}]}]}
+    spec: {type: dots, panels: [{x: ラグ（日）, x_step: 7, y: 自己相関, zero_line: true, stem: true, say: ラグ7と、その2倍のラグ14が、両どなりより高い, groups: [{y: {dataset: day28}, acf: 16}]}]}
 sections:
   - {id: s-line, number: "14.1", title: 時間の順に並べる, lead: 何を1期とするかを決めて、順に結ぶ, teaches: [TERM-line]}
   - {id: s-trend, number: "14.2", title: 3つの動きに分けて見る, lead: ゆっくりした動き・くり返し・残り, teaches: [TERM-trend]}

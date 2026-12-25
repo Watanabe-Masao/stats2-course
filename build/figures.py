@@ -875,6 +875,11 @@ def _nice_ticks(lo: float, hi: float, most: int = 6) -> list[float]:
     raise ValueError(f"目盛りを決められない：{lo}〜{hi}")
 
 
+def _step_ticks(lo: float, hi: float, step: float) -> list[float]:
+    """決めた刻みの目盛り（曜日の波を読む図は7刻み。第14章）。データの範囲を含む"""
+    return [float(k * step) for k in range(math.floor(lo / step + 1e-9), math.ceil(hi / step - 1e-9) + 1)]
+
+
 def _dots_groups(p: dict) -> list[tuple[str, list[tuple[float, float]]]]:
     out = []
     for g in p["groups"]:
@@ -967,7 +972,7 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
 def dots(sp: dict) -> str:
     """点を打っただけの散布図（第12〜14章。issue 946）。組ごとに印の形と色を変え、枠を1つか2つ並べる。目盛りはデータから決める。
     panels: [{title, x: 横の名前, y: 縦の名前, groups: [{label, x: [...], y: [...]}], cross, fit, zero_line, connect}]
-    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線（first＝1つ目の組だけに当てる）、line: [切片, 傾き]＝式を渡した直線、resid＝残差の縦の線、stem＝0の線から点までの縦の線（コレログラム）、beyond＝直線の、当てはめに使った範囲の外を点線にする、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
+    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線（first＝1つ目の組だけに当てる）、line: [切片, 傾き]＝式を渡した直線、resid＝残差の縦の線、stem＝0の線から点までの縦の線（コレログラム）、beyond＝直線の、当てはめに使った範囲の外を点線にする、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）、x_step＝横の目盛りの刻み、say＝読み上げの文に足す要点（図には描かない）。
     side: true で2つの枠を横に並べる。share: true で目盛りをそろえる。偏差の積の長方形・偏差と残差を並べた線は scatter（show: cov・resid）を使う"""
     c = Canvas()
     ps = sp["panels"]; share = sp.get("share"); side = sp.get("side") and len(ps) == 2
@@ -992,7 +997,7 @@ def dots(sp: dict) -> str:
         if p.get("title"):
             top = c.para(x0 + 4, y + 12, p["title"], wid - 8, 12.5, INK, "bold") - 6
         c.text(x0 + 4, top + 12, p["y"], 11.5, INK2)
-        r = rng[i]; axes = (_nice_ticks(r[0], r[1], 5 if side else 8), _nice_ticks(r[2], r[3], 6))
+        r = rng[i]; axes = (_step_ticks(r[0], r[1], p["x_step"]) if p.get("x_step") else _nice_ticks(r[0], r[1], 5 if side else 8), _nice_ticks(r[2], r[3], 6))
         _dots_panel(c, p, x0, wid, top + 20, h, axes)
         c.text(x0 + wid - 6, top + 20 + h + 31, p["x"], 11.5, INK2, "end")
         if not side or i:
@@ -1034,9 +1039,9 @@ def _line_say(p: dict) -> str:
 
 
 def _span_say(pts: list) -> str:
-    """点が多い組の読み上げ：全部は言わず、最初と最後、いちばん低い点と高い点だけを言う"""
+    """点が多い組の読み上げ：全部は言わず、最初と最後、いちばん低い点と高い点だけを言う（同じ値が2つ以上あれば、位置を全部言う）"""
     v = [b for _, b in pts]; lo, hi = min(v), max(v)
-    at = lambda t: _num(pts[v.index(t)][0])  # noqa: E731
+    at = lambda t: "と".join(_num(a) for a, b in pts if b == t)  # noqa: E731
     return f"。最初は{_num(round(v[0], 1))}、最後は{_num(round(v[-1], 1))}、いちばん低いのは横{at(lo)}の{_num(round(lo, 1))}、いちばん高いのは横{at(hi)}の{_num(round(hi, 1))}。"
 
 
@@ -1051,6 +1056,7 @@ def dots_alt(sp: dict) -> str:
         # 点のほかに引いた線（組み合わせは枠の設定どおりに言う）
         t += "".join(say for on, say in ((p.get("cross"), "平均を通る縦と横の線がある。"), (p.get("fit") or p.get("line"), _line_say(p)),
                                          (p.get("resid"), "点ごとに、直線までの縦の線がある。"), (p.get("zero_line"), "0の高さに横の線がある。")) if on)
+        t += f"{p['say']}。" if p.get("say") else ""   # 図で見てほしい要点（原本に書く。図には描かない）
         out.append(t)
     return "".join(out) + "".join(f"{t}。" for t in sp.get("lines") or [])
 
@@ -2029,7 +2035,7 @@ def specs(course: Course) -> dict[str, dict]:
     return out
 
 
-LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "beyond", "zero_line", "y_zero", "connect", "stem", "place")
+LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "beyond", "zero_line", "y_zero", "connect", "stem", "place", "x_step")
 
 
 def _strings(v):

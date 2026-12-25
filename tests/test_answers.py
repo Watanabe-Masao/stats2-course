@@ -1032,7 +1032,7 @@ def o_ch14_ma(q, a):
 
 
 def o_ch14_maread(q, a):
-    was, now = (int(v) for v in re.search(r"昨日の(\d+)人から今日は(\d+)人", q).groups())
+    was, now = (int(v) for v in re.search(r"昨日のちょうど(\d+)人から今日はちょうど(\d+)人", q).groups())
     d = (now - was) * 7                                                   # 合計の差＝今日−7日前
     return [f"平均が{now - was}人上がった", f"{now - was}×7＝{d}人増えた", f"7日前より{d}人多い", "12か月。", "14.3"]
 
@@ -1044,14 +1044,14 @@ def o_ch14_acf(q, a):
     assert r[3] > r[6] > max(r[5], r[7]) and r[3] > max(r[2], r[4])
     up = [t + (6 if t % 7 in (5, 6) else 0) for t in range(60)]           # 強いトレンド＋週の波：ラグ1〜14 が全部正で、もとの記録では高さが下がっていく
     assert all(_acf(up, j) > 0 for j in range(1, 15)) and _acf(up, 14) < _acf(up, 1)
-    return [f"足すのは{len(range(n - k))}組しかなく", "3日の間隔なら、6日ずらしても重なる"]
+    return [f"足すのは{len(range(n - k))}組しかなく", f"{n}日は{k}日の3回分に足りない", "3日の間隔なら、6日ずらしても重なる"]
 
 
 def o_ch14_growth(q, a):
     now, was = (int(v) for v in re.search(r"売上は(\d+)万円で、昨日の(\d+)万円", q).groups())
     r = F(now, was) - 1
     assert f"{num(r * 100)}%増えた" in q
-    return [f"({now}−{was})÷{was}＝{num(r)}で、{num(r * 100)}%増", "第3章3.2"]
+    return [f"({now}−{was})÷{was}＝{num(r)}で、{num(r * 100)}%増", "第3章3.1・3.2"]
 
 
 def o_ch14_rv1(q, a):
@@ -1074,7 +1074,7 @@ def o_ch14_rv3(q, a):
     y = [3, 1, 4, 1, 5, 9, 2, 3]                                          # 7日目と8日目の平均が同じ ⇔ 1日目と8日目が同じ
     assert _moving(y, 7)[0] == _moving(y, 7)[1] and _moving(y[:7] + [8], 7)[0] != _moving(y[:7] + [8], 7)[1]
     top = _acf([1, 5, 2, 1, 5, 2], 3)
-    return [f"({num(x[0])}＋{num(x[1])})÷2＝{num(flat.pop())}", f"くり返しても{num(top)}である", "3組、下で足すのは6日分", "7日目の窓は1〜7日目、8日目の窓は2〜8日目"]
+    return [f"({num(x[0])}＋{num(x[1])})÷2＝{num(flat.pop())}", f"2回くり返したときの{num(top)}になる", "上の3組を全部足しても、下の6日分の和の半分まで", "7日目の窓は1〜7日目、8日目の窓は2〜8日目"]
 
 
 def o_ch14_rv4(q, a):

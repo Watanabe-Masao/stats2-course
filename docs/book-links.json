@@ -1030,48 +1030,49 @@
   },
   "s-trend": {
    "トレンド→TERM-trend": 12,
-   "割合→TERM-ratio": 2,
+   "割合→TERM-ratio": 4,
    "外挿→TERM-extrap": 1,
-   "平均→TERM-mean": 4,
+   "平均→TERM-mean": 5,
    "相関係数→TERM-corr": 1,
    "第12章→CH-12": 1,
    "第13章→CH-13": 2
   },
   "s-ma": {
-   "平均→TERM-mean": 21,
+   "平均→TERM-mean": 22,
    "移動平均→TERM-ma": 2
   },
   "s-ma-read": {
-   "トレンド→TERM-trend": 8,
+   "トレンド→TERM-trend": 10,
    "平均→TERM-mean": 4,
    "移動平均→TERM-ma": 4
   },
   "s-acf": {
-   "トレンド→TERM-trend": 3,
-   "偏差→TERM-dev": 8,
+   "データの標準偏差→TERM-data-sd": 1,
+   "トレンド→TERM-trend": 2,
+   "偏差→TERM-dev": 11,
    "平均→TERM-mean": 5,
-   "標準偏差→TERM-sd": 1,
    "相関係数→TERM-corr": 4,
    "確率→TERM-prob": 1,
    "移動平均→TERM-ma": 1,
    "第12章→CH-12": 2,
-   "自己相関→TERM-acf": 8
+   "自己相関→TERM-acf": 11
   },
   "s-growth": {
-   "増減率→TERM-growth": 5,
+   "増減率→TERM-growth": 6,
    "第3章→CH-03": 1,
    "第6章→CH-06": 2
   },
   "s-review": {
-   "トレンド→TERM-trend": 3,
+   "トレンド→TERM-trend": 2,
+   "偏差→TERM-dev": 1,
    "増減率→TERM-growth": 1,
-   "平均→TERM-mean": 5,
+   "平均→TERM-mean": 6,
    "折れ線グラフ→TERM-line": 1,
    "標本→TERM-sample": 1,
    "確率→TERM-prob": 1,
-   "移動平均→TERM-ma": 1,
+   "移動平均→TERM-ma": 2,
    "第15章→CH-15": 1,
-   "自己相関→TERM-acf": 3
+   "自己相関→TERM-acf": 4
   }
  }
 }
