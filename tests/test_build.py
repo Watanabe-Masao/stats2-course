@@ -2917,7 +2917,7 @@ class TestBookCommonStops(unittest.TestCase):
             # 36：BLK-A8-02 の直しで、3.4 問1 の答えに「（3.1）」が増えた
             # 39：第12章の答えの節の番号3か所（12.8 問3 の「12.4の」「12.5の」など。issue 946）
         # 40：13.8 問1 の答えの「値下げの例（13.5）」（issue 947）
-            "答えの中で節の番号として数から外した所（strip_refs）43、そのうち教科書にない節の番号 0"])
+            "答えの中で節の番号として数から外した所（strip_refs）44、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
