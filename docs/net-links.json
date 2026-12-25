@@ -2429,7 +2429,6 @@
    "量的変数→TERM-quant": 1
   },
   "principle": {
-   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "無相関→TERM-uncorr": 1,
    "相関係数→TERM-corr": 3
