@@ -767,3 +767,173 @@ rv_cb:
   name: 11.5 の問4の、B組の同じ数（人。あり合格・あり人数・なし合格・なし人数）
   unit: 人
   values: [40, 80, 8, 20]
+
+# ---- 第12章 散布図と相関（issue 946） ----
+tmp5:
+  name: 12.1〜12.3・第13章の、5日間の昼の気温
+  unit: '℃'
+  values: [20, 22, 24, 26, 28]
+  assumptions:
+    - {expr: 'len(tmp5) == len(ice5) == 5 and tmp5 == sorted(set(tmp5))', why: 同じ番目どうしが同じ日。気温は小さい順で全部違う（5日・表・「左下から右上へ」）, used_in: [CH-12 s-scatter・s-cov・s-corr]}
+    - {expr: '0.95 < round(statistics.correlation(tmp5, ice5), 2) < 1 and all(x < y for x, y in zip(ice5, ice5[1:]))', why: 右上がりで、1に近いがちょうど1ではない（「少し散らばった点」）, used_in: [CH-12 s-corr・s-read]}
+    - {expr: 'exact(mean(tmp5)) and exact(mean(ice5)) and tmp5[2] == mean(tmp5) and tmp5[3] > mean(tmp5) and tmp5[1] < mean(tmp5) and ice5[2] < mean(ice5) < ice5[3]', why: 平均は整数。3日目の気温は平均ちょうどで積が0、1・2日目は両方とも負、4・5日目は両方とも正（表の括弧と、4つの区切りの説明）, used_in: [CH-12 s-cov]}
+    - {expr: 'exact((sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)), 1) and exact(sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / 4, 1) and not exact(statistics.correlation(tmp5, ice5), 2) and not exact(statistics.pstdev(tmp5), 2) and not exact(statistics.pstdev(ice5), 2) and exact(sum((x - mean(tmp5)) ** 2 for x in tmp5) / 5, 1) and exact(sum((x - mean(ice5)) ** 2 for x in ice5) / 5, 1)', why: 共分散は小数第1位まで（n−1 で割っても）、標準偏差と相関係数は割り切れない（「≒」）, used_in: [CH-12 s-cov・s-corr]}
+    - {expr: 'round(statistics.correlation(tmp5, ice5), 2) == round(statistics.correlation(sq5, [x * x for x in sq5]), 2) and statistics.correlation(sq5, [x * x for x in sq5]) < 1', why: 正方形の1辺と面積の相関係数と、小数第2位まで同じ（「同じ0.98でも」）, used_in: [CH-12 s-read・FIG-CH12-same]}
+    - {expr: 'statistics.correlation(tmp5, ice5) > statistics.correlation(cool_ice + hot_ice, cool_acc + hot_acc) > 0.8', why: 気温とアイスも、アイスと事故も、高い正の相関, used_in: [CH-12 s-spurious]}
+ice5:
+  name: 同じ5日間に売れたアイスの数
+  unit: '個'
+  values: [30, 34, 35, 40, 41]
+  assumptions:
+    - {expr: 'max(ice5) <= 50', why: 「50個のうち売れ残った数」が負にならない（12.3 の符号が逆になる例）, used_in: [CH-12 s-corr]}
+mix6_x:
+  name: 12.2 の、同じ向きの組が多いのに共分散が負になる6組の x
+  unit: '—'
+  values: [3, 6, 6, 9, 9, 9]
+  assumptions:
+    - {expr: 'len(mix6_x) == len(mix6_y) == 6 and exact(mean(mix6_x)) and exact(mean(mix6_y)) and sum(1 for x, y in zip(mix6_x, mix6_y) if (x - mean(mix6_x)) * (y - mean(mix6_y)) > 0) > 3 and sum((x - mean(mix6_x)) * (y - mean(mix6_y)) for x, y in zip(mix6_x, mix6_y)) < 0', why: 平均は整数。同じ向きにずれた組の方が多いのに、積の和は負, used_in: [CH-12 s-cov]}
+mix6_y:
+  name: 同じ6組の y
+  unit: '—'
+  values: [9, 1, 2, 6, 6, 6]
+vis4:
+  name: 12.2・12.3 の問の、4日の来店数
+  unit: '十人'
+  values: [2, 4, 6, 8]
+  assumptions:
+    - {expr: 'len(vis4) == len(sal4) == 4 and exact(mean(vis4)) and exact(mean(sal4)) and exact((sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4)) / len(vis4))) and (sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4)) / len(vis4)) > 0', why: 平均と共分散は整数で、共分散は正, used_in: [CH-12 s-cov 問]}
+    - {expr: 'exact(statistics.correlation(vis4, sal4), 1) and 0.4 < statistics.correlation(vis4, sal4) < 0.7', why: 相関係数は小数第1位で割り切れ、「強いか」に目安で答えが割れる中くらいの値, used_in: [CH-12 s-corr 問・s-read]}
+sal4:
+  name: 同じ4日の売上
+  unit: '万円'
+  values: [5, 3, 9, 7]
+sq5:
+  name: 12.4 の、正方形の1辺の長さ
+  unit: 'cm'
+  values: [1, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'len(sq5) == 5 and min(sq5) > 0 and len(set(sq5)) == 5', why: 長さは正で、全部違う, used_in: [CH-12 s-read]}
+elt5:
+  name: 12.4 の、5日の室温
+  unit: '℃'
+  values: [5, 10, 15, 20, 25]
+  assumptions:
+    - {expr: 'len(elt5) == len(elu5) == 5 and elt5 == sorted(set(elt5)) and elu5[0] > elu5[1] > elu5[2] < elu5[3] < elu5[4] and sum((x - mean(elt5)) * (y - mean(elu5)) for x, y in zip(elt5, elu5)) == 0', why: 室温は小さい順。真ん中で使用量が最も少なく、左半分は右下がり・右半分は右上がりで、偏差の積の和はちょうど0, used_in: [CH-12 s-read]}
+    - {expr: '0.9 < statistics.correlation(elt5[2:], elu5[2:]) < 1', why: 真ん中から上の3日だけにすると、相関係数が大きくなる, used_in: [CH-12 s-read]}
+elu5:
+  name: 同じ5日の電気の使用量
+  unit: 'kWh'
+  values: [20, 11, 8, 11, 20]
+fly4:
+  name: 12.4 の、小さい4店のチラシの枚数
+  unit: '百枚'
+  values: [2, 3, 3, 4]
+  assumptions:
+    - {expr: 'len(fly4) == len(fls4) == 4 and sum((x - mean(fly4)) * (y - mean(fls4)) for x, y in zip(fly4, fls4)) == 0 and statistics.correlation(fly4 + [fly_big], fls4 + [fls_big]) > 0.9 and fly_big > 2 * max(fly4) and fls_big > 2 * max(fls4)', why: 4店だけなら相関係数は0、右上に離れた大きな店を加えると0.9より大きい, used_in: [CH-12 s-read]}
+fls4:
+  name: 同じ4店の売上
+  unit: '十万円'
+  values: [5, 4, 6, 5]
+sha10:
+  name: 12.4 の、10店の売場面積
+  unit: '十㎡'
+  values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+  assumptions:
+    - {expr: 'sha10 == [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] and len(shs10) == 10 and 0 < statistics.correlation(sha10[3:7], shs10[3:7]) < statistics.correlation(sha10, shs10) < 1', why: 面積は1〜10、4〜7の4店に狭めると相関係数が下がる, used_in: [CH-12 s-read]}
+shs10:
+  name: 同じ10店の売上
+  unit: '十万円'
+  values: [2, 1, 4, 3, 6, 5, 8, 7, 10, 9]
+cool_ice:
+  name: 12.5・12.6 の、涼しい4日のアイスの売れた数
+  unit: '個'
+  values: [10, 12, 12, 14]
+  assumptions:
+    - {expr: 'len(cool_ice) == len(cool_acc) == len(hot_ice) == len(hot_acc) == 4 and sum((x - mean(cool_ice)) * (y - mean(cool_acc)) for x, y in zip(cool_ice, cool_acc)) == 0 and sum((x - mean(hot_ice)) * (y - mean(hot_acc)) for x, y in zip(hot_ice, hot_acc)) == 0 and statistics.correlation(cool_ice + hot_ice, cool_acc + hot_acc) > 0.8', why: どちらの群の中でも相関係数は0、合わせると0.8より大きい, used_in: [CH-12 s-layer・s-spurious・FIG-CH12-layer]}
+    - {expr: 'max(cool_ice) < min(hot_ice) and mean(cool_acc) < mean(hot_acc) and len(set(zip(cool_ice + hot_ice, cool_acc + hot_acc))) == 8 and all(exact(mean(v)) for v in (cool_ice, cool_acc, hot_ice, hot_acc))', why: 暑い日はアイスも事故も多い。同じ点の重なりはなく、群の平均は整数, used_in: [CH-12 s-layer]}
+cool_acc:
+  name: 同じ涼しい4日の、水の事故の件数
+  unit: '件'
+  values: [2, 1, 3, 2]
+hot_ice:
+  name: 暑い4日のアイスの売れた数
+  unit: '個'
+  values: [20, 22, 22, 24]
+hot_acc:
+  name: 同じ暑い4日の、水の事故の件数
+  unit: '件'
+  values: [5, 4, 6, 5]
+hr_a:
+  name: 12.5 の、基礎の組の3人の1週間の勉強時間
+  unit: '時間'
+  values: [5, 6, 7]
+  assumptions:
+    - {expr: 'statistics.correlation(hr_a, sc_a) > 0.9 and statistics.correlation(hr_b, sc_b) > 0.9 and statistics.correlation(hr_a + hr_b, sc_a + sc_b) < -0.5 and min(hr_a) > max(hr_b) and max(sc_a) < min(sc_b)', why: どちらの組の中でも強い右上がり、合わせると右下がり。基礎の組は勉強時間が長く得点が低い, used_in: [CH-12 s-layer・s-review 問3・FIG-CH12-reverse]}
+sc_a:
+  name: 同じ3人の得点
+  unit: '点'
+  values: [40, 55, 60]
+hr_b:
+  name: 応用の組の3人の勉強時間
+  unit: '時間'
+  values: [1, 2, 3]
+sc_b:
+  name: 同じ3人の得点
+  unit: '点'
+  values: [70, 85, 90]
+st_d:
+  name: 12.5 の問の、駅前の2店の値引き率
+  unit: '%'
+  values: [10, 20]
+  assumptions:
+    - {expr: 'len(st_d) == len(st_s) == len(sb_d) == len(sb_s) == 2 and st_d[0] < st_d[1] and st_s[0] < st_s[1] and sb_d[0] < sb_d[1] and sb_s[0] < sb_s[1] and sum((x - mean(st_d + sb_d)) * (y - mean(st_s + sb_s)) for x, y in zip(st_d + sb_d, st_s + sb_s)) < 0 and exact(mean(st_d + sb_d)) and exact(mean(st_s + sb_s))', why: 2店ずつで、どちらの地域も値引き率が高い店が多く売れる。合わせると偏差の積の和は負。平均は整数, used_in: [CH-12 s-layer 問]}
+st_s:
+  name: 同じ2店の売れた数
+  unit: '個'
+  values: [50, 60]
+sb_d:
+  name: 郊外の2店の値引き率
+  unit: '%'
+  values: [30, 40]
+sb_s:
+  name: 同じ2店の売れた数
+  unit: '個'
+  values: [20, 30]
+area5:
+  name: 12.7 の、5店の売場面積
+  unit: '百㎡'
+  values: [1, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'len(area5) == len(ad5) == len(sale5) == 5 and area5 == [1, 2, 3, 4, 5]', why: 面積は1から5まで1ずつ（「1広くなるごとに」）, used_in: [CH-12 s-partial]}
+    - {expr: 'all(exact(v) for v in (statistics.linear_regression(area5, ad5).slope, statistics.linear_regression(area5, ad5).intercept, statistics.linear_regression(area5, sale5).slope, statistics.linear_regression(area5, sale5).intercept)) and statistics.linear_regression(area5, ad5).slope > 0 and statistics.linear_regression(area5, sale5).slope > 0', why: 面積から見込む直線の傾きと切片は整数で、傾きは正（残りも整数）, used_in: [CH-12 s-partial]}
+    - {expr: 'statistics.correlation(ad5, sale5) > 0.9 and statistics.correlation(ad5, area5) > 0.9 and statistics.correlation(sale5, area5) > 0.9 and 0.3 < (lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5)) < 0.5', why: 2つずつの相関は0.9より大きく、面積の分を除くと半分より小さくなる（「多くは広さの違いと一緒に動く分」）, used_in: [CH-12 s-corr・s-partial・FIG-CH12-partial]}
+ad5:
+  name: 同じ5店の広告費
+  unit: '万円'
+  values: [5, 5, 7, 11, 12]
+sale5:
+  name: 同じ5店の売上
+  unit: '十万円'
+  values: [35, 30, 55, 60, 70]
+rv_ad:
+  name: 12.8 の問1・問2の、5店の広告費
+  unit: '万円'
+  values: [1, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'len(rv_ad) == len(rv_sa) == 5 and exact(mean(rv_ad)) and exact(mean(rv_sa)) and exact((sum((x - mean(rv_ad)) * (y - mean(rv_sa)) for x, y in zip(rv_ad, rv_sa)) / len(rv_ad))) and (sum((x - mean(rv_ad)) * (y - mean(rv_sa)) for x, y in zip(rv_ad, rv_sa)) / len(rv_ad)) > 0 and not exact(statistics.correlation(rv_ad, rv_sa), 2) and max(rv_sa) < 60', why: 平均と共分散は整数で正。相関係数は割り切れない（「≒」）。売上は目標の60に届かない（問2の3）, used_in: [CH-12 s-review]}
+rv_sa:
+  name: 同じ5店の売上
+  unit: '十万円'
+  values: [20, 40, 50, 40, 50]
+ice_yen:
+  name: 12.2・12.3 の、アイス1個の値段
+  unit: '円'
+  value: 150
+fly_big:
+  name: 12.4 の、離れた大きな店のチラシの枚数
+  unit: '百枚'
+  value: 12
+fls_big:
+  name: 同じ大きな店の売上
+  unit: '十万円'
+  value: 14

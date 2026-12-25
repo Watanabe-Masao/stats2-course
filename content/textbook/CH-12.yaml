@@ -1,6 +1,74 @@
 id: CH-12
 title: 散布図と相関
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 2つの量的変数を散布図に描き、平均の十字で偏差の積の符号を読み、共分散と相関係数を計算できる。単位を替えると共分散は変わるが相関係数は変わらないことと、外れ値・層・範囲・2つの量の両方に影響する別の量（第3章3.2の交絡と同じ形）で相関係数が変わりうることを言え、相関があっても原因とは限らないこと（擬相関）と、別の変数の分を除いた相関（偏相関）を言える。広告費と売上の相関を見て、すぐ広告の効果と言わない。
+version: 1
+# 制作票は issue 946（章制作システム v1.0）。塊の親は issue 944（BLK-B）。G1（骨格）：946 のコメントの D・E（第2版）。端の表は docs/production/edges/BLK-B-12-14/CH-12.md（第3版）。
+# 記述だけ：相関の検定・区間は第32章、確率変数の共分散・無相関と独立は第18章。分散・共分散は n で割る（第9章9.3・9.4 とそろえる）。
+# 層別した散布図・相関行列は、固有の性質を持たないので概念にせず本文の語にする（製本 ① の 2。946 の D）。
+# 例の数は全部 content/datasets.yaml から出す。気温とアイスの5日（tmp5・ice5）は第13章でも使う。
+# practice（練習の単元）は、まだつながない：相関の単元 U07 は確率変数の共分散（第18章）を一緒に扱う
+goal: 2つの量が一緒に動いているかを、散布図と相関係数で言える。相関係数の数だけを見ると、曲がった関係や、外れた1店や、性質の違う店の混ざりを見落とす。広告費と売上の相関が高いという報告を見て、すぐ「広告の効果だ」と決めず、店の広さのような、両方に効く量がないかを問い返せる。
 question: 2つの量は一緒に動くか。それは何を意味しないか
+link_as: {共分散: TERM-data-cov, 分散: null, 標準偏差: null, 正規分布: null, 範囲: null, 平均的: null}
+requires:
+  - {concept: TERM-individual, by: CH-05}
+  - {concept: TERM-quant, by: CH-05}
+  - {concept: TERM-mean, by: CH-08}
+  - {concept: TERM-dev, by: CH-08}
+  - {concept: TERM-data-var, by: CH-09}
+  - {concept: TERM-data-sd, by: CH-09}
+  - {concept: TERM-data-std, by: CH-10}   # 12.3：相関係数は z 得点の積の平均
+  - {concept: TERM-outlier, by: CH-09}    # 12.4：外れた1点を除くかの判断
+  - {concept: TERM-confound, by: CH-03}   # 12.6：擬相関との違い
+figures:
+  - id: FIG-CH12-scatter
+    caption: "{{val:len(tmp5)}}日間の気温とアイスの売れた数。1つの点が1日を表す"
+    spec: {type: dots, panels: [{x: 気温（℃）, y: アイス（個）, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}]}
+  - id: FIG-CH12-cross
+    caption: 平均を通る縦と横の線（点線）で4つに分けた散布図。長方形の面積は、偏差の積の大きさ
+    spec: {type: scatter, show: cov, points: [["{{val:tmp5[0]}}", "{{val:ice5[0]}}"], ["{{val:tmp5[1]}}", "{{val:ice5[1]}}"], ["{{val:tmp5[2]}}", "{{val:ice5[2]}}"], ["{{val:tmp5[3]}}", "{{val:ice5[3]}}"], ["{{val:tmp5[4]}}", "{{val:ice5[4]}}"]], x: {label: 気温（℃）, lo: "{{val:min(tmp5)}}", hi: "{{val:max(tmp5)}}", step: 2}, y: {label: アイス（個）, lo: "{{val:min(ice5)}}", hi: "{{val:max(ice5)}}", step: 2}}
+  - id: FIG-CH12-same
+    caption: 相関係数がどちらも約{{val:statistics.correlation(tmp5, ice5)|.2f}}になる2つの散布図。左は直線のまわりに散らばった点、右は曲線に乗った点
+    spec:
+      type: dots
+      side: true
+      panels:
+        - {title: 気温とアイス, x: 気温（℃）, y: アイス（個）, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}
+        - {title: 正方形の1辺と面積, x: 1辺（cm）, y: 面積（cm²）, groups: [{x: {dataset: sq5}, y: ["{{val:sq5[0] ** 2}}", "{{val:sq5[1] ** 2}}", "{{val:sq5[2] ** 2}}", "{{val:sq5[3] ** 2}}", "{{val:sq5[4] ** 2}}"]}]}
+  - id: FIG-CH12-u
+    caption: 室温と電気の使用量。はっきりした関係があるのに、相関係数は0になる
+    spec: {type: dots, panels: [{x: 室温（℃）, y: 電気の使用量（kWh）, groups: [{x: {dataset: elt5}, y: {dataset: elu5}}]}]}
+  - id: FIG-CH12-out
+    caption: チラシの枚数と売上。左下の{{val:len(fly4)}}店だけなら相関係数は0で、離れた1店を加えると大きくなる
+    spec: {type: dots, panels: [{x: チラシ（百枚）, y: 売上（十万円）, groups: [{label: ほかの店, x: {dataset: fly4}, y: {dataset: fls4}}, {label: 大きな店, x: ["{{val:fly_big}}"], y: ["{{val:fls_big}}"]}]}]}
+  - id: FIG-CH12-layer
+    caption: 同じ記録の散布図。左は全部の日を同じ印で、右は涼しい日と暑い日で印を替えて打った（層別した散布図）
+    spec:
+      type: dots
+      side: true
+      share: true
+      panels:
+        - {title: 分けない, x: アイス（個）, y: 水の事故（件）, groups: [{x: ["{{val:(cool_ice + hot_ice)[0]}}", "{{val:(cool_ice + hot_ice)[1]}}", "{{val:(cool_ice + hot_ice)[2]}}", "{{val:(cool_ice + hot_ice)[3]}}", "{{val:(cool_ice + hot_ice)[4]}}", "{{val:(cool_ice + hot_ice)[5]}}", "{{val:(cool_ice + hot_ice)[6]}}", "{{val:(cool_ice + hot_ice)[7]}}"], y: ["{{val:(cool_acc + hot_acc)[0]}}", "{{val:(cool_acc + hot_acc)[1]}}", "{{val:(cool_acc + hot_acc)[2]}}", "{{val:(cool_acc + hot_acc)[3]}}", "{{val:(cool_acc + hot_acc)[4]}}", "{{val:(cool_acc + hot_acc)[5]}}", "{{val:(cool_acc + hot_acc)[6]}}", "{{val:(cool_acc + hot_acc)[7]}}"]}]}
+        - {title: 涼しい日と暑い日で分ける, x: アイス（個）, y: 水の事故（件）, groups: [{label: 涼しい日, x: {dataset: cool_ice}, y: {dataset: cool_acc}}, {label: 暑い日, x: {dataset: hot_ice}, y: {dataset: hot_acc}}]}
+  - id: FIG-CH12-reverse
+    caption: 勉強時間と得点。どちらの組の中でも右上がりだが、合わせると右下がりになる
+    spec: {type: dots, panels: [{x: 1週間の勉強時間（時間）, y: 得点（点）, groups: [{label: 基礎の組, x: {dataset: hr_a}, y: {dataset: sc_a}}, {label: 応用の組, x: {dataset: hr_b}, y: {dataset: sc_b}}]}]}
+  - id: FIG-CH12-partial
+    caption: 左はもとの広告費と売上。右は、売場面積の直線で見込める分を両方から除いた残りどうし
+    spec:
+      type: dots
+      side: true
+      panels:
+        - {title: もとの値, x: 広告費（万円）, y: 売上（十万円）, groups: [{x: {dataset: ad5}, y: {dataset: sale5}}]}
+        - {title: 広さの分を除いた残り, x: 広告費の残り, y: 売上の残り, groups: [{x: ["{{val:round(ad5[0] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[0], 6)}}", "{{val:round(ad5[1] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[1], 6)}}", "{{val:round(ad5[2] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[2], 6)}}", "{{val:round(ad5[3] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[3], 6)}}", "{{val:round(ad5[4] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[4], 6)}}"], y: ["{{val:round(sale5[0] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[0], 6)}}", "{{val:round(sale5[1] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[1], 6)}}", "{{val:round(sale5[2] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[2], 6)}}", "{{val:round(sale5[3] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[3], 6)}}", "{{val:round(sale5[4] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[4], 6)}}"]}]}
+  - id: FIG-CH12-rv
+    caption: 問1の答え。広告費と売上の散布図と、平均を通る縦と横の線（点線）
+    spec: {type: dots, panels: [{x: 広告費（万円）, y: 売上（十万円）, cross: true, groups: [{x: {dataset: rv_ad}, y: {dataset: rv_sa}}]}]}
+sections:
+  - {id: s-scatter, number: "12.1", title: 散布図, lead: 1組を1点にして、2つの量の並びを見る, teaches: [TERM-scatter]}
+  - {id: s-cov, number: "12.2", title: データの共分散, lead: 平均で4つに分け、偏差の積を平均する, teaches: [TERM-data-cov]}
+  - {id: s-corr, number: "12.3", title: 相関係数, lead: 標準偏差で割り、単位の違いを消す, teaches: [TERM-corr]}
+  - {id: s-read, number: "12.4", title: 相関係数だけでは見えないもの, lead: 曲がり・外れた点・見る範囲}
+  - {id: s-layer, number: "12.5", title: 分けて見る, lead: 群の中の並びと、群どうしの位置}
+  - {id: s-spurious, number: "12.6", title: 擬相関, lead: 相関があっても、効いているとは限らない, teaches: [TERM-spurious]}
+  - {id: s-partial, number: "12.7", title: 偏相関係数, lead: 第3の量の直線で見込める分を除く, teaches: [TERM-partial-corr]}
+  - {id: s-review, number: "12.8", title: まとめと理解の確認, lead: 図と数で言えること、言えないこと}

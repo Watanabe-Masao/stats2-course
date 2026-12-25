@@ -24,6 +24,13 @@ words:
     avoid:
       - {re: 標本分散, allow: [CH-09 s-unbiased], why: 本や道具でnで割るものもn−1で割るものも指す。名前の違いを説明する 9.5 の注意だけで使う}
       - {re: 不偏標準偏差, why: この本は「不偏分散の平方根 s」と呼ぶ（s の期待値は σ 以下で、不偏ではない。9.5 の注意）}
+  - word: 共分散
+    senses:
+      - {say: データの共分散（n で割る。記号は s_xy）, concept: TERM-data-cov, chapters: [CH-12, CH-13], note: 第12章では「共分散」だけでもこれを指す（link_as）。不偏分散の s とは別の記号だと 12.2 で断る}
+      - {say: 確率変数の共分散, concept: TERM-cov, chapters: [CH-18], note: null}
+  - word: 効く・道
+    senses:
+      - {say: 効く道（一方が変わるともう一方が変わる。途中の量を通すものも、逆の向きも含める）, concept: null, chapters: [CH-12], note: 12.6 の擬相関の定義の言葉。相関があることと混ぜない。見立ては「前提・見立て」の行と同じ}
   - word: 推定・推し量る
     senses:
       - {say: 推し量る, concept: null, chapters: [CH-01, CH-02, CH-09], note: 1.2・9.5 の日常の言い方}

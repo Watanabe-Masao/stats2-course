@@ -2741,12 +2741,12 @@ class TestBookCommonStops(unittest.TestCase):
         import book
         data = copy.deepcopy(book.load_book())
         self.assertEqual(book.term_chapter_errors(set(self.c.terms), data), [])
-        # 予定の章（章の欄に teaches を持つ）で壊す。第2章は G2 で、第11章も G2 で節の teaches に移した（issue 904・945）
-        ch12 = next(x for x in data["chapters"] if x["id"] == "CH-12")
-        ch12["teaches"] = [x for x in ch12["teaches"] if x != "TERM-scatter"]
-        self.assertTrue(any("TERM-scatter を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
-        ch12["teaches"].append("TERM-mean")
-        self.assertTrue(any("TERM-mean を CH-08・CH-12" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        # 予定の章（章の欄に teaches を持つ）で壊す。書いた章は節の teaches に移るので、章の名前は決めずに最後の予定の章を選ぶ（issue 946）
+        plan = [x for x in data["chapters"] if x.get("status") == "planned" and x.get("teaches")][-1]
+        gone = plan["teaches"].pop(0)
+        self.assertTrue(any(f"{gone} を教える章がない" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
+        plan["teaches"].append("TERM-mean")
+        self.assertTrue(any(f"TERM-mean を CH-08・{plan['id']}" in e for e in book.term_chapter_errors(set(self.c.terms), data)))
 
     def test_every_chapter_has_a_goal(self):
         """全部の章に目標があり、予定の章には中心の問いもある（docs/production/11 の Z2）。
@@ -2846,7 +2846,9 @@ class TestBookCommonStops(unittest.TestCase):
         self.assertEqual(row(data)["状態"], "同じ章")   # 今は第12章が相関も擬相関も教える
         ch12 = next(x for x in data["chapters"] if x["id"] == "CH-12")
         ch35 = next(x for x in data["chapters"] if x["id"] == "CH-35")
-        ch12["teaches"] = [x for x in ch12["teaches"] if x != "TERM-corr"]
+        for sec in [ch12, *(ch12.get("sections") or [])]:   # 書いた章は節ごと、予定の章は章に teaches を持つ
+            if "teaches" in sec:
+                sec["teaches"] = [x for x in sec["teaches"] if x != "TERM-corr"]
         self.assertEqual(row(data)["状態"], "どこにも無い")
         ch35["teaches"] = list(ch35.get("teaches") or []) + ["TERM-corr"]
         self.assertEqual((row(data)["状態"], row(data)["教える章"]), ("後ろの章", "CH-35"))
@@ -2902,7 +2904,8 @@ class TestBookCommonStops(unittest.TestCase):
             # 45・30：第2章 2.1 の「平均は{{val}}%」の2か所（入口の問いと、答え方の例）を照らした（issue 904。照らさなかった数は変わらない）
             # 47・17：第4章 4.3・4.5 の「合計は{{val}}×…」などの途中の式の1段目の2か所（照らした数は変わらない。issue 902）
             # 49・19：第11章 11.1 の問の答えの「行の合計は{{val}}＋…」「列の合計は{{val}}＋…」の2か所（足し算の1段目。和は答えの検算 o_ch11_tally が別に数える。issue 945）
-            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 49、照らした 30。照らさなかった 19："
+            # 52・33：第12章の「平均は{{val}}」などの3か所を照らした（照らさなかった数は変わらない。issue 946）
+            "統計量の語と式（stat_words）：{{val}} N のうち、語のすぐ後ろの形 52、照らした 33。照らさなかった 19："
             "単位を替えた値（式の最後が定数の×・÷） 1・合計・最大・最小が1つのデータの関数でない（仮の場面の計算など） 3・"
             "式のデータが1つでない 3・途中の式の1段目（すぐ後ろが÷・＝など） 12",
             # 29：第10章の折りたたみ・答えの節の番号（10.1 の「（9.4）」、10.7 の答えの「（10.3）」「（10.4）」×2「（10.6）」。issue 890・R10A-05）
@@ -2910,7 +2913,8 @@ class TestBookCommonStops(unittest.TestCase):
             # 34：外部レビュー BLK-A 第3版の直しで、答えの中の節の番号が2か所増えた（2.3 の問・3.4 問3。issue 901）
             # 35：外部レビュー BLK-A6-37 の直しで、3.1 の問の答えの指し先に「3.1の表の3行目」が増えた（issue 901）
             # 36：BLK-A8-02 の直しで、3.4 問1 の答えに「（3.1）」が増えた
-            "答えの中で節の番号として数から外した所（strip_refs）36、そのうち教科書にない節の番号 0"])
+            # 39：第12章の答えの節の番号3か所（12.8 問3 の「12.4の」「12.5の」など。issue 946）
+            "答えの中で節の番号として数から外した所（strip_refs）39、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")

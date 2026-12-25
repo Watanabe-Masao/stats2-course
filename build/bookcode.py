@@ -109,6 +109,21 @@ def _kurt_s(xs):
     return n * (n + 1) / ((n - 1) * (n - 2) * (n - 3)) * _zsum(xs, 4, 1) - 3 * (n - 1) ** 2 / ((n - 2) * (n - 3))
 
 
+def _cross(xs, ys) -> float:
+    """偏差の積の和（第12章 12.2。同じ番目どうしが1組。個数が違えば Excel の CORREL は #N/A、R の cov・cor はエラー）"""
+    if len(xs) != len(ys) or not xs:
+        _no("2つの並びの個数が違う")
+    mx, my = _mean(xs), _mean(ys)
+    return sum((x - mx) * (y - my) for x, y in zip(xs, ys))
+
+
+def _corr(xs, ys) -> float:
+    """相関係数（片方の値が全部同じなら Excel は #DIV/0!、R は NA）"""
+    if _ss(xs) == 0 or _ss(ys) == 0:
+        _no("片方の値が全部同じ（Excel では #DIV/0!）")
+    return _cross(xs, ys) / math.sqrt(_ss(xs) * _ss(ys))
+
+
 def _mode1(xs):
     """最頻値（1つに決まらなければ止める。Excel の MODE.SNGL は最初に出た値を返すが、本文はその場合を例にしない）"""
     cnt = {x: xs.count(x) for x in xs}
@@ -184,6 +199,9 @@ EXCEL = {
     "SKEW": lambda xs: _skew_s(_vec(xs)),
     "KURT": lambda xs: _kurt_s(_vec(xs)),
     "STANDARDIZE": lambda x, m, s: (x - m) / s if s > 0 else _no("STANDARDIZE の標準偏差が0以下（Excel では #NUM!）"),
+    # 2つの並びの関数（第12章 12.2・12.3）。COVARIANCE.P は n で割る（この本のデータの共分散）
+    "COVARIANCE.P": lambda xs, ys: _cross(_vec(xs), _vec(ys)) / len(_vec(xs)),
+    "CORREL": lambda xs, ys: _corr(_vec(xs), _vec(ys)),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
@@ -201,6 +219,7 @@ R = {
     "IQR": lambda xs: _q7(_vec(xs), 0.75) - _q7(_vec(xs), 0.25),
     "range": lambda xs: [min(_vec(xs)), max(_vec(xs))],
     "diff": lambda xs: [b - a for a, b in zip(_vec(xs), _vec(xs)[1:])],
+    "cor": lambda xs, ys: _corr(_vec(xs), _vec(ys)),
     "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
     "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
     "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
@@ -285,10 +304,12 @@ _AGG_EXCEL = {k for k in ("AVERAGE", "MEDIAN", "MODE.SNGL", "QUARTILE.INC", "QUA
 _AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "length", "IQR"}
 SHAPES = {
     "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)",
+              "COVARIANCE.P(A, A)", "ROUND(CORREL(A, A), N)",   # 第12章 12.2・12.3
               "ROUND(F(A) - N, N)",
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
+          "F((X - F(X)) * (X - F(X)))", "round(cor(X, X), N)",   # 第12章 12.2・12.3
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",
