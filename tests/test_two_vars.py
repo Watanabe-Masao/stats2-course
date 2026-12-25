@@ -200,5 +200,59 @@ class TestRegressionText(unittest.TestCase):
         self.assertEqual(got(rf"切片は{NUM}で、{NUM}＋{NUM}×{NUM}＝{NUM}（十人）", t), [float(a), float(a), float(b), max(d["sal4"]), float(a + b * max(d["sal4"]))])
 
 
+
+def moving(x, m):
+    c = [F(0)]
+    for v in x:
+        c.append(c[-1] + F(str(v)))
+    return [(c[i + m] - c[i]) / m for i in range(len(x) - m + 1)]
+
+
+def acf(x, k):
+    """自己相関（偏差を作らず、積の和 Σxₜxₜ₊ₖ から出す）"""
+    x = [F(str(v)) for v in x]; n = len(x); m = sum(x) / n
+    return float((sum(a * b for a, b in zip(x, x[k:])) - m * (sum(x[:n - k]) + sum(x[k:])) + (n - k) * m * m) / (sum(v * v for v in x) - n * m * m))
+
+
+class TestTimeSeries(unittest.TestCase):
+    """第14章（時系列）の本文の数と、描くときに計算する図の点（移動平均・自己相関）。
+    想定する故障：窓が1つずれる・中央と後方を取り違える・自己相関を、ずらした2列の相関係数や組の数で割った平均にする。
+    図の点は {{val}} でないので、build の「図の数は本文にある」にも成立条件にもかからない"""
+    # 4週とも平均は同じだけ増え、曜日の形は少しずつ違う（成立条件を満たす別の記録）
+    ALT = [20, 17, 20, 21, 25, 35, 30, 21, 18, 19, 23, 26, 37, 31, 20, 22, 20, 22, 27, 38, 33, 23, 20, 22, 24, 27, 39, 34]
+
+    def test_text(self):
+        x = self.ALT
+        t = expand("CH-14/s-ma", day28=x)
+        self.assertIn(f"({x[0]}＋{x[1]}＋{x[2]})÷3＝{moving(x, 3)[0]}", t)
+        self.assertIn(f"÷3＝約{float(moving(x, 3)[2]):.1f}", t)
+        self.assertIn("4日目から25日目までの22日分", t)
+        t = expand("CH-14/s-acf", day28=x, acf6=[3, 9, 6, 3, 9, 6])
+        r7, r14 = re.search(rf"ラグ7が約{NUM}で.*ラグ14も約{NUM}の山", t).groups()
+        self.assertEqual((r7, r14), (f"{acf(x, 7):.2f}", f"{acf(x, 14):.2f}"))
+        self.assertIn("3, 9, 6, 3, 9, 6の、ラグ1〜3", t)
+        for k, v in zip((1, 2, 3), re.findall(rf"\| [123] \| \d組で{NUM} \| {NUM} \|", t)):
+            self.assertAlmostEqual(float(v[1].replace("−", "-")), acf([3, 9, 6, 3, 9, 6], k), 9)
+        t = expand("CH-14/s-growth", day28=x)
+        w = [sum(x[7 * k:7 * k + 7]) for k in range(4)]
+        self.assertIn(f"約{(w[1] / w[0] - 1) * 100:.1f}%増", t)
+        self.assertIn(f"3週目からなら約{(w[3] / w[2] - 1) * 100:.1f}%増", t)
+
+    def test_figure_points(self):
+        import figures
+        x = self.ALT
+        got = [pts for _, pts in figures._dots_groups({"groups": [{"y": x, "ma": 7}, {"y": x, "ma": 7, "place": "back"}, {"y": x, "acf": 16}]})]
+        mid, back, r = got
+        want = [float(v) for v in moving(x, 7)]
+        for pts, first in ((mid, 4), (back, 7)):
+            self.assertEqual([p[0] for p in pts], [first + i for i in range(22)])
+            for (_, a), b in zip(pts, want):
+                self.assertAlmostEqual(a, b, 9)
+        for (k, a), j in zip(r, range(1, 17)):
+            self.assertEqual(k, j); self.assertAlmostEqual(a, acf(x, j), 9)
+        with self.assertRaises(ValueError):
+            figures._dots_groups({"groups": [{"y": x, "ma": 6}]})       # 幅が偶数なら、中央には置けない
+
+
 if __name__ == "__main__":
     unittest.main()

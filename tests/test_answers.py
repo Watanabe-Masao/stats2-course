@@ -1008,6 +1008,81 @@ def o_ch13_rv3(q, a):
     return [f"傾きは{num(out[0][0])}、決定係数は{num(out[0][1])}", f"傾きは{num(out[1][0])}で、全部の点が直線に乗る"]
 
 
+def _moving(x, m):
+    """幅 m の移動平均（累積和の差で出す。窓ごとに足し直さない）"""
+    c = [F(0)]
+    for v in x:
+        c.append(c[-1] + fr(v))
+    return [(c[i + m] - c[i]) / m for i in range(len(x) - m + 1)]
+
+
+def _acf(x, k):
+    """自己相関（偏差を作らず、もとの値の積の和から出す）"""
+    x = [fr(v) for v in x]; n = len(x); m = sum(x) / n
+    top = sum(x[t] * x[t + k] for t in range(n - k)) - m * (sum(x[:n - k]) + sum(x[k:])) + (n - k) * m * m
+    return top / (sum(v * v for v in x) - n * m * m)
+
+
+def o_ch14_ma(q, a):
+    x = listed(q, r"順に([\d, ]+)だった"); v = _moving(x, 3)
+    ok = [t for t in range(2, len(x)) if 4 not in (t - 1, t, t + 1)]      # 4日目が欠けたとき、窓に入らない日
+    assert ok == [2]
+    return [f"2日目から{len(x) - 1}日目まで、順に{_lst(v)}", f"({'＋'.join(num(t) for t in x[-3:])})÷3＝{num(v[-1])}", f"4〜{len(x)}日目の平均",
+            f"中央では{len(x) - 1}日目の値", f"{len(x)}日目は次の日がない", f"(3) {ok[0]}日目だけ", "3日目・4日目・5日目の窓"]
+
+
+def o_ch14_maread(q, a):
+    was, now = (int(v) for v in re.search(r"昨日の(\d+)人から今日は(\d+)人", q).groups())
+    d = (now - was) * 7                                                   # 合計の差＝今日−7日前
+    return [f"平均が{now - was}人上がった", f"{now - was}×7＝{d}人増えた", f"7日前より{d}人多い", "12か月。", "14.3"]
+
+
+def o_ch14_acf(q, a):
+    n, k = (int(v) for v in re.search(r"(\d+)日の記録で、ラグ(\d+)が0\.05", q).groups())
+    per3 = [1, 0, 0] * 10                                                 # 3日ごとの波は、ラグ3でも6でも山になり、ラグ6の方が低い
+    r = [None] + [_acf(per3, j) for j in range(1, 8)]
+    assert r[3] > r[6] > max(r[5], r[7]) and r[3] > max(r[2], r[4])
+    up = [t + (6 if t % 7 in (5, 6) else 0) for t in range(60)]           # 強いトレンド＋週の波：ラグ1〜14 が全部正で、もとの記録では高さが下がっていく
+    assert all(_acf(up, j) > 0 for j in range(1, 15)) and _acf(up, 14) < _acf(up, 1)
+    return [f"足すのは{len(range(n - k))}組しかなく", "3日の間隔なら、6日ずらしても重なる"]
+
+
+def o_ch14_growth(q, a):
+    now, was = (int(v) for v in re.search(r"売上は(\d+)万円で、昨日の(\d+)万円", q).groups())
+    r = F(now, was) - 1
+    assert f"{num(r * 100)}%増えた" in q
+    return [f"({now}−{was})÷{was}＝{num(r)}で、{num(r * 100)}%増", "第3章3.2"]
+
+
+def o_ch14_rv1(q, a):
+    x = D("cof14"); v = _moving(x, 7)
+    assert v[-1] - v[0] == 1
+    return ["(1) 7日。", f"14−6＝{len(v)}日分（4日目から{3 + len(v)}日目まで）", f"{num(sum(x[:7]))}÷7＝{num(v[0])}杯", f"{num(sum(x[7:]))}÷7＝{num(v[-1])}杯", "1日あたり1杯多く", "2週だけ"]
+
+
+def o_ch14_rv2(q, a):
+    x = D("cof14"); w = [x[:7], x[7:]]
+    assert len(x) == 14 and all(max(range(7), key=lambda i: s[i]) == 5 and sorted(s)[-1] > sorted(s)[-2] for s in w)
+    return [f"前の日より{num(x[6] - x[7])}杯少ない", f"1週目の月曜と比べると{num(x[7] - x[0])}杯多い", f"約{float((sum(w[1]) / sum(w[0]) - 1) * 100):.1f}%多い",
+            f"({num(sum(w[1]))}−{num(sum(w[0]))})÷{num(sum(w[0]))}", "ラグ14の自己相関は求められない（14.5）", "7日のちょうど2回分"]
+
+
+def o_ch14_rv3(q, a):
+    x = listed(a, r"作れる。([\d, ]+)なら")
+    flat = set(_moving(x, 2))
+    assert len(x) == 6 and len(set(x)) == 2 and len(flat) == 1
+    y = [3, 1, 4, 1, 5, 9, 2, 3]                                          # 7日目と8日目の平均が同じ ⇔ 1日目と8日目が同じ
+    assert _moving(y, 7)[0] == _moving(y, 7)[1] and _moving(y[:7] + [8], 7)[0] != _moving(y[:7] + [8], 7)[1]
+    top = _acf([1, 5, 2, 1, 5, 2], 3)
+    return [f"({num(x[0])}＋{num(x[1])})÷2＝{num(flat.pop())}", f"くり返しても{num(top)}である", "3組、下で足すのは6日分", "7日目の窓は1〜7日目、8日目の窓は2〜8日目"]
+
+
+def o_ch14_rv4(q, a):
+    n6, n5, y6 = (int(v.replace(",", "")) for v in re.search(r"6月の利用者は([\d,]+)人で、5月の([\d,]+)人.*前年の6月は([\d,]+)人", q).groups())
+    up, dn = F(n6, n5) - 1, F(n6, y6) - 1
+    return [f"({n6}−{n5})÷{n5}＝{num(up)}", f"({n6}−{y6})÷{y6}＝{num(dn)}", f"{num(-dn * 100)}%少ない", f"5月より{num(up * 100)}%多い"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1050,6 +1125,14 @@ ORACLES = {
     "CH-13/s-review#問1（直線を引く）": o_ch13_rv1,
     "CH-13/s-review#問2（言えること・言えないこと）": o_ch13_rv2,
     "CH-13/s-review#問3（データを作る）": o_ch13_rv3,
+    "CH-14/s-ma#問（移動平均を求める）": o_ch14_ma,
+    "CH-14/s-ma-read#問（ならして読む）": o_ch14_maread,
+    "CH-14/s-acf#問（コレログラムを読む）": o_ch14_acf,
+    "CH-14/s-growth#問（報告を直す）": o_ch14_growth,
+    "CH-14/s-review#問1（ならす）": o_ch14_rv1,
+    "CH-14/s-review#問2（言えること・言えないこと）": o_ch14_rv2,
+    "CH-14/s-review#問3（データを作る）": o_ch14_rv3,
+    "CH-14/s-review#問4（報告を直す）": o_ch14_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
@@ -1119,6 +1202,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 # ここに書いた数だけ（独立審査 2026-12-14 の S1-05。前は「計算した文字列が答えにあるか」だけを見たので、足した誤った数が通った）
 INPUTS: dict[str, tuple[set[str], str]] = {
     "CH-12/s-review#問3（反例を作る）": ({"12.4", "12.5"}, "節の番号"),
+    "CH-14/s-growth#問（報告を直す）": ({"7"}, "比べ方の期間（7日の合計どうし）"),
     "CH-13/s-review#問3（データを作る）": ({"400", "600", "0.02", "0.03"}, "問いが作らせた点（答えの例）"),
     "CH-05/s-review#問2（判定）": ({"3", "6", "9"}, "時刻の例（9時・3時・6時間遅い）"),
     "CH-05/s-review#問3（説明）": ({"2000"}, "0の置き方を替える例（2000年を0にする）"),
