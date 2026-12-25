@@ -861,6 +861,154 @@ def scatter(sp: dict) -> str:
     return c.done(y + 6)
 
 
+def _nice_ticks(lo: float, hi: float, most: int = 6) -> list[float]:
+    """目盛りの値（1・2・5 の 10 の累乗倍の刻みで、データの範囲を含む。目盛りは most 個以下）。原本に目盛りを書かないので、データを替えても合う"""
+    if lo == hi:
+        lo, hi = lo - 1, hi + 1
+    span = hi - lo
+    e = math.floor(math.log10(span / (most - 1)))
+    for k in range(3 * 3):
+        step = (1, 2, 5)[k % 3] * 10.0 ** (e + k // 3)
+        a, b = math.floor(lo / step + 1e-9), math.ceil(hi / step - 1e-9)
+        if b - a + 1 <= most:
+            return [round(v * step, 9) for v in range(a, b + 1)]
+    raise ValueError(f"目盛りを決められない：{lo}〜{hi}")
+
+
+def _dots_groups(p: dict) -> list[tuple[str, list[tuple[float, float]]]]:
+    out = []
+    for g in p["groups"]:
+        if len(g["x"]) != len(g["y"]):
+            raise ValueError(f"散布図の組 {g.get('label', '')}：x が{len(g['x'])}個・y が{len(g['y'])}個で、組にできない")
+        out.append((g.get("label", ""), [(float(a), float(b)) for a, b in zip(g["x"], g["y"])]))
+    return out
+
+
+def _fit(pts: list[tuple[float, float]]) -> tuple[float, float]:
+    """最小二乗の直線の（切片, 傾き）"""
+    n = len(pts); mx = sum(a for a, _ in pts) / n; my = sum(b for _, b in pts) / n
+    b1 = sum((a - mx) * (b - my) for a, b in pts) / sum((a - mx) ** 2 for a, _ in pts)
+    return my - b1 * mx, b1
+
+
+def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height: float, axes: tuple) -> None:
+    """1つの枠（目盛り・点・線）を描く。axes は（横の目盛り, 縦の目盛り）"""
+    xt, yt = axes
+    L, R, T, B, P = x0 + 32, x0 + width - 6, top, top + height, 10
+    X = lambda v: L + P + (v - xt[0]) / (xt[-1] - xt[0]) * (R - L - 2 * P)  # noqa: E731
+    Y = lambda v: B - P - (v - yt[0]) / (yt[-1] - yt[0]) * (B - T - 2 * P)  # noqa: E731
+    for t in yt:
+        c.line(L, Y(t), R, Y(t), GRID, 1)
+        c.text(L - 5, Y(t) + 4, _num(t), 11, INK2, "end")
+    gap = (X(xt[1]) - X(xt[0])); skip = 2 if gap < 7 * max(len(_num(t)) for t in xt) + 6 else 1   # 字が触れる幅なら1つおきに出す
+    for k, t in enumerate(xt):
+        if k % skip == 0:
+            c.text(X(t), B + 15, _num(t), 11, INK2, "middle")
+    c.line(L, B, R, B, INK2, 1)
+    if p.get("zero_line"):                       # 残差の図の0の線
+        c.line(L, Y(0), R, Y(0), INK2, 1.5, "5 4")
+    groups = _dots_groups(p); cols = [BLUE, ORANGE, VIOLET]
+    if p.get("cross"):                           # 平均の十字（全部の点の平均）
+        every = [q for _, g in groups for q in g]
+        mx = sum(a for a, _ in every) / len(every); my = sum(b for _, b in every) / len(every)
+        c.line(X(mx), T, X(mx), B, INK2, 1.5, "5 4"); c.line(L, Y(my), R, Y(my), INK2, 1.5, "5 4")
+    if p.get("fit"):                             # 全部の点に当てた最小二乗の直線（枠の中だけに引く）
+        every = [q for _, g in groups for q in g]
+        a1, b1 = _fit([q for _, g in groups for q in g] if p["fit"] == "all" else groups[0][1])
+        xs = [q[0] for q in every]; u, v = (xt[0], xt[-1]) if p.get("fit_wide", True) else (min(xs), max(xs))
+        if b1:                                   # 縦の枠からはみ出さない所まで
+            ends = sorted([(yt[0] - a1) / b1, (yt[-1] - a1) / b1]); u, v = max(u, ends[0]), min(v, ends[1])
+        c.line(X(u), Y(a1 + b1 * u), X(v), Y(a1 + b1 * v), INK, 2)
+    for k, (_, pts) in enumerate(groups):
+        col = cols[k % 3] if groups[k][0] else INK   # 名前のない組は中立の色（分けた図の「1つ目の組」と取り違えない）
+        if p.get("connect"):
+            c.add(f'<polyline points="{" ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in pts)}" fill="none" stroke="{col}" stroke-width="{2.5 if k else 1.5}" stroke-linejoin="round"/>')
+        r = 2.5 if p.get("connect") else 4.5
+        seen: dict = {}
+        for a, b in pts:
+            seen[(a, b)] = seen.get((a, b), 0) + 1
+        for (a, b), m in seen.items():           # 印の形も組で変える（色だけに頼らない）。同じ点が重なる所は個数を添える
+            if p.get("connect") and k:
+                continue                         # 2本目からの折れ線は線だけ（ならした線など）
+            if k % 3 == 1:
+                c.add(f'<rect x="{X(a) - r:.1f}" y="{Y(b) - r:.1f}" width="{2 * r:g}" height="{2 * r:g}" fill="{col}"/>')
+            elif k % 3 == 2:
+                c.add(f'<path d="M{X(a):.1f},{Y(b) - r - 1:.1f} L{X(a) + r + 1:.1f},{Y(b) + r:.1f} L{X(a) - r - 1:.1f},{Y(b) + r:.1f} Z" fill="{col}"/>')
+            else:
+                c.circle(X(a), Y(b), r, col)
+            if m > 1:
+                c.text(X(a) + 7, Y(b) - 5, f"{m}個", 11, INK2)
+
+
+def dots(sp: dict) -> str:
+    """点を打っただけの散布図（第12〜14章。issue 946）。組ごとに印の形と色を変え、枠を1つか2つ並べる。目盛りはデータから決める。
+    panels: [{title, x: 横の名前, y: 縦の名前, groups: [{label, x: [...], y: [...]}], cross, fit, zero_line, connect}]
+    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
+    side: true で2つの枠を横に並べる。share: true で目盛りをそろえる。偏差の積の長方形・残差の線は scatter（show: cov・resid）を使う"""
+    c = Canvas()
+    ps = sp["panels"]; share = sp.get("share"); side = sp.get("side") and len(ps) == 2
+    rng = []
+    for p in ps:
+        every = [q for _, g in _dots_groups(p) for q in g]
+        xs, ys = [q[0] for q in every], [q[1] for q in every]
+        if p.get("zero_line"):
+            ys = ys + [0.0]
+        if p.get("y_zero"):
+            ys = ys + [0.0]
+        rng.append((min(xs), max(xs), min(ys), max(ys)))
+    if share:
+        one = (min(r[0] for r in rng), max(r[1] for r in rng), min(r[2] for r in rng), max(r[3] for r in rng)); rng = [one] * len(ps)
+    y = 10.0; h = 150 if side else (190 if len(ps) == 1 else 150)
+    wid = 172 if side else 352
+    for i, p in enumerate(ps):
+        x0 = 4 + (180 if side and i else 0)
+        top = y
+        if p.get("title"):
+            top = c.para(x0 + 4, y + 12, p["title"], wid - 8, 12.5, INK, "bold") - 6
+        c.text(x0 + 4, top + 12, p["y"], 11.5, INK2)
+        r = rng[i]; axes = (_nice_ticks(r[0], r[1], 5 if side else 8), _nice_ticks(r[2], r[3], 6))
+        _dots_panel(c, p, x0, wid, top + 20, h, axes)
+        c.text(x0 + wid - 6, top + 20 + h + 31, p["x"], 11.5, INK2, "end")
+        if not side or i:
+            y = top + h + 62
+    labels: list[str] = []
+    for p in ps:
+        for k, (lab, _) in enumerate(_dots_groups(p)):
+            if lab and (k, lab) not in labels:
+                labels.append((k, lab))
+    cols = [BLUE, ORANGE, VIOLET]; line = any(p.get("connect") for p in ps)
+    y += 8 if labels else 0
+    # 横に2つ並べて、右の枠だけに組の名前があるときは、凡例を右の枠の下に置く（左の図の色と読み違えないように。S12-09）
+    ox = 180 if side and not any(lab for lab, _ in _dots_groups(ps[0])) else 0
+    for k, lab in labels:
+        if line:
+            c.line(ox + 10, y - 4, ox + 26, y - 4, cols[k % 3], 2.5 if k else 1.5)
+        elif k % 3 == 1:
+            c.add(f'<rect x="{ox + 13.5}" y="{y - 8.5:.1f}" width="9" height="9" fill="{cols[1]}"/>')
+        elif k % 3 == 2:
+            c.add(f'<path d="M{ox + 18},{y - 9.5:.1f} L{ox + 23.5},{y + 0.5:.1f} L{ox + 12.5},{y + 0.5:.1f} Z" fill="{cols[2]}"/>')
+        else:
+            c.circle(ox + 18, y - 4, 4.5, cols[0])
+        y = c.para(ox + 32, y, lab, 320 - ox, 12, INK)
+    for t in sp.get("lines") or []:
+        y = c.para(8, y + 2, t, 344, 12.5, INK)
+    if sp.get("note"):
+        y = c.para(8, y + 2, sp["note"], 344, 12, INK2)
+    return c.done(y + 2)
+
+
+def dots_alt(sp: dict) -> str:
+    """読み上げの代わりの文：枠ごと・組ごとの点の数と、点が12個以下なら座標を全部言う"""
+    out = []
+    for p in sp["panels"]:
+        t = f"{p['title']}。" if p.get("title") else ""
+        t += f"横は{p['x']}、縦は{p['y']}。"
+        for lab, pts in _dots_groups(p):
+            t += (f"{lab}：" if lab else "") + f"{len(pts)}個の点" + ("。" if len(pts) > 12 else "（" + "、".join(f"{_num(round(a, 3))}と{_num(round(b, 3))}" for a, b in pts) + "）。")
+        out.append(t)
+    return "".join(out) + "".join(f"{t}。" for t in sp.get("lines") or [])
+
+
 def _grid_pick(kind: str, rows: int, cols: int) -> set:
     """選び方の名前から、塗る升を決める（位置は固定の並びで、図ごとに同じ。数を原本に書かない）。"""
     if kind == "strat":                     # 各行から1つずつ（行ごとに位置をずらす）
@@ -1442,7 +1590,21 @@ def bands_alt(sp: dict) -> str | None:
     return "".join(parts) + "".join(f"{ln}。" for ln in sp.get("lines") or [])
 
 
-ALT = {"crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+def scatter_alt(sp: dict) -> str | None:
+    """平均で4つに分けた散布図（show: cov）の読み上げの代わりの文（BLK-B-12-17。issue 946）：平均の線・4つの区切り・長方形と、点を全部言う。
+    図にない数（相関係数）は言わない。ほかの show は None（説明を読む）"""
+    if sp.get("show", "cov") != "cov":
+        return None
+    pts = [(Fraction(str(a)), Fraction(str(b))) for a, b in sp["points"]]
+    mx = sum(a for a, _ in pts) / len(pts); my = sum(b for _, b in pts) / len(pts)
+    where = lambda a, b: "平均の点" if a == mx and b == my else (f"縦の線に乗り、横の線より{'上' if b > my else '下'}") if a == mx else (f"横の線に乗り、縦の線より{'右' if a > mx else '左'}") if b == my else ("右" if a > mx else "左") + ("上" if b > my else "下")  # noqa: E731
+    return (f"散布図。横軸は{sp['x']['label']}、縦軸は{sp['y']['label']}。横軸の平均{_num(float(mx))}を通る縦の線と、縦軸の平均{_num(float(my))}を通る横の線で、4つに分けてある。"
+            f"点は{len(pts)}個で、" + "、".join(f"({_num(float(a))}, {_num(float(b))})は{where(a, b)}" for a, b in pts)
+            + "。線の上にない点と平均の点を向かい合う角にした長方形があり、面積が偏差の積の大きさを表す。右上・左下の長方形は積が正、左上・右下は負。偏差の積の平均（共分散）は"
+            + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
+
+
+ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -1790,7 +1952,7 @@ def means_semicircle(sp: dict) -> str:
         y = c.para(8, y, ln, 344, 12.5, INK2)
     return c.done(y + 6)
 
-TYPES = {"crosstab": crosstab, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
+TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
          "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
@@ -1816,7 +1978,7 @@ def specs(course: Course) -> dict[str, dict]:
     return out
 
 
-LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values")
+LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "zero_line", "y_zero", "connect")
 
 
 def _strings(v):
