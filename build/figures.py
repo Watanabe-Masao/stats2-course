@@ -878,6 +878,18 @@ def _nice_ticks(lo: float, hi: float, most: int = 6) -> list[float]:
 def _dots_groups(p: dict) -> list[tuple[str, list[tuple[float, float]]]]:
     out = []
     for g in p["groups"]:
+        if "x" not in g:                         # 時系列：横は時点の番号（1から）。ma＝移動平均の幅（place: back で後方、書かなければ中央）、acf＝ラグ1〜acf の自己相関（第14章）
+            v = [float(q) for q in g["y"]]; n = len(v); xs = list(range(1, n + 1))
+            if g.get("ma"):
+                m = g["ma"]; first = m if g.get("place") == "back" else (m + 1) // 2
+                if first != m and m % 2 == 0:
+                    raise ValueError("中央移動平均の幅は奇数")
+                v = [sum(v[i:i + m]) / m for i in range(n - m + 1)]; xs = list(range(first, first + len(v)))
+            if g.get("acf"):
+                mu = sum(v) / n; d = [q - mu for q in v]; c0 = sum(q * q for q in d)
+                v = [sum(d[t] * d[t + k] for t in range(n - k)) / c0 for k in range(1, g["acf"] + 1)]; xs = list(range(1, g["acf"] + 1))
+            out.append((g.get("label", ""), list(zip(map(float, xs), v))))
+            continue
         if len(g["x"]) != len(g["y"]):
             raise ValueError(f"散布図の組 {g.get('label', '')}：x が{len(g['x'])}個・y が{len(g['y'])}個で、組にできない")
         out.append((g.get("label", ""), [(float(a), float(b)) for a, b in zip(g["x"], g["y"])]))
@@ -928,7 +940,10 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
     for k, (_, pts) in enumerate(groups):
         col = cols[k % 3] if groups[k][0] else INK   # 名前のない組は中立の色（分けた図の「1つ目の組」と取り違えない）
         if p.get("connect"):
-            c.add(f'<polyline points="{" ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in pts)}" fill="none" stroke="{col}" stroke-width="{2.5 if k else 1.5}" stroke-linejoin="round"/>')
+            c.add(f'<polyline points="{" ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in pts)}" fill="none" stroke="{col}" stroke-width="{2.5 if k else 1.5}"{' stroke-dasharray="7 4"' if k == 2 else ""} stroke-linejoin="round"/>')
+        if p.get("stem"):                        # コレログラム：0の線から値までの縦の線
+            for a, b in pts:
+                c.line(X(a), Y(0), X(a), Y(b), col, 3)
         r = 2.5 if p.get("connect") else 3 if p.get("resid") and width < 200 else 4.5   # 小さい枠で残差の線を出すときは、短い線が点に隠れないよう印を小さく（S13-08）
         seen: dict = {}
         for a, b in pts:
@@ -952,7 +967,7 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
 def dots(sp: dict) -> str:
     """点を打っただけの散布図（第12〜14章。issue 946）。組ごとに印の形と色を変え、枠を1つか2つ並べる。目盛りはデータから決める。
     panels: [{title, x: 横の名前, y: 縦の名前, groups: [{label, x: [...], y: [...]}], cross, fit, zero_line, connect}]
-    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線（first＝1つ目の組だけに当てる）、line: [切片, 傾き]＝式を渡した直線、resid＝残差の縦の線、beyond＝直線の、当てはめに使った範囲の外を点線にする、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
+    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線（first＝1つ目の組だけに当てる）、line: [切片, 傾き]＝式を渡した直線、resid＝残差の縦の線、stem＝0の線から点までの縦の線（コレログラム）、beyond＝直線の、当てはめに使った範囲の外を点線にする、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
     side: true で2つの枠を横に並べる。share: true で目盛りをそろえる。偏差の積の長方形・偏差と残差を並べた線は scatter（show: cov・resid）を使う"""
     c = Canvas()
     ps = sp["panels"]; share = sp.get("share"); side = sp.get("side") and len(ps) == 2
@@ -993,7 +1008,7 @@ def dots(sp: dict) -> str:
     ox = 180 if side and not any(lab for lab, _ in _dots_groups(ps[0])) else 0
     for k, lab in labels:
         if line:
-            c.line(ox + 10, y - 4, ox + 26, y - 4, cols[k % 3], 2.5 if k else 1.5)
+            c.line(ox + 10, y - 4, ox + 26, y - 4, cols[k % 3], 2.5 if k else 1.5, "7 4" if k == 2 else None)
         elif k % 3 == 1:
             c.add(f'<rect x="{ox + 13.5}" y="{y - 8.5:.1f}" width="9" height="9" fill="{cols[1]}"/>')
         elif k % 3 == 2:
@@ -1018,14 +1033,21 @@ def _line_say(p: dict) -> str:
     return f"直線が1本引いてある（縦＝{_num(a)}{'−' if b < 0 else '＋'}{_num(abs(b))}×横）。"+("直線は、使った範囲の外では点線になっている。" if p.get("beyond") else "")
 
 
+def _span_say(pts: list) -> str:
+    """点が多い組の読み上げ：全部は言わず、最初と最後、いちばん低い点と高い点だけを言う"""
+    v = [b for _, b in pts]; lo, hi = min(v), max(v)
+    at = lambda t: _num(pts[v.index(t)][0])  # noqa: E731
+    return f"。最初は{_num(round(v[0], 1))}、最後は{_num(round(v[-1], 1))}、いちばん低いのは横{at(lo)}の{_num(round(lo, 1))}、いちばん高いのは横{at(hi)}の{_num(round(hi, 1))}。"
+
+
 def dots_alt(sp: dict) -> str:
-    """読み上げの代わりの文：枠ごと・組ごとの点の数と、点が12個以下なら座標を全部言う"""
+    """読み上げの代わりの文：枠ごと・組ごとの点の数と、点が12個以下（コレログラムは24個以下）なら座標を全部言う"""
     out = []
     for p in sp["panels"]:
         t = f"{p['title']}。" if p.get("title") else ""
         t += f"横は{p['x']}、縦は{p['y']}。"
         for lab, pts in _dots_groups(p):
-            t += (f"{lab}：" if lab else "") + f"{len(pts)}個の点" + ("。" if len(pts) > 12 else "（" + "、".join(f"{_num(round(a, 3))}と{_num(round(b, 3))}" for a, b in pts) + "）。")
+            t += (f"{lab}：" if lab else "") + f"{len(pts)}個の点" + (_span_say(pts) if len(pts) > (12 if not p.get("stem") else 24) else "（" + "、".join(f"{_num(round(a, 3))}と{_num(round(b, 2 if p.get('stem') else 3))}" for a, b in pts) + "）。")
         # 点のほかに引いた線（組み合わせは枠の設定どおりに言う）
         t += "".join(say for on, say in ((p.get("cross"), "平均を通る縦と横の線がある。"), (p.get("fit") or p.get("line"), _line_say(p)),
                                          (p.get("resid"), "点ごとに、直線までの縦の線がある。"), (p.get("zero_line"), "0の高さに横の線がある。")) if on)
@@ -2007,7 +2029,7 @@ def specs(course: Course) -> dict[str, dict]:
     return out
 
 
-LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "beyond", "zero_line", "y_zero", "connect")
+LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "beyond", "zero_line", "y_zero", "connect", "stem", "place")
 
 
 def _strings(v):
