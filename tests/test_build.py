@@ -3729,7 +3729,18 @@ class TestCrosstabFigure(unittest.TestCase):
                   "合計の行：弁当40・惣菜35、総数75。", "60代の惣菜の30を、60代の行の合計45で割る。30÷45≒67%（60代のうち惣菜）"):
             self.assertIn(t, a)
         self.assertIn("惣菜の列の合計35で割る。30÷35", crosstab_alt({**self.SP, "focus": {"cell": [1, 1], "by": "col"}}))
-        self.assertEqual(fig_alt({"type": "bars"}), None)   # 型が作らない図は、画面が説明（caption）を読む
+        self.assertEqual(fig_alt({"type": "hist"}), None)   # 型が作らない図は、画面が説明（caption）を読む
+
+    def test_棒と帯の読み上げの代わりの文(self):
+        """棒グラフ・帯グラフの、説明にない数を言葉で言う（採点 S11-08）。想定する故障：数や注が抜ける・帯の割合の割る数を取り違える・
+        言葉にしていない設定（平均の線など）の図で、一部だけを言う。期待は手で計算した数（30÷45＝66.7%）"""
+        from figures import fig_alt
+        self.assertEqual(fig_alt({"type": "bars", "unit": "%", "bars": [["A店 あり", 90], ["A店 なし", "80"]], "note": "右は約"}),
+                         "棒グラフ。A店 あり 90%、A店 なし 80%。右は約。")
+        band = {"type": "bands", "cats": ["惣菜", "弁当"], "rows": [["20代", ["5", "15"]], ["60代", [30, 15]]], "total": False, "lines": ["人数：20人・45人"]}
+        self.assertEqual(fig_alt(band), "帯グラフ。帯は20代・60代、内訳は惣菜・弁当。20代：惣菜25%・弁当75%。60代：惣菜66.7%・弁当33.3%。人数：20人・45人。")
+        self.assertIsNone(fig_alt({"type": "bars", "bars": [["A", 1]], "mean": True}))
+        self.assertIsNone(fig_alt({k: v for k, v in band.items() if k != "total"}))
 
     def test_教科書の図に読み上げの文が届く(self):
         """本物の第11章の表の図で、教科書のデータの図に alt が付く（書き出しの道を通る。数は {{val}} を計算したあと）。

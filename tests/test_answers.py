@@ -269,7 +269,7 @@ def o_ch11_tally(q, a):
     cols = [item.count(k) for k in (1, 2, 3)]
     assert sum(rows) == sum(cols) == len(age)
     return [f"60代は{rows[2]}人", f"パンは{cols[2]}人", f"総数は{len(age)}人",
-            f"行の合計は{'＋'.join(map(str, rows))}", f"列の合計は{'＋'.join(map(str, cols))}で、どちらも{len(age)}になる"]
+            f"行の合計は{'＋'.join(map(str, rows))}", f"列の合計は{'＋'.join(map(str, cols))}で、どちらも{len(age)}になる", f"記録の人数（{len(D('rec8_age'))}人に1人を足した{len(age)}人）とも等しい"]
 
 
 def o_ch11_assoc(q, a):
@@ -291,10 +291,12 @@ def o_ch11_layer(q, a):
     ya, yb, xa, xb = ca[3], cb[3], ca[1], cb[1]  # 入れ替えた人数：あり A=元のなし、なし A=元のあり
     yes, no = ya * ra + yb * rb, xa * na + xb * nb
     pyes, pno = yes / (ya + yb) * 100, no / (xa + xb) * 100
+    was_yes, was_no = F(ca[0] + cb[0], ca[1] + cb[1]), F(ca[2] + cb[2], ca[3] + cb[3])   # もとの表の、合わせた割合
     same = (pyes > pno) == (ra > na) == (rb > nb)
     return [f"A店{ya}人×{num(ra * 100)}%＝{num(ya * ra)}人", f"B店{yb}人×{num(rb * 100)}%＝{num(yb * rb)}人",
             f"{num(yes)}÷{ya + yb}≒{round(float(pyes))}%", f"A店{xa}人×{num(na * 100)}%＝{num(xa * na)}人",
             f"B店{xb}人×{num(nb * 100)}%＝{num(xb * nb)}人", f"{num(no)}÷{xa + xb}≒{round(float(pno))}%",
+            ("もとの表とは逆に" if (pyes > pno) != (was_yes > was_no) else "もとの表と同じく") + f"、合わせても{'あり' if pyes > pno else 'なし'}の方が高く",
             "店ごとの向きと同じ" if same else "店ごとの向きと逆"]
 
 
@@ -305,7 +307,7 @@ def o_ch11_rv1(q, a):
     rows, cols = [cell[1, 1] + cell[1, 2], cell[2, 1] + cell[2, 2]], [cell[1, 1] + cell[2, 1], cell[1, 2] + cell[2, 2]]
     return [f"1年は運動部{cell[1, 1]}人・文化部{cell[1, 2]}人", f"2年は運動部{cell[2, 1]}人・文化部{cell[2, 2]}人",
             f"1年{rows[0]}人・2年{rows[1]}人", f"運動部{cols[0]}人・文化部{cols[1]}人",
-            f"{rows[0]}＋{rows[1]}も{cols[0]}＋{cols[1]}も{len(g)}で"]
+            f"{rows[0]}＋{rows[1]}も{cols[0]}＋{cols[1]}も{len(g)}で、生徒の人数（{len(g)}人）とも等しい"]
 
 
 def o_ch11_rv2(q, a):

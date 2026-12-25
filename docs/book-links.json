@@ -785,7 +785,7 @@
   "s-crosstab": {
    "クロス集計表→TERM-crosstab": 3,
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 6,
+   "割合→TERM-ratio": 1,
    "名義尺度→TERM-scale": 1,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 4,
@@ -835,7 +835,7 @@
   "s-review": {
    "クロス集計表→TERM-crosstab": 2,
    "交絡→TERM-confound": 4,
-   "個体→TERM-individual": 1,
+   "個体→TERM-individual": 2,
    "割合→TERM-ratio": 20,
    "変数→TERM-variable": 1,
    "度数→TERM-freq": 2,
