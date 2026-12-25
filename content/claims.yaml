@@ -268,7 +268,7 @@ claims:
   label: ④-7
   kind: 極限
   statement:
-    text: T_k が t(k) に従うとき、k→∞ で T_k の分布は N(0, 1) に近づく
+    text: k を1以上の整数とし、T_k が t(k) に従うとき、k→∞ で T_k の分布は N(0, 1) に近づく
   premises:
     subjects:
     - TERM-t
@@ -297,13 +297,17 @@ claims:
       by: AD
       date: '2026-11-19'
       version: 1bc65aa
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978L。#978）
+      date: '2026-12-25'
+      version: 54640ae
     external: 2次資料
-  version: 1
+  version: 2   # 2026-12-25：t(k) の k を整数でない数に広げたので、k の範囲を書いた（#978）
 - id: CLM-9
   label: ④-9
   kind: 従う
   statement:
-    text: T が t(ν) に従うとき、T² は F(1, ν) に従う
+    text: ν を1以上の整数とし、T が t(ν) に従うとき、T² は F(1, ν) に従う
   premises:
     subjects:
     - TERM-t
@@ -323,8 +327,12 @@ claims:
       by: L
       date: '2026-11-09'
       version: 02c937b
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978L。#978）
+      date: '2026-12-25'
+      version: 54640ae
     external: なし
-  version: 1
+  version: 2   # 2026-12-25：t(ν) の ν を整数でない数に広げたので、ν の範囲を書いた（F 分布は整数の自由度だけ。#978）
 - id: CLM-10
   label: ④-10
   kind: 従う
@@ -2937,3 +2945,88 @@ claims:
       version: '8d3c65b'
     external: なし
   version: 1   # 2026-12-22 に立てた（#945 の端の表 第7版の Q8。11.4「逆にならないとき」の文の正本。共通の重みでの平均は、分かれ方が同じことの十分条件の側だけを言う）。外れの文の「一致」を、何の重みの平均かが分かる形にした（E11F-02。確かめのあと、指摘のとおりに直した。直した文は S11 が 8d3c65b で確かめた）
+- id: CLM-86
+  label: ④-86
+  kind: 従う
+  statement:
+    text: k を1以上の整数とし、Z₁, …, Z_k が独立に N(0, 1) に従うとき、Z₁²＋…＋Z_k² は χ²(k) に従う
+  premises:
+    subjects:
+    - TERM-std-normal
+  conclusion:
+    predicates:
+    - TERM-chi2
+  conditions:
+  - text: Z₁, …, Z_k は独立で、どれも標準正規分布に従う
+    kind: 仮定
+    terms:
+    - TERM-indep
+    outside: 2乗の和が χ²(k) に従うとは保証されない（Z₂ が Z₁ と同じ値なら、裾の確率が変わる。独立でなくても、符号だけが Z₁ とそろう Z₂ なら、2乗の和は χ²(2) に従う）
+  grounds:
+  - source:
+      title: カイ二乗分布の定義そのもの
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978L。#978）
+      date: '2026-12-25'
+      version: 54640ae
+    external: なし
+  version: 1   # 2026-12-25 に立てた（分布のカードにあった独立の行を、主張の仮定へ移した。R978L の迷い2。#978）
+- id: CLM-87
+  label: ④-87
+  kind: 従う
+  statement:
+    text: k を1以上の整数とし、Z が N(0, 1) に、V が χ²(k) に従い、Z と V が独立なとき、Z÷√(V÷k) は t(k) に従う
+  premises:
+    subjects:
+    - TERM-std-normal
+    - TERM-chi2
+  conclusion:
+    predicates:
+    - TERM-t
+  conditions:
+  - text: Z と V は独立
+    kind: 仮定
+    terms:
+    - TERM-indep
+    outside: Z÷√(V÷k) が t(k) に従うとは保証されない（V＝Z² なら、k＝1 で値は ＋1 か −1 だけになる）
+  grounds:
+  - source:
+      title: t 分布の定義そのもの（k が1以上の整数のとき）
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978L。#978）
+      date: '2026-12-25'
+      version: 54640ae
+    external: なし
+  version: 1   # 2026-12-25 に立てた（分布のカードにあった独立の行を、主張の仮定へ移した。R978L の迷い2。#978）
+- id: CLM-88
+  label: ④-88
+  kind: 従う
+  statement:
+    text: m・n を1以上の整数とし、U が χ²(m) に、V が χ²(n) に従い、U と V が独立なとき、(U÷m)÷(V÷n) は F(m, n) に従う
+  premises:
+    subjects:
+    - TERM-chi2
+  conclusion:
+    predicates:
+    - TERM-f
+  conditions:
+  - text: U と V は独立
+    kind: 仮定
+    terms:
+    - TERM-indep
+    outside: 比が F(m, n) に従うとは保証されない（U と V が同じ確率変数なら、m＝n で比はいつも1になる）
+  grounds:
+  - source:
+      title: F 分布の定義そのもの
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978L。#978）
+      date: '2026-12-25'
+      version: 54640ae
+    external: なし
+  version: 1   # 2026-12-25 に立てた（分布のカードにあった独立の行を、主張の仮定へ移した。R978L の迷い2。#978）
