@@ -3049,7 +3049,7 @@
  },
  "stats2:TERM-sample": {
   "short": {
-   "個体→TERM-individual": 1,
+   "個体→TERM-individual": 2,
    "母集団→TERM-population": 2
   },
   "definition": {
