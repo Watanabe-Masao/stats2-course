@@ -50,8 +50,8 @@ figures:
         - {title: 分けない, x: アイス（個）, y: 水の事故（件）, groups: [{x: ["{{val:(cool_ice + hot_ice)[0]}}", "{{val:(cool_ice + hot_ice)[1]}}", "{{val:(cool_ice + hot_ice)[2]}}", "{{val:(cool_ice + hot_ice)[3]}}", "{{val:(cool_ice + hot_ice)[4]}}", "{{val:(cool_ice + hot_ice)[5]}}", "{{val:(cool_ice + hot_ice)[6]}}", "{{val:(cool_ice + hot_ice)[7]}}"], y: ["{{val:(cool_acc + hot_acc)[0]}}", "{{val:(cool_acc + hot_acc)[1]}}", "{{val:(cool_acc + hot_acc)[2]}}", "{{val:(cool_acc + hot_acc)[3]}}", "{{val:(cool_acc + hot_acc)[4]}}", "{{val:(cool_acc + hot_acc)[5]}}", "{{val:(cool_acc + hot_acc)[6]}}", "{{val:(cool_acc + hot_acc)[7]}}"]}]}
         - {title: 涼しい日と暑い日で分ける, x: アイス（個）, y: 水の事故（件）, groups: [{label: 涼しい日, x: {dataset: cool_ice}, y: {dataset: cool_acc}}, {label: 暑い日, x: {dataset: hot_ice}, y: {dataset: hot_acc}}]}
   - id: FIG-CH12-reverse
-    caption: 勉強時間と得点。どちらの組の中でも右上がりだが、合わせると右下がりになる
-    spec: {type: dots, panels: [{x: 1週間の勉強時間（時間）, y: 得点（点）, groups: [{label: 基礎の組, x: {dataset: hr_a}, y: {dataset: sc_a}}, {label: 応用の組, x: {dataset: hr_b}, y: {dataset: sc_b}}]}]}
+    caption: 勉強時間と得点。どちらのクラスの中でも右上がりだが、合わせると右下がりになる
+    spec: {type: dots, panels: [{x: 1週間の勉強時間（時間）, y: 得点（点）, groups: [{label: 基礎クラス, x: {dataset: hr_a}, y: {dataset: sc_a}}, {label: 応用クラス, x: {dataset: hr_b}, y: {dataset: sc_b}}]}]}
   - id: FIG-CH12-partial
     caption: 左はもとの広告費と売上。右は、売場面積の直線で見込める分を両方から除いた残りどうし
     spec:

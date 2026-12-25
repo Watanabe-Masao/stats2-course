@@ -29,7 +29,7 @@
 :::
 
 ::: toggle 答えの例
-(1) 言える。(2) 言えない。{{val:statistics.linear_regression(wk5, rent5).intercept}}−{{val:-statistics.linear_regression(wk5, rent5).slope}}×20＝{{val:statistics.linear_regression(wk5, rent5).intercept + statistics.linear_regression(wk5, rent5).slope * 20}}で式の値は負になるが、使ったデータは{{val:min(wk5)}}〜{{val:max(wk5)}}分なので外挿である。「この直線は20分の部屋には使えない」。(3) 言えない。「家賃の変動の{{val:100 * (1 - (sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)) / sum((x - mean(rent5)) ** 2 for x in rent5))}}%を、この{{val:len(wk5)}}つの部屋では、歩く時間の直線で表せた」。(4) 言えない。「歩く時間を目的変数に置いて、回帰直線を引き直して見込む」。
+(1) 言える。(2) 言えない。{{val:statistics.linear_regression(wk5, rent5).intercept}}−{{val:-statistics.linear_regression(wk5, rent5).slope}}×20＝{{val:statistics.linear_regression(wk5, rent5).intercept + statistics.linear_regression(wk5, rent5).slope * 20}}で式の値は負になるが、使ったデータは{{val:min(wk5)}}〜{{val:max(wk5)}}分なので外挿で、そこまで同じ直線が続く保証はない。式の値が、家賃としてありえない負の数になることも、この直線を20分までは延ばせない印である。「この直線からは、20分の部屋の家賃は見込めない」。(3) 言えない。「家賃の変動の{{val:100 * (1 - (sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)) / sum((x - mean(rent5)) ** 2 for x in rent5))}}%を、この{{val:len(wk5)}}つの部屋では、歩く時間の直線で表せた」。(4) 言えない。「歩く時間を目的変数に置いて、回帰直線を引き直して見込む」。
 :::
 
 ::: check 問3（データを作る） {#q3}

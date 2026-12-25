@@ -2943,9 +2943,9 @@
    "最小二乗法→TERM-ols": 1
   },
   "principle": {
+   "データの標準偏差→TERM-data-sd": 1,
    "単回帰→TERM-slr": 2,
    "変数→TERM-variable": 1,
-   "標準偏差→TERM-sd": 1,
    "相関係数→TERM-corr": 1
   },
   "example": {
@@ -3422,6 +3422,7 @@
    "最小二乗法→TERM-ols": 1
   },
   "principle": {
+   "データの標準偏差→TERM-data-sd": 1,
    "平均→TERM-mean": 1,
    "決定係数→TERM-r2": 1,
    "相関係数→TERM-corr": 1,

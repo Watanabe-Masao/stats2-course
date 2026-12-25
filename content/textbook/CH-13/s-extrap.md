@@ -33,7 +33,7 @@
 :::
 
 ::: toggle 答えの例
-(1) {{val:statistics.linear_regression(cut_x, cut_y).intercept}}＋{{val:statistics.linear_regression(cut_x, cut_y).slope}}×8＝{{val:statistics.linear_regression(cut_x, cut_y).intercept + statistics.linear_regression(cut_x, cut_y).slope * 8}}個。(2) 使えない。1つは、80円が当てはめに使った10〜50円の外で、外挿になるから。もう1つは、残差に山の形が残っていて、値下げの幅が大きいところでは増え方が小さくなっていたから。範囲の中の端でも、直線は販売数を多く見込みすぎていた（残差が{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][-1]}}）。
+(1) {{val:statistics.linear_regression(cut_x, cut_y).intercept}}＋{{val:statistics.linear_regression(cut_x, cut_y).slope}}×8＝{{val:statistics.linear_regression(cut_x, cut_y).intercept + statistics.linear_regression(cut_x, cut_y).slope * 8}}個。(2) そのままは使えない。1つは、80円が当てはめに使った10〜50円の外（外挿）で、そこまで同じ直線が続く保証がないから。もう1つは、続かないと疑う理由があるから。残差に山の形が残っていて、値下げの幅が大きいところでは増え方が小さくなっていた。範囲の中の端でも、直線は販売数を多く見込みすぎていた（残差が{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][-1]}}）。
 :::
 
 では、点がまっすぐに並ばないときは、直線をあきらめるしかないのだろうか。曲がり方によっては、値を置き換えると直線が使える。
