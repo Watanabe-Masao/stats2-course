@@ -681,7 +681,7 @@
    "確率→TERM-prob": 1
   },
   "definition": {
-   "信頼区間→TERM-ci": 1,
+   "信頼区間→TERM-ci": 2,
    "母数→TERM-parameter": 2,
    "確率→TERM-prob": 1
   },
