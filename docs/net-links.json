@@ -3050,11 +3050,11 @@
  },
  "stats2:TERM-sample": {
   "short": {
-   "個体→TERM-individual": 1,
+   "個体→TERM-individual": 2,
    "母集団→TERM-population": 2
   },
   "definition": {
-   "個体→TERM-individual": 9,
+   "個体→TERM-individual": 12,
    "全数調査→TERM-census": 1,
    "割合→TERM-ratio": 1,
    "変数→TERM-variable": 1,
@@ -3063,14 +3063,14 @@
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 4,
    "無作為抽出→TERM-random-sampling": 1,
-   "確率→TERM-prob": 1
+   "確率→TERM-prob": 2
   },
   "principle": {
-   "個体→TERM-individual": 3,
+   "個体→TERM-individual": 2,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 3,
    "無作為抽出→TERM-random-sampling": 1,
-   "確率→TERM-prob": 3,
+   "確率→TERM-prob": 5,
    "確率変数→TERM-rv": 1,
    "統計量→TERM-statistic": 1
   },

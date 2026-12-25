@@ -361,7 +361,7 @@ taste_we:
     - {expr: 'all(x >= 0 and x % 1 == 0 for x in taste_we + notaste_we + taste_wd + notaste_wd)', why: 販売数（個）は0以上の整数, used_in: [CH-03 s-confound]}
     - {expr: 'len(taste_we) + len(taste_wd) == 5 and len(notaste_we) + len(notaste_wd) == 5', why: 「試食をした5日・しなかった5日」の言い方（10日間）, used_in: [CH-03 s-confound]}
     - {expr: 'len(taste_we) > len(taste_wd) and len(notaste_wd) > len(notaste_we)', why: 試食をした日は土日に多く、しなかった日は平日に多い（決め方が曜日を見た）, used_in: [CH-03 s-confound]}
-    - {expr: 'min(taste_we + notaste_we) > max(taste_wd + notaste_wd)', why: どの土日も、どの平日より多く売れた（曜日が販売数に影響する）, used_in: [CH-03 s-confound]}
+    - {expr: 'min(taste_we + notaste_we) > max(taste_wd + notaste_wd)', why: どの土日も、どの平日より多く売れた（表の数から言えるのはここまで。曜日が販売数に影響するかは見立て）, used_in: [CH-03 s-confound]}
     - {expr: 'mean(notaste_we) <= mean(taste_we) and mean(taste_wd) >= mean(notaste_wd)', why: 「土日は…平日より1日あたり（試食なしの土日−試食ありの平日）個以上多く」の差が、4つの組の中でいちばん小さい差, used_in: [CH-03 s-confound]}
     - {expr: 'mean(taste_we) - mean(notaste_we) == mean(taste_wd) - mean(notaste_wd)', why: 同じ曜日どうしの差が、土日と平日で同じ（「同じ曜日どうしでは差は○個」と1つの数で言う）, used_in: [CH-03 s-confound]}
     - {expr: '(sum(taste_we) + sum(taste_wd)) / 5 - (sum(notaste_we) + sum(notaste_wd)) / 5 > 3 * (mean(taste_we) - mean(notaste_we)) > 0', why: 全体で比べた差が、同じ曜日どうしの差よりずっと大きい（差の多くが曜日から来る）, used_in: [CH-03 s-confound]}
@@ -767,6 +767,21 @@ rv_cb:
   name: 11.5 の問4の、B組の同じ数（人。あり合格・あり人数・なし合格・なし人数）
   unit: 人
   values: [40, 80, 8, 20]
+rnd_pct:
+  name: 11.3 の、丸めた割合から元の人数を挙げる例の、買った人の割合（%。整数に四捨五入）
+  unit: "%"
+  value: 33
+rnd_n:
+  name: 11.3 の、丸めた割合から元の人数を挙げる例の、行の合計（人）
+  unit: 人
+  values: [18, 30, 210]
+rnd_k:
+  name: 11.3 の同じ例の、示した割合になる人数。行の合計の順に、1つ・1つ・2つ（人）
+  unit: 人
+  values: [6, 10, 69, 70]
+  assumptions:
+    - {expr: '[[x for x in range(n + 1) if -0.5 <= 100 * x / n - rnd_pct < 0.5] for n in rnd_n] == [[rnd_k[0]], [rnd_k[1]], [rnd_k[2], rnd_k[3]]]', why: 表の人数は、示した割合（整数に四捨五入）になる人数の全部, used_in: [CH-11 s-assoc]}
+    - {expr: '3 * rnd_k[0] == rnd_n[0] and 3 * rnd_k[1] == rnd_n[1] and 3 * rnd_k[3] == rnd_n[2] and 3 * rnd_k[2] != rnd_n[2]', why: 「どちらもちょうど3分の1」と、70人なら同じ・69人なら違う, used_in: [CH-11 s-assoc]}
 lib_pct:
   name: 11.5 の問5の、ある図書館に来て答えた人のうち、その日に本を借りた人の割合（整数に四捨五入。高校生・大学生・社会人）
   unit: "%"
@@ -775,7 +790,7 @@ lib_pct:
     - {expr: 'len(lib_pct) == len(lib_ans) == len(lib_came) == 3 and all(exact(a) and exact(c) and 0 < a < c for a, c in zip(lib_ans, lib_came))', why: 3つの区分。どの区分にも、答えた人と答えなかった人がいる, used_in: [CH-11 s-review 問5]}
     - {expr: 'lib_hs[0] * lib_ans[1] == lib_un[0] * lib_ans[0] and lib_hs[0] * lib_ans[1] != lib_un[1] * lib_ans[0]', why: 高校生と大学生の割合は、合う人数によって、同じにも違うにもなる, used_in: [CH-11 s-review 問5]}
     - {expr: 'exact(100 * lib_hs[1] / lib_ans[0]) and exact(100 * lib_wk[1] / lib_ans[2]) and exact(100 * lib_wk[0] / lib_ans[2], 1) and 100 * lib_wk[1] / lib_ans[2] - 100 * lib_hs[1] / lib_ans[0] == lib_pct[2] - lib_pct[0] and not exact(100 * lib_hs[2] / lib_ans[0], 1)', why: 社会人と高校生の差は、合う人数によって、示した%の差とちょうど同じにも、違うにもなる（「約」を付けるのは割り切れない方だけ）, used_in: [CH-11 s-review 問5]}
-    - {expr: 'lib_pct[0] == lib_pct[1] and lib_pct[2] - lib_pct[0] >= 2 and lib_pct[0] not in (33, 20, 30)', why: 社会人の割合は、丸める前でも高校生より高い。11.3 の注意の例（33%・20%・30%）と違う数にして、読んだ例を思い出すだけでは答えられないようにする, used_in: [CH-11 s-review 問5]}
+    - {expr: 'lib_pct[0] == lib_pct[1] and lib_pct[2] - lib_pct[0] >= 2 and lib_pct[0] not in (33, 20, 30)', why: 社会人の割合は、丸める前でも高校生より高い。11.3 の例（33%・20%・30%）と違う数にして、読んだ例を思い出すだけでは答えられないようにする, used_in: [CH-11 s-review 問5]}
 lib_ans:
   name: 11.5 の問5の、答えた人（人。高校生・大学生・社会人）
   unit: 人
