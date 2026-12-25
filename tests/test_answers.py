@@ -362,12 +362,24 @@ def o_ch11_rv5(q, a):
     assert any(x == y for x in h for y in u), "高校生と大学生は、違うと決まる（「決められない」にならない）"
     out = [f"({i + 1}) {'言える' if ok else '言えない'}。" for i, ok in enumerate(sure)]
     out.append("言えるのは" + "".join(f"({i + 1})" for i, ok in enumerate(sure) if ok) + "だけ")
-    lo, hi = pct[2] - pct[0] - 1, pct[2] - pct[0] + 1   # 人数の分からない場合も含めた範囲（四捨五入の幅の端から）
-    assert lo < min(gaps) and max(gaps) < hi and min(gaps) > 0
-    out += [f"差は{lo}ポイントより大きく{hi}ポイントより小さい", f"答えた{ans[2]}人の中の割合", f"答えなかった{came[2] - ans[2]}人"]
-    same = [(int(x * ans[0] / 100), int(y * ans[1] / 100)) for x in h for y in u if x == y]
-    assert (100, 50) in same and F(4900, ans[1]) in u and F(4900, ans[1]) != F(10000, ans[0])
-    return out + [f"100人（約{float(F(10000, ans[0])):.1f}%）", f"50人（約{float(F(5000, ans[1])):.1f}%）", f"49人（約{float(F(4900, ans[1])):.1f}%）"]
+    # (3) の理由：答えた人数が書いてあるので、差は合う人数の組の分だけの候補に絞れる。範囲で「までしか分からない」と言うと誤り（EXT-1005-01）
+    assert min(gaps) > 0 and "までしか" not in a
+    m = re.search(r"高校生(\d+)人（[^）]*）・社会人(\d+)人（[^）]*）ならちょうど(\d+)ポイントだが、高校生(\d+)人（[^）]*）・社会人(\d+)人", a)
+    x1, z1, _, x2, z2 = map(int, m.groups())
+    hi, wo = (lambda x: F(100 * x, ans[0])), (lambda z: F(100 * z, ans[2]))
+    assert {hi(x1), hi(x2)} <= set(h) and {wo(z1), wo(z2)} <= set(w), "報告の%と合わない人数を例にしている"
+    assert wo(z1) - hi(x1) == pct[2] - pct[0] != wo(z2) - hi(x2)
+    out += [f"高校生{x1}人（{num(hi(x1))}%）・社会人{z1}人（{num(wo(z1))}%）ならちょうど{num(wo(z1) - hi(x1))}ポイント",
+            f"高校生{x2}人（約{float(hi(x2)):.1f}%）・社会人{z2}人（{num(wo(z2))}%）なら約{float(wo(z2) - hi(x2)):.1f}ポイント"]
+    # (4) の決め手：答えなかった人のうち借りた人数だけが分かっても、来た人全体の%（整数）が決まらない場合がある（EXT-1005-02）
+    settled = all(len({math.floor(F(100 * (z * ans[2] / 100 + k), came[2]) + F(1, 2)) for z in w}) == 1 for k in range(came[2] - ans[2] + 1))
+    out += [f"答えた{ans[2]}人の中の割合", f"答えなかった{came[2] - ans[2]}人",
+            "答えなかった人が借りたかどうかが分かれば決まる" if settled else "答えなかった人も含めて、借りた人の数が分かれば決まる"]
+    # (2) の例：同じになる組と、違う組
+    x, y, y2 = map(int, re.search(r"人のうち(\d+)人（[^）]*）、大学生\d+人のうち(\d+)人（[^）]*）なら同じだが、大学生が(\d+)人", a).groups())
+    un = lambda v: F(100 * v, ans[1])  # noqa: E731
+    assert hi(x) in h and {un(y), un(y2)} <= set(u) and hi(x) == un(y) != un(y2)
+    return out + [f"{x}人（約{float(hi(x)):.1f}%）", f"{y}人（約{float(un(y)):.1f}%）", f"{y2}人（約{float(un(y2)):.1f}%）"]
 
 
 def o_ch07_q2(q, a):
