@@ -485,7 +485,7 @@ missing:
   inherits:
   - TERM-dev
   from: BLK-B（基準の定義から拾った）
-  card_print: 585ba7ad9016
+  card_print: e36f98fe7d51
 - id: TERM-corr+1
   card: TERM-corr
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -497,7 +497,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: b70447227702
+  card_print: 4fe86b940948
 - id: TERM-partial-corr+1
   card: TERM-partial-corr
   text: r_xy・r_xz・r_yz がどれも求められる（x・y・z のどれも、値がすべて同じではない）
@@ -531,7 +531,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+2.i
   card: TERM-spurious
   text: 相関係数が0ではない（材料はデータ。どれくらい離れていれば気にするかは製本 ⑧。丸めて 0.00 と出た表示だけなら、この表示からは判断できない）
@@ -541,7 +541,7 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+2.ii
   card: TERM-spurious
   text: 離れているのは、両方に効く第3の変数（共通の原因）か、性質の違う群の混ざりのためである（材料は設定か見立て。偶然だけ・データの選び方のためなら外れる。時間そのものは原因に、後から区切った時期は群に数えない）
@@ -551,7 +551,7 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-spurious+3
   card: TERM-spurious
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -563,7 +563,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）。R978E の F-03
-  card_print: 64d2d48a929c
+  card_print: 5dbe9a919017
 - id: TERM-slr+1
   card: TERM-slr
   text: 説明変数 x の値が全部同じではない
@@ -3080,7 +3080,7 @@ units:
   why: 組み方を決めれば数は出るが、x と y の関係ではなく組み方を表す。散布図#1 と同じ条件・同じ必要性
   prints:
     row: 3a11185fa291
-    card: 585ba7ad9016
+    card: e36f98fe7d51
     from: {}
 - id: TERM-data-cov#2
   card: TERM-data-cov
@@ -3099,7 +3099,7 @@ units:
   why: 偏差のカードも「データが量」を持つが、外れの文は分類の場合だけ。段階に付けた点で符号まで変わる場合は、この行にしかない
   prints:
     row: c2b820390f03
-    card: 585ba7ad9016
+    card: e36f98fe7d51
     from:
       TERM-dev: a2fd0f685a4a
 - id: TERM-corr#1
@@ -3118,7 +3118,7 @@ units:
   why: 値がすべて同じではないなら n≧2 も成り立つので、2つの部分に分けない
   prints:
     row: 9853b0e760b4
-    card: b70447227702
+    card: 4fe86b940948
     from: {}
 - id: TERM-partial-corr#1
   card: TERM-partial-corr
@@ -3133,9 +3133,9 @@ units:
   - b
   inherits: []
   action: そのまま
-  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない
+  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない。PR 1006 で「x・y・z の値がどれも全部同じではなく」が行に入り、拾った単位 TERM-partial-corr+1 と重なる（まとめるかは次の見直しで決める）
   prints:
-    row: e95a58d3dc27
+    row: 40493cf5fe30
     card: 8a1f15f70e9a
     from: {}
 - id: TERM-spurious#1
@@ -3153,8 +3153,8 @@ units:
   action: そのまま
   why: 相関があるもののうち、擬相関とそうでないものを分ける条件。効く道がないこと（途中の量・逆向きも含める）は相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
   prints:
-    row: 158adaa9b0b7
-    card: 64d2d48a929c
+    row: 9e4b3d01845f
+    card: 5dbe9a919017
     from: {}
 - id: TERM-ols#1
   card: TERM-ols
