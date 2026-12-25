@@ -21,7 +21,7 @@ requires:
   - {concept: TERM-data-std, by: CH-10}   # 13.3・13.7
 figures:
   - id: FIG-CH13-line
-    caption: 目で見て引いた直線 ŷ＝12＋xと、残差（点から直線までの縦の線）
+    caption: 目で見て引いた直線 ŷ＝12＋x。縦の線が、売れた数と予測値のずれ（残差）
     spec: {type: dots, panels: [{x: 気温（℃）, y: アイス（個）, line: [12, 1], fit_wide: false, resid: true, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}]}
   - id: FIG-CH13-two
     caption: 目で引いた直線と回帰直線。縦の線が残差

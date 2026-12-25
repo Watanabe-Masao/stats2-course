@@ -916,17 +916,17 @@ hot_acc:
   unit: '件'
   values: [5, 4, 6, 5]
 hr_a:
-  name: 12.5 の、基礎の組の3人の1週間の勉強時間
+  name: 12.5 の、基礎クラスの3人の1週間の勉強時間
   unit: '時間'
   values: [5, 6, 7]
   assumptions:
-    - {expr: 'statistics.correlation(hr_a, sc_a) > 0.9 and statistics.correlation(hr_b, sc_b) > 0.9 and statistics.correlation(hr_a + hr_b, sc_a + sc_b) < -0.5 and min(hr_a) > max(hr_b) and max(sc_a) < min(sc_b)', why: どちらの組の中でも強い右上がり、合わせると右下がり。基礎の組は勉強時間が長く得点が低い, used_in: [CH-12 s-layer・s-review 問3・FIG-CH12-reverse]}
+    - {expr: 'statistics.correlation(hr_a, sc_a) > 0.9 and statistics.correlation(hr_b, sc_b) > 0.9 and statistics.correlation(hr_a + hr_b, sc_a + sc_b) < -0.5 and min(hr_a) > max(hr_b) and max(sc_a) < min(sc_b)', why: どちらのクラスの中でも強い右上がり、合わせると右下がり。基礎クラスは勉強時間が長く得点が低い, used_in: [CH-12 s-layer・s-review 問3・FIG-CH12-reverse]}
 sc_a:
   name: 同じ3人の得点
   unit: '点'
   values: [40, 55, 60]
 hr_b:
-  name: 応用の組の3人の勉強時間
+  name: 応用クラスの3人の勉強時間
   unit: '時間'
   values: [1, 2, 3]
 sc_b:

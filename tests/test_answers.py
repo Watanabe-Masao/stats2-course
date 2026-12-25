@@ -898,7 +898,7 @@ def o_ch12_rv3(q, a):
     r = [_r(*_xy(D(f"hr_{k}"), D(f"sc_{k}"))[2:]) for k in "ab"]
     al = _r(*_xy(D("hr_a") + D("hr_b"), D("sc_a") + D("sc_b"))[2:])
     assert f"{r[0]:.2f}" == f"{r[1]:.2f}"
-    return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらの組も{r[0]:.2f}", f"合わせると{al:.2f}".replace("-", "−")]
+    return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらのクラスも{r[0]:.2f}", f"合わせると{al:.2f}".replace("-", "−")]
 
 
 def _line(x, y):
@@ -1084,7 +1084,7 @@ def o_ch14_growth(q, a):
 def o_ch14_rv1(q, a):
     x = D("cof14"); v = _moving(x, 7)
     assert v[-1] - v[0] == 1
-    return ["(1) 7日。", f"14−6＝{len(v)}日分（4日目から{3 + len(v)}日目まで）", f"{num(sum(x[:7]))}÷7＝{num(v[0])}杯", f"{num(sum(x[7:]))}÷7＝{num(v[-1])}杯", "1日あたり1杯多く", "2週だけ"]
+    return ["(1) 7日。", f"14−6＝{len(v)}日分（4日目から{3 + len(v)}日目まで）", f"{num(sum(x[:7]))}÷7＝{num(v[0])}杯", f"{num(sum(x[7:]))}÷7＝{num(v[-1])}杯", "1日あたり1杯多く", "この記録からは確かめられない"]
 
 
 def o_ch14_rv2(q, a):
