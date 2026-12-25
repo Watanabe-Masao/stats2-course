@@ -1,6 +1,6 @@
-version: v6（概念の試しの56行は固めた。2026-12-22。第12〜14章の10語を足した。まだ固めていない。2026-12-25）
+version: v7（概念の試しの56行は 2026-12-22、第12〜14章の10語は 2026-12-25 に固めた）
 date: '2026-12-25'
-source: v5 に、第12〜14章で使う10語の行を足した
+source: v6 に、レビュー R978E の指摘を当てた
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -464,15 +464,37 @@ missing:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
   card_print: c05e6fabd896
-- id: TERM-spurious+2
+- id: TERM-spurious+2.i
   card: TERM-spurious
-  text: 相関係数が0から離れているのは、両方に関係する第3の変数などのためである
+  text: 相関係数が0から離れている（材料はデータ。0なら外れる。どこから離れていると言うかの境目は、基準の定義にない）
   role: 定義の要件
   need: 教材の範囲
   qtype: 当たるか
   about: 対象を分ける
   inherits: []
-  from: BLK-B（基準の定義から拾った）
+  from: BLK-B（基準の定義から拾った）。R978E の F-01
+  card_print: c05e6fabd896
+- id: TERM-spurious+2.ii
+  card: TERM-spurious
+  text: 離れているのは、両方に関係する第3の変数などのためである（材料は設定か見立て）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-01
+  card_print: c05e6fabd896
+- id: TERM-spurious+3
+  card: TERM-spurious
+  text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-data-cov
+  - TERM-data-sd
+  from: BLK-B（基準の定義から拾った）。R978E の F-03
   card_print: c05e6fabd896
 - id: TERM-slr+1
   card: TERM-slr
@@ -487,14 +509,14 @@ missing:
   card_print: aaba7bbb2102
 - id: TERM-r2+1
   card: TERM-r2
-  text: 目的変数が量的で、平均が定まる
+  text: 目的変数が量的
   role: 範囲の要件
   need: 教材の範囲
   qtype: 量
   about: 量
   inherits:
   - TERM-dev
-  from: BLK-B（基準の定義から拾った）
+  from: BLK-B（基準の定義から拾った）。R978E の F-07
   card_print: e13cb6d7dfcf
 - id: TERM-ma+1
   card: TERM-ma
@@ -532,17 +554,28 @@ missing:
   role: 移す:手続きの設定
   need: 数学
   inherits: []
-  from: BLK-B（基準の定義から拾った）
+  from: BLK-B（基準の定義から拾った）。R978E の F-09
   card_print: 973f326c6a33
-- id: TERM-acf+1
+  dest: 新設：移動平均の求め方（窓の置き方を、中央か後方のどちらかに決める）
+- id: TERM-acf+1.i
   card: TERM-acf
-  text: ラグ k が 0≦k≦T−1 の整数
+  text: ラグ k が整数（整数でないと、x_{t＋k} がない）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits: []
+  from: BLK-B（基準の定義から拾った）。R978E の F-08
+  card_print: aee65878d440
+- id: TERM-acf+1.ii
+  card: TERM-acf
+  text: ラグ k が 0≦k≦T−1（負の k や T 以上の k は、約束を足せば広げられる）
   role: 範囲の要件
   need: 教材の範囲
   qtype: 量
   about: 量
   inherits: []
-  from: BLK-B（基準の定義から拾った）
+  from: BLK-B（基準の定義から拾った）。R978E の F-08
   card_print: aee65878d440
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
@@ -670,11 +703,11 @@ cases:
   answer: x から z の分を除いた残りがなく、求められない
 - case: r_xz＝1.00 と丸めた表示だけで、偏相関係数が求められるかを問う
   fails: []
-  answer: この表示からは判断できない（ちょうど1なら求められず、0.998 なら求められる）
-- case: 問題文に「広告が売上を増やした」とある2つの変数の相関
+  answer: この表示からは判断できない（ちょうど1なら求められず、0.998 で r_yz も ±1 でなければ求められる）
+- case: 問題文に「広告が売上を直接増やした」とある、広告費と売上の相関
   fails:
   - TERM-spurious#1
-  answer: この広告費と売上の相関は、この定義の擬相関ではない
+  answer: その設定のもとで、この広告費と売上の相関は、この定義の擬相関ではない
 - case: 相関係数 0.8 だけを示して、擬相関かを問う
   fails: []
   answer: この情報からは判断できない（直接の因果があるかは、相関係数の値からは決まらない）
@@ -722,6 +755,14 @@ cases:
   fails:
   - TERM-acf#2
   answer: 計算はできるが、この定義の自己相関としては対象外
+- case: 直接の因果がないと設定された2つの変数で、相関係数がちょうど0
+  fails:
+  - TERM-spurious+2.i
+  answer: 第3の変数の見立てがなくても決まり、この2つの変数の相関は、この定義の擬相関ではない
+- case: 店番と売上の相関が擬相関かを問う
+  fails:
+  - TERM-spurious+3
+  answer: 数は出るが、この定義の擬相関としては対象外
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -2544,12 +2585,13 @@ units:
   - a
   - b
   inherits: []
-  action: そのまま
-  why: 2乗の和の最小は、x が全部同じでも存在する。定まらないのは係数の組。不偏などの保証に使う仮定は、この行ではなく主張（CLM-56 など）が持つ
+  action: 外れの文を直す
+  why: 2乗の和の最小は、x が全部同じでも存在する。定まらないのは係数の組。不偏などの保証に使う仮定は、この行ではなく主張（CLM-56 など）が持つ。外れの文のかっこ（平均の点を通るどの傾きの直線でも同じ）は、x が全部同じ単回帰でだけ正しい。「単回帰では」に限る
   prints:
     row: a7e8e08dd2fa
     card: 56fedfb77394
     from: {}
+  changed: R978E の F-04
 - id: TERM-regcoef#1
   card: TERM-regcoef
   row: 1
@@ -2570,6 +2612,8 @@ units:
     card: 29867b6beb41
     from:
       TERM-ols: 1921c71baa84
+  doubt: 説明変数が2つ以上のとき、係数の組が1つに決まらなくても、重なりに入らない説明変数の係数は1つに決まる。「求められない」と答えてよいのは、その係数自体が決まらないときだけ。必要性の分け方は、重回帰の章（第32章）の前に決める。第13章は説明変数が1つなので影響しない
+  changed: R978E の F-02
 - id: TERM-r2#1
   card: TERM-r2
   row: 1
@@ -2705,7 +2749,7 @@ candidates:
 - card: TERM-spurious
   text: 「第3の変数など」の「など」に何が入るか
   why: 基準の定義では閉じていないので、偶然だけで出た相関を擬相関と呼ぶかが決まらない。定義の欄は「共通の原因」と「性質の違う群の混ざり」の2つを挙げている
-  plan: 基準の定義を定義の欄にそろえ、「など」を外す。偶然だけの相関は擬相関に入れず、検定の話として分ける
+  plan: 基準の定義を定義の欄にそろえ、「など」を外す。偶然だけの相関は擬相関に入れず、検定の話として分ける。選び方で出る相関（合格者だけを見る など）も外れるので、別の起き方として名前を置くかを一緒に決める
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
