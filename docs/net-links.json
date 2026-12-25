@@ -940,6 +940,7 @@
    "分散→TERM-var": 1,
    "平均→TERM-mean": 2,
    "散布図→TERM-scatter": 1,
+   "標準偏差→TERM-sd": 1,
    "相関係数→TERM-corr": 2
   },
   "example": {
@@ -2418,6 +2419,9 @@
   }
  },
  "stats2:TERM-partial-corr": {
+  "gist": {
+   "相関係数→TERM-corr": 1
+  },
   "short": {
    "変数→TERM-variable": 2,
    "相関係数→TERM-corr": 1
@@ -2427,6 +2431,7 @@
    "量的変数→TERM-quant": 1
   },
   "principle": {
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "無相関→TERM-uncorr": 1,
    "相関係数→TERM-corr": 3

@@ -508,7 +508,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 8a1f15f70e9a
+  card_print: 3cbed1fc5e4e
 - id: TERM-partial-corr+2
   card: TERM-partial-corr
   text: 3つの値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -520,7 +520,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: 8a1f15f70e9a
+  card_print: 3cbed1fc5e4e
 - id: TERM-spurious+1
   card: TERM-spurious
   text: 2つの変数の相関係数が求められる
@@ -3135,8 +3135,8 @@ units:
   action: そのまま
   why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない。PR 1006 で「x・y・z の値がどれも全部同じではなく」が行に入り、拾った単位 TERM-partial-corr+1 と重なる（まとめるかは次の見直しで決める）
   prints:
-    row: 40493cf5fe30
-    card: 8a1f15f70e9a
+    row: e9e7b0fa5a74
+    card: 3cbed1fc5e4e
     from: {}
 - id: TERM-spurious#1
   card: TERM-spurious
