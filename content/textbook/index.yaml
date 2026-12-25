@@ -18,7 +18,7 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   - {id: CH-10, title: 標準化・外れ値・歪度, status: published, file: CH-10.yaml}
   - {id: CH-11, title: クロス集計表, status: draft, file: CH-11.yaml}
   - {id: CH-12, title: 散布図と相関, status: draft, file: CH-12.yaml}
-  - {id: CH-13, title: 単回帰, status: planned, file: CH-13.yaml, teaches: [TERM-slr, TERM-ols, TERM-regcoef, TERM-resid, TERM-r2, TERM-extrap]}
+  - {id: CH-13, title: 単回帰, status: draft, file: CH-13.yaml}
   - {id: CH-14, title: 時系列, status: planned, file: CH-14.yaml, teaches: [TERM-line, TERM-trend, TERM-ma, TERM-acf]}
   - {id: CH-15, title: 場合の数, status: planned, file: CH-15.yaml, teaches: [TERM-fact, TERM-perm, TERM-comb]}
   - {id: CH-16, title: 確率と条件付き確率, status: planned, file: CH-16.yaml, teaches: [TERM-sample-space, TERM-event, TERM-complement, TERM-exclusive, TERM-prob, TERM-addition, TERM-cond, TERM-indep, TERM-multiplication]}

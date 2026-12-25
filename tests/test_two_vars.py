@@ -32,14 +32,16 @@ def expand(sec: str, **data) -> str:
     """データを替えた写しで節を展開する。替えたデータが成立条件を満たすことも見る"""
     src = load_yaml(datasets.PATH)
     for k, v in data.items():
-        src[k]["values"] = v
+        src[k]["values" if "values" in src[k] else "value"] = v
     tmp = Path(tempfile.mkdtemp()) / "datasets.yaml"
     tmp.write_text(json.dumps(src, ensure_ascii=False), encoding="utf-8")
     old = datasets.PATH
     datasets.PATH = tmp
     datasets.datasets.cache_clear()
     try:
-        assert not (bad := datasets.assumption_errors()), bad
+        ch, name = sec.split("/")              # この節の文が頼る条件だけ（同じデータを使う、ほかの章の条件は見ない）
+        bad = [e for e in datasets.assumption_errors() if ch in e.rsplit("頼る文：", 1)[-1] and name in e.rsplit("頼る文：", 1)[-1]]
+        assert not bad, bad
         return datasets.expand_text((BOOK / f"{sec}.md").read_text(encoding="utf-8"), "test")
     finally:
         datasets.PATH = old
@@ -153,6 +155,49 @@ class TestDotsFigure(unittest.TestCase):
         self.assertGreater(y1, y2)
         with self.assertRaises(ValueError):
             self._svg([1, 2, 3], [1, 2])
+
+
+def line(x, y):
+    """（切片, 傾き, 残差の2乗の和）。傾きは点の組すべての (xⱼ−xᵢ)(yⱼ−yᵢ) の和を (xⱼ−xᵢ)² の和で割る（平均も偏差も使わない同じ値の出し方）"""
+    x, y = [F(str(v)) for v in x], [F(str(v)) for v in y]
+    prs = [(i, j) for i in range(len(x)) for j in range(i)]
+    b = sum((x[j] - x[i]) * (y[j] - y[i]) for i, j in prs) / sum((x[j] - x[i]) ** 2 for i, j in prs)
+    a = (sum(y) - b * sum(x)) / len(x)
+    return a, b, sum((v - a - b * u) ** 2 for u, v in zip(x, y))
+
+
+class TestRegressionText(unittest.TestCase):
+    """第13章。気温とアイスを、条件を満たす別の値にも替える。最小であることは、係数を少し動かすと2乗の和が増えることで見る"""
+
+    def test_line_and_r2(self):
+        x = [20, 22, 24, 26, 28]
+        for y, hot, mid in (([30, 34, 35, 40, 41], 30, 51), ([30, 35, 34, 39, 42], 30, 45), ([29, 34, 35, 40, 42], None, None)):   # 猛暑日・真ん中の日も、条件に合う値にずらす
+            with self.subTest(y=y):
+                a, b, sse = line(x, y)
+                for da, db in ((F(1, 10), 0), (-F(1, 10), 0), (0, F(1, 100)), (0, -F(1, 100)), (F(-24, 100), F(1, 100))):
+                    self.assertGreater(sum((v - a - da - (b + db) * u) ** 2 for u, v in zip(map(F, x), y)), sse)
+                _, _, _, _, syy = sums(x, y)
+                self.r2(x, y, syy, sse)
+                if hot is None:                       # 傾きも変わる値。13.2 の猛暑日の条件には合わないので、13.4 だけで見る
+                    continue
+                t = expand("CH-13/s-ols", tmp5=x, ice5=y, hot_i=hot, far_mid=mid)
+                self.assertEqual(got(rf"回帰直線は \*\*ŷ＝{NUM}＋{NUM}x\*\*", t), [float(a), float(b)])
+                self.assertEqual(got(rf"\| 2乗の和 \| {NUM} \| {NUM} \|", t), [sum((v - 12 - u) ** 2 for u, v in zip(x, y)), float(sse)])
+
+    def r2(self, x, y, syy, sse):
+        t = expand("CH-13/s-r2", tmp5=x, ice5=y)
+        self.assertEqual(got(rf"偏差の2乗の和は{NUM}で、ちょうど{NUM}＋{NUM}になる", t), [float(syy), float(syy - sse), float(sse)])
+        self.assertLess(abs(got(rf"≒\*\*{NUM}\*\*", t)[0] - float(1 - sse / syy)), 0.00501)
+
+    def test_outlier_and_swap(self):
+        """外れた1日を加えた直線（13.2）と、x と y を入れ替えた直線（13.3）"""
+        d = {k: v["values"] for k, v in load_yaml(datasets.PATH).items() if "values" in v}
+        t = expand("CH-13/s-ols")
+        v = got(rf"（{NUM}℃）で{NUM}個だった日を加える\*\*：傾きは{NUM}から{NUM}になる", t)
+        self.assertEqual(v[2:], [float(line(d["tmp5"], d["ice5"])[1]), float(line(d["tmp5"] + [v[0]], d["ice5"] + [v[1]])[1])])
+        t = expand("CH-13/s-coef")
+        a, b, _ = line(d["sal4"], d["vis4"])
+        self.assertEqual(got(rf"切片は{NUM}で、{NUM}＋{NUM}×{NUM}＝{NUM}（十人）", t), [float(a), float(a), float(b), max(d["sal4"]), float(a + b * max(d["sal4"]))])
 
 
 if __name__ == "__main__":
