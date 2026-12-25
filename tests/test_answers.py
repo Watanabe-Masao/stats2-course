@@ -349,6 +349,27 @@ def o_ch11_rv4(q, a):
     return out
 
 
+
+def o_ch11_rv5(q, a):
+    # 11.5 の問5：報告の%（整数に四捨五入）と合う元の人数を全部並べ、4つの文がどの場合も成り立つかを見る。答えの例の「言える」「言えない」と比べる
+    pct, ans, came = ([int(v) for v in D(k)] for k in ("lib_pct", "lib_ans", "lib_came"))
+    fits = [[F(100 * x, n) for x in range(n + 1) if math.floor(F(100 * x, n) + F(1, 2)) == p] for p, n in zip(pct, ans)]
+    h, u, w = fits
+    gaps = [z - x for x in h for z in w]
+    whole = [F(ans[2] * z / 100 + k, came[2]) * 100 for z in w for k in range(came[2] - ans[2] + 1)]   # 答えなかった人のうち k 人が借りた
+    sure = [all(len({x, y, z}) > 1 for x in h for y in u for z in w), all(x == y for x in h for y in u),
+            all(g == pct[2] - pct[0] for g in gaps), all(math.floor(v + F(1, 2)) == pct[2] for v in whole)]
+    assert any(x == y for x in h for y in u), "高校生と大学生は、違うと決まる（「決められない」にならない）"
+    out = [f"({i + 1}) {'言える' if ok else '言えない'}。" for i, ok in enumerate(sure)]
+    out.append("言えるのは" + "".join(f"({i + 1})" for i, ok in enumerate(sure) if ok) + "だけ")
+    lo, hi = pct[2] - pct[0] - 1, pct[2] - pct[0] + 1   # 人数の分からない場合も含めた範囲（四捨五入の幅の端から）
+    assert lo < min(gaps) and max(gaps) < hi and min(gaps) > 0
+    out += [f"差は{lo}ポイントより大きく{hi}ポイントより小さい", f"答えた{ans[2]}人の中の割合", f"答えなかった{came[2] - ans[2]}人"]
+    same = [(int(x * ans[0] / 100), int(y * ans[1] / 100)) for x in h for y in u if x == y]
+    assert (100, 50) in same and F(4900, ans[1]) in u and F(4900, ans[1]) != F(10000, ans[0])
+    return out + [f"100人（約{float(F(10000, ans[0])):.1f}%）", f"50人（約{float(F(5000, ans[1])):.1f}%）", f"49人（約{float(F(4900, ans[1])):.1f}%）"]
+
+
 def o_ch07_q2(q, a):
     x = listed(q, r"30人の得点([\d, ]+)を")
     n = len(x)
@@ -805,6 +826,7 @@ ORACLES = {
     "CH-11/s-review#問2（何を全体にするか）": o_ch11_rv2,
     "CH-11/s-review#問3（関連を読む）": o_ch11_rv3,
     "CH-11/s-review#問4（層で向きが変わる）": o_ch11_rv4,
+    "CH-11/s-review#問5（報告を読む）": o_ch11_rv5,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,

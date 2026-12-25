@@ -783,60 +783,49 @@
  },
  "CH-11": {
   "s-crosstab": {
-   "クロス集計表→TERM-crosstab": 3,
+   "クロス集計表→TERM-crosstab": 2,
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 1,
    "名義尺度→TERM-scale": 1,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 4,
    "度数分布表→TERM-freqtable": 1,
    "第2章→CH-02": 1,
    "第5章→CH-05": 3,
-   "第7章→CH-07": 2,
+   "第7章→CH-07": 1,
    "質的変数→TERM-qual": 5,
-   "量的変数→TERM-quant": 2,
-   "階級→TERM-class": 3,
+   "量的変数→TERM-quant": 1,
+   "階級→TERM-class": 1,
    "順序尺度→TERM-scale": 1
   },
   "s-share": {
    "クロス集計表→TERM-crosstab": 1,
-   "割合→TERM-ratio": 43,
-   "変数→TERM-variable": 1,
+   "割合→TERM-ratio": 31,
    "帯グラフ→TERM-band": 2,
-   "度数→TERM-freq": 5,
-   "相対度数→TERM-relfreq": 1,
+   "度数→TERM-freq": 2,
    "第2章→CH-02": 1,
    "第3章→CH-03": 1,
    "第6章→CH-06": 1,
-   "第7章→CH-07": 2,
-   "第8章→CH-08": 1
+   "第7章→CH-07": 1
   },
   "s-assoc": {
-   "割合→TERM-ratio": 29,
+   "割合→TERM-ratio": 24,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 1,
-   "第12章→CH-12": 1,
-   "第31章→CH-31": 2,
+   "第31章→CH-31": 1,
    "第6章→CH-06": 1,
-   "質的変数→TERM-qual": 1,
-   "量的変数→TERM-quant": 1,
-   "関連→TERM-assoc": 15
+   "関連→TERM-assoc": 13
   },
   "s-layer": {
    "交絡→TERM-confound": 5,
    "割合→TERM-ratio": 26,
-   "変数→TERM-variable": 2,
-   "擬相関→TERM-spurious": 1,
-   "第12章→CH-12": 1,
    "第3章→CH-03": 2,
-   "第8章→CH-08": 1,
-   "量的変数→TERM-quant": 1
+   "第8章→CH-08": 1
   },
   "s-review": {
    "クロス集計表→TERM-crosstab": 2,
    "交絡→TERM-confound": 4,
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 21,
+   "割合→TERM-ratio": 29,
    "変数→TERM-variable": 1,
    "度数→TERM-freq": 2,
    "第12章→CH-12": 1,
@@ -845,7 +834,7 @@
    "第8章→CH-08": 1,
    "質的変数→TERM-qual": 1,
    "量的変数→TERM-quant": 1,
-   "関連→TERM-assoc": 7
+   "関連→TERM-assoc": 9
   }
  }
 }
