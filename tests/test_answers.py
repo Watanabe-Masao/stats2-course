@@ -894,7 +894,7 @@ def o_ch12_rv3(q, a):
     r = [_r(*_xy(D(f"hr_{k}"), D(f"sc_{k}"))[2:]) for k in "ab"]
     al = _r(*_xy(D("hr_a") + D("hr_b"), D("sc_a") + D("sc_b"))[2:])
     assert f"{r[0]:.2f}" == f"{r[1]:.2f}"
-    return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらの組も約{r[0]:.2f}", f"合わせると約{al:.2f}".replace("-", "−")]
+    return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらの組も{r[0]:.2f}", f"合わせると{al:.2f}".replace("-", "−")]
 
 
 ORACLES = {
