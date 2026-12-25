@@ -22,7 +22,7 @@ figures:
       x: {label: 広告回数 x, lo: 1, hi: 5, step: 1}
       y: {label: 来店者数 y（百人）, lo: 1, hi: 9, step: 2}
   - id: FIG-U29-resid
-    caption: 例題A の5週。点線は平均 ȳ からの偏差（y のばらつき SST のもと）、実線は回帰直線からの残差（SSE のもと）。直線で見込むと、平均で見込むより縦のずれが小さくなる
+    caption: 例題A の5週。点線は平均 ȳ からの偏差（y のばらつき SST のもと）、実線は回帰直線からの残差（SSE のもと）。直線で見込むと、平均で見込むより、ずれの2乗の和が小さくなる
     spec:
       type: scatter
       show: resid
