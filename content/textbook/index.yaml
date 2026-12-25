@@ -19,7 +19,7 @@ chapters:   # 読む順。status：planned（まだ書いていない。teaches 
   - {id: CH-11, title: クロス集計表, status: draft, file: CH-11.yaml}
   - {id: CH-12, title: 散布図と相関, status: draft, file: CH-12.yaml}
   - {id: CH-13, title: 単回帰, status: draft, file: CH-13.yaml}
-  - {id: CH-14, title: 時系列, status: planned, file: CH-14.yaml, teaches: [TERM-line, TERM-trend, TERM-ma, TERM-acf]}
+  - {id: CH-14, title: 時系列, status: draft, file: CH-14.yaml}
   - {id: CH-15, title: 場合の数, status: planned, file: CH-15.yaml, teaches: [TERM-fact, TERM-perm, TERM-comb]}
   - {id: CH-16, title: 確率と条件付き確率, status: planned, file: CH-16.yaml, teaches: [TERM-sample-space, TERM-event, TERM-complement, TERM-exclusive, TERM-prob, TERM-addition, TERM-cond, TERM-indep, TERM-multiplication]}
   - {id: CH-17, title: ベイズの定理, status: planned, file: CH-17.yaml, teaches: [TERM-total-prob, TERM-bayes, TERM-prior, TERM-likelihood, TERM-posterior]}

@@ -1017,5 +1017,62 @@
    "第32章→CH-32": 1,
    "第33章→CH-33": 1
   }
+ },
+ "CH-14": {
+  "s-line": {
+   "ヒストグラム→TERM-hist": 1,
+   "平均→TERM-mean": 3,
+   "折れ線グラフ→TERM-line": 2,
+   "棒グラフ→TERM-bar": 2,
+   "残差→TERM-resid": 1,
+   "第13章→CH-13": 1,
+   "第7章→CH-07": 1
+  },
+  "s-trend": {
+   "トレンド→TERM-trend": 12,
+   "割合→TERM-ratio": 6,
+   "外挿→TERM-extrap": 1,
+   "平均→TERM-mean": 7,
+   "相関係数→TERM-corr": 1,
+   "第12章→CH-12": 1,
+   "第13章→CH-13": 2
+  },
+  "s-ma": {
+   "平均→TERM-mean": 22,
+   "移動平均→TERM-ma": 2
+  },
+  "s-ma-read": {
+   "トレンド→TERM-trend": 10,
+   "平均→TERM-mean": 4,
+   "移動平均→TERM-ma": 4
+  },
+  "s-acf": {
+   "データの標準偏差→TERM-data-sd": 1,
+   "トレンド→TERM-trend": 2,
+   "偏差→TERM-dev": 11,
+   "平均→TERM-mean": 5,
+   "相関係数→TERM-corr": 4,
+   "確率→TERM-prob": 1,
+   "移動平均→TERM-ma": 1,
+   "第12章→CH-12": 2,
+   "自己相関→TERM-acf": 12
+  },
+  "s-growth": {
+   "増減率→TERM-growth": 6,
+   "第3章→CH-03": 1,
+   "第6章→CH-06": 2
+  },
+  "s-review": {
+   "トレンド→TERM-trend": 2,
+   "偏差→TERM-dev": 1,
+   "増減率→TERM-growth": 1,
+   "平均→TERM-mean": 6,
+   "折れ線グラフ→TERM-line": 1,
+   "標本→TERM-sample": 1,
+   "確率→TERM-prob": 1,
+   "移動平均→TERM-ma": 2,
+   "第15章→CH-15": 1,
+   "自己相関→TERM-acf": 4
+  }
  }
 }
