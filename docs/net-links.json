@@ -61,6 +61,7 @@
    "自由度→TERM-df": 1
   },
   "definition": {
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "決定係数→TERM-r2": 1,
    "自由度→TERM-df": 2
@@ -2169,7 +2170,9 @@
    "重回帰分析→TERM-mreg": 1
   },
   "principle": {
+   "ダミー変数→TERM-dummy": 1,
    "分散→TERM-var": 1,
+   "最小二乗法→TERM-ols": 1,
    "標本→TERM-sample": 1,
    "標準誤差→TERM-se": 2
   },
