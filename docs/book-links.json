@@ -968,7 +968,7 @@
    "単回帰→TERM-slr": 1,
    "平均→TERM-mean": 6,
    "最小二乗法→TERM-ols": 3,
-   "残差→TERM-resid": 8,
+   "残差→TERM-resid": 9,
    "決定係数→TERM-r2": 6,
    "相関係数→TERM-corr": 5,
    "第12章→CH-12": 3,
@@ -977,7 +977,6 @@
   },
   "s-residplot": {
    "個体→TERM-individual": 1,
-   "倍率→TERM-growth": 1,
    "平均→TERM-mean": 2,
    "散布図→TERM-scatter": 1,
    "最小二乗法→TERM-ols": 2,
@@ -995,10 +994,10 @@
   "s-transform": {
    "倍率→TERM-growth": 3,
    "割合→TERM-ratio": 1,
-   "外挿→TERM-extrap": 1,
+   "外挿→TERM-extrap": 2,
    "平均→TERM-mean": 2,
    "最小二乗法→TERM-ols": 1,
-   "残差→TERM-resid": 2,
+   "残差→TERM-resid": 4,
    "決定係数→TERM-r2": 1,
    "第10章→CH-10": 1
   },

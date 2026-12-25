@@ -936,6 +936,20 @@ def o_ch13_extrap(q, a):
     return [_eq(c, b), f"{num(c)}＋{num(b)}×{num(up)}＝{num(c + b * up)}個", f"{num(min(x) * 10)}〜{num(max(x) * 10)}円の外", f"残差が{num(e[-1])}"]
 
 
+def o_ch13_log(q, a):
+    v = [int(x) for x in re.search(r"順に([\d, ]+)個", q)[1].split(",")]
+    k = []
+    for x in v:                                                  # log を使わず、1になるまで2で割った回数で数える
+        n = 0
+        while x > 1:
+            assert x % 2 == 0
+            x //= 2; n += 1
+        k.append(n)
+    step, = {b - c for c, b in zip(k, k[1:])}                    # 点が1本の直線に乗る（減り方がどの週も同じ）
+    assert step == -1 and all(c == 2 * b for c, b in zip(v, v[1:]))
+    return [f"順に{_lst(k)}", "傾きは−1", f"対数は{k[-1]}からさらに1減って{k[-1] - 1}", f"2を{k[-1] - 1}回掛けて{v[-1] // 2}個", "外挿"]
+
+
 def o_ch13_line(q, a):
     pts, = _pts(q)
     e = [y - 1 - x for x, y in pts]
@@ -1032,6 +1046,7 @@ ORACLES = {
     "CH-13/s-coef#問（係数を読む）": o_ch13_coef,
     "CH-13/s-r2#問（決定係数を求める）": o_ch13_r2,
     "CH-13/s-extrap#問（どこまで使えるか）": o_ch13_extrap,
+    "CH-13/s-transform#問（対数に直して読む）": o_ch13_log,
     "CH-13/s-review#問1（直線を引く）": o_ch13_rv1,
     "CH-13/s-review#問2（言えること・言えないこと）": o_ch13_rv2,
     "CH-13/s-review#問3（データを作る）": o_ch13_rv3,

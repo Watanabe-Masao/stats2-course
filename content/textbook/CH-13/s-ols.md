@@ -76,7 +76,7 @@ $$
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、{{val:len(tmp5)}}日間の回帰直線の傾きを求める。どのソフトでも{{val:statistics.linear_regression(tmp5, ice5).slope}}になることを確かめよう。
 
-ExcelのSLOPE関数は、yの並びを先、xの並びを後に書く。順を逆にすると、アイスから気温を見込む別の直線の傾きが返る。切片はINTERCEPT関数で、書く順は同じである。Rでは、cov() とvar() がどちらもn−1で割るので、割り算をするとn−1が消え、本文の式と同じ値になる。
+ExcelのSLOPE関数は、yの並びを先、xの並びを後に書く。順を逆にすると、アイスから気温を見込む別の直線の傾きが返る。切片はINTERCEPT関数で、書く順は同じである。Rでは、cov() とvar() がどちらもn−1で割るので、割り算をするとn−1が消え、本文の式と同じ値になる。Pythonのlinear_regressionは、xの並びを先に渡す。3.10より前の版にはない。
 
 ```excel
 =ROUND(SLOPE({{{list:ice5|c}}},{{{list:tmp5|c}}}),2)
