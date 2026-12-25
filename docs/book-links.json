@@ -810,7 +810,7 @@
   "s-assoc": {
    "割合→TERM-ratio": 25,
    "変数→TERM-variable": 3,
-   "度数→TERM-freq": 1,
+   "度数→TERM-freq": 2,
    "第31章→CH-31": 1,
    "第6章→CH-06": 1,
    "関連→TERM-assoc": 13
