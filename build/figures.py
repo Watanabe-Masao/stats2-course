@@ -978,16 +978,18 @@ def dots(sp: dict) -> str:
                 labels.append((k, lab))
     cols = [BLUE, ORANGE, VIOLET]; line = any(p.get("connect") for p in ps)
     y += 8 if labels else 0
+    # 横に2つ並べて、右の枠だけに組の名前があるときは、凡例を右の枠の下に置く（左の図の色と読み違えないように。S12-09）
+    ox = 180 if side and not any(lab for lab, _ in _dots_groups(ps[0])) else 0
     for k, lab in labels:
         if line:
-            c.line(10, y - 4, 26, y - 4, cols[k % 3], 2.5 if k else 1.5)
+            c.line(ox + 10, y - 4, ox + 26, y - 4, cols[k % 3], 2.5 if k else 1.5)
         elif k % 3 == 1:
-            c.add(f'<rect x="13.5" y="{y - 8.5:.1f}" width="9" height="9" fill="{cols[1]}"/>')
+            c.add(f'<rect x="{ox + 13.5}" y="{y - 8.5:.1f}" width="9" height="9" fill="{cols[1]}"/>')
         elif k % 3 == 2:
-            c.add(f'<path d="M18,{y - 9.5:.1f} L23.5,{y + 0.5:.1f} L12.5,{y + 0.5:.1f} Z" fill="{cols[2]}"/>')
+            c.add(f'<path d="M{ox + 18},{y - 9.5:.1f} L{ox + 23.5},{y + 0.5:.1f} L{ox + 12.5},{y + 0.5:.1f} Z" fill="{cols[2]}"/>')
         else:
-            c.circle(18, y - 4, 4.5, cols[0])
-        y = c.para(32, y, lab, 320, 12, INK)
+            c.circle(ox + 18, y - 4, 4.5, cols[0])
+        y = c.para(ox + 32, y, lab, 320 - ox, 12, INK)
     for t in sp.get("lines") or []:
         y = c.para(8, y + 2, t, 344, 12.5, INK)
     if sp.get("note"):

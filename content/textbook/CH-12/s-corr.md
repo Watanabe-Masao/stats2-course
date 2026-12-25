@@ -19,7 +19,7 @@ $$
 
 r＝{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)}}÷(√{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}×√{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}})≒**{{val:statistics.correlation(tmp5, ice5)|.2f}}**
 
-1に近い正の値である。この{{val:len(tmp5)}}日では、点が右上がりの1本の直線の近くに並んでいる。
+1に近い正の値である。この{{val:len(tmp5)}}日は、12.1の図でも、点が右上がりの1本の直線の近くに並んでいた（値だけでは、並び方は決まらない。12.4）。
 :::
 
 この章では、割り切れない相関係数を小数第2位に丸めて書く。

@@ -894,12 +894,12 @@
    "第8章→CH-08": 1
   },
   "s-spurious": {
-   "交絡→TERM-confound": 4,
+   "交絡→TERM-confound": 3,
    "個体→TERM-individual": 1,
    "変数→TERM-variable": 2,
    "平均→TERM-mean": 1,
-   "擬相関→TERM-spurious": 28,
-   "相関係数→TERM-corr": 16,
+   "擬相関→TERM-spurious": 20,
+   "相関係数→TERM-corr": 11,
    "第2章→CH-02": 1,
    "第32章→CH-32": 1,
    "第3章→CH-03": 4
@@ -907,6 +907,7 @@
   "s-partial": {
    "個体→TERM-individual": 2,
    "偏相関係数→TERM-partial-corr": 3,
+   "平均→TERM-mean": 1,
    "擬相関→TERM-spurious": 3,
    "相関係数→TERM-corr": 12,
    "第13章→CH-13": 1,

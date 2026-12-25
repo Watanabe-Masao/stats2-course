@@ -20,7 +20,7 @@
 | {{val:area5[3]}} | {{val:ad5[3]}}−{{val:statistics.linear_regression(area5, ad5).intercept + statistics.linear_regression(area5, ad5).slope * area5[3]|.0f}}＝{{val:ad5[3] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[3]|.0f}} | {{val:sale5[3]}}−{{val:statistics.linear_regression(area5, sale5).intercept + statistics.linear_regression(area5, sale5).slope * area5[3]|.0f}}＝{{val:sale5[3] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[3]|.0f}} |
 | {{val:area5[4]}} | {{val:ad5[4]}}−{{val:statistics.linear_regression(area5, ad5).intercept + statistics.linear_regression(area5, ad5).slope * area5[4]|.0f}}＝{{val:ad5[4] - statistics.linear_regression(area5, ad5).intercept - statistics.linear_regression(area5, ad5).slope * area5[4]|.0f}} | {{val:sale5[4]}}−{{val:statistics.linear_regression(area5, sale5).intercept + statistics.linear_regression(area5, sale5).slope * area5[4]|.0f}}＝{{val:sale5[4] - statistics.linear_regression(area5, sale5).intercept - statistics.linear_regression(area5, sale5).slope * area5[4]|.0f}} |
 
-残りは、「その広さの店としては、広告費が多い方か少ない方か」「売上が多い方か少ない方か」を表す。残りどうしの相関係数を求めると、{{val:(lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5))|.2f}}になる。
+残りは、「その広さの店としては、広告費が多い方か少ない方か」「売上が多い方か少ない方か」を表す。残りの平均はどちらも0なので、残りをそのまま掛けて足すと{{val:sum((x - mean(ad5)) * (y - mean(sale5)) for x, y in zip(ad5, sale5)) - sum((x - mean(area5)) * (y - mean(ad5)) for x, y in zip(area5, ad5)) * sum((x - mean(area5)) * (y - mean(sale5)) for x, y in zip(area5, sale5)) / sum((x - mean(area5)) ** 2 for x in area5)|.0f}}、残りの2乗の和は広告費が{{val:sum((x - mean(ad5)) ** 2 for x in ad5) - sum((x - mean(area5)) * (y - mean(ad5)) for x, y in zip(area5, ad5)) ** 2 / sum((x - mean(area5)) ** 2 for x in area5)|.0f}}、売上が{{val:sum((x - mean(sale5)) ** 2 for x in sale5) - sum((x - mean(area5)) * (y - mean(sale5)) for x, y in zip(area5, sale5)) ** 2 / sum((x - mean(area5)) ** 2 for x in area5)|.0f}}になる。残りどうしの相関係数は、{{val:sum((x - mean(ad5)) * (y - mean(sale5)) for x, y in zip(ad5, sale5)) - sum((x - mean(area5)) * (y - mean(ad5)) for x, y in zip(area5, ad5)) * sum((x - mean(area5)) * (y - mean(sale5)) for x, y in zip(area5, sale5)) / sum((x - mean(area5)) ** 2 for x in area5)|.0f}}÷√({{val:sum((x - mean(ad5)) ** 2 for x in ad5) - sum((x - mean(area5)) * (y - mean(ad5)) for x, y in zip(area5, ad5)) ** 2 / sum((x - mean(area5)) ** 2 for x in area5)|.0f}}×{{val:sum((x - mean(sale5)) ** 2 for x in sale5) - sum((x - mean(area5)) * (y - mean(sale5)) for x, y in zip(area5, sale5)) ** 2 / sum((x - mean(area5)) ** 2 for x in area5)|.0f}})≒{{val:(lambda a, b, c: (a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5)(statistics.correlation(ad5, sale5), statistics.correlation(ad5, area5), statistics.correlation(sale5, area5))|.2f}}である。
 
 {{fig:FIG-CH12-partial}}
 
@@ -28,7 +28,7 @@
 3つの量的変数x・y・zで、zの直線で見込める分をxとyの両方から除いた、残りどうしの相関係数を、zの分を除いたxとyの**偏相関係数**という。
 :::
 
-残りを1つずつ求めなくても、2つずつの相関係数から計算できる。
+残りを1つずつ求めなくても、2つずつの相関係数から計算できる。いつも同じ値になることの証明は、この本では省く。
 
 $$
 r_{xy\cdot z}=\frac{r_{xy}-r_{xz}\,r_{yz}}{\sqrt{(1-r_{xz}^2)(1-r_{yz}^2)}}

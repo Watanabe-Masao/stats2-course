@@ -125,8 +125,10 @@ class TestCorrelationText(unittest.TestCase):
                     mz, mv, szv, szz, _ = sums(z, v)
                     rest.append([F(q) - mv - szv / szz * (c - mz) for c, q in zip(z, v)])
                 p = corr(*rest)
-                self.assertLess(abs(got(rf"残りどうしの相関係数を求めると、{NUM}になる", t)[0] - p), 0.00501)
+                self.assertLess(abs(got(rf"残りどうしの相関係数は、[^≒]*≒{NUM}である", t)[0] - p), 0.00501)
                 self.assertLess(abs(got(rf"残りどうしの相関係数と同じ{NUM}になる", t)[0] - p), 0.00501)
+                self.assertEqual(got(rf"掛けて足すと{NUM}、残りの2乗の和は広告費が{NUM}、売上が{NUM}になる", t),
+                                 [float(sum(u * w for u, w in zip(*rest))), float(sum(u * u for u in rest[0])), float(sum(w * w for w in rest[1]))])
                 rows = re.findall(rf"^\| {NUM} \| [^|]*＝{NUM} \| [^|]*＝{NUM} \|$", t, re.M)
                 self.assertEqual([[float(c.replace("−", "-")) for c in r] for r in rows], [[c, float(u), float(w)] for c, u, w in zip(z, *rest)])
 

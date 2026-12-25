@@ -3263,6 +3263,9 @@
   "example": {
    "平均→TERM-mean": 1
   },
+  "counterexample": {
+   "相関係数→TERM-corr": 1
+  },
   "misconceptions.0": {
    "変数→TERM-variable": 1,
    "相関係数→TERM-corr": 1
