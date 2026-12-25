@@ -67,6 +67,7 @@
   "principle": {
    "割合→TERM-ratio": 1,
    "変数→TERM-variable": 1,
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "自由度→TERM-df": 3
   },
@@ -2066,6 +2067,7 @@
   },
   "definition": {
    "分散分析→TERM-anova": 1,
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "自由度→TERM-df": 1
   },
@@ -2427,6 +2429,7 @@
    "量的変数→TERM-quant": 1
   },
   "principle": {
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "無相関→TERM-uncorr": 1,
    "相関係数→TERM-corr": 3
@@ -2829,7 +2832,9 @@
  },
  "stats2:TERM-r2": {
   "short": {
-   "割合→TERM-ratio": 1
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 1,
+   "残差→TERM-resid": 1
   },
   "definition": {
    "偏差→TERM-dev": 1,
@@ -3409,7 +3414,8 @@
   },
   "counterexample": {
    "平均→TERM-mean": 1,
-   "残差→TERM-resid": 1
+   "残差→TERM-resid": 1,
+   "決定係数→TERM-r2": 1
   }
  },
  "stats2:TERM-spurious": {

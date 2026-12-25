@@ -15,9 +15,9 @@ $$
 | 金曜 | {{val:statistics.linear_regression(tmp5, ice5).slope * (tmp5[4] - mean(tmp5))}} | {{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][4]}} |
 | 2乗の和 | {{val:sum((x - mean(ice5)) ** 2 for x in ice5) - (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5))}} | {{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}} |
 
-アイスの偏差の2乗の和は{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}で、ちょうど{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5))}}＋{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}になる。2乗の和でも、同じように分かれる。分かれるのは2乗の和（と、それをnで割った分散）で、平方根をとった標準偏差は、足しても元に戻らない。第9章9.3で「2乗の式は、散らばりをいくつかの部分に分けるときに効いてくる」と予告したのは、このことである。
+アイスの偏差の2乗の和は{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}で、ちょうど{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5))}}＋{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}になる。2乗の和でも、同じように分かれる。分かれるのは2乗の和（と、それをnで割った分散）で、平方根をとった標準偏差は、ふつうは足しても元に戻らない。第9章9.3で、2乗の式は散らばりを部分に分けるときに使うと予告したのは、このことである。
 
-**変動の分解。** yの偏差の2乗の和を**全変動**、直線の分の2乗の和を**回帰変動**、残差の2乗の和を**残差変動**という。切片のある直線を最小二乗法で当てはめたときは、いつも次の式が成り立つ。
+**変動の分解。** yの偏差の2乗の和（yの偏差平方和）を**全変動**、直線の分の2乗の和を**回帰変動**、残差の2乗の和を**残差変動**という。切片のある直線を最小二乗法で当てはめたときは、いつも次の式が成り立つ。
 
 $$
 \underbrace{\sum_{i=1}^{n}(y_i-\bar{y})^2}_{\text{全変動}}=\underbrace{\sum_{i=1}^{n}(\hat{y}_i-\bar{y})^2}_{\text{回帰変動}}+\underbrace{\sum_{i=1}^{n}(y_i-\hat{y}_i)^2}_{\text{残差変動}}
@@ -25,7 +25,7 @@ $$
 
 {{fig:FIG-CH13-parts}}
 
-金曜なら、点線は平均{{val:mean(ice5)}}個から実際の{{val:ice5[4]}}個まで、実線は直線の見込み{{val:round(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * tmp5[4], 6)}}個から実際の{{val:ice5[4]}}個までである。直線を使うと、ずれを測る線が短くなっている。
+金曜なら、点線は平均{{val:mean(ice5)}}個から実際の{{val:ice5[4]}}個まで、実線は直線の見込み{{val:round(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * tmp5[4], 6)}}個から実際の{{val:ice5[4]}}個までである。金曜では、直線を使うと、ずれを測る線が短くなる。水曜のように、どちらも同じ長さの日もある。{{val:len(tmp5)}}日全体では、ずれの2乗の和が{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}から{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}に減る。
 
 ::: deep なぜ2乗の和でも分かれるか
 (p＋q)² ＝p² ＋q² ＋2pqなので、1日ごとに見れば、2乗したものはふつう足し算にならない。月曜なら、({{val:statistics.linear_regression(tmp5, ice5).slope * (tmp5[0] - mean(tmp5))}})² ＋({{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][0]}})² は{{val:round((statistics.linear_regression(tmp5, ice5).slope * (tmp5[0] - mean(tmp5))) ** 2 + [round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][0] ** 2, 6)}}で、{{val:(ice5[0] - mean(ice5)) ** 2}}ではない。
@@ -40,7 +40,7 @@ $$
 R^2=1-\frac{\sum(y_i-\hat{y}_i)^2}{\sum(y_i-\bar{y})^2}
 $$
 
-切片のある直線を最小二乗法で当てはめたときは、yの変動（偏差の2乗の和）のうち、直線で表せた分の割合と読める。値は0から1になる。yの値が全部同じときは、割る数が0になるので求められない。
+切片のある直線を最小二乗法で当てはめたときは、yの変動（偏差の2乗の和）のうち、直線で表せた分の割合と読める。「説明できた割合」ともいうが、xがyの原因だという意味ではない。値は0から1になる。yの値が全部同じときは、割る数が0になるので求められない。
 :::
 
 ::: example 例題
@@ -82,7 +82,7 @@ print(round(np.corrcoef(t, ice)[0, 1] ** 2, 2))
 ::: caution 決定係数を読むときに気をつけること
 - **「当たる割合」でも「原因の割合」でもない。** R² が0.81でも、「81%の日を当てられる」とも「売上の81%は気温のおかげ」とも言えない。言えるのは「変動の81%を、この直線で表せた」までである。1でも同じで、手元の点が1本の直線に乗っていることだけを言う。別のデータでも当たるかは分からない。
 - **0でも、関係がないとは限らない。** 第12章12.4の室温と電気の使用量は、はっきりした曲がった関係があるのに、直線では表せた分がなく、R² は0になる。
-- **外れの大きさは、R² では分からない。** 下の表の2つのデータは、残差がどちらも同じ{{list:[round(y - statistics.linear_regression(nar_x, nar_y).intercept - statistics.linear_regression(nar_x, nar_y).slope * x, 6) for x, y in zip(nar_x, nar_y)]}}である。違うのはxの広がりだけだが、R² は{{val:statistics.correlation(nar_x, nar_y) ** 2|.1f}}と{{val:statistics.correlation(wid_x, wid_y) ** 2|.1f}}になる。見込みが何個くらい外れるかを知りたいなら、残差そのもの（yの単位の値）を見る。
+- **外れの大きさは、R² では分からない。** 下の表の2つのデータは、残差がどちらも同じ{{list:[round(y - statistics.linear_regression(nar_x, nar_y).intercept - statistics.linear_regression(nar_x, nar_y).slope * x, 6) for x, y in zip(nar_x, nar_y)]}}である。直線もどちらも ŷ＝{{val:statistics.linear_regression(nar_x, nar_y).intercept}}＋{{val:statistics.linear_regression(nar_x, nar_y).slope}}xで同じである。違うのはxの広がりだけだが（yはそれに合わせて広がる）、R² は{{val:statistics.correlation(nar_x, nar_y) ** 2|.1f}}と{{val:statistics.correlation(wid_x, wid_y) ** 2|.1f}}になる。見込みが何個くらい外れるかを知りたいなら、残差そのもの（yの単位の値）を見る。
 :::
 
 | x | y | R² |

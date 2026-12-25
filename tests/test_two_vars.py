@@ -171,7 +171,7 @@ class TestRegressionText(unittest.TestCase):
 
     def test_line_and_r2(self):
         x = [20, 22, 24, 26, 28]
-        for y, hot, mid in (([30, 34, 35, 40, 41], 30, 51), ([31, 35, 36, 41, 42], 31, 52), ([29, 34, 35, 40, 42], None, None)):   # 猛暑日・真ん中の日も、条件に合う値にずらす
+        for y, hot, mid in (([30, 34, 35, 40, 41], 30, 51), ([30, 35, 34, 39, 42], 30, 45), ([29, 34, 35, 40, 42], None, None)):   # 猛暑日・真ん中の日も、条件に合う値にずらす
             with self.subTest(y=y):
                 a, b, sse = line(x, y)
                 for da, db in ((F(1, 10), 0), (-F(1, 10), 0), (0, F(1, 100)), (0, -F(1, 100)), (F(-24, 100), F(1, 100))):

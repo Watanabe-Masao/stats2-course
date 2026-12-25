@@ -915,9 +915,6 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
     if p.get("fit") or p.get("line"):            # 最小二乗の直線（fit: all＝全部の点・first＝1つ目の組だけ）か、式を渡した直線（line: [切片, 傾き]）。枠の中だけに引く
         every = [q for _, g in groups for q in g]
         a1, b1 = (float(v) for v in p["line"]) if p.get("line") else _fit(every if p["fit"] == "all" else groups[0][1])
-        if p.get("resid"):                       # 残差：点から直線までの縦の線
-            for a, b in every:
-                c.line(X(a), Y(b), X(a), Y(a1 + b1 * a), ORANGE, 2.5)
         xs = [q[0] for q in every]; u, v = (xt[0], xt[-1]) if p.get("fit_wide", True) else (min(xs), max(xs))
         if b1:                                   # 縦の枠からはみ出さない所まで
             ends = sorted([(yt[0] - a1) / b1, (yt[-1] - a1) / b1]); u, v = max(u, ends[0]), min(v, ends[1])
@@ -941,6 +938,9 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
                 c.circle(X(a), Y(b), r, col)
             if m > 1:
                 c.text(X(a) + 7, Y(b) - 5, f"{m}個", 11, INK2)
+    if p.get("resid"):                           # 残差：点から直線までの縦の線。短い残差が点に隠れないよう、点の上に描く
+        for a, b in every:
+            c.line(X(a), Y(b), X(a), Y(a1 + b1 * a), ORANGE, 2.5)
 
 
 def dots(sp: dict) -> str:
@@ -1002,6 +1002,16 @@ def dots(sp: dict) -> str:
     return c.done(y + 2)
 
 
+def _line_say(p: dict) -> str:
+    """直線の読み上げ：左右の図で直線が違うことが伝わるように、式を言う（本文にまだ出ていない数にならないよう、小数第2位まで）"""
+    if not (p.get("fit") or p.get("line")):
+        return ""
+    groups = _dots_groups(p)
+    a, b = (float(v) for v in p["line"]) if p.get("line") else _fit([q for _, g in groups for q in g] if p["fit"] == "all" else groups[0][1])
+    a, b = round(a, 2), round(b, 2)
+    return f"直線が1本引いてある（縦＝{_num(a)}{'−' if b < 0 else '＋'}{_num(abs(b))}×横）。"
+
+
 def dots_alt(sp: dict) -> str:
     """読み上げの代わりの文：枠ごと・組ごとの点の数と、点が12個以下なら座標を全部言う"""
     out = []
@@ -1011,7 +1021,7 @@ def dots_alt(sp: dict) -> str:
         for lab, pts in _dots_groups(p):
             t += (f"{lab}：" if lab else "") + f"{len(pts)}個の点" + ("。" if len(pts) > 12 else "（" + "、".join(f"{_num(round(a, 3))}と{_num(round(b, 3))}" for a, b in pts) + "）。")
         # 点のほかに引いた線（組み合わせは枠の設定どおりに言う）
-        t += "".join(say for on, say in ((p.get("cross"), "平均を通る縦と横の線がある。"), (p.get("fit") or p.get("line"), "直線が1本引いてある。"),
+        t += "".join(say for on, say in ((p.get("cross"), "平均を通る縦と横の線がある。"), (p.get("fit") or p.get("line"), _line_say(p)),
                                          (p.get("resid"), "点ごとに、直線までの縦の線がある。"), (p.get("zero_line"), "0の高さに横の線がある。")) if on)
         out.append(t)
     return "".join(out) + "".join(f"{t}。" for t in sp.get("lines") or [])

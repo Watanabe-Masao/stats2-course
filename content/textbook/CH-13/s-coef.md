@@ -8,7 +8,7 @@
 
 **個々の日が必ず{{val:statistics.linear_regression(tmp5, ice5).slope}}個ずつ増えるわけではない。** 月曜から火曜は気温が{{val:tmp5[1] - tmp5[0]}}℃高く、アイスは{{val:ice5[1] - ice5[0]}}個増えた。火曜から水曜も{{val:tmp5[2] - tmp5[1]}}℃高いが、増えたのは{{val:ice5[2] - ice5[1]}}個だけである。傾きが言うのは平均しての見込みで、個々の日は残差の分だけずれる。
 
-**切片は、直線の位置を決める数である。** 式の上では、切片{{val:statistics.linear_regression(tmp5, ice5).intercept}}はx＝0のときの予測値になる。しかし、記録した気温は{{val:min(tmp5)}}〜{{val:max(tmp5)}}℃で、0℃の日は1日もない。「0℃の日には{{val:statistics.linear_regression(tmp5, ice5).intercept}}個売れる」と読むのは、データのないところまで直線を延ばした読み方になる（13.6）。xが0に近い値も観測しているときだけ、切片をそのまま見込みとして読む。
+**切片は、直線の位置を決める数である。** 式の上では、切片{{val:statistics.linear_regression(tmp5, ice5).intercept}}はx＝0のときの予測値になる。しかし、記録した気温は{{val:min(tmp5)}}〜{{val:max(tmp5)}}℃で、0℃の日は1日もない。「0℃の日には{{val:statistics.linear_regression(tmp5, ice5).intercept}}個売れる」と読むのは、データのないところまで直線を延ばした読み方になる（13.6）。0が、観測したxの範囲に入っているときだけ、切片をそのまま見込みとして読む。
 
 ::: caution 傾きを読むときに気をつけること
 - **「xを1増やすと、yがb増える」とは言えない。** 言えるのは「xが1大きいところでは、yが平均してb大きいと見込む」までである。40店の記録で、広告費（万円）から売上（万円）を見込む傾きが2だったとする。広告費が1万円多い店は、売上が平均して2万円多いと見込む。これは、広告費の違う店どうしを比べた数である。同じ店の広告費を増やしたら売上がどうなるか、つまり広告費が売上に効くか（第12章12.6）は、傾きからは分からない。売場の広い店ほど、広告費も売上も多いのかもしれない。
@@ -20,15 +20,15 @@
 
 係数を丸めるのは、見せるときだけにする。傾き0.09を0.1に丸めると、x＝100の予測値は100×0.01＝{{val:100 * 0.01}}ずれる。xが0から離れるほど、ずれも大きくなる。計算には丸める前の値を使う。
 
-**相関係数とのつながり。** 傾きは、相関係数rと2つのデータの標準偏差から求めることもできる。
+**相関係数とのつながり。** 傾きは、相関係数rと2つのデータの標準偏差から求めることもできる（xもyも、値が全部同じでないとき）。
 
 $$
 b=r\times\frac{\sqrt{v_y}}{\sqrt{v_x}}
 $$
 
-{{val:len(tmp5)}}日のデータでは、{{val:statistics.correlation(tmp5, ice5)|.3f}}×{{val:statistics.pstdev(ice5)|.3f}}÷{{val:statistics.pstdev(tmp5)|.3f}}≒{{val:statistics.linear_regression(tmp5, ice5).slope|.2f}}になる。相関係数は「xが標準偏差1つ分大きいところで、yを標準偏差いくつ分大きいと見込むか」を表し、傾きは、それをもとの単位に戻した数だと読める。xとyをどちらもz得点に直してから回帰直線を引けば、切片は0、傾きは相関係数そのものになる。
+{{val:len(tmp5)}}日のデータでは、{{val:statistics.correlation(tmp5, ice5)|.3f}}×{{val:statistics.pstdev(ice5)|.3f}}÷{{val:statistics.pstdev(tmp5)|.3f}}≒{{val:statistics.linear_regression(tmp5, ice5).slope|.2f}}になる（{{val:statistics.correlation(tmp5, ice5)|.3f}}は、第12章で{{val:statistics.correlation(tmp5, ice5)|.2f}}とした値を、もう1桁多く書いたもの）。相関係数は「xが標準偏差1つ分大きいところで、yを標準偏差いくつ分大きいと見込むか」を表し、傾きは、それをもとの単位に戻した数だと読める。xとyをどちらもz得点に直してから回帰直線を引けば、切片は0、傾きは相関係数そのものになる。
 
-**xが0と1だけのとき。** 広告をしなかった日を0、した日を1として、来店数（十人）を見込む。しなかった{{val:len(ad0_y)}}日は{{list:ad0_y}}、した{{val:len(ad1_y)}}日は{{list:ad1_y}}だった。回帰直線は ŷ＝{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).intercept}}＋{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).slope}}xになる。切片{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).intercept}}は、しなかった日の平均で、傾き{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).slope}}は、した日の平均{{val:mean(ad1_y)}}との差である。2つの群の平均の差も、傾きの一種として読める。
+**xが0と1だけのとき。** 広告をしなかった日を0、した日を1として、来店数（十人）を見込む。しなかった{{val:len(ad0_y)}}日は{{list:ad0_y}}、した{{val:len(ad1_y)}}日は{{list:ad1_y}}だった。回帰直線は ŷ＝{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).intercept}}＋{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).slope}}xになる。切片{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).intercept}}は、しなかった日の平均で、傾き{{val:statistics.linear_regression([0] * len(ad0_y) + [1] * len(ad1_y), ad0_y + ad1_y).slope}}は、した日の平均{{val:mean(ad1_y)}}との差である。2つの群の平均の差も、傾きの一種として読める。0と1の付け方を逆にすると、傾きの符号も逆になるので、どちらを1にしたかを添える。
 
 **yからxを見込みたいときは、引き直す。** 13.2の問の{{val:len(vis4)}}日の回帰直線は、来店数xから売上yを見込む ŷ＝{{val:statistics.linear_regression(vis4, sal4).intercept}}＋{{val:statistics.linear_regression(vis4, sal4).slope}}xだった。では、売上が{{val:max(sal4)}}万円の日の来店数はいくつと見込むか。
 

@@ -6,7 +6,7 @@ version: 1
 # 変動の分解は主張（CLM-51）、変数変換・残差プロット・目的変数・説明変数は本文の語（製本 ① の 2。947 の D）。対数は 13.7 の頭で補う（正の数だけ）。
 # 例の数は全部 content/datasets.yaml から出す。気温とアイスの5日（tmp5・ice5）は第12章と同じ。
 # practice（練習の単元）は、まだつながない：回帰の単元 U29 は応用（S3）に傾きの標準誤差・t・F の問題（第32章）があり、この章までの知識では解けない（第12章と同じ扱い）
-goal: 気温から販売数を、1本の直線で見込める。傾きを見て「1℃上がれば何個増える」と言い切らず、「1℃高い日は、平均して何個多いと見込む」と読める。決定係数が高いという報告を見ても、残差の図に曲がりが残っていないか、記録のない猛暑日まで直線を延ばしていないかを確かめられる。
+goal: 気温から販売数を、1本の直線で見込める。傾きを見て「1℃上がれば何個増える」と言い切らず、「1℃高い日は、平均して何個多いと見込む」と読める。決定係数が高いという報告を見ても、残差の図に曲がりが残っていないか、記録のない猛暑日まで直線を延ばしていないかを確かめられる。毎日同じ倍率で増える記録は、対数に直してから直線で見られる。
 question: 1本の直線で見込むと、何が言えて何が消えるか
 link_as: {分散: null, 標準偏差: null, 共分散: TERM-data-cov, 範囲: null, 変数変換: null, 平均的: null}
 requires:
@@ -45,7 +45,7 @@ figures:
     caption: 平均からの偏差（点線）と、回帰直線からの残差（実線）
     spec: {type: scatter, show: resid, points: [["{{val:tmp5[0]}}", "{{val:ice5[0]}}"], ["{{val:tmp5[1]}}", "{{val:ice5[1]}}"], ["{{val:tmp5[2]}}", "{{val:ice5[2]}}"], ["{{val:tmp5[3]}}", "{{val:ice5[3]}}"], ["{{val:tmp5[4]}}", "{{val:ice5[4]}}"]], x: {label: 気温（℃）, lo: "{{val:min(tmp5)}}", hi: "{{val:max(tmp5)}}", step: 2}, y: {label: アイス（個）, lo: "{{val:min(ice5)}}", hi: "{{val:round(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * max(tmp5), 6)}}", step: 2}}
   - id: FIG-CH13-resid
-    caption: 残差プロット。左は決まった形が見えず、右は山の形が残っている
+    caption: 残差プロット。左は山や谷の曲がりがはっきり見えず、右は山の形が残っている
     spec:
       type: dots
       side: true

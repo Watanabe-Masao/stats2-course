@@ -36,4 +36,4 @@
 (1) {{val:statistics.linear_regression(cut_x, cut_y).intercept}}＋{{val:statistics.linear_regression(cut_x, cut_y).slope}}×8＝{{val:statistics.linear_regression(cut_x, cut_y).intercept + statistics.linear_regression(cut_x, cut_y).slope * 8}}個。(2) 使えない。1つは、80円が当てはめに使った10〜50円の外で、外挿になるから。もう1つは、残差に山の形が残っていて、値下げの幅が大きいところでは増え方が小さくなっていたから。範囲の中の端でも、直線は販売数を多く見込みすぎていた（残差が{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][-1]}}）。
 :::
 
-では、曲がりが見えたときは、直線をあきらめるしかないのだろうか。
+では、点がまっすぐに並ばないときは、直線をあきらめるしかないのだろうか。曲がり方によっては、値を置き換えると直線が使える。
