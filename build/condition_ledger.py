@@ -226,6 +226,8 @@ def errors(led: dict, src: dict) -> list[str]:
             e.append(f"行にない条件 {m['id']}：id が重なる")
         known[m["id"]] = m
         e += role_errors(m["id"], m, src, led)
+        if m["role"] in MOVES and not (str(m.get("dest", "")).startswith("新設：") or m.get("dest") in src):
+            e.append(f"行にない条件 {m['id']}：移し先がない")
         if m.get("card_print") != _h(card_part(src[m["card"]])):
             e.append(f"{m['id']}：カードの基準の定義が変わった（行にない条件を拾い直す）")
     # 基準の定義が指す概念の要件を落としていないか（③ の「引き継ぐ」）
@@ -273,7 +275,7 @@ def summary(led: dict) -> str:
         cells = [u["id"], u["q"], u["role"], u["need"], ",".join(u["materials"]), "・".join(u.get("inherits", [])), act, why.strip(), u.get("changed", "")]
         out.append("| " + " | ".join(c.replace("|", "｜") for c in cells) + " |")
     out += ["", "## 行にない条件（基準の定義・主張の文にあって、条件の行に無い）", "", "| id | 条件 | 役目 | 必要性 | 引き継ぐ | 出どころ |", "| --- | --- | --- | --- | --- | --- |"]
-    out += [f"| {m['id']} | {m['text']} | {m['role']} | {m['need']} | {'・'.join(m.get('inherits', []))} | {m['from']} |" for m in led["missing"]]
+    out += [f"| {m['id']} | {m['text']} | {m['role']} | {m['need']} | {'・'.join(m.get('inherits', []))} | {m['from']}{'。移し先は' + m['dest'] if m.get('dest') else ''} |" for m in led["missing"]]
     out += ["", "## 定義の変更の候補（決まるまで、答えの確定に使わない）", "", "| カード | 条件 | わけ | 案 |", "| --- | --- | --- | --- |"]
     out += [f"| {m['card']} | {m['text']} | {m['why']} | {m['plan']} |" for m in led["candidates"]]
     out += ["", "## 引き継がないと決めた、基準の定義が指す概念", "", "| カード | 概念 | わけ |", "| --- | --- | --- |"]
