@@ -46,7 +46,7 @@ figures:
       fence: true
       step: 2
   - id: FIG-CH09-shops-dev
-    caption: 第8章の2つの店の{{val:len(shopA)}}日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}、店Bが{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}と大きく違う。店Aは点線が短く、ほとんど見えない
+    caption: 第8章8.1の2つの店の{{val:len(shopA)}}日間。点1つが1日、縦の線が平均、点線が偏差（値−平均）。偏差の和はどちらの店も0になるが、点線の長さを2乗して足した偏差平方和は、店Aが{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}、店Bが{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}と大きく違う。店Aは点線が短く、ほとんど見えない
     spec:
       type: dev
       plain: true

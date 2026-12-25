@@ -22,7 +22,7 @@ $$
 手で計算するときは、式を展開した「2乗の平均から平均の2乗を引く」形も使える（v＝(x² の平均)−(x̄)²）。店Aなら、2乗の平均（約{{val:round(sum(x * x for x in shopA) / len(shopA), 2)}}）から平均の2乗{{val:mean(shopA) ** 2}}を引いて約{{val:round(sum(x * x for x in shopA) / len(shopA) - mean(shopA) ** 2, 2)}}で、下の例題で偏差から求める値と同じになる。値が大きいと引き算で桁が落ちやすいので、表計算ソフトでは関数を使う。
 
 ::: example 例題
-第8章の2つの店のデータの分散を求めよ。店A：{{data:shopA}}、店B：{{data:shopB}}（個）。
+第8章8.1の2つの店のデータの分散を求めよ。店A：{{data:shopA}}、店B：{{data:shopB}}（個）。
 
 店Aの偏差は{{list:[x - mean(shopA) for x in shopA]}}で、2乗して足すと偏差平方和は{{val:sum((x - mean(shopA)) ** 2 for x in shopA)}}。店Bは{{val:sum((x - mean(shopB)) ** 2 for x in shopB)}}。どちらも{{val:len(shopA)}}日で割る。
 

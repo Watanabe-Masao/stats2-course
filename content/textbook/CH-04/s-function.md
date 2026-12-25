@@ -30,7 +30,7 @@ $$
 M(a)=\sum_{i=1}^{3}|x_i-a|
 $$
 
-にa＝{{val:sales3[1]}}を入れると、|{{val:sales3[0]}}−{{val:sales3[1]}}|＋|{{val:sales3[1]}}−{{val:sales3[1]}}|＋|{{val:sales3[2]}}−{{val:sales3[1]}}|＝{{val:abs(sales3[0] - sales3[1])}}＋{{val:abs(sales3[1] - sales3[1])}}＋{{val:abs(sales3[2] - sales3[1])}}＝{{val:sum(abs(x - sales3[1]) for x in sales3)}}である。絶対値を付けずに足すと、({{val:sales3[0] - sales3[1]}})＋{{val:sales3[1] - sales3[1]}}＋{{val:sales3[2] - sales3[1]}}＝{{val:sum(x - sales3[1] for x in sales3)}}になり、下に離れた分と上に離れた分が打ち消し合う。離れ方の大きさを足したいときに、絶対値や2乗を使う（第8章8.8・第9章9.3）。8.8では、ここのL(a) をL₂(a)、M(a) をL₁(a) と書き、どちらがどのaでいちばん小さくなるかを比べる。
+にa＝{{val:sales3[1]}}を入れると、|{{val:sales3[0]}}−{{val:sales3[1]}}|＋|{{val:sales3[1]}}−{{val:sales3[1]}}|＋|{{val:sales3[2]}}−{{val:sales3[1]}}|＝{{val:abs(sales3[0] - sales3[1])}}＋{{val:abs(sales3[1] - sales3[1])}}＋{{val:abs(sales3[2] - sales3[1])}}＝{{val:sum(abs(x - sales3[1]) for x in sales3)}}である。絶対値を付けずに足すと、({{val:sales3[0] - sales3[1]}})＋{{val:sales3[1] - sales3[1]}}＋{{val:sales3[2] - sales3[1]}}＝{{val:sum(x - sales3[1] for x in sales3)}}になり、下に離れた分と上に離れた分が打ち消し合う。離れ方の大きさを足したいときに、絶対値や2乗を使う（第8章8.8・第9章9.3）。第8章8.8では、ここのL(a) をL₂(a)、M(a) をL₁(a) と書き、どちらがどのaでいちばん小さくなるかを比べる。
 
 ::: caution 取り違えやすい読み方
 - **f(3) は掛け算ではない。** fは約束の名前で、数ではない。4.3のf_jは人数という数で、f_j x_jは掛け算だった。見分けるのは字の形ではなく、その文字を何として置いたかである。f(x)＝… と約束として置いた文字のあとの括弧は、入れる値を書く所である。数として置いた文字のあとの括弧は掛け算である（4.2のc(x₁＋x₂＋…＋xₙ)）。4.3のf_jも、人数という数として置いた文字である。

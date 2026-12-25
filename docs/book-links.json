@@ -4,6 +4,7 @@
    "第8章→CH-08": 1
   },
   "s-review": {
+   "第2章→CH-02": 1,
    "第5章→CH-05": 1
   }
  },
@@ -19,7 +20,7 @@
    "第25章→CH-25": 1,
    "第5章→CH-05": 1,
    "第6章→CH-06": 2,
-   "第8章→CH-08": 1
+   "第8章→CH-08": 2
   },
   "s-parameter": {
    "個体→TERM-individual": 1,
@@ -30,6 +31,8 @@
    "母集団→TERM-population": 16,
    "第1章→CH-01": 1,
    "第21章→CH-21": 2,
+   "第24章→CH-24": 1,
+   "第25章→CH-25": 1,
    "第8章→CH-08": 1,
    "第9章→CH-09": 1
   },
@@ -80,7 +83,7 @@
   "s-confound": {
    "交絡→TERM-confound": 15,
    "実験研究→TERM-experiment": 1,
-   "第1章→CH-01": 1,
+   "第1章→CH-01": 2,
    "第2章→CH-02": 1,
    "第34章→CH-34": 3,
    "観察研究→TERM-obs-study": 1
@@ -116,19 +119,19 @@
    "第9章→CH-09": 1
   },
   "s-range": {
-   "第10章→CH-10": 1,
+   "第10章→CH-10": 2,
    "第7章→CH-07": 1,
-   "第8章→CH-08": 2
+   "第8章→CH-08": 3
   },
   "s-function": {
-   "第8章→CH-08": 2,
+   "第8章→CH-08": 3,
    "第9章→CH-09": 1,
    "関数→TERM-function": 5
   },
   "s-transform": {
    "式の変形→TERM-eqtransform": 1,
    "第8章→CH-08": 1,
-   "第9章→CH-09": 1
+   "第9章→CH-09": 2
   },
   "s-symbols": {
    "標本→TERM-sample": 7,
@@ -138,13 +141,14 @@
    "第25章→CH-25": 1,
    "第28章→CH-28": 1,
    "第2章→CH-02": 4,
-   "第9章→CH-09": 4
+   "第9章→CH-09": 5
   },
   "s-review": {
    "個体→TERM-individual": 2,
    "式の変形→TERM-eqtransform": 1,
    "標本→TERM-sample": 1,
    "母集団→TERM-population": 2,
+   "第10章→CH-10": 1,
    "第2章→CH-02": 1,
    "関数→TERM-function": 2
   }
@@ -251,6 +255,7 @@
    "度数→TERM-freq": 1,
    "指数→TERM-index": 1,
    "比例尺度→TERM-scale": 5,
+   "第6章→CH-06": 1,
    "質的変数→TERM-qual": 4,
    "連続型→TERM-quant": 3,
    "量的変数→TERM-quant": 6,
@@ -342,7 +347,7 @@
    "度数分布表→TERM-freqtable": 2,
    "相対度数→TERM-relfreq": 5,
    "第5章→CH-05": 1,
-   "第8章→CH-08": 3,
+   "第8章→CH-08": 4,
    "累積度数→TERM-cumfreq": 2,
    "累積度数グラフ→TERM-cumgraph": 1,
    "累積相対度数→TERM-cumrelfreq": 5,
@@ -358,6 +363,7 @@
    "棒グラフ→TERM-bar": 3,
    "相対度数→TERM-relfreq": 4,
    "確率分布→TERM-dist": 1,
+   "第20章→CH-20": 1,
    "第8章→CH-08": 1,
    "階級→TERM-class": 15,
    "階級の幅→TERM-class": 2
@@ -373,7 +379,7 @@
    "相対度数→TERM-relfreq": 1,
    "第2章→CH-02": 1,
    "第5章→CH-05": 1,
-   "第8章→CH-08": 1,
+   "第8章→CH-08": 2,
    "階級→TERM-class": 20,
    "階級の幅→TERM-class": 1,
    "階級値→TERM-classmark": 1
@@ -391,8 +397,9 @@
    "母集団→TERM-population": 2,
    "確率→TERM-prob": 1,
    "第10章→CH-10": 1,
+   "第20章→CH-20": 1,
    "第2章→CH-02": 1,
-   "第8章→CH-08": 2,
+   "第8章→CH-08": 3,
    "第9章→CH-09": 1,
    "階級→TERM-class": 4,
    "階級の幅→TERM-class": 1
@@ -436,7 +443,7 @@
    "棒グラフ→TERM-bar": 2,
    "相対度数→TERM-relfreq": 4,
    "第14章→CH-14": 2,
-   "第8章→CH-08": 1,
+   "第8章→CH-08": 2,
    "累積度数→TERM-cumfreq": 1,
    "累積相対度数→TERM-cumrelfreq": 1,
    "質的変数→TERM-qual": 1,
@@ -476,7 +483,8 @@
    "度数分布表→TERM-freqtable": 1,
    "度数密度→TERM-freqdens": 1,
    "最頻値→TERM-mode": 23,
-   "確率分布→TERM-dist": 2,
+   "確率分布→TERM-dist": 1,
+   "第20章→CH-20": 1,
    "第5章→CH-05": 1,
    "第7章→CH-07": 1,
    "階級→TERM-class": 3,
@@ -492,7 +500,8 @@
    "平均→TERM-mean": 1,
    "度数分布表→TERM-freqtable": 1,
    "百分率→TERM-ratio": 1,
-   "確率分布→TERM-dist": 2,
+   "確率分布→TERM-dist": 1,
+   "第20章→CH-20": 1,
    "第7章→CH-07": 1,
    "累積相対度数→TERM-cumrelfreq": 4,
    "階級→TERM-class": 1
@@ -504,11 +513,13 @@
    "度数→TERM-freq": 1,
    "度数分布表→TERM-freqtable": 1,
    "期待値→TERM-expect": 2,
-   "標本→TERM-sample": 3,
+   "標本→TERM-sample": 2,
    "標本平均→TERM-sample-mean": 2,
    "母集団→TERM-population": 1,
-   "確率→TERM-prob": 4,
+   "確率→TERM-prob": 2,
+   "第18章→CH-18": 2,
    "第21章→CH-21": 1,
+   "第27章→CH-27": 1,
    "第2章→CH-02": 1,
    "第7章→CH-07": 1,
    "算術平均→TERM-mean": 3,
@@ -647,7 +658,9 @@
    "標本平均→TERM-sample-mean": 2,
    "母数→TERM-parameter": 1,
    "母集団→TERM-population": 11,
+   "第18章→CH-18": 1,
    "第21章→CH-21": 1,
+   "第24章→CH-24": 1,
    "第2章→CH-02": 3,
    "第8章→CH-08": 2,
    "統計量→TERM-statistic": 1
@@ -672,7 +685,10 @@
    "変動係数→TERM-cv": 4,
    "外れ値→TERM-outlier": 1,
    "平均→TERM-mean": 14,
+   "正規分布→TERM-normal": 1,
    "確率→TERM-prob": 1,
+   "第18章→CH-18": 1,
+   "第20章→CH-20": 1,
    "第5章→CH-05": 2,
    "第7章→CH-07": 1,
    "第8章→CH-08": 3,
@@ -717,7 +733,7 @@
    "歪度→TERM-skew": 1,
    "第5章→CH-05": 1,
    "第8章→CH-08": 2,
-   "第9章→CH-09": 2
+   "第9章→CH-09": 7
   },
   "s-zprop": {
    "データの分散→TERM-data-var": 1,
@@ -727,6 +743,7 @@
    "標準化→TERM-data-std": 1,
    "第5章→CH-05": 1,
    "第7章→CH-07": 1,
+   "第9章→CH-09": 2,
    "階級→TERM-class": 2
   },
   "s-outlier": {
@@ -738,7 +755,7 @@
    "四分位範囲→TERM-iqr": 2,
    "外れ値→TERM-outlier": 8,
    "平均→TERM-mean": 13,
-   "第9章→CH-09": 2,
+   "第9章→CH-09": 7,
    "箱ひげ図→TERM-boxplot": 1
   },
   "s-skew": {
@@ -760,7 +777,8 @@
    "尖度→TERM-kurt": 21,
    "平均→TERM-mean": 13,
    "歪度→TERM-skew": 4,
-   "第5章→CH-05": 1
+   "第5章→CH-05": 1,
+   "第9章→CH-09": 1
   },
   "s-chisq": {
    "カイ二乗値→TERM-chisq-uniform": 9,
@@ -771,6 +789,7 @@
    "棒グラフ→TERM-bar": 3,
    "歪度→TERM-skew": 1,
    "第7章→CH-07": 1,
+   "第9章→CH-09": 1,
    "質的変数→TERM-qual": 2,
    "量的変数→TERM-quant": 1
   },
