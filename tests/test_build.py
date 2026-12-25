@@ -3782,6 +3782,29 @@ class TestReviewPack(unittest.TestCase):
         n = sum(1 for ln in doc.split("\n") if ln.startswith("| ") and ln.rstrip().rstrip("|").split("|")[-1].strip().isdigit())
         self.assertEqual(t.count("\n| ") - 2, n)   # 見出しの行と区切りの行を除く
 
+    def test_端の表は今の版だけを渡す(self):
+        """想定する故障：issue のコメントに残る古い版の表が束に入り、決まりが変わる前の答えで審査される（第11章の外部レビュー EXT。#945 のコメント 8054925723 の 6）。
+        今の版がない塊まで表を消す・表のレビューの記録（指摘の一覧）まで消す・同じ章の表が2つあるのに片方を黙って選ぶ、も落とす。
+        検出の確かめ（2026-12-25）：外さずに返すと1つ目が、章がない塊でも外すと2つ目が落ちることを見た"""
+        import tempfile
+        from unittest import mock
+        import review_pack
+        old = "## 端の表 第5版（E11C を受けて）\n\n| # | 端 | 判定 |\n| --- | --- | --- |\n| 1-6 | 列が1つ | 判定しない |"
+        rec = "## 端の表 第5版のレビューの記録\n\n| ID | 重さ |\n| --- | --- |\n| E11D-01 | P2 |"
+        got = review_pack.without_old_edges([old, rec], ["CH-11"])
+        self.assertNotIn("判定しない", got[0])
+        self.assertIn("端の表 第5版", got[0])            # 外したことを残す
+        self.assertIn("08_端の表/CH-11.md", got[0])
+        self.assertEqual(got[1], rec)
+        self.assertEqual(review_pack.without_old_edges([old], []), [old])
+        self.assertEqual([p.name for p in review_pack.edge_files(["CH-11", "CH-99"])], ["CH-11.md"])   # 本物の置き場所。表のない章は飛ばす
+        with tempfile.TemporaryDirectory(dir=ROOT / "docs") as d, mock.patch.object(review_pack, "EDGES", Path(d)):
+            for b in ("BLK-X", "BLK-Y"):
+                (Path(d) / b).mkdir()
+                (Path(d) / b / "CH-11.md").write_text("x", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                review_pack.edge_files(["CH-11"])
+
     def test_依頼文に決まりがそろう(self):
         import review_pack
         t = review_pack.request({"id": "BLK-X", "title": "t"}, [{"id": "CH-99", "title": "x", "status": "draft"}], "abc", ["01_本文_CH-99.md"])
@@ -3794,7 +3817,7 @@ class TestReviewPack(unittest.TestCase):
         rows = {ln.split("|")[1].strip(): ln for ln in t.split("\n") if ln.startswith("| ") and ln.split("|")[1].strip().endswith("役")}
         for r in ("初読役", "適用役"):
             opened, closed = rows[r].split("|")[2], rows[r].split("|")[3]
-            for f in ("`04_`", "`05_`", "`06_`"):
+            for f in ("`04_`", "`05_`", "`06_`", "`08_`"):
                 self.assertNotIn(f, opened, r)
                 self.assertIn(f, closed, r)
 
