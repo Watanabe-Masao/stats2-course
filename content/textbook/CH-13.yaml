@@ -1,6 +1,80 @@
 id: CH-13
 title: 単回帰
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 散布図に最小二乗で直線を引き（残差の2乗の和を最小にする）、傾き・切片・予測値・残差を読み、決定係数を変動の分解（第9章9.3の予告）で言える。残差の図で直線の当てはまりを確かめ、データの範囲の外へ広げる予測（外挿）の危うさと、変数を変換する場面を言える。気温からアイスの売上を見込むとき、傾きを「1度上がると何個」と読める。
-question: 2つの量の関係を1本の直線で表すと、何が言えて何が消えるか
+version: 1
+# 制作票は issue 947（章制作システム v1.0）。塊の親は issue 944（BLK-B）。G1（骨格）：947 のコメントの D・E（第2版）。端の表は docs/production/edges/BLK-B-12-14/CH-13.md（第3版）。
+# 記述だけ：傾きの標準誤差・検定・区間、分散分析表は第32章、説明変数が2つ以上は第33章。残差の標準偏差の式は出さない（割る数の話が第32章）。
+# 変動の分解は主張（CLM-51）、変数変換・残差プロット・目的変数・説明変数は本文の語（製本 ① の 2。947 の D）。対数は 13.7 の頭で補う（正の数だけ）。
+# 例の数は全部 content/datasets.yaml から出す。気温とアイスの5日（tmp5・ice5）は第12章と同じ。
+# practice（練習の単元）は、まだつながない：回帰の単元 U08 は推測の分（第32章）を一緒に扱う
+goal: 気温から販売数を、1本の直線で見込める。傾きを見て「1℃上がれば何個増える」と言い切らず、「1℃高い日は、平均して何個多いと見込む」と読める。決定係数が高いという報告を見ても、残差の図に曲がりが残っていないか、記録のない猛暑日まで直線を延ばしていないかを確かめられる。
+question: 1本の直線で見込むと、何が言えて何が消えるか
+link_as: {分散: null, 標準偏差: null, 共分散: TERM-data-cov, 範囲: null, 変数変換: null, 平均的: null}
+requires:
+  - {concept: TERM-scatter, by: CH-12}
+  - {concept: TERM-data-cov, by: CH-12}
+  - {concept: TERM-corr, by: CH-12}
+  - {concept: TERM-spurious, by: CH-12}   # 13.3：傾きを効き目と読まない
+  - {concept: TERM-mean, by: CH-08}
+  - {concept: TERM-dev, by: CH-08}        # 13.1：残差との違い。13.2：2乗の和が最小
+  - {concept: TERM-data-var, by: CH-09}   # 13.4：変動の分解
+  - {concept: TERM-outlier, by: CH-09}
+  - {concept: TERM-data-std, by: CH-10}   # 13.3・13.7
+figures:
+  - id: FIG-CH13-line
+    caption: 目で見て引いた直線 ŷ＝12＋xと、残差（点から直線までの縦の線）
+    spec: {type: dots, panels: [{x: 気温（℃）, y: アイス（個）, line: [12, 1], fit_wide: false, resid: true, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}]}
+  - id: FIG-CH13-two
+    caption: 目で引いた直線と回帰直線。縦の線が残差
+    spec:
+      type: dots
+      side: true
+      share: true
+      panels:
+        - {title: ŷ＝12＋x, x: 気温（℃）, y: アイス（個）, line: [12, 1], fit_wide: false, resid: true, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}
+        - {title: 回帰直線, x: 気温（℃）, y: アイス（個）, fit: all, fit_wide: false, resid: true, groups: [{x: {dataset: tmp5}, y: {dataset: ice5}}]}
+  - id: FIG-CH13-out
+    caption: "左はもとの{{val:len(tmp5)}}日の回帰直線。右は、{{val:hot_t}}℃の1日を加えて引き直した回帰直線"
+    spec:
+      type: dots
+      side: true
+      share: true
+      panels:
+        - {title: "もとの{{val:len(tmp5)}}日", x: 気温（℃）, y: アイス（個）, fit: all, fit_wide: false, groups: [{label: "もとの{{val:len(tmp5)}}日", x: {dataset: tmp5}, y: {dataset: ice5}}]}
+        - {title: 1日を加える, x: 気温（℃）, y: アイス（個）, fit: all, fit_wide: false, groups: [{label: "もとの{{val:len(tmp5)}}日", x: {dataset: tmp5}, y: {dataset: ice5}}, {label: "{{val:hot_t}}℃の日", x: ["{{val:hot_t}}"], y: ["{{val:hot_i}}"]}]}
+  - id: FIG-CH13-parts
+    caption: 平均からの偏差（点線）と、回帰直線からの残差（実線）
+    spec: {type: scatter, show: resid, points: [["{{val:tmp5[0]}}", "{{val:ice5[0]}}"], ["{{val:tmp5[1]}}", "{{val:ice5[1]}}"], ["{{val:tmp5[2]}}", "{{val:ice5[2]}}"], ["{{val:tmp5[3]}}", "{{val:ice5[3]}}"], ["{{val:tmp5[4]}}", "{{val:ice5[4]}}"]], x: {label: 気温（℃）, lo: "{{val:min(tmp5)}}", hi: "{{val:max(tmp5)}}", step: 2}, y: {label: アイス（個）, lo: "{{val:min(ice5)}}", hi: "{{val:round(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * max(tmp5), 6)}}", step: 2}}
+  - id: FIG-CH13-resid
+    caption: 残差プロット。左は決まった形が見えず、右は山の形が残っている
+    spec:
+      type: dots
+      side: true
+      panels:
+        - {title: 気温とアイス, x: 気温（℃）, y: 残差（個）, zero_line: true, groups: [{x: {dataset: tmp5}, y: ["{{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][0]}}", "{{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][1]}}", "{{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][2]}}", "{{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][3]}}", "{{val:[round(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x, 6) for x, y in zip(tmp5, ice5)][4]}}"]}]}
+        - {title: 値下げと販売数, x: 値下げ（十円）, y: 残差（個）, zero_line: true, groups: [{x: {dataset: cut_x}, y: ["{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][0]}}", "{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][1]}}", "{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][2]}}", "{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][3]}}", "{{val:[round(y - statistics.linear_regression(cut_x, cut_y).intercept - statistics.linear_regression(cut_x, cut_y).slope * x, 6) for x, y in zip(cut_x, cut_y)][4]}}"]}]}
+  - id: FIG-CH13-fan
+    caption: 来店数と、レジの待ち人数の残差。右へ行くほど広がる
+    spec: {type: dots, panels: [{x: 来店数（百人）, y: 残差（人）, zero_line: true, groups: [{x: {dataset: fan_x}, y: ["{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][0]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][1]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][2]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][3]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][4]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][5]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][6]}}", "{{val:[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)][7]}}"]}]}]}
+  - id: FIG-CH13-extrap
+    caption: "{{val:len(tmp5)}}日の回帰直線を{{val:hot_t}}℃まで延ばした見込みと、実際の{{val:hot_t}}℃の日"
+    spec: {type: dots, panels: [{x: 気温（℃）, y: アイス（個）, fit: first, groups: [{label: "直線を引くのに使った{{val:len(tmp5)}}日", x: {dataset: tmp5}, y: {dataset: ice5}}, {label: "{{val:hot_t}}℃の日（直線には使っていない）", x: ["{{val:hot_t}}"], y: ["{{val:hot_i}}"]}, {label: 直線を延ばした見込み, x: ["{{val:hot_t}}"], y: ["{{val:round(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * hot_t, 6)}}"]}]}]}
+  - id: FIG-CH13-log
+    caption: "同じ{{val:len(buz_x)}}日の再生数。左はそのまま、右は2を底とする対数をとったもの"
+    spec:
+      type: dots
+      side: true
+      panels:
+        - {title: そのまま, x: 日, y: 再生数（百回）, fit: all, groups: [{x: {dataset: buz_x}, y: {dataset: buz_y}}]}
+        - {title: 対数をとる, x: 日, y: 再生数の対数, fit: all, groups: [{x: {dataset: buz_x}, y: ["{{val:round(math.log2(buz_y[0]), 6)}}", "{{val:round(math.log2(buz_y[1]), 6)}}", "{{val:round(math.log2(buz_y[2]), 6)}}", "{{val:round(math.log2(buz_y[3]), 6)}}", "{{val:round(math.log2(buz_y[4]), 6)}}"]}]}
+  - id: FIG-CH13-rv
+    caption: 問1の答え。歩く時間と家賃の残差プロット
+    spec: {type: dots, panels: [{x: 歩く時間（分）, y: 残差（万円）, zero_line: true, groups: [{x: {dataset: wk5}, y: ["{{val:[round(y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x, 6) for x, y in zip(wk5, rent5)][0]}}", "{{val:[round(y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x, 6) for x, y in zip(wk5, rent5)][1]}}", "{{val:[round(y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x, 6) for x, y in zip(wk5, rent5)][2]}}", "{{val:[round(y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x, 6) for x, y in zip(wk5, rent5)][3]}}", "{{val:[round(y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x, 6) for x, y in zip(wk5, rent5)][4]}}"]}]}]}
+sections:
+  - {id: s-line, number: "13.1", title: 直線で見込む, lead: 予測値と、縦のずれ, teaches: [TERM-resid]}
+  - {id: s-ols, number: "13.2", title: いちばん合う直線, lead: 残差の2乗の和を、いちばん小さくする, teaches: [TERM-ols, TERM-slr]}
+  - {id: s-coef, number: "13.3", title: 傾きと切片を読む, lead: 平均しての見込みで、効き目ではない, teaches: [TERM-regcoef]}
+  - {id: s-r2, number: "13.4", title: 直線でどれだけ表せたか, lead: 変動を、直線の分と残差の分に分ける, teaches: [TERM-r2]}
+  - {id: s-residplot, number: "13.5", title: 残差の図で確かめる, lead: 曲がり・広がり・かたまりが残っていないか}
+  - {id: s-extrap, number: "13.6", title: 範囲の外へ広げない, lead: 直線を延ばした先は、データにない, teaches: [TERM-extrap]}
+  - {id: s-transform, number: "13.7", title: 変換してから直線を引く, lead: 何倍かを、足し算に直す}
+  - {id: s-review, number: "13.8", title: まとめと理解の確認, lead: 1本の直線で言えること、消えること}

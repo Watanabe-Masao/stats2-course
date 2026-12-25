@@ -986,3 +986,102 @@ fls_big:
   name: 同じ大きな店の売上
   unit: '十万円'
   value: 14
+# ---- 第13章 単回帰（issue 947）。気温とアイスの5日（tmp5・ice5）は第12章のもの ----
+far_mid:
+  name: 13.2 の、気温の平均ちょうどの日に加える1日のアイスの数
+  unit: '個'
+  value: 51
+  assumptions:
+    - {expr: 'mean(tmp5) == 24 and far_mid > max(ice5) and exact(mean(ice5 + [far_mid]), 1) and exact(statistics.linear_regression(tmp5, ice5).slope, 1) and exact(statistics.linear_regression(tmp5, ice5).intercept, 1)', why: 真ん中（平均の24℃）に加えるので傾きは変わらず、切片だけ上がる。値は小数第1位まで, used_in: [CH-13 s-ols]}
+hot_t:
+  name: 13.2・13.6 の、猛暑日の気温
+  unit: '℃'
+  value: 36
+  assumptions:
+    - {expr: 'hot_t > 32 > max(tmp5) and max(tmp5) < 29 and min(tmp5) <= 23 <= max(tmp5) and min(tmp5) > 0', why: 32℃は範囲の外で、猛暑日を加えると中に入る。23℃は範囲の中、0℃は外, used_in: [CH-13 s-extrap・s-coef・s-line]}
+    - {expr: '-0.05 < statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope < 0 and exact(statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope, 3) and exact(statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept, 2)', why: 加えると傾きがほぼ消えて、わずかに負になる（値は割り切れる）, used_in: [CH-13 s-ols]}
+    - {expr: '(lambda f: f.intercept + f.slope * hot_t - hot_i > 0 and ice5[4] - f.intercept - f.slope * tmp5[4] > f.intercept + f.slope * hot_t - hot_i)(statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]))', why: 猛暑日の残差は負で、金曜の残差の方が大きい（その点の残差がいちばん大きいとは限らない）, used_in: [CH-13 s-ols]}
+    - {expr: '50 < statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * hot_t < 56 and hot_i < min(ice5) + 1', why: 直線の見込みは50個を超えるが、実際はもとの最少と同じくらい, used_in: [CH-13 s-extrap]}
+hot_i:
+  name: 13.2・13.6 の、猛暑日に売れたアイスの数
+  unit: '個'
+  value: 30
+ad0_y:
+  name: 13.3 の、広告をしなかった日の来店数
+  unit: '十人'
+  values: [4, 6]
+  assumptions:
+    - {expr: 'exact(mean(ad0_y)) and exact(mean(ad1_y)) and mean(ad1_y) > mean(ad0_y)', why: 2つの群の平均は整数で、広告をした日の方が多い, used_in: [CH-13 s-coef]}
+ad1_y:
+  name: 13.3 の、広告をした日の来店数
+  unit: '十人'
+  values: [7, 8, 12]
+nar_x:
+  name: 13.4 の、残差が同じで x の範囲だけが違う2つのデータ（狭い方の x）
+  unit: '—'
+  values: [1, 2, 3, 4]
+  assumptions:
+    - {expr: '[y - 10 - 2 * x for x, y in zip(nar_x, nar_y)] == [y - 10 - 2 * x for x, y in zip(wid_x, wid_y)] and round(statistics.linear_regression(nar_x, nar_y).slope, 9) == round(statistics.linear_regression(wid_x, wid_y).slope, 9) == 2 and round(statistics.linear_regression(nar_x, nar_y).intercept, 9) == round(statistics.linear_regression(wid_x, wid_y).intercept, 9) == 10', why: 回帰直線も残差も同じ, used_in: [CH-13 s-r2]}
+    - {expr: 'exact(statistics.correlation(nar_x, nar_y) ** 2, 1) and exact(statistics.correlation(wid_x, wid_y) ** 2, 1) and statistics.correlation(nar_x, nar_y) ** 2 < statistics.correlation(wid_x, wid_y) ** 2 and max(wid_x) - min(wid_x) > max(nar_x) - min(nar_x)', why: 決定係数は小数第1位で割り切れ、範囲の広い方が大きい, used_in: [CH-13 s-r2]}
+nar_y:
+  name: 同じ狭い方の y
+  unit: '—'
+  values: [13, 11, 19, 17]
+wid_x:
+  name: 13.4 の、x の範囲が広い方の x
+  unit: '—'
+  values: [1, 4, 7, 10]
+wid_y:
+  name: 同じ広い方の y
+  unit: '—'
+  values: [13, 15, 27, 29]
+zero_y:
+  name: 13.4 の、原点を通る直線に合わないデータの y（x は1〜5）
+  unit: '—'
+  values: [7, 6, 5, 4, 3]
+  assumptions:
+    - {expr: 'len(zero_y) == 5 and sum(y * y for y in zero_y) - sum(x * y for x, y in zip(range(1, 6), zero_y)) ** 2 / 55 > sum((y - mean(zero_y)) ** 2 for y in zero_y) > 0', why: 原点を通る直線の残差の2乗の和が、偏差の2乗の和より大きい（55 は1〜5の2乗の和）。1から引いた決定係数の式は負, used_in: [CH-13 s-r2]}
+cut_x:
+  name: 13.5・13.6 の、値下げの幅
+  unit: '十円'
+  values: [1, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'statistics.correlation(cut_x, cut_y) ** 2 > 0.9 and [(y > p) - (y < p) for x, y in zip(cut_x, cut_y) for p in [round(statistics.linear_regression(cut_x, cut_y).intercept + statistics.linear_regression(cut_x, cut_y).slope * x, 6)]] == [-1, 1, 1, 1, -1]', why: 決定係数は0.9より高いのに、残差は負・正・正・正・負に並ぶ, used_in: [CH-13 s-residplot・s-extrap]}
+    - {expr: 'cut_y[1] - cut_y[0] > cut_y[2] - cut_y[1] > cut_y[3] - cut_y[2] > cut_y[4] - cut_y[3] > 0 and min(cut_x) == 1 and max(cut_x) == 5', why: 増え方がだんだん小さくなる。使った値下げは10〜50円, used_in: [CH-13 s-residplot・s-extrap]}
+cut_y:
+  name: 同じ日の販売数
+  unit: '個'
+  values: [9, 16, 21, 24, 25]
+fan_x:
+  name: 13.5 の、残差が広がる例の来店数
+  unit: '百人'
+  values: [1, 1, 2, 2, 3, 3, 4, 4]
+  assumptions:
+    - {expr: '[round(y - statistics.linear_regression(fan_x, fan_y).intercept - statistics.linear_regression(fan_x, fan_y).slope * x, 6) for x, y in zip(fan_x, fan_y)] == [1, -1, 2, -2, 3, -3, 4, -4] and min(fan_y) >= 0', why: 残差は来店数の順に ±1・±2・±3・±4 と広がる。人数は負にならない, used_in: [CH-13 s-residplot]}
+fan_y:
+  name: 同じ記録のレジの待ち人数
+  unit: '人'
+  values: [4, 2, 7, 3, 10, 4, 13, 5]
+buz_x:
+  name: 13.7 の、公開からの日
+  unit: '日目'
+  values: [1, 2, 3, 4, 5]
+  assumptions:
+    - {expr: 'buz_y == [2 ** x for x in buz_x] and buz_x == [1, 2, 3, 4, 5]', why: 毎日ちょうど2倍（対数は1〜5で、傾き1の直線に乗る。8日目は2の8乗）, used_in: [CH-13 s-transform]}
+    - {expr: 'statistics.linear_regression(buz_x, buz_y).intercept + statistics.linear_regression(buz_x, buz_y).slope < 0', why: そのままの直線では、1日目の見込みが負になる, used_in: [CH-13 s-transform]}
+buz_y:
+  name: 同じ日の再生数
+  unit: '百回'
+  values: [2, 4, 8, 16, 32]
+wk5:
+  name: 13.8 の問1・問2の、駅から歩く時間
+  unit: '分'
+  values: [2, 4, 6, 8, 10]
+  assumptions:
+    - {expr: 'len(wk5) == len(rent5) == 5 and exact(mean(wk5)) and exact(mean(rent5)) and exact(statistics.linear_regression(wk5, rent5).slope, 1) and -1 < statistics.linear_regression(wk5, rent5).slope < 0 and exact(statistics.correlation(wk5, rent5) ** 2, 2) and 7 not in wk5 and min(wk5) < 7 < max(wk5) < 20', why: 平均は整数、傾きは負で小数第1位まで。決定係数は割り切れる。7分は範囲の中、20分は外, used_in: [CH-13 s-review]}
+    - {expr: 'statistics.linear_regression(wk5, rent5).intercept + 20 * statistics.linear_regression(wk5, rent5).slope < 0', why: 20分の部屋の式の値は負（問2の2）, used_in: [CH-13 s-review]}
+    - {expr: '(lambda e: e[0] < 0 and e[1] < 0 and max(e) == e[2] and e[4] < 0)([y - statistics.linear_regression(wk5, rent5).intercept - statistics.linear_regression(wk5, rent5).slope * x for x, y in zip(wk5, rent5)])', why: 残差は真ん中が最も大きく両端が負（「山の形にも見える」）, used_in: [CH-13 s-review]}
+rent5:
+  name: 同じ5つの部屋の家賃
+  unit: '万円'
+  values: [9, 8, 8, 6, 4]
