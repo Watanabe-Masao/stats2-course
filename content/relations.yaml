@@ -468,7 +468,7 @@ relations:
     to: TERM-statistic
     type: 定める
     from_form: rv   # 統計量は確率変数（① の 3）。値の決まり方を確率のモデルで表すときの X₁, …, Xₙ から作る（issue 904 の U2）
-    description: 統計量は、標本の値だけで決まる関数として作る確率変数。標本が定義に直接出る。
+    description: 統計量は、標本の値と、分かっている定数だけで決まる関数として作る確率変数。標本が定義に直接出る。
     basis:
       units:
       - U03
@@ -1851,6 +1851,13 @@ relations:
     basis:
       units: [U19]
 
+  - id: REL-mean-samplemean
+    from: TERM-mean
+    to: TERM-sample-mean
+    type: 定める
+    description: 標本平均は、標本の値の平均（算術平均）として作る統計量。平均が定義に直接出る。
+    basis: {units: [U18]}
+    version: 1
   - id: REL-sampmean-statistic
     from: TERM-sample-mean
     to: TERM-statistic

@@ -1003,12 +1003,12 @@ def dots(sp: dict) -> str:
 
 
 def _line_say(p: dict) -> str:
-    """直線の読み上げ：左右の図で直線が違うことが伝わるように、式を言う（本文にまだ出ていない数にならないよう、小数第2位まで）"""
+    """直線の読み上げ：左右の図で直線が違うことが伝わるように、式を言う（本文にまだ出ていない数にならないよう、小数第3位まで）"""
     if not (p.get("fit") or p.get("line")):
         return ""
     groups = _dots_groups(p)
     a, b = (float(v) for v in p["line"]) if p.get("line") else _fit([q for _, g in groups for q in g] if p["fit"] == "all" else groups[0][1])
-    a, b = round(a, 2), round(b, 2)
+    a, b = round(a, 3), round(b, 3)
     return f"直線が1本引いてある（縦＝{_num(a)}{'−' if b < 0 else '＋'}{_num(abs(b))}×横）。"
 
 

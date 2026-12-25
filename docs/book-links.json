@@ -993,8 +993,8 @@
    "決定係数→TERM-r2": 1
   },
   "s-transform": {
-   "倍率→TERM-growth": 2,
-   "割合→TERM-ratio": 2,
+   "倍率→TERM-growth": 3,
+   "割合→TERM-ratio": 1,
    "外挿→TERM-extrap": 1,
    "平均→TERM-mean": 2,
    "最小二乗法→TERM-ols": 1,
