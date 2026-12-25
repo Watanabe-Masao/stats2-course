@@ -97,6 +97,9 @@
    "第1種の過誤→TERM-type1": 1,
    "第2種の過誤→TERM-type2": 1
   },
+  "counterexample": {
+   "標本→TERM-sample": 1
+  },
   "misconceptions.0": {
    "帰無仮説→TERM-h0": 2,
    "検出力→TERM-power": 1,
@@ -1328,6 +1331,7 @@
   },
   "counterexample": {
    "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1,
    "確率→TERM-prob": 2
   },
   "misconceptions.0": {
@@ -1607,7 +1611,8 @@
   },
   "counterexample": {
    "割合→TERM-ratio": 1,
-   "有意水準→TERM-alpha": 1
+   "有意水準→TERM-alpha": 1,
+   "標本→TERM-sample": 1
   },
   "misconceptions.0": {
    "ポアソン分布→TERM-poisson": 1,
@@ -2746,6 +2751,9 @@
    "棄却域→TERM-reject": 1,
    "確率→TERM-prob": 1
   },
+  "counterexample": {
+   "標本→TERM-sample": 1
+  },
   "misconceptions.0": {
    "帰無仮説→TERM-h0": 3,
    "確率→TERM-prob": 2
@@ -2964,6 +2972,9 @@
    "帰無仮説→TERM-h0": 1,
    "検定統計量→TERM-test-stat": 1,
    "確率→TERM-prob": 1
+  },
+  "counterexample": {
+   "標本→TERM-sample": 1
   },
   "misconceptions.0": {
    "p値→TERM-pvalue": 2,
@@ -3362,6 +3373,9 @@
    "対立仮説→TERM-h1": 1,
    "棄却域→TERM-reject": 1
   },
+  "counterexample": {
+   "標本→TERM-sample": 1
+  },
   "misconceptions.0": {
    "有意水準→TERM-alpha": 1,
    "確率→TERM-prob": 1
@@ -3683,11 +3697,16 @@
    "対立仮説→TERM-h1": 1,
    "帰無仮説→TERM-h0": 2,
    "有意水準→TERM-alpha": 1,
-   "棄却域→TERM-reject": 1,
+   "棄却域→TERM-reject": 2,
    "検定統計量→TERM-test-stat": 1
   },
   "principle": {
    "帰無仮説→TERM-h0": 1
+  },
+  "counterexample": {
+   "割合→TERM-ratio": 1,
+   "有意水準→TERM-alpha": 1,
+   "標本→TERM-sample": 1
   }
  },
  "stats2:TERM-test-stat": {
@@ -3998,7 +4017,6 @@
   "definition": {
    "平均→TERM-mean": 1,
    "母分散→TERM-pop-var": 1,
-   "独立→TERM-indep": 1,
    "自由度→TERM-df": 1
   },
   "principle": {
@@ -4014,8 +4032,7 @@
   },
   "counterexample": {
    "分散→TERM-var": 1,
-   "標準誤差→TERM-se": 1,
-   "独立→TERM-indep": 1
+   "標準誤差→TERM-se": 1
   },
   "misconceptions.0": {
    "分散→TERM-var": 4,
