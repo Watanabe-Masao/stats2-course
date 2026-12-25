@@ -1421,11 +1421,32 @@ def crosstab_alt(sp: dict) -> str:
     return "".join(parts)
 
 
-ALT = {"crosstab": crosstab_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+def bars_alt(sp: dict) -> str | None:
+    """棒グラフの読み上げの代わりの文（採点 S11-08。issue 945）：棒の名前と、棒の上の数を全部言う。
+    言葉にしていない設定（平均・基準の線・累積など）が付いた図は None（一部だけを言わず、説明を読む）"""
+    if set(sp) - {"type", "bars", "unit", "decimals", "title", "note"}:
+        return None
+    dec, unit = sp.get("decimals"), sp.get("unit", "")
+    vals = "、".join(f"{n} {f'{float(v):.{dec}f}' if dec is not None else _num(float(v))}{unit}" for n, v in sp["bars"])
+    return "棒グラフ。" + (f"{sp['title']}。" if sp.get("title") else "") + f"{vals}。" + (f"{sp['note']}。" if sp.get("note") else "")
+
+
+def bands_alt(sp: dict) -> str | None:
+    """帯グラフの読み上げの代わりの文（同上）：帯ごとの内訳の割合を、図と同じ丸め（小数第1位まで）で全部言う。全体の帯を足す図は None"""
+    if set(sp) - {"type", "cats", "rows", "total", "lines"} or sp.get("total") is not False:
+        return None
+    parts = [f"帯グラフ。帯は{'・'.join(str(r[0]) for r in sp['rows'])}、内訳は{'・'.join(map(str, sp['cats']))}。"]
+    for name, vals in sp["rows"]:
+        v = [Fraction(str(x)) for x in vals]
+        parts.append(f"{name}：" + "・".join(f"{c}{_num(math.floor(x * 1000 / sum(v) + Fraction(1, 2)) / 10)}%" for c, x in zip(sp["cats"], v)) + "。")
+    return "".join(parts) + "".join(f"{ln}。" for ln in sp.get("lines") or [])
+
+
+ALT = {"crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
-    """読み上げの代わりの文（ない型は None。画面は caption を使う。kn-book 改訂10）"""
+    """読み上げの代わりの文（ない型・言葉にできない設定は None。画面は caption を使う。kn-book 改訂10）"""
     fn = ALT.get((spec or {}).get("type"))
     return fn(spec) if fn else None
 

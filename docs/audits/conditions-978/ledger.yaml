@@ -1414,7 +1414,7 @@ units:
   why: 質的変数（量は分類として扱えば使える）
   prints:
     row: e7267131a23c
-    card: 4e47518de15e
+    card: 28e63ab97539
     from: {}
 - id: TERM-crosstab#1.ii
   card: TERM-crosstab
@@ -1434,7 +1434,7 @@ units:
   changed: B-01・C-11
   prints:
     row: e7267131a23c
-    card: 4e47518de15e
+    card: 28e63ab97539
     from:
       TERM-freq: 9372786ba735
 - id: TERM-crosstab#1.iii
@@ -1453,7 +1453,7 @@ units:
   changed: B-14・C-06
   prints:
     row: e7267131a23c
-    card: 4e47518de15e
+    card: 28e63ab97539
     from: {}
 - id: TERM-assoc#1
   card: TERM-assoc
@@ -1475,7 +1475,7 @@ units:
     row: f0014f0dff17
     card: 4bbf5c3ec7f4
     from:
-      TERM-crosstab: e18592afb79d
+      TERM-crosstab: b3fef6fd91b6
 - id: TERM-scatter#1
   card: TERM-scatter
   row: 1

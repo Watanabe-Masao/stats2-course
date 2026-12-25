@@ -793,7 +793,6 @@
  "stats2:TERM-crosstab": {
   "short": {
    "度数→TERM-freq": 1,
-   "組合せ→TERM-comb": 1,
    "質的変数→TERM-qual": 1
   },
   "definition": {
@@ -803,8 +802,9 @@
   },
   "principle": {
    "割合→TERM-ratio": 2,
-   "変数→TERM-variable": 3,
-   "度数分布表→TERM-freqtable": 1,
+   "変数→TERM-variable": 2,
+   "度数→TERM-freq": 1,
+   "質的変数→TERM-qual": 1,
    "関連→TERM-assoc": 3
   },
   "misconceptions.0": {
