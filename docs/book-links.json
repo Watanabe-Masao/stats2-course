@@ -1073,6 +1073,7 @@
   "s-review": {
    "トレンド→TERM-trend": 2,
    "偏差→TERM-dev": 1,
+   "場合の数→TERM-count": 1,
    "増減率→TERM-growth": 1,
    "平均→TERM-mean": 6,
    "折れ線グラフ→TERM-line": 1,

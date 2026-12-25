@@ -768,6 +768,17 @@
    "標準偏差→TERM-sd": 1
   }
  },
+ "stats2:TERM-count": {
+  "principle": {
+   "和の法則→TERM-sum-rule": 1,
+   "積の法則→TERM-product-rule": 1,
+   "組合せ→TERM-comb": 1,
+   "順列→TERM-perm": 1
+  },
+  "misconceptions.0": {
+   "割合→TERM-ratio": 2
+  }
+ },
  "stats2:TERM-cov": {
   "gist": {
    "平均→TERM-mean": 1
@@ -1276,9 +1287,9 @@
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
-   "事象→TERM-event": 1,
+   "事象→TERM-event": 2,
    "余事象→TERM-complement": 1,
-   "確率→TERM-prob": 1
+   "確率→TERM-prob": 2
   }
  },
  "stats2:TERM-expect": {
@@ -1744,6 +1755,10 @@
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
+   "事象→TERM-event": 2,
+   "確率→TERM-prob": 3
+  },
+  "misconceptions.1": {
    "排反→TERM-exclusive": 2,
    "確率→TERM-prob": 1
   }
@@ -1855,6 +1870,27 @@
   },
   "misconceptions.0": {
    "箱ひげ図→TERM-boxplot": 1
+  }
+ },
+ "stats2:TERM-joint": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
+  "definition": {
+   "確率→TERM-prob": 1,
+   "確率変数→TERM-rv": 1
+  },
+  "principle": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3,
+   "確率変数→TERM-rv": 1
+  },
+  "example": {
+   "確率→TERM-prob": 2
+  },
+  "misconceptions.0": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3
   }
  },
  "stats2:TERM-kurt": {
@@ -2479,8 +2515,20 @@
   }
  },
  "stats2:TERM-perm": {
+  "counterexample": {
+   "重複順列→TERM-perm-rep": 1
+  },
   "misconceptions.0": {
    "階乗→TERM-fact": 1
+  }
+ },
+ "stats2:TERM-perm-rep": {
+  "principle": {
+   "積の法則→TERM-product-rule": 1,
+   "順列→TERM-perm": 1
+  },
+  "counterexample": {
+   "順列→TERM-perm": 1
   }
  },
  "stats2:TERM-pie": {
@@ -3634,6 +3682,12 @@
    "母集団→TERM-population": 1
   }
  },
+ "stats2:TERM-sum-rule": {
+  "principle": {
+   "加法定理→TERM-addition": 1,
+   "確率→TERM-prob": 1
+  }
+ },
  "stats2:TERM-systematic-sampling": {
   "definition": {
    "抽出枠→TERM-frame": 1
@@ -3759,6 +3813,17 @@
   "misconceptions.0": {
    "平均→TERM-mean": 1,
    "条件付き確率→TERM-cond": 1
+  }
+ },
+ "stats2:TERM-tree": {
+  "principle": {
+   "乗法定理→TERM-multiplication": 1,
+   "場合の数→TERM-count": 1,
+   "確率→TERM-prob": 3,
+   "積の法則→TERM-product-rule": 1
+  },
+  "misconceptions.0": {
+   "場合の数→TERM-count": 1
   }
  },
  "stats2:TERM-trend": {

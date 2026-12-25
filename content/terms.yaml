@@ -16,6 +16,20 @@
   - {id: LAB-count, preset: c-perm, purpose: 1位の選び方5通りのそれぞれに2位の選び方が4通りあり、5×4＝20 通り。AB と BA は別の並べ方として数える}
   principle: 1番目は n 通り、2番目は残りの n−1 通り……と、1つ置くたびに選べるものが1つ減る。r 番目まで掛けた n(n−1)…(n−r+1) が並べ方の数。n 個を全部並べて前の r 個だけを見ると、後ろの n−r 個の並べ替え (n−r)! 通りは同じ並べ方になるので、n! を (n−r)! で割っても同じ数になる。
   formulas:
+    - id: F-perm-prod
+      label: 1つずつ減らして掛ける
+      symbols:
+        - {symbol: ₙPᵣ, meaning: n 個から r 個を取り出して並べる並べ方の数, key: perm, concept: TERM-perm}
+        - {symbol: n, meaning: 全体の個数, key: n, kind: value, domain: {min: 0, integer: true}}
+        - {symbol: r, meaning: 取り出して並べる個数。掛ける数の個数, key: r, kind: value, domain: {min: 0, max: n, integer: true}}
+        - {symbol: i, meaning: 何番目に置くか（1 から r まで動く。r＝0 なら掛ける数がなく、1 と決める）, key: i, kind: index}
+      tree:
+        op: eq
+        args:
+          - {op: fn, name: perm, args: [{sym: n}, {sym: r}]}
+          - {op: prod, var: i, lower: {num: 1}, upper: {sym: r}, args: [{op: add, args: [{op: sub, args: [{sym: n}, {sym: i}]}, {num: 1}]}]}
+      parts:
+        - {path: [1, 0], name: i 番目の選び方, meaning: 前に置いた i−1 個を除いた残りの個数。1番目は n、2番目は n−1、r 番目は n−r+1}
     - id: F-perm-def
       label: 階乗で表す
       symbols:
@@ -49,7 +63,7 @@
       - 「順番を区別する」場面かを確かめる。役割（委員長・副委員長）・順位・並ぶ位置があれば順列、選ぶだけなら組合せで数える
       - 同じものを2回使える場面（暗証番号の数字など）かを確かめる
   example: 5人から委員長と副委員長を1人ずつ選ぶ選び方は ₅P₂＝5×4＝20 通り（5!÷3!＝120÷6＝20）。
-  counterexample: 暗証番号のように同じ数字を何度使ってもよい4桁は、使った数字を除かないので ₁₀P₄＝5040 通りではなく 10⁴＝10000 通り。
+  counterexample: 暗証番号のように同じ数字を何度使ってもよい4桁は、使った数字を除かないので ₁₀P₄＝5040 通りではなく 10⁴＝10000 通り（重複順列）。4人が丸いテーブルを囲み、全員が同じ向きにずれた座り方は同じとみなすなら、₄P₄＝24 通りではなく 24÷4＝6 通り（円順列）。1列なら違う並びが、4つずつまとめて1通りになる。
   misconceptions:
     - misconception: ₅P₂＝5!÷2!（取り出す個数の階乗で割る）
       correction: 割るのは、取り出さずに残す 5−2＝3 個の並べ替え 3!。5!÷3!＝20 で、5!÷2!＝60 は 5人のうち3人を並べる数 ₅P₃
@@ -57,6 +71,8 @@
     - source: 公式2級範囲表
       locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
+    - math.prod(5-i+1 for i in range(1,3))==math.perm(5,2) and math.prod(5-i+1 for i in range(1,1))==1==math.perm(5,0)
+    - math.perm(4,4)==24 and len([*itertools.groupby(sorted(min(p[k:]+p[:k] for k in range(4)) for p in itertools.permutations('ABCD')))])==6==24//4
     - math.perm(5,2)==20==5*4 and math.factorial(5)//math.factorial(3)==20
     - math.perm(10,4)==5040 and 10**4==10000
     - math.factorial(5)//math.factorial(2)==60==math.perm(5,3)
@@ -71,7 +87,7 @@
     text: 異なる n 個のものから、順番を区別せずに r 個（n・r は 0≦r≦n の整数。範囲の要件）を選ぶ選び方の数 ₙCᵣ（何も選ばない r＝0 は1通り）
   question: 順番は気にせず、10個から3個を選ぶ選び方は何通りある？
   gist: 10個から3個を選ぶとき、1個目・2個目・3個目と順に取る数え方では、同じ3個の組を、取る順番の違いで何回も数えてしまう。1つの組を何回数えたかを考える。
-  definition: n 個の中から、順番を区別せずに r 個を選ぶ選び方の数。ₙCᵣ と書く。
+  definition: 異なる n 個の中から、順番を区別せずに r 個を選ぶ選び方の数。ₙCᵣ と書く。
   version: 1
   labs:
   - {id: LAB-count, preset: c-comb, purpose: 順に取ると720通りだが、同じ3個の組を取る順番の違いで 3!＝6 回ずつ数えている。区別しないにすると 720÷6＝120 通り}
@@ -109,6 +125,25 @@
     - path: [1, 1, 1]
       name: 残した中の並べ方
       meaning: 残した n−r 個も順番を区別しないので、その並べ方の数で割る
+  - id: F-comb-perm
+    label: 順列の数から作る
+    symbols:
+    - {symbol: ₙCᵣ, meaning: n 個から r 個を選ぶ選び方の数, key: comb, concept: TERM-comb}
+    - {symbol: ₙPᵣ, meaning: n 個から r 個を取り出して並べる並べ方の数, key: perm, concept: TERM-perm}
+    - {symbol: n, meaning: 全体の個数, key: n, kind: value, domain: {min: 0, integer: true}}
+    - {symbol: r, meaning: 選ぶ個数, key: r, kind: value, domain: {min: 0, max: n, integer: true}}
+    - {symbol: r!, meaning: r の階乗（r 個を1列に並べる並べ方の数）, key: fact, concept: TERM-fact}
+    tree: {"op": "eq", "args": [{"op": "fn", "name": "comb", "args": [{"sym": "n"}, {"sym": "r"}]}, {"op": "div", "args": [{"op": "fn", "name": "perm", "args": [{"sym": "n"}, {"sym": "r"}]}, {"op": "fn", "name": "fact", "args": [{"sym": "r"}]}]}]}
+    parts:
+    - {path: [1, 0], name: 順番を区別した数, meaning: 選んだ r 個の順番も区別して数えた並べ方の数}
+    - {path: [1, 1], name: 1つの組を数えた回数, meaning: どの組も、r 個の並べ替えの r! 回ずつ数えられているので、その数で割る}
+  - id: F-comb-sym
+    label: 選ぶことは、残すことと同じ
+    symbols:
+    - {symbol: ₙCᵣ, meaning: n 個から r 個を選ぶ選び方の数, key: comb, concept: TERM-comb}
+    - {symbol: n, meaning: 全体の個数, key: n, kind: value, domain: {min: 0, integer: true}}
+    - {symbol: r, meaning: 選ぶ個数（残すのは n−r 個）, key: r, kind: value, domain: {min: 0, max: n, integer: true}}
+    tree: {"op": "eq", "args": [{"op": "fn", "name": "comb", "args": [{"sym": "n"}, {"sym": "r"}]}, {"op": "fn", "name": "comb", "args": [{"sym": "n"}, {"op": "sub", "args": [{"sym": "n"}, {"sym": "r"}]}]}]}
   conditions:
     math:
     - kind: 要件
@@ -122,8 +157,8 @@
       outside: 戻して何度でも選べるなら、選び方は数えられるが、この定義の組合せの数としては対象外（重複組合せとして数える）
     data:
     - 「順番を区別しない」選び方かを確かめる。役割（委員長・副委員長）や順位があるなら順列で数える
-  example: 5人から2人の係を選ぶ選び方は ₅C₂＝5!÷(2!×3!)＝120÷12＝10 通り。
-  counterexample: 5人から委員長と副委員長を1人ずつ選ぶときは役が違うので順番を区別する。10 通りではなく 5×4＝20 通り（順列）。
+  example: 5人から2人の係を選ぶ選び方は ₅C₂＝5!÷(2!×3!)＝120÷12＝10 通り。○2つと×3つを1列に並べる並べ方も、5つの場所から○を置く2つを選べば決まるので、₅C₂＝10 通り。
+  counterexample: 5人から委員長と副委員長を1人ずつ選ぶときは役が違うので順番を区別する。10 通りではなく 5×4＝20 通り（順列）。3種類のおにぎりから、同じ種類でもよいとして2個を買う選び方は、₃C₂＝3 通りではなく 6 通り（重複組合せ）。同じ種類の2個は順に選んでも1回しか数えられず、違う種類の2個は2回数えられるので、3×3＝9 を2で割ることもできない。
   misconceptions:
   - misconception: ₁₀C₃ と ₁₀C₇ は別の数
     correction: 選ぶ3人を決めることは、残す7人を決めることと同じ。ₙCᵣ＝ₙCₙ₋ᵣ で、どちらも120
@@ -131,6 +166,8 @@
   - source: 公式2級範囲表
     locator: 確率モデルの導入（確率。用語の明記なし）
   checks:
+  - len([*itertools.groupby(sorted(itertools.permutations('OOXXX')))])==10==math.comb(5,2)
+  - len([*itertools.combinations_with_replacement('ABC',2)])==6 and math.comb(3,2)==3 and 3*3==9 and 9%2==1
   - math.comb(5,2)==10 and math.factorial(5)==120 and math.factorial(2)*math.factorial(3)==12 and 120//12==10
   - math.perm(5,2)==20 and 5*4==20
   - math.comb(10,3)==math.comb(10,7)==120
@@ -227,6 +264,202 @@
   - math.factorial(3)==6==3*2*1 and math.factorial(10)==3628800
   - math.factorial(3)//math.factorial(2)==3 and math.factorial(0)==1 and math.comb(4,4)==1
   - math.factorial(4)==24==4*3*2*1   # 概念から開くラボの目的の文の数（2026-11-25）
+- id: TERM-count
+  name: 場合の数
+  en: number of ways
+  category: 数学の道具
+  group: GRP-math-count
+  forms: [number]
+  basis:
+    text: 何が違えば別の1通りとするかを決めたうえで、起こり方や選び方を、漏れなく、重ねずに数えた個数（1通りの決め方が決まっていることと、有限個であることは、範囲の要件）
+  short: 起こり方や選び方が、全部で何通りあるかを数えた数
+  question: 起こり方や選び方は、全部で何通りある？
+  gist: 同じ商品の箱2つと、別の商品の箱1つを、棚に1列に並べる。同じ商品の2箱を入れ替えただけの並べ方を、別の並べ方として数えるかどうかで、答えが変わる。
+  definition: 何を1通りとするかを決めたうえで、起こり方や選び方を、漏れなく、重ねずに数えた個数。
+  version: 1   # 2026-12-25 に足した（第15章の中心の語。#1033）
+  principle: 数える前に、何が違えば別の1通りとするかを決める。全部を書き出した数が答えの元で、積の法則・和の法則・順列・組合せの式は、その数を速く出す道具。式と書き出した数が合わないときは、漏れ・重なり・1通りの決め方・式の立て方を見直す。
+  conditions:
+    math:
+    - text: 何を1通りとするか（何が違えば別の1通りとするか）が決まっている
+      kind: 要件
+      outside: 数は求められない。問題文に書かれていないときは、その文だけからは判断できない
+    - text: 数えるものは有限個
+      kind: 要件
+      outside: いくつあるかが1つの整数にならないので、この定義の場合の数は求められない
+    data:
+    - 問題文に、順番・役割・見分けがつくかが書かれているかを確かめる。書かれていないときは、何を1通りとしたかを、数と一緒に書く
+    - 場合の数だけでは、起こりやすさは分からない。どの1通りも同じ確率で起きるときだけ、個数の割合が確率になる
+  example: A・B・C の3つの商品を棚に1列に並べる並べ方は、ABC・ACB・BAC・BCA・CAB・CBA の6通り。
+  counterexample: 「10人から3人の担当を選ぶ」だけでは、場合の数は決まらない。3人が同じ仕事なら 120 通り、3人とも違う仕事なら 720 通りになる。
+  misconceptions:
+  - misconception: 6通りあるなら、どれも6回に1回の割合で起こる
+    correction: 6通りは個数で、起こりやすさではない。売れ筋を左に置くことが多い店なら、6通りの並べ方は同じ割合では起こらない
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  checks:
+  - len([*itertools.permutations('ABC')])==6
+  - math.comb(10,3)==120 and math.perm(10,3)==720
+- id: TERM-tree
+  name: 樹形図
+  en: tree diagram
+  category: 数学の道具
+  group: GRP-math-count
+  forms: [function]   # 根元からの道 → 選び方の列（ほかの図表と同じく、固定して見る）
+  basis:
+    text: 選ぶことを順番のある段に分け、根元から、段ごとの選び方を1つずつ枝に分けて書いた図。根元から枝の先までの道1本が、段ごとの選び方の列1つを表す
+  short: 段ごとの選び方を枝分かれで書き、全部の選び方を1本ずつの道で表した図
+  question: 選び方を、漏れなく、重ねずに書き出すには？
+  gist: 3つの商品を棚の左・中・右に並べる並べ方を、思いついた順に書くと、書き忘れや、同じものを2回書いたことに気づきにくい。左を決めたら中、中を決めたら右と、順に枝を分けて書いてみる。
+  definition: 選ぶことを段に分け、段ごとの選び方を枝分かれで書いた図。根元から枝の先までの道1本が、段ごとの選び方の列1つを表す。
+  version: 1   # 2026-12-25 に足した（第15〜17章で使う。#1033）
+  principle: 書く順を決めて枝を分けるので、漏れと重なりに気づける。どの1通りにも道がちょうど1本ずつ対応するように段を分けておけば、枝の先の数が場合の数になる。どの枝からも同じ数だけ分かれるなら、掛けて数えられる（積の法則）。枝に確率を書いた図も樹形図と呼ぶ。そのときは、1本の道の確率を、枝の確率を掛けて求める（乗法定理）。
+  conditions:
+    math:
+    - text: 選ぶことを順番のある段に分けられ、どの段でも、選べるものを全部書き出せる
+      kind: 要件
+      outside: 枝を全部は書けないので、この図は作れない
+    data:
+    - 違う道が、同じ1通りになっていないかを確かめる（2人の組だけを知りたいのに、A→B と B→A の2本がある）。なっていれば、枝の先の数は、そのままでは場合の数にならない
+    - 段や枝が多いと書ききれない。枝の分かれ方がそろっているかを数段だけ書いて確かめ、式で数える
+  example: 鮭・ツナ・いくらから1つ選び、鮭とツナは「温める」「そのまま」を選べて、いくらは「そのまま」だけとする。枝の先は 2＋2＋1＝5 本なので、選び方は5通り。
+  counterexample: 同じ例で「1段目が3本、2段目が2本だから 3×2＝6 通り」とは数えられない。いくらから出る枝は1本だけで、分かれる数がそろっていない。
+  misconceptions:
+  - misconception: 枝の先の数が、いつも場合の数になる
+    correction: 4人から2人の組を選ぶのに、1人目・2人目と順に枝を分けると、枝の先は 4×3＝12 本になる。A→B と B→A は同じ組なので、組の数は6通り
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  checks:
+  - 2+2+1==5 and 3*2==6
+  - len([*itertools.permutations('ABCD',2)])==12 and len([*itertools.combinations('ABCD',2)])==6
+- id: TERM-product-rule
+  name: 積の法則
+  en: multiplication principle
+  category: 数学の道具
+  group: GRP-math-count
+  forms: [proposition]
+  claims: [CLM-90]
+  basis:
+    text: 数えるものの1通り1通りが、段ごとの選び方の列とちょうど1つずつ対応し、どの段でも、前の段で何を選んでも選び方の数が同じなら、場合の数は、段ごとの選び方の数の積
+    terms: [TERM-count]
+  short: 段ごとの選び方の数がそろっていれば、掛けた数が全部の数になる
+  question: 続けて選ぶとき、段ごとの数を掛けてよいのはいつ？
+  gist: おにぎりを1つ選び、温めるかどうかも決める。種類の数と、温め方の数を掛ければ、全部の選び方が出るだろうか。温めてはいけない種類があったら、どうなるだろうか。
+  definition: 選ぶことを段に分け、前の段で何を選んでも次の段の選び方の数が同じなら、段ごとの数を掛けて数えてよい。どの1通りも、段ごとの選び方の列とちょうど1つずつ対応することが要る。
+  version: 1   # 2026-12-25 に足した（#1033）
+  principle: 2段なら、1段目の m₁ 通りのそれぞれから、2段目が m₂ 通りずつ出る。同じ数の束が m₁ 個あるので、掛ければ全部の数になる。同じでなければならないのは選び方の数で、選べるものの中身は変わってよい。
+  formulas:
+  - id: F-product-rule
+    label: 2段のとき
+    symbols:
+    - {symbol: N, meaning: 全部で何通りか（場合の数）, key: N, kind: value, domain: {min: 0, integer: true}, concept: TERM-count}
+    - {symbol: m₁, meaning: 1段目の選び方の数, key: m1, kind: value, domain: {min: 0, integer: true}}
+    - {symbol: m₂, meaning: 2段目の選び方の数。1段目で何を選んでも同じ, key: m2, kind: value, domain: {min: 0, integer: true}}
+    tree: {"op": "eq", "args": [{"sym": "N"}, {"op": "mul", "args": [{"sym": "m1"}, {"sym": "m2"}]}]}
+  conditions:
+    math: []   # 仮定は主張 CLM-90 の条件
+    data:
+    - 次の段の選び方の数が、前の段の選び方で変わらないかを確かめる。変わるなら、場合に分けて足す
+    - 段での選び方が違うのに、同じ1通りになるものがないかを確かめる
+  example: 違う3つの商品を棚の左・中・右に並べる。左に何を置いたかで、中に置ける商品は変わるが、残りの数はいつも2つなので、3×2×1＝6 通り。
+  counterexample: おにぎり3種類のうち、いくらだけは温めない決まりなら、3×2＝6 通りではない。鮭とツナの 2×2＝4 通りと、いくらの1通りを足して、5通り。
+  misconceptions:
+  - misconception: 前の段の選び方で、次に選べるものが変わるなら、掛けてはいけない
+    correction: 中身が変わっても、選び方の数が同じなら掛けてよい。5人から委員長と副委員長を選ぶとき、残る4人の顔ぶれは変わるが、数はいつも4なので 5×4＝20 通り
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  checks:
+  - len([*itertools.permutations('ABC')])==3*2*1==6 and 2*2+1==5 and 3*2==6
+  - len([*itertools.permutations('ABCDE',2)])==5*4==20
+- id: TERM-sum-rule
+  name: 和の法則
+  en: addition principle
+  category: 数学の道具
+  group: GRP-math-count
+  forms: [proposition]
+  claims: [CLM-91]
+  basis:
+    text: 数えるもの（有限個）を場合に分け、どの1通りも、ちょうど1つの場合に入るなら、全体の場合の数は、場合ごとの数の和
+    terms: [TERM-count]
+  short: 重なりも漏れもない場合に分ければ、場合ごとの数の和が全部の数になる
+  question: 場合に分けて数えるとき、足してよいのはいつ？
+  gist: 1〜10の番号札から、偶数の札か3の倍数の札を1枚選ぶ。偶数の枚数と3の倍数の枚数を足した数と、当てはまる札を1枚ずつ数えた数を比べる。
+  definition: 数えるものを場合に分け、どの1通りもちょうど1つの場合に入るなら、場合ごとの数を足して数えてよい。
+  version: 1   # 2026-12-25 に足した（#1033）
+  principle: どの1通りも、入った場合の中で1回だけ数えられる。重なりがあれば2回以上数え、漏れがあれば1回も数えないので、和は合わない。重なりがあるときに、重なりの分を引いて直す考え方は、確率の加法定理と同じ形。
+  formulas:
+  - id: F-sum-rule
+    label: 2つの場合のとき
+    symbols:
+    - {symbol: N, meaning: 全部で何通りか（場合の数）, key: N, kind: value, domain: {min: 0, integer: true}, concept: TERM-count}
+    - {symbol: n₁, meaning: 1つ目の場合に入る数, key: n1, kind: value, domain: {min: 0, integer: true}}
+    - {symbol: n₂, meaning: 2つ目の場合に入る数（1つ目と重ならない）, key: n2, kind: value, domain: {min: 0, integer: true}}
+    tree: {"op": "eq", "args": [{"sym": "N"}, {"op": "add", "args": [{"sym": "n1"}, {"sym": "n2"}]}]}
+  conditions:
+    math: []   # 仮定は主張 CLM-91 の条件
+    data:
+    - どの1通りも、分けた場合のどれか1つにだけ入るかを、境目になりそうなもの（両方に当てはまるもの・どれにも当てはまらないもの）で確かめる
+  example: 弁当4種類と飲み物3種類から、どちらか1つだけを選ぶ。弁当を選ぶ場合と飲み物を選ぶ場合は重ならないので、4＋3＝7 通り。
+  counterexample: 1〜10の番号札で、偶数は5枚、3の倍数は3枚あるが、偶数か3の倍数の札は 5＋3＝8 枚ではない。6が両方に入るので、7枚。
+  misconceptions:
+  - misconception: 「または」で結ばれていれば、足せばよい
+    correction: 足すだけでよいのは、重なりがないとき。両方に当てはまるものがあれば、2回数えた分を引く
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  checks:
+  - 4+3==7
+  - sum(1 for k in range(1,11) if k%2==0)==5 and sum(1 for k in range(1,11) if k%3==0)==3 and sum(1 for k in range(1,11) if k%2==0 or k%3==0)==7
+- id: TERM-perm-rep
+  name: 重複順列
+  en: permutation with repetition
+  category: 数学の道具
+  group: GRP-math-count
+  forms: [number]
+  basis:
+    text: 異なる n 個のもの（n は1以上の整数。範囲の要件）から、同じものを何度使ってもよいとして r 個（r は0以上の整数。範囲の要件）を取り、順番を区別して1列に並べる並べ方の数（何も並べない r＝0 は1通り）
+  short: 同じものを何度使ってもよいとして、順番を区別して並べる並べ方の数
+  question: 同じ数字を何度使ってもよいとき、4桁の暗証番号は何通りある？
+  gist: 0〜9の数字で、4桁の暗証番号を作る。1桁目に7を使ったあと、2桁目に使える数字は、いくつ残っているだろうか。
+  definition: 異なる n 個の中から、同じものを何度使ってもよいとして r 個を取り、順番を区別して1列に並べる並べ方の数。nʳ になる。
+  version: 1   # 2026-12-25 に足した（#1033）
+  principle: 使ったものも残るので、どの場所にも n 通りの選び方がある。だから n を r 回掛ける（積の法則）。r が n より大きくてもよい所が、順列と違う。
+  formulas:
+  - id: F-perm-rep
+    label: n を r 回掛ける
+    symbols:
+    - {symbol: N, meaning: 重複順列の数, key: N, kind: value, domain: {min: 1, integer: true}, concept: TERM-perm-rep}
+    - {symbol: n, meaning: 選べるものの種類の数, key: n, kind: value, domain: {min: 1, integer: true}}
+    - {symbol: r, meaning: 並べる個数（場所の数）。r＝0 なら1通り, key: r, kind: value, domain: {min: 0, integer: true}}
+    tree: {"op": "eq", "args": [{"sym": "N"}, {"op": "pow", "args": [{"sym": "n"}, {"sym": "r"}]}]}
+  conditions:
+    math:
+    - kind: 要件
+      text: n は1以上の整数、r は0以上の整数
+      outside: n や r が0以上の整数でなければ、数は求められない。n＝0 なら、使えるものがないので、並べ方は r≧1 で0通りと数えられるが、この定義の重複順列の数としては対象外
+    - kind: 要件
+      text: n 個はどれも区別できる
+      outside: 区別できないものがあれば、並べ方は数えられるが、この定義の重複順列の数としては対象外（区別できるものだけを1種類ずつ数えて n を決め直す）
+    - kind: 要件
+      text: どれも、回数の制限なく使える
+      outside: 回数に制限があれば、並べ方は数えられるが、この定義の重複順列の数としては対象外（1回までなら順列。2回までなどなら、場合に分けて数える）
+    data:
+    - 「順番を区別する」場面かを確かめる。区別しないなら、同じものを何度使ってもよくても、nʳ では数えすぎになる
+    - n と r を取り違えていないかを確かめる。どの場所にもある選び方の数が n、場所の数が r
+  example: 0〜9の数字で4桁の暗証番号を作る作り方は、10×10×10×10＝10⁴＝10000 通り。大小2つのさいころの目の出方は 6²＝36 通り。
+  counterexample: 5人からレジ係と品出し係を1人ずつ選び、同じ人は両方できないなら、5²＝25 通りではなく 5×4＝20 通り（順列）。兼ねてもよいなら 25 通り。
+  misconceptions:
+  - misconception: 3種類から4個を並べることはできないので、0通り
+    correction: 同じものを何度使ってもよいなら、4つの場所のどれにも3通りの選び方があり、3⁴＝81 通り。0通りになるのは、同じものを1回しか使えないとき
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率。用語の明記なし）
+  checks:
+  - len([*itertools.product(range(10),repeat=4)])==10**4==10000 and 6**2==36
+  - 5**2==25 and math.perm(5,2)==20
+  - 3**4==81 and math.perm(3,4)==0
 - id: TERM-population
   name: 母集団
   en: population
@@ -2750,7 +2983,7 @@
   counterexample: A＝{2, 4, 6}（偶数）と B＝{1, 2, 3}（3以下）は 2 を共有するので排反ではない。3/6＋3/6＝1 と足すと、2 を二重に数えて誤る（正しくは {1, 2, 3, 4, 6} で 5/6）。
   misconceptions:
     - misconception: 排反な2つの事象の確率を足すと、いつも1になる
-      correction: 1になるのは、排反で、しかも合わせると Ω 全体になるとき（A と余事象）だけ。2以下 {1, 2} と5以上 {5, 6} は排反だが、足すと 2/3
+      correction: 足した数は、合わせた事象の確率 P(A∪B)。1になるのは、それが1のときで、A と余事象ならいつも1になる。2以下 {1, 2} と5以上 {5, 6} は排反だが、足すと 2/3
   sources:
     - source: 公式2級範囲表
       locator: 確率モデルの導入（確率。用語の明記なし）
@@ -2801,6 +3034,8 @@
   example: さいころを2回投げると、1回目と2回目の目は独立。両方6になる確率は 1/6×1/6＝1/36。
   counterexample: どちらの確率も0でない2つの事象は、排反（同時に起きない）なら独立ではない。P(A∩B)＝0 だが P(A)P(B)＞0 になるからである。
   misconceptions:
+  - misconception: 3つの事象は、どの2つも独立なら、3つとも互いに独立
+    correction: 3つ以上の事象が互いに独立とは、どの2つ以上の組を選んでも、その全部が起きる確率が、それぞれの確率の積になること。硬貨を2枚投げ、A を「1枚目が表」、B を「2枚目が表」、C を「2枚の面が同じ」とすると、どの2つも独立（1/2×1/2＝1/4）だが、3つとも起きる確率は 1/4 で、1/2×1/2×1/2＝1/8 にならない
   - misconception: 排反なら独立
     correction: 排反は「同時に起きない」。一方が起きたらもう一方は起きないので、どちらの確率も0でなければ、むしろ強く関係している
   sources:
@@ -2809,6 +3044,8 @@
   - source: 公式3級範囲表
     locator: 確率（確率の基礎：独立な試行）
   checks:
+  - Fraction(1,2)*Fraction(1,2)==Fraction(1,4) and Fraction(1,2)**3==Fraction(1,8)
+  - 'all(len([w for w in itertools.product((1,0),repeat=2) if f(w) and g(w)])==1 for f,g in itertools.combinations([lambda w: w[0]==1, lambda w: w[1]==1, lambda w: w[0]==w[1]], 2)) and len([w for w in itertools.product((1,0),repeat=2) if w[0]==1 and w[1]==1 and w[0]==w[1]])==1'   # 2つずつの組も、3つとも起きるのも、4通りのうち1通り
   - Fraction(1,6)*Fraction(1,6)==Fraction(1,36)
 - id: TERM-cond
   name: 条件付き確率
@@ -2923,13 +3160,13 @@
   group: GRP-prob-bayes
   forms: [number]
   basis:
-    text: 結果 D を見る前に、原因・仮説 H（事象）に割り当てる確率 P(H)
+    text: これから更新に使う結果 D を見る前に、原因・仮説 H（事象）に割り当てる確率 P(H)
     terms: [TERM-prob, TERM-event]
-  short: データ（結果）を見る前に、原因や仮説について持っている確率
+  short: これから使うデータ（結果）を見る前に、原因や仮説について持っている確率
   question: 検査を受ける前、その人が病気である確率はいくらと考える？
   gist: 健診で検査を受けた人について、まだ結果は出ていない。同じ健診を受けた人のうち、その病気の人がどれくらいいたかの記録が手元にある。
-  definition: 結果（データ）を見る前に、原因や仮説 H に割り当てておく確率 P(H)。
-  version: 2
+  definition: これから使う結果（データ）D を見る前に、原因や仮説 H に割り当てておく確率 P(H)。
+  version: 3   # 2026-12-25：見る前なのは「これから更新に使う結果」。前の結果で更新した確率も、次の結果に対する事前確率になる（#1033）
   labs:
   - {id: LAB-prob, preset: c-bayes-ex, purpose: 同じ検査・同じ陽性でも、検査の前の割合（事前確率）が1%なら病気である確率は15%ほど。元の割合を上げ下げすると大きく変わる}
   principle: ベイズの定理は、事前確率を結果で更新して事後確率にする。同じ検査結果でも、事前確率が小さい（めったにない原因）ほど、事後確率は小さくとどまる。事前確率は、結果とは別の情報（過去の割合・集団の有病率など）で決める。
@@ -2939,7 +3176,7 @@
         kind: 要件
         outside: この定義の、D に対する事前確率としては対象外（D で条件付けた数を使うと、同じ結果を2回使い、更新が二重になる。尤度と違う確率 P で決めた数を混ぜるときも同じ）
     data:
-      - 事前確率は、結果 D を見る前の情報（過去の割合・集団の有病率など）で決める。どの集団の割合を使ったかを書く（健診の受診者か、病院に来た人か）。別の集団の割合を使うのは見立てなので、この集団に合うかを確かめる
+      - 事前確率は、これから使う結果 D を見る前の情報（過去の割合・集団の有病率など）で決める。どの集団の割合を使ったかを書く（健診の受診者か、病院に来た人か）。別の集団の割合を使うのは見立てなので、この集団に合うかを確かめる
   example: 健診の受診者で、ある病気の人の割合が 1% なら、検査をする前の事前確率は 0.01。
   counterexample: 陽性者の中での病気の割合 0.154（陽性で条件付けた数）を事前確率にして、同じ陽性でもう一度更新すると約 0.766 になる。1回の陽性を2回使った数で、事前確率の使い方として誤り。
   misconceptions:
@@ -3097,6 +3334,75 @@
   checks:
   - Fraction(2,10)+Fraction(5,10)+Fraction(3,10)==1
   - Fraction(2,10)+Fraction(5,10)+Fraction(4,10)==Fraction(11,10)
+- id: TERM-joint
+  name: 同時分布
+  en: joint distribution
+  category: 確率分布
+  group: GRP-dist-base
+  forms: [distribution]
+  basis:
+    text: 2つの確率変数の値の組（連続なら値の範囲の組）のそれぞれに、その組が一緒に出る確率を対応させたもの
+    terms: [TERM-rv, TERM-prob]
+  question: 2つの量の値の組は、それぞれどれくらいの確率で一緒に出る？
+  gist: 弁当を買う客は半分、お茶を買う客は4割だと分かっている。両方を買う客がどれくらいいるかは、この2つの割合だけで決まるだろうか。
+  definition: 2つの確率変数の値の組のそれぞれに、その確率を対応させたもの。
+  version: 1   # 2026-12-25 に足した（範囲表92。#1033）
+  labs:
+  - {id: LAB-expect, preset: s5-free, purpose: 0/1 の2つの量の値の組の確率を動かし、それぞれの量の確率と共分散がどう変わるかを見る}
+  principle: 値の組を縦横の表に並べ、ます目に確率を書いたもの。行や列で足すと、それぞれの確率変数の分布が出る。逆に、それぞれの分布だけでは、ます目の確率は決まらない。独立と分かっていれば、ます目は2つの確率の積で決まる。
+  formulas:
+  - id: F-joint-marginal
+    label: 足して1つの分布にする
+    symbols:
+    - symbol: P( )
+      meaning: 確率。X＝x, Y＝y は「X が x で、しかも Y が y」
+      key: P
+      concept: TERM-prob
+    - symbol: X
+      meaning: 確率変数
+      key: X
+      kind: rv
+    - symbol: Y
+      meaning: 確率変数
+      key: Y
+      kind: rv
+    - symbol: x
+      meaning: X がとる値
+      key: x
+      kind: value
+    - symbol: y
+      meaning: Y がとる値（全部の値について足す）
+      key: y
+      kind: index
+    tree: {"op": "eq", "args": [{"op": "fn", "args": [{"op": "eq", "args": [{"sym": "X"}, {"sym": "x"}]}], "name": "P"}, {"op": "sum", "args": [{"op": "fn", "args": [{"op": "eq", "args": [{"sym": "X"}, {"sym": "x"}]}, {"op": "eq", "args": [{"sym": "Y"}, {"sym": "y"}]}], "name": "P"}], "var": "y"}]}
+  conditions:
+    math:
+    - text: 2つの確率変数は、同じ標本空間の上で、同じ確率 P で決まっている（1回の試行の結果から、両方の値が決まる）
+      kind: 要件
+      outside: 値の組が一緒に出る確率を決められないので、同時分布は作れない
+    - text: どの値の組の確率も0以上
+      kind: 要件
+      outside: その表は、同時分布ではない
+    - text: 全部の値の組の確率の合計が1（連続なら、同時の密度を全体で積分した値が1）
+      kind: 要件
+      outside: その表は、同時分布ではない
+    data:
+    - 記録から作るときは、同じ客・同じ日のように、2つの値を1組で記録した表がいる。別々に集計した2つの表からは、組の割合は作れない。組の割合の一覧は、同時分布の推定値
+  example: 客1人が弁当を買えば X＝1、お茶を買えば Y＝1（買わなければ0）とする。両方が 0.25、弁当だけが 0.25、お茶だけが 0.15、どちらもなしが 0.35 なら、合計が1なので同時分布になっている。弁当を買う確率は 0.25＋0.25＝0.5、お茶を買う確率は 0.25＋0.15＝0.4。
+  counterexample: 両方が 0.3、弁当だけが 0.5、お茶だけが 0.4、どちらもなしが 0 とした表は、合計が 1.2 になるので同時分布ではない。
+  misconceptions:
+  - misconception: それぞれの分布が分かれば、同時分布も分かる
+    correction: 弁当を買う確率が 0.5、お茶を買う確率が 0.4 のままでも、両方を買う確率は 0.25 のことも 0.1 のこともある。決まるのは、独立と分かっているとき（0.5×0.4＝0.2）など、組についての情報があるとき
+  sources:
+  - source: 公式2級範囲表
+    locator: 確率モデルの導入（確率変数：確率変数の和と差（同時分布、和の期待値・分散））
+  checks:
+  - Fraction(25,100)+Fraction(25,100)+Fraction(15,100)+Fraction(35,100)==1
+  - Fraction(25,100)+Fraction(25,100)==Fraction(1,2) and Fraction(25,100)+Fraction(15,100)==Fraction(4,10)
+  - Fraction(3,10)+Fraction(5,10)+Fraction(4,10)==Fraction(12,10)
+  - Fraction(1,10)+Fraction(4,10)==Fraction(1,2) and Fraction(1,10)+Fraction(3,10)==Fraction(4,10) and Fraction(1,10)+Fraction(4,10)+Fraction(3,10)+Fraction(2,10)==1   # 両方 0.1 でも、それぞれの確率は同じ
+  - Fraction(5,10)*Fraction(4,10)==Fraction(2,10)
+
 - id: TERM-cov
   name: 共分散
   en: covariance
@@ -6435,13 +6741,13 @@
   group: GRP-prob-bayes
   forms: [number]
   basis:
-    text: 結果 D を見たあとの、原因・仮説 H の条件付き確率 P(H|D)
+    text: 観測した結果の全部 D を見たあとの、原因・仮説 H の条件付き確率 P(H|D)
     terms: [TERM-cond]
-  short: データ（結果）を見たあとで、ベイズの定理で更新した原因や仮説の確率
+  short: 観測したデータ（結果）の全部を見たあとで、ベイズの定理で更新した原因や仮説の確率
   question: 結果を見たあと、原因の確率はどう変わる？
   gist: 工場Aと工場Bの品が7対3で混ざった倉庫から1つ取ると、不良品だった。工場ごとの不良の割合は記録にあり、取る前の7対3をどう直すかを考える。
-  definition: 結果（データ）D を見たあとの、原因や仮説 H の確率 P(H|D)。ベイズの定理で、事前確率を結果で更新して求める。
-  version: 1
+  definition: 観測した結果（データ）の全部 D を見たあとの、原因や仮説 H の確率 P(H|D)。ベイズの定理で、事前確率を結果で更新して求める。
+  version: 2   # 2026-12-25：D は、観測した結果の全部（条件の行と同じ。#1033）
   labs:
   - {id: LAB-prob, preset: c-bayes-ex, purpose: 1%だった病気の確率が、陽性という結果を見て15%ほどに更新される。2回続けて陽性なら、さらに上がる}
   principle: 事後確率は「事前確率×尤度」に比例する。新しい結果が、原因を決めたもとで前の結果と独立なら、今の事後確率を次の事前確率にして、もう一度更新できる。

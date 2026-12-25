@@ -2,6 +2,115 @@
  {
   "concept": "TERM-perm",
   "index": 0,
+  "id": "F-perm-prod",
+  "label": "1つずつ減らして掛ける",
+  "tex": "{}_{n}\\mathrm{P}_{r}=\\prod_{i=1}^{r}(n-i+1)",
+  "symbols": [
+   {
+    "symbol": "ₙPᵣ",
+    "meaning": "n 個から r 個を取り出して並べる並べ方の数",
+    "key": "perm",
+    "concept": "TERM-perm"
+   },
+   {
+    "symbol": "n",
+    "meaning": "全体の個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "r",
+    "meaning": "取り出して並べる個数。掛ける数の個数",
+    "key": "r",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "max": "n",
+     "integer": true
+    }
+   },
+   {
+    "symbol": "i",
+    "meaning": "何番目に置くか（1 から r まで動く。r＝0 なら掛ける数がなく、1 と決める）",
+    "key": "i",
+    "kind": "index"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "perm",
+     "args": [
+      {
+       "sym": "n"
+      },
+      {
+       "sym": "r"
+      }
+     ]
+    },
+    {
+     "op": "prod",
+     "var": "i",
+     "lower": {
+      "num": 1
+     },
+     "upper": {
+      "sym": "r"
+     },
+     "args": [
+      {
+       "op": "add",
+       "args": [
+        {
+         "op": "sub",
+         "args": [
+          {
+           "sym": "n"
+          },
+          {
+           "sym": "i"
+          }
+         ]
+        },
+        {
+         "num": 1
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "parts": [
+   {
+    "path": [
+     1,
+     0
+    ],
+    "name": "i 番目の選び方",
+    "meaning": "前に置いた i−1 個を除いた残りの個数。1番目は n、2番目は n−1、r 番目は n−r+1"
+   }
+  ],
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-perm",
+  "index": 1,
   "id": "F-perm-def",
   "label": "階乗で表す",
   "tex": "{}_{n}\\mathrm{P}_{r}=\\dfrac{n!}{(n-r)!}",
@@ -259,6 +368,207 @@
   }
  },
  {
+  "concept": "TERM-comb",
+  "index": 1,
+  "id": "F-comb-perm",
+  "label": "順列の数から作る",
+  "tex": "{}_{n}\\mathrm{C}_{r}=\\dfrac{{}_{n}\\mathrm{P}_{r}}{r!}",
+  "symbols": [
+   {
+    "symbol": "ₙCᵣ",
+    "meaning": "n 個から r 個を選ぶ選び方の数",
+    "key": "comb",
+    "concept": "TERM-comb"
+   },
+   {
+    "symbol": "ₙPᵣ",
+    "meaning": "n 個から r 個を取り出して並べる並べ方の数",
+    "key": "perm",
+    "concept": "TERM-perm"
+   },
+   {
+    "symbol": "n",
+    "meaning": "全体の個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "r",
+    "meaning": "選ぶ個数",
+    "key": "r",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "max": "n",
+     "integer": true
+    }
+   },
+   {
+    "symbol": "r!",
+    "meaning": "r の階乗（r 個を1列に並べる並べ方の数）",
+    "key": "fact",
+    "concept": "TERM-fact"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "comb",
+     "args": [
+      {
+       "sym": "n"
+      },
+      {
+       "sym": "r"
+      }
+     ]
+    },
+    {
+     "op": "div",
+     "args": [
+      {
+       "op": "fn",
+       "name": "perm",
+       "args": [
+        {
+         "sym": "n"
+        },
+        {
+         "sym": "r"
+        }
+       ]
+      },
+      {
+       "op": "fn",
+       "name": "fact",
+       "args": [
+        {
+         "sym": "r"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "parts": [
+   {
+    "path": [
+     1,
+     0
+    ],
+    "name": "順番を区別した数",
+    "meaning": "選んだ r 個の順番も区別して数えた並べ方の数"
+   },
+   {
+    "path": [
+     1,
+     1
+    ],
+    "name": "1つの組を数えた回数",
+    "meaning": "どの組も、r 個の並べ替えの r! 回ずつ数えられているので、その数で割る"
+   }
+  ],
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-comb",
+  "index": 2,
+  "id": "F-comb-sym",
+  "label": "選ぶことは、残すことと同じ",
+  "tex": "{}_{n}\\mathrm{C}_{r}={}_{n}\\mathrm{C}_{n-r}",
+  "symbols": [
+   {
+    "symbol": "ₙCᵣ",
+    "meaning": "n 個から r 個を選ぶ選び方の数",
+    "key": "comb",
+    "concept": "TERM-comb"
+   },
+   {
+    "symbol": "n",
+    "meaning": "全体の個数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "r",
+    "meaning": "選ぶ個数（残すのは n−r 個）",
+    "key": "r",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "max": "n",
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "name": "comb",
+     "args": [
+      {
+       "sym": "n"
+      },
+      {
+       "sym": "r"
+      }
+     ]
+    },
+    {
+     "op": "fn",
+     "name": "comb",
+     "args": [
+      {
+       "sym": "n"
+      },
+      {
+       "op": "sub",
+       "args": [
+        {
+         "sym": "n"
+        },
+        {
+         "sym": "r"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "対称",
+    "条件しだい"
+   ]
+  }
+ },
+ {
   "concept": "TERM-fact",
   "index": 0,
   "id": "F-fact-def",
@@ -320,6 +630,211 @@
   "contract": {
    "kinds": [
     "定義"
+   ],
+   "properties": [
+    "非負",
+    "単調",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-product-rule",
+  "index": 0,
+  "id": "F-product-rule",
+  "label": "2段のとき",
+  "tex": "N=m₁m₂",
+  "symbols": [
+   {
+    "symbol": "N",
+    "meaning": "全部で何通りか（場合の数）",
+    "key": "N",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    },
+    "concept": "TERM-count"
+   },
+   {
+    "symbol": "m₁",
+    "meaning": "1段目の選び方の数",
+    "key": "m1",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "m₂",
+    "meaning": "2段目の選び方の数。1段目で何を選んでも同じ",
+    "key": "m2",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "N"
+    },
+    {
+     "op": "mul",
+     "args": [
+      {
+       "sym": "m1"
+      },
+      {
+       "sym": "m2"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-sum-rule",
+  "index": 0,
+  "id": "F-sum-rule",
+  "label": "2つの場合のとき",
+  "tex": "N=n₁+n₂",
+  "symbols": [
+   {
+    "symbol": "N",
+    "meaning": "全部で何通りか（場合の数）",
+    "key": "N",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    },
+    "concept": "TERM-count"
+   },
+   {
+    "symbol": "n₁",
+    "meaning": "1つ目の場合に入る数",
+    "key": "n1",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "n₂",
+    "meaning": "2つ目の場合に入る数（1つ目と重ならない）",
+    "key": "n2",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "N"
+    },
+    {
+     "op": "add",
+     "args": [
+      {
+       "sym": "n1"
+      },
+      {
+       "sym": "n2"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "非負",
+    "条件しだい"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-perm-rep",
+  "index": 0,
+  "id": "F-perm-rep",
+  "label": "n を r 回掛ける",
+  "tex": "N=n^{r}",
+  "symbols": [
+   {
+    "symbol": "N",
+    "meaning": "重複順列の数",
+    "key": "N",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    },
+    "concept": "TERM-perm-rep"
+   },
+   {
+    "symbol": "n",
+    "meaning": "選べるものの種類の数",
+    "key": "n",
+    "kind": "value",
+    "domain": {
+     "min": 1,
+     "integer": true
+    }
+   },
+   {
+    "symbol": "r",
+    "meaning": "並べる個数（場所の数）。r＝0 なら1通り",
+    "key": "r",
+    "kind": "value",
+    "domain": {
+     "min": 0,
+     "integer": true
+    }
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "sym": "N"
+    },
+    {
+     "op": "pow",
+     "args": [
+      {
+       "sym": "n"
+      },
+      {
+       "sym": "r"
+      }
+     ]
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
    ],
    "properties": [
     "非負",
@@ -2665,6 +3180,109 @@
    ],
    "properties": [
     "正規化"
+   ]
+  }
+ },
+ {
+  "concept": "TERM-joint",
+  "index": 0,
+  "id": "F-joint-marginal",
+  "label": "足して1つの分布にする",
+  "tex": "P(X=x)=\\sum_{y}P(X=x,\\,Y=y)",
+  "symbols": [
+   {
+    "symbol": "P( )",
+    "meaning": "確率。X＝x, Y＝y は「X が x で、しかも Y が y」",
+    "key": "P",
+    "concept": "TERM-prob"
+   },
+   {
+    "symbol": "X",
+    "meaning": "確率変数",
+    "key": "X",
+    "kind": "rv"
+   },
+   {
+    "symbol": "Y",
+    "meaning": "確率変数",
+    "key": "Y",
+    "kind": "rv"
+   },
+   {
+    "symbol": "x",
+    "meaning": "X がとる値",
+    "key": "x",
+    "kind": "value"
+   },
+   {
+    "symbol": "y",
+    "meaning": "Y がとる値（全部の値について足す）",
+    "key": "y",
+    "kind": "index"
+   }
+  ],
+  "tree": {
+   "op": "eq",
+   "args": [
+    {
+     "op": "fn",
+     "args": [
+      {
+       "op": "eq",
+       "args": [
+        {
+         "sym": "X"
+        },
+        {
+         "sym": "x"
+        }
+       ]
+      }
+     ],
+     "name": "P"
+    },
+    {
+     "op": "sum",
+     "args": [
+      {
+       "op": "fn",
+       "args": [
+        {
+         "op": "eq",
+         "args": [
+          {
+           "sym": "X"
+          },
+          {
+           "sym": "x"
+          }
+         ]
+        },
+        {
+         "op": "eq",
+         "args": [
+          {
+           "sym": "Y"
+          },
+          {
+           "sym": "y"
+          }
+         ]
+        }
+       ],
+       "name": "P"
+      }
+     ],
+     "var": "y"
+    }
+   ]
+  },
+  "contract": {
+   "kinds": [
+    "恒等式"
+   ],
+   "properties": [
+    "条件しだい"
    ]
   }
  },

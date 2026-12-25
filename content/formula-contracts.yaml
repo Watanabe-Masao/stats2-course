@@ -18,6 +18,24 @@ contracts:
 - formula: F-perm-def
   kinds: [恒等式]
   properties: [非負, 条件しだい]
+- formula: F-perm-prod
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+- formula: F-comb-perm
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+- formula: F-comb-sym
+  kinds: [恒等式]
+  properties: [非負, 対称, 条件しだい]
+- formula: F-product-rule
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+- formula: F-sum-rule
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+- formula: F-perm-rep
+  kinds: [恒等式]
+  properties: [非負, 単調, 条件しだい]
 - formula: F-complement
   kinds: [恒等式]
   properties: [条件しだい]
@@ -127,6 +145,9 @@ contracts:
   kinds: [恒等式]
   properties: [正規化]
   note: 確率変数（TERM-rv）にも同じ式を出す（ref。D2）
+- formula: F-joint-marginal
+  kinds: [恒等式]
+  properties: [条件しだい]
 - formula: F-cov-def
   kinds: [定義, 恒等式]
   properties: [対称, 同値]
