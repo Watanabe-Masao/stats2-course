@@ -532,7 +532,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: 8a1f15f70e9a
+  card_print: 3cbed1fc5e4e
 - id: TERM-spurious+1
   card: TERM-spurious
   text: 2つの変数の相関係数が求められる
@@ -3299,13 +3299,14 @@ units:
   - b
   inherits:
   - TERM-corr
-  action: 外れの文を直す
-  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない。「値がどれも全部同じではない」は、2つずつの相関係数が求められるための条件で、役目・必要性・答えが同じなので分けない（PR 1006 で行に入ったので、行にない条件 +1 をここへまとめた。R978K の M-01）。カードの外れの文は、足した部分に合わないので直す（第12〜14章の PR で）
+  action: そのまま
+  why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない。「値がどれも全部同じではない」は、2つずつの相関係数が求められるための条件で、役目・必要性・答えが同じなので分けない（PR 1006 で行に入ったので、行にない条件 +1 をここへまとめた。R978K の M-01）。カードの外れの文は、足した部分に合わせて直した（PR 1017）
   prints:
-    row: 40493cf5fe30
-    card: 8a1f15f70e9a
+    row: e9e7b0fa5a74
+    card: 3cbed1fc5e4e
     from:
       TERM-corr: 819f3e0fe256
+  changed: PR 1017（外れの文を直した）
 - id: TERM-spurious#1
   card: TERM-spurious
   row: 1

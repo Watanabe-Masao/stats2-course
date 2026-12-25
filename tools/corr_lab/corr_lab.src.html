@@ -28,7 +28,7 @@
 </div>
 
 <div id="m-unit" class="mode">
- <p class="mut" style="margin:0">単位を変える（x を a 倍して b を足す、y を c 倍する）。散布図の形は変わらないので r は変わらない。共分散は a×c 倍になる。</p>
+ <p class="mut" style="margin:0">単位を変える（x を a 倍して b を足す、y を c 倍する）。a が正なら、散布図の形は変わらず、r も変わらない。共分散は a×c 倍になる。</p>
  <div class="ctl pic" id="ubox"></div>
  <input type="range" id="ua" min="-3" max="3" step="0.01" value="1.8" data-name="x の倍率 a">
  <input type="range" id="ub" min="-100" max="100" step="1" value="32" data-name="x に足す b">
@@ -119,14 +119,13 @@ function scatter(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=1
   box.addEventListener("pointermove",e=>{if(di<0)return;const st=box._st,v=at(e),o=st.P[di];if(o[0]===v[0]&&o[1]===v[1])return;st.P[di]=v;st.drag();});
   const up=()=>{if(di<0)return;di=-1;box.dispatchEvent(new Event("change",{bubbles:true}));};
   box.addEventListener("pointerup",up);box.addEventListener("pointercancel",up);}}
-const rText=r=>!isFinite(r)?"—":Math.abs(r)>=0.7?(r>0?"強い正の相関":"強い負の相関"):Math.abs(r)>=0.4?(r>0?"中程度の正の相関":"中程度の負の相関"):Math.abs(r)>=0.2?(r>0?"弱い正の相関":"弱い負の相関"):"直線的な関係はほとんどない";
 
 // ---- 散布図
 const DEF="1,3 2,5 3,4 4,6 5,7";
 let sOrig=parse(DEF),sP=sOrig.map(p=>p.slice()),sD=domain(sP);
-function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>=0.2?"正":S.r<=-0.2?"負":"ほぼ0",data:sP.map(p=>p.join(",")).join(" ")};}
+function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e-9?"正":S.r<-1e-9?"負":"0",data:sP.map(p=>p.join(",")).join(" ")};}
 function sRender(){scatter($("sbox"),sP,sD,{drag:sRender,label:"散布図と偏差の長方形"});const S=sVals();
- $("ssum").innerHTML=`<div>x̄＝${f(S.xbar,3)}、ȳ＝${f(S.ybar,3)}（n＝${S.n}）</div><div>偏差の積の和 Σ(x−x̄)(y−ȳ)＝<b>${f(S.sxy,3)}</b>　共分散 s_xy＝${f(S.sxy,3)}÷${S.n-1}＝<b>${f(S.cov,4)}</b></div><div>相関係数 r＝${f(S.sxy,3)}÷√(${f(S.sxx,3)}×${f(S.syy,3)})＝<b>${f(S.r,4)}</b>（${rText(S.r)}）</div><div class="mut">r は偏差の長方形の「＋の面積−−の面積」を、x と y のばらつきで割って −1〜1 にそろえたもの。</div>`;
+ $("ssum").innerHTML=`<div>x̄＝${f(S.xbar,3)}、ȳ＝${f(S.ybar,3)}（n＝${S.n}）</div><div>偏差の積の和 Σ(x−x̄)(y−ȳ)＝<b>${f(S.sxy,3)}</b>　共分散 s_xy＝${f(S.sxy,3)}÷${S.n-1}＝<b>${f(S.cov,4)}</b></div><div>相関係数 r＝${f(S.sxy,3)}÷√(${f(S.sxx,3)}×${f(S.syy,3)})＝<b>${f(S.r,4)}</b></div>${S.n===2&&isFinite(S.r)?`<div>点が2つなら、必ず1か−1になる。関係の強さは読めない。</div>`:""}<div class="mut">r は偏差の長方形の「＋の面積−−の面積」を、x と y のばらつきで割って −1〜1 にそろえたもの。</div>`;
  $("stab").innerHTML=`<table><tr><th>x</th><th>y</th><th>x−x̄</th><th>y−ȳ</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${f(x,2)}</td><td>${f(y,2)}</td><td>${f(x-S.xbar,3)}</td><td>${f(y-S.ybar,3)}</td><td>${f((x-S.xbar)*(y-S.ybar),3)}</td></tr>`).join("")}<tr><th>計</th><td></td><td></td><td></td><th>${f(S.sxy,3)}</th></tr></table><div class="mut">Σ(x−x̄)²＝${f(S.sxx,3)}、Σ(y−ȳ)²＝${f(S.syy,3)}、s_x＝${f(S.sx,4)}、s_y＝${f(S.sy,4)}、x＋y の分散＝${f(S.vsum,4)}（＝s_x²＋s_y²＋2s_xy）、n で割る共分散＝${f(S.covn,4)}</div>`;}
 LK.register("scatter",{name:"散布図",
  init(){$("sadd").onclick=()=>{const S=stats(sP);sP.push([Math.round(((sD.x0+sD.x1)/2)*2)/2,Math.round(((sD.y0+sD.y1)/2)*2)/2]);sRender();};
@@ -140,7 +139,7 @@ let uP=parse(DEF);
 function uVals(){const a=+$("ua").value,b=+$("ub").value,c=+$("uc").value,S0=stats(uP),Q=uP.map(([x,y])=>[a*x+b,c*y]),S=stats(Q);
  return {a,b,c,cov0:S0.cov,r0:S0.r,cov:S.cov,r:S.r,ratio:S.cov/S0.cov,Q};}
 function uRender(){const U=uVals();scatter($("ubox"),U.Q,domain(U.Q),{h:200,label:"単位を変えた散布図",xlab:"a x＋b",ylab:"c y"});
- $("usum").innerHTML=`<table><tr><th></th><th>元の単位</th><th>変えた単位</th></tr><tr><td>共分散</td><td>${f(U.cov0,4)}</td><td><b>${f(U.cov,4)}</b></td></tr><tr><td>相関係数 r</td><td>${f(U.r0,4)}</td><td><b>${f(U.r,4)}</b></td></tr></table><div>共分散は a×c＝${f(U.a*U.c,3)} 倍（b は効かない）。r は a×c が正なら同じ、負なら符号だけ逆。</div>`;}
+ $("usum").innerHTML=`<table><tr><th></th><th>元の単位</th><th>変えた単位</th></tr><tr><td>共分散</td><td>${f(U.cov0,4)}</td><td><b>${f(U.cov,4)}</b></td></tr><tr><td>相関係数 r</td><td>${f(U.r0,4)}</td><td><b>${f(U.r,4)}</b></td></tr></table><div>共分散は a×c＝${f(U.a*U.c,3)} 倍（b は効かない）。r は a×c が正なら同じ、負なら符号だけ逆。a が0なら、x が全部同じ値になり、r は求められない。</div>`;}
 LK.register("unit",{name:"単位を変える",
  init(){["ua","ub","uc"].forEach(id=>LK.stepper($(id),uRender));uRender();},
  apply(s){if(s.data)uP=parse(s.data);if(s.a!==undefined)LK.setRange("ua",s.a);if(s.b!==undefined)LK.setRange("ub",s.b);if(s.c!==undefined)LK.setRange("uc",s.c);uRender();},
@@ -170,7 +169,7 @@ function pRender(){const P=pVals(),H=150,cx={x:[60,120],y:[280,120],z:[170,30]};
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="3つの変数の相関">`+edge("x","y",P.rxy,"r_xy "+f(P.rxy,2))+edge("x","z",P.rxz,"r_xz "+f(P.rxz,2))+edge("y","z",P.ryz,"r_yz "+f(P.ryz,2));
  ["x","y","z"].forEach(k=>s+=`<circle cx="${cx[k][0]}" cy="${cx[k][1]}" r="16" fill="var(--card)" stroke="var(--fg)"/><text x="${cx[k][0]}" y="${cx[k][1]+5}" font-size="14" text-anchor="middle" fill="var(--fg)">${k}</text>`);
  $("pplot").innerHTML=s+`</svg><div class="legend mut"><span>線の太さ＝相関の強さ</span><span><i class="sw" style="background:var(--pos)"></i>正</span><span><i class="sw" style="background:var(--neg)"></i>負</span></div>`;
- $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z で見込める分を除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">z と x・y の両方に強い相関があると、r_xy の多くは、z と直線的に一緒に動く分。偏相関が残っても、ほかの共通の原因がないとは言えない。</div>`;}
+ $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z で見込める分を除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">分子は、r_xy から r_xz×r_yz を引いた数。r_xz と r_yz を動かさないとき、r_xy がこの積に近いほど、偏相関は0に近い。偏相関が残っても、ほかの共通の原因がないとは言えない。</div>`;}
 LK.register("partial",{name:"偏相関",
  init(){["pxy","pxz","pyz"].forEach(id=>LK.stepper($(id),pRender));pRender();},
  apply(s){if(s.rxy!==undefined)LK.setRange("pxy",s.rxy);if(s.rxz!==undefined)LK.setRange("pxz",s.rxz);if(s.ryz!==undefined)LK.setRange("pyz",s.ryz);pRender();},
@@ -200,7 +199,7 @@ function qRender(){const Q=qVals(),H=140,L=12,R=W-12,base=H-24,top=28,x0=-5,x1=5
  const placed=[];[{x:Q.t,l:`t＝${f(Q.t,2)}`,c:"var(--fg)",dash:"2 2"},{x:Q.crit,l:Q.crit.toFixed(3),c:"var(--acc)"},{x:-Q.crit,l:(-Q.crit).toFixed(3),c:"var(--acc)"}].forEach(o=>{const lx=X(Math.max(x0,Math.min(x1,o.x))),near=placed.some(p=>Math.abs(p-lx)<36),ly=near?top-16:top-4;if(!near)placed.push(lx);
   s+=`<line x1="${lx}" y1="${top}" x2="${lx}" y2="${base}" stroke="${o.c}" stroke-dasharray="${o.dash||"4 3"}" stroke-width="1.5"/><text x="${lx}" y="${ly}" font-size="10.5" text-anchor="${lx>W*0.75?"end":lx<W*0.25?"start":"middle"}" fill="${o.c}">${esc(o.l)}</text>`;});
  $("qplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>t(${Q.df})</span><span><i class="sw" style="background:var(--acc2);opacity:.5"></i>p 値（両側）</span></div>`;
- $("qsum").innerHTML=`<div>t＝${f(Q.r,2)}×√${Q.df}÷√(1−${f(Q.r,2)}²)＝<b>${f(Q.t,3)}</b>（自由度 ${Q.df}）</div><div>両側5%の境目 ±${Q.crit.toFixed(3)}　p 値＝<b>${f(Q.p)}</b> → H₀ を <b>${Q.decision}</b></div><div class="mut">有意でも「相関が強い」とは限らない。n が大きいと、弱い相関でも有意になる。</div>`;}
+ $("qsum").innerHTML=`<div>t＝${f(Q.r,2)}×√${Q.df}÷√(1−${f(Q.r,2)}²)＝<b>${f(Q.t,3)}</b>（自由度 ${Q.df}）</div><div>両側5%の境目 ±${Q.crit.toFixed(3)}　p 値＝<b>${f(Q.p)}</b> → H₀ を <b>${Q.decision}</b></div><div class="mut">有意でも「相関が強い」とは限らない。n が大きいと、0に近い r でも有意になる。</div>`;}
 LK.register("rtest",{name:"無相関の検定",
  init(){["qr","qn"].forEach(id=>LK.stepper($(id),qRender));qRender();},
  apply(s){if(s.r!==undefined)LK.setRange("qr",s.r);if(s.n!==undefined)LK.setRange("qn",s.n);qRender();},

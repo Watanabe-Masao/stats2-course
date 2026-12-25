@@ -10,10 +10,10 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     name: 散布図
     purpose: 点をドラッグで動かすと、平均の十字・偏差の長方形（積の正負で色分け）・偏差の積の和・共分散・相関係数・表が同時に動く。点を足す・消す・元に戻す
     set: [data]                          # data は "x,y x,y …"（空白区切り）
-    values: [n, xbar, ybar, sxy, cov, covn, sxx, syy, sx, sy, r, vsum, sign]   # sign は「正」（r≧0.2）／「ほぼ0」／「負」（r≦−0.2）
+    values: [n, xbar, ybar, sxy, cov, covn, sxx, syy, sx, sy, r, vsum, sign]   # sign は r の符号（正・0・負）
   - key: unit
     name: 単位を変える
-    purpose: x を a 倍して b を足す、y を c 倍する。散布図の形は変わらず、共分散は a×c 倍、r は変わらない（a×c が負なら符号だけ逆）
+    purpose: x を a 倍して b を足す、y を c 倍する。共分散は a×c 倍。r は a×c が正なら変わらず、負なら符号だけ逆、a が0なら求められない
     set: [data, a, b, c]
     values: [cov0, r0, cov, r, ratio]
   - key: strata
@@ -44,12 +44,12 @@ presets:
     task: 別の店の5週の広告回数 x と来店者数 y は (1,6)(2,4)(3,5)(4,3)(5,2)。例題Aと同じ手順で、相関係数 r を（小数で）予測する。
     predict: {type: number, key: r, label: "r"}
     expect: -0.9
-    why: 平均の十字は（3, 4）。偏差の積は −4, 0, 0, −1, −4 で和は −9、x と y の偏差平方和はどちらも10 で、r＝−9÷√(10×10)＝−0.9。例題Aと点の並びが上下逆で、長方形が左上・右下（積が−）に来る。積が0の点（灰色）は r に効かない。
+    why: 平均の十字は（3, 4）。偏差の積は −4, 0, 0, −1, −4 で和は −9、x と y の偏差平方和はどちらも10 で、r＝−9÷√(10×10)＝−0.9。例題Aと点の並びが上下逆で、長方形が左上・右下（積が−）に来る。積が0の2点（灰色）は、分子の和には効かない。分母の偏差平方和には1ずつ効く。
   s1-outlier:
     mode: scatter
     set: {data: "1,3 2,5 3,4 4,6 5,1"}
-    task: 例題Aの5週目だけ来店者数が1になった。相関は正・ほぼ0・負のどれか。
-    predict: {type: choice, key: sign, label: "相関は", options: [正, ほぼ0, 負]}
+    task: 例題Aの5週目だけ来店者数が1になった。相関は正・0・負のどれか。
+    predict: {type: choice, key: sign, label: "相関は", options: [正, "0", 負]}
     expect: 負
     why: r≒−0.25。右下の長方形（積が−）が1つ大きくなり、全体が負に傾く。点を7まで戻すと r＝0.9 に戻る。
   s3-free:
