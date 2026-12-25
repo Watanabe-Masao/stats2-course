@@ -141,4 +141,5 @@ sources:
   - {name: 公式4級範囲表, url: "https://www.toukei-kentei.jp/hubfs/files/grade_range/grade4_hani_20181214.pdf"}
   - {name: NIST統計ハンドブック, url: "https://www.itl.nist.gov/div898/handbook/"}
   - {name: ペンシルベニア州立大学 STAT 462, url: "https://online.stat.psu.edu/stat462/node/180"}   # 多重共線性の VIF の目安（#978）
+  - {name: "O'Brien 2007（VIF の目安への注意）", url: "https://doi.org/10.1007/s11135-006-9018-6"}   # 要旨だけで確かめた（#978）
   - {name: Emory大学 MATH 117, url: "https://math.oxford.emory.edu/site/math117/normalApproxToBinomial/"}   # 二項分布の正規近似の目安 np≧5・n(1−p)≧5（#249）
