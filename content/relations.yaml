@@ -923,14 +923,13 @@ relations:
     description: 変数は、個体ごとに値を1つ対応させるもの。個体が定義に直接出る（何を個体にするかで、変数の値の意味が変わる）。
     basis: {units: [U04]}
     version: 1
-  - id: REL-individual-sample
+  - id: REL-individual-population
     from: TERM-individual
-    to: TERM-sample
+    to: TERM-population
     type: 定める
-    to_form: number   # 標本のデータの見方（取り方で値が集まった個体の値の組。issue 904 の U2・R11-01・R13-01）
-    description: 標本は、母集団の個体のうち、ある取り方で値が集まったものの、調べる変数の値を並べた組（同じ個体を2度入れない取り方で全部の値がそろった組は入らない）。値が集まる単位が個体で、定義に直接出る。
-    basis: {units: [U17]}
-    version: 3   # 3：「一部の個体から」を「ある取り方で値が集まった個体の」にした（標本の定義を取り方で決める一本にした。R13-01。2026-12-20）。 2：説明を「選んだ個体の値」から「一部の個体から集まった値」にした（外部の再審査 R11-01。2026-12-20）
+    description: 母集団は、性質を知りたい個体の全部の集まり。個体が定義に直接出る（何を個体にするかで、同じ「10月の来店」でも、母集団が人の集まりか来店の集まりかが変わる）。
+    basis: {units: [U03]}
+    version: 1
   - id: REL-variable-qual
     from: TERM-qual
     to: TERM-variable

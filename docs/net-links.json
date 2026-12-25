@@ -1437,9 +1437,6 @@
    "母集団→TERM-population": 2,
    "確率→TERM-prob": 1
   },
-  "counterexample": {
-   "確率→TERM-prob": 1
-  },
   "misconceptions.0": {
    "母集団→TERM-population": 2
   }
