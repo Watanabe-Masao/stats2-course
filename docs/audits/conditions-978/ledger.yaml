@@ -1,6 +1,6 @@
-version: v24（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した）
+version: v25（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビューを待つ）
 date: '2026-12-25'
-source: v23（第25〜27章の4語）に、カードの直しを反映した
+source: v24 に、第28〜31章で使う17語の行を足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -254,6 +254,42 @@ scope:
   TERM-interval-est:
   - 1
   CLM-57:
+  - 1
+  TERM-test:
+  - 1
+  TERM-h0:
+  - 1
+  TERM-h1:
+  - 1
+  TERM-test-stat:
+  - 1
+  TERM-pvalue:
+  - 1
+  TERM-alpha:
+  - 1
+  TERM-reject:
+  - 1
+  TERM-sides:
+  - 1
+  TERM-type1:
+  - 1
+  TERM-type2:
+  - 1
+  TERM-power:
+  - 1
+  TERM-pool:
+  - 1
+  TERM-expected:
+  - 1
+  TERM-indep-test:
+  - 1
+  - 2
+  TERM-gof:
+  - 1
+  - 2
+  TERM-paired-t:
+  - 1
+  TERM-welch:
   - 1
 missing:
 - id: TERM-confound+1
@@ -898,6 +934,138 @@ missing:
   inherits: []
   from: 第25〜27章の4語（基準の定義の「性質をもてば1、もたなければ0」から拾った。決まらない個体があると、1 の個数を数えられない）
   card_print: 337c07d8fc22
+- id: TERM-test+1
+  card: TERM-test
+  text: 棄却域が、有意水準に合わせてある（H₀ が正しいときに T が入る確率が α 以下。近似の作り方では、α に近づく）
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-reject
+  - TERM-alpha
+  from: 第28〜31章の17語（基準の定義の「T が入る確率が α 以下になる棄却域」から拾った。〈区間推定〉の「名目に合わせた作り方」と同じ形）
+  card_print: 8bbae9350855
+- id: TERM-h0+1
+  card: TERM-h0
+  text: データがそれと食い違うかを調べる対象に立てる
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第28〜31章の17語（基準の定義の「調べる対象にするもの」から拾った。同じ命題でも、棄却したときに採る側に置けば対立仮説になる。〈推定量〉+1 と同じ形）
+  card_print: 48980fb4f3f3
+- id: TERM-test-stat+1
+  card: TERM-test-stat
+  text: H₀ を棄却するかを決めるために使い、H₀ のもとでの分布が分かるか、近似できる
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-h0
+  from: 第28〜31章の17語（基準の定義から拾った。統計量であっても、H₀ のもとでの分布が分からなければ、棄却域も p 値も決められない）
+  card_print: 223543afe22b
+- id: TERM-pvalue+1
+  card: TERM-pvalue
+  text: H₀ のもとでの T の分布が分かるか、近似できる
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-test-stat
+  from: 第28〜31章の17語（基準の定義の「H₀ が正しいとしたとき…確率」から拾った。H₀ が1つの分布に決まらないときは、H₀ の中での上限をとる）
+  card_print: 84905a0c4936
+- id: TERM-type1+1
+  card: TERM-type1
+  text: 帰無仮説を棄却した
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-reject
+  from: 第28〜31章の17語（基準の定義から拾った。「H₀ が正しい」と「棄却した」の2つの「かつ」で、後ろだけが外れることがある）
+  card_print: f9e68376d037
+- id: TERM-type2+1
+  card: TERM-type2
+  text: 帰無仮説が誤っていて、棄却しなかった
+  role: 定義の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits:
+  - TERM-reject
+  - TERM-h0
+  from: 第28〜31章の17語（基準の定義から拾った。カードの行は確率 β の条件だけで、判定の誤りかを分ける条件がない）
+  card_print: 7ad1d1a38b0a
+- id: TERM-type2+2
+  card: TERM-type2
+  text: 標本の大きさ n と、棄却域が決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-reject
+  from: 第28〜31章の17語（基準の定義の「検定統計量が棄却域に入らない」確率から拾った）
+  card_print: 7ad1d1a38b0a
+- id: TERM-power+1
+  card: TERM-power
+  text: 標本の大きさ n と、棄却域が決まっている
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-reject
+  from: 第28〜31章の17語（〈第2種の過誤〉+2 と同じ）
+  card_print: 10b5814bd281
+- id: TERM-expected+1
+  card: TERM-expected
+  text: クロス集計表の総数が1以上（行計×列計÷総数 で求めるとき）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits: []
+  from: 第28〜31章の17語（基準の定義の「÷総数」から拾った）
+  card_print: ba05afe6de65
+- id: TERM-indep-test+1
+  card: TERM-indep-test
+  text: どの行の合計も、どの列の合計も正
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-expected
+  from: 第28〜31章の17語（基準の定義の Σ(O−E)²/E から拾った。合計が0の行・列は E＝0 で、割れない）
+  card_print: 9f221dfee662
+- id: TERM-gof+1
+  card: TERM-gof
+  text: どの区分の期待度数も正で、自由度 k−1−m が1以上
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-expected
+  from: 第28〜31章の17語（基準の定義の「÷Eᵢ」と、定義の自由度 k−1（推定した母数の数を引く）から拾った。CLM-28b の引き継ぐ定義域と同じ）
+  card_print: 545bea97ba9b
+- id: TERM-welch+1
+  card: TERM-welch
+  text: どちらの群も、大きさが2以上
+  role: 手続きの要件
+  need: 数学
+  qtype: 定まるか
+  about: 手続きの要件
+  inherits:
+  - TERM-unbvar
+  from: 第28〜31章の17語（基準の定義の s₁²・s₂² から拾った。〈対応のある t 検定〉の行は n≧2 を書いているが、こちらの行には書いていない）
+  card_print: 6fa689b0332e
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -1631,6 +1799,173 @@ cases:
   fails:
   - TERM-conf-level#1
   answer: だれも答えない回の数え方が書いていないので、信頼係数は求められない（答えた人がいる回に限れば95%、含まないと数えれば約94.9%）
+- case: 10の売場のデータを見て、差の大きかった売場を1つ選び、そこだけで検定する。仮説検定の手続きとして定まるかを問う
+  fails:
+  - TERM-test#1
+  answer: 何を帰無仮説にするかが標本の値で変わるので、この手続きとして定まらない
+- case: H₀：μ＝100、H₁：μ≠100、α＝0.05、|z|≧1.96 なら棄却、と先に決めた。仮説検定の手続きとして定まるかを問う
+  fails: []
+  answer: 手続きは定まる
+  holds: true
+- case: σ が分かっている平均の検定で、α＝0.05 と言いながら、|z|≧1.645 なら棄却すると決めた。仮説検定の手続きとして定まるかを問う
+  fails:
+  - TERM-test+1
+  answer: 入る確率は10%で、有意水準の5%に合っていないので、この手続きとして定まらない
+- case: データを見たあとに、値を使わず、社内の決まりのとおり α＝0.05・両側にした。仮説検定の手続きとして定まるかを問う
+  fails: []
+  answer: 手続きは定まる（見たあとでも、値で選んでいない）
+  holds: true
+- case: 「36日の平均は103人である」が、帰無仮説かを問う
+  fails:
+  - TERM-h0#1
+  answer: 標本についての文なので、この文は、帰無仮説ではない
+- case: 「新しい陳列はよくなった」が、帰無仮説かを問う
+  fails:
+  - TERM-h0#1
+  answer: 何がどうなれば真かが決まらないので、この文は、帰無仮説ではない
+- case: 来店客数が増えたことを示したくて「μ＞100」を、棄却したときに採る側に置いた。これが帰無仮説かを問う
+  fails:
+  - TERM-h0+1
+  answer: 採る側に置いた仮説なので、μ＞100 は、この検定の帰無仮説ではない
+- case: H₀：μ＝100 に対して、μ≧100 を立てる。対立仮説かを問う
+  fails:
+  - TERM-h1#1
+  answer: μ＝100 が両方に入るので、μ≧100 は、この H₀ の対立仮説ではない
+- case: H₀：μ＝100 に対して、μ＞100 を立てる。μ＜100 はどちらにも入らない。対立仮説かを問う
+  fails: []
+  answer: 対立仮説である（H₀ と重ならなければよい）
+  holds: true
+- case: σ が分からないのに z＝(x̄−100)÷(σ÷√n) と書いた量が、H₀：μ＝100 の検定統計量かを問う
+  fails:
+  - TERM-test-stat#1
+  answer: 標本から計算できないので、この量は、検定統計量ではない
+- case: 正規母集団（σ は分からない）で、標本平均 X̄ そのままを、H₀：μ＝100 の検定に使う。検定統計量かを問う
+  fails:
+  - TERM-test-stat+1
+  answer: H₀ のもとでも分布が分からない σ で変わるので、X̄ は、この H₀ の検定統計量ではない
+- case: z＝1.5 が出た。片側か両側かを決めていない。p 値を問う
+  fails:
+  - TERM-pvalue#1
+  answer: どちらの向きまで極端に数えるかが決まらないので、p 値は求められない
+- case: 両側と決めた z 検定で、z＝1.5 が出た。p 値を問う
+  fails: []
+  answer: 約0.134
+  holds: true
+- case: H₀ のもとでの分布を調べていない量の観測値 7.2 だけがある。p 値を問う
+  fails:
+  - TERM-pvalue+1
+  answer: 7.2 以上がどれくらい出るかが分からないので、p 値は求められない
+- case: p＝0.08 を見てから「α＝0.1 にする」と決めた。この検定の有意水準を問う
+  fails:
+  - TERM-alpha#1
+  answer: 標本の値を見て選んだ数で、上限として置いた数がないので、有意水準は求められない
+- case: z＝1.5 を見てから、境目を1.4 にした範囲 z≧1.4 が、棄却域かを問う
+  fails:
+  - TERM-reject#1
+  answer: 標本の値で境目を動かしたので、z≧1.4 は、この検定の棄却域ではない
+- case: σ が分かっている平均の検定で、z≧1.4 なら棄却すると先に決めた。z≧1.4 が棄却域かを問う
+  fails: []
+  answer: 棄却域である（H₀ のもとで入る確率は約8%。5%の検定の棄却域にはならない）
+  holds: true
+- case: z＝−1.8 を見てから、下側の片側検定に切り替えた。片側検定の手続きとして定まるかを問う
+  fails:
+  - TERM-sides#1
+  answer: 向きが標本の値で変わるので、この手続きとして定まらない
+- case: 母平均が本当に100から103に変わったと決めたモデルで、H₀：μ＝100 を棄却した。第1種の過誤かを問う
+  fails:
+  - TERM-type1#1.i
+  answer: H₀ は誤っているので、この棄却は、第1種の過誤ではない
+- case: H₀：μ＝100 が正しいと決めたモデルで、棄却しなかった。第1種の過誤かを問う
+  fails:
+  - TERM-type1+1
+  answer: 棄却していないので、この判定は、第1種の過誤ではない
+- case: 実際の36日のデータで、H₀：μ＝100 を棄却した。第1種の過誤かを問う
+  fails: []
+  answer: この情報からは判断できない（母平均が本当に100かを、データからは決められない）
+- case: H₀：μ≦100 の、上側5%の z 検定（z≧1.645）。μ の値を決めずに、第1種の過誤の確率を問う
+  fails:
+  - TERM-type1#1.ii
+  answer: μ の値で変わるので、1つの数としては求められない（上限は、μ＝100 のときの5%）
+- case: H₀：μ＝100、σ＝12、n＝36、|z|≧1.96 なら棄却。第1種の過誤の確率を問う
+  fails: []
+  answer: 5%
+  holds: true
+- case: μ の値を決めずに「この検定の β は0.3」と言う。β を問う
+  fails:
+  - TERM-type2#1
+  answer: μ の値で変わるので、β は求められない
+- case: 母平均が103 で σ＝12 と決めたモデルで、H₀：μ＝100 を棄却した。第2種の過誤かを問う
+  fails:
+  - TERM-type2+1
+  answer: 棄却しているので、この判定は、第2種の過誤ではない
+- case: μ＝103、σ＝12 と決めたが、n を決めていない。両側5%の z 検定の β を問う
+  fails:
+  - TERM-type2+2
+  answer: n で変わるので、β は求められない
+- case: μ＝103、n＝36 と決めたが、σ の見込みがない。両側5%の検定の検出力を問う
+  fails:
+  - TERM-power#1
+  answer: 分布が1つに決まらないので、検出力は求められない
+- case: μ＝103、σ＝12 で、n を決めていない。両側5%の z 検定の検出力を問う
+  fails:
+  - TERM-power+1
+  answer: n で変わるので、検出力は求められない（n＝36 なら約0.32、n＝144 なら約0.85）
+- case: A店は100人中20人、B店はまだ1人も調べていない。プールした比率を問う
+  fails:
+  - TERM-pool#1.i
+  answer: B店の標本比率がないので、プールした比率は求められない
+- case: A店・B店の満足度（1〜5点）の平均を、人数で重みを付けて合わせた。プールした比率としてよいかを問う
+  fails:
+  - TERM-pool#1.ii
+  answer: 値が 0 か 1 ではないので、この定義のプールした比率としては対象外（合わせた平均としては求められる）
+- case: 曜日ごとの来店客数で、H₀ を「土曜がいちばん多いということはない」とした。期待度数を問う
+  fails:
+  - TERM-expected#1
+  answer: 各曜日の確率が決まらないので、期待度数は求められない
+- case: 回答が0件のクロス集計表で、行計×列計÷総数 の期待度数を問う
+  fails:
+  - TERM-expected+1
+  answer: 総数が0なので、期待度数は求められない
+- case: 複数回答の「買った物」（1人がいくつでも選ぶ）と店を、延べの件数で表にした。カイ二乗検定の手続きとして定まるかを問う
+  fails:
+  - TERM-indep-test#1
+  answer: 1人が2つ以上のセルに入るので、この手続きとして定まらない
+- case: 2店×3商品の表で、1つの商品はどちらの店でも0個だった。カイ二乗検定の手続きとして定まるかを問う
+  fails:
+  - TERM-indep-test+1
+  answer: その列の期待度数が0で、割れないので、この手続きとして定まらない
+- case: 2×2の表で、期待度数が3のセルがある。カイ二乗検定の手続きとして定まるかを問う
+  fails: []
+  answer: 手続きは定まる（この目安では、カイ二乗分布での近似は勧められない）
+  holds: true
+- case: 客の年代を「20代・若者・その他」に分け、20代の人を「若者」にも数えた。適合度検定の手続きとして定まるかを問う
+  fails:
+  - TERM-gof#1
+  answer: 1人が2つの区分に入るので、この手続きとして定まらない
+- case: 定休日の日曜も区分に入れ、日曜の確率を0と決めて、曜日の適合度検定をする。手続きとして定まるかを問う
+  fails:
+  - TERM-gof+1
+  answer: 日曜の期待度数が0で、割れないので、この手続きとして定まらない
+- case: 施策をした10店と、しなかった別の10店を、表の上から順に組にして差をとる。対応のある t 検定の手続きとして定まるかを問う
+  fails:
+  - TERM-paired-t#1
+  answer: 組に意味がなく、差が組み方で変わるので、この手続きとして定まらない
+- case: 同じ9店の前後の差で検定する。9店の差が、たまたま全部2万円だった。対応のある t 検定の手続きとして定まるかを問う
+  fails: []
+  answer: 手続きは定まる（この回は s_D＝0 で、t の値は出ない）
+  holds: true
+- case: 同じ10店の施策の前と後を、別々の2群として比べる。ウェルチの t 検定の手続きとして定まるかを問う
+  fails:
+  - TERM-welch#1.i
+  answer: 同じ対象の組なので、この手続きとして定まらない（対応のある t 検定を使う）
+- case: 店A は12日、店B は1日だけの売上がある。ウェルチの t 検定の手続きとして定まるかを問う
+  fails:
+  - TERM-welch+1
+  answer: 店B の不偏分散を計算できないので、この手続きとして定まらない
+- case: 別々に選んだ2群だが、群をまたいで同じ家族の人が混じり、答えが似る。n が大きいとき、ウェルチの t が標準正規分布に近づくといえるかを問う
+  fails:
+  - TERM-welch#1.ii
+  answer: 2群が独立ではないので、標準正規分布に近づくことは、この根拠では保証されない
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -4946,6 +5281,482 @@ units:
   prints:
     row: 9b4b10c22427
     card: 1537603aa1e0
+    from: {}
+- id: TERM-test#1
+  card: TERM-test
+  row: 1
+  q: この決め方は、仮説検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-h0
+  - TERM-h1
+  - TERM-alpha
+  - TERM-test-stat
+  - TERM-reject
+  action: 文を直す
+  why: 仮説・有意水準・棄却域が、標本の値によらず1つに決まっていること。どれかをデータの値で選ぶと、「T が R に入ったら棄却」の R が1つに決まらない。〈点推定〉の「規則が1つに決まっている」、〈区間推定〉の「名目が標本の値によらない1つの数」と同じ形。見る前に決めることは、それを確かめられるようにするための読み方。外れの文は、保証の答え方（誤って棄却する確率）になっている
+  prints:
+    row: 590e6683ba76
+    card: 8bbae9350855
+    from:
+      TERM-h0: c6c156650de0
+      TERM-h1: 8f761090484a
+      TERM-alpha: 2c4efe2f2eeb
+      TERM-test-stat: d1f6f825600d
+      TERM-reject: 1c74d12666cc
+- id: TERM-h0#1
+  card: TERM-h0
+  row: 1
+  q: この文は、検定の帰無仮説か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-dist
+  action: 外れの文を直す
+  why: 母集団の分布（母数）についての命題であること。標本の値についての文は、計算すれば分かる。真か偽かが決まらない文（「陳列はよくなった」）も外れる。2つの部分は役目・必要性・答えが同じなので分けない。外れの文「帰無仮説にならない」を「帰無仮説ではない」に
+  prints:
+    row: 335a32c81199
+    card: 48980fb4f3f3
+    from:
+      TERM-dist: e690b397838e
+- id: TERM-h1#1
+  card: TERM-h1
+  row: 1
+  q: この仮説は、この H₀ に対する対立仮説か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-h0
+  action: 外れの文を直す
+  why: H₀ と重ならないこと。重なる所があると、H₀ を棄却したときに採るものにならない。合わせて全部になる必要はない（H₀：μ＝100 と H₁：μ＞100）。外れの文「…定まらない」を「この H₀ の対立仮説ではない」に
+  prints:
+    row: ce3743428d6e
+    card: 6dc794a20b1e
+    from:
+      TERM-h0: c6c156650de0
+- id: TERM-test-stat#1
+  card: TERM-test-stat
+  row: 1
+  q: 標本から作るこの量は、この H₀ の検定統計量か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-statistic
+  - TERM-h0
+  action: 引き継ぎで足りる
+  why: 基準の定義が「統計量」なので、〈統計量〉#1 と同じ条件。μ₀ は仮説で決めた値なので、分かっている定数。値が定まらない回の扱いも〈統計量〉から引き継ぐ
+  prints:
+    row: b5e466d0e5db
+    card: 223543afe22b
+    from:
+      TERM-statistic: d20cea904b5d
+      TERM-h0: c6c156650de0
+- id: TERM-pvalue#1
+  card: TERM-pvalue
+  row: 1
+  q: この観測値の p 値はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test-stat
+  - TERM-h0
+  - TERM-prob
+  action: 文を直す
+  why: 極端さの向きが1つに決まっていること。決まらないと、どの値を「それより極端」に数えるかが決まらない。向きが標本の値で変わるときも同じ。「見る前に」は〈仮説検定〉と同じ扱い。外れの文「定まらない」を「求められない」に
+  prints:
+    row: 52957745eb6b
+    card: 84905a0c4936
+    from:
+      TERM-test-stat: d1f6f825600d
+      TERM-h0: c6c156650de0
+      TERM-prob: 470716f51bd3
+- id: TERM-alpha#1
+  card: TERM-alpha
+  row: 1
+  q: この検定の有意水準はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-type1
+  action: 文を直す
+  why: 有意水準は、第1種の過誤の確率に置く上限として決めた1つの数。p 値を見て選んだ数は、標本の値で変わるので、上限として置いた数がない。「見る前に」は〈仮説検定〉と同じ扱い。外れの文「上限にならない」を「求められない」に
+  prints:
+    row: b23aacbb881c
+    card: 9db03e3b940f
+    from:
+      TERM-type1: 77dbef78f4e6
+- id: TERM-reject#1
+  card: TERM-reject
+  row: 1
+  q: T の値のこの範囲は、この検定の棄却域か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test-stat
+  action: 外れの文を直す
+  why: 標本の値によらず決めた範囲であること。観測値を見て境目を動かした範囲は、「入れば棄却する」と決めたものではない。基準の定義は、入る確率が α 以下であることを求めていない（それは〈仮説検定〉の側）。今の外れの文は、その確率の話になっている。「棄却域ではない」に
+  prints:
+    row: d633d43e4628
+    card: 3ed86e5b1549
+    from:
+      TERM-test-stat: d1f6f825600d
+- id: TERM-sides#1
+  card: TERM-sides
+  row: 1
+  q: この決め方は、片側（両側）検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test
+  - TERM-h1
+  - TERM-reject
+  action: 引き継ぎで足りる
+  why: 向きは対立仮説 H₁ が決めるので、〈仮説検定〉#1 の「仮説が標本の値によらず決まっている」の一部。両側なら、向きを決めないと決めたことになる。外れの文は、保証の答え方になっている
+  prints:
+    row: 41f29461a315
+    card: 036a696f7b19
+    from:
+      TERM-test: 39a166b556a1
+      TERM-h1: 8f761090484a
+      TERM-reject: 1c74d12666cc
+- id: TERM-type1#1.i
+  card: TERM-type1
+  row: 1
+  q: この判定は、第1種の過誤か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - c
+  - d
+  inherits:
+  - TERM-reject
+  - TERM-h0
+  - TERM-prob
+  action: 分ける
+  why: 帰無仮説が正しいこと。誤っているときの棄却は、正しい判定。現実のデータでは、H₀ が正しいかを直接には確かめられないので、答えはふつう「判断できない」になる
+  prints:
+    row: df3b761be11b
+    card: f9e68376d037
+    from:
+      TERM-reject: 1c74d12666cc
+      TERM-h0: c6c156650de0
+      TERM-prob: 470716f51bd3
+- id: TERM-type1#1.ii
+  card: TERM-type1
+  row: 1
+  q: この検定の第1種の過誤の確率はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-reject
+  - TERM-h0
+  - TERM-prob
+  action: 分ける
+  why: 帰無仮説の中の、1つの分布を決めること。H₀ が1つの分布に決まらないとき（μ≦100 など）は、どの分布かで確率が変わる。H₀ が単純仮説なら、これだけで決まる。外れの文「第1種の過誤ではない」は、もう1つの問いの答え方
+  prints:
+    row: df3b761be11b
+    card: f9e68376d037
+    from:
+      TERM-reject: 1c74d12666cc
+      TERM-h0: c6c156650de0
+      TERM-prob: 470716f51bd3
+- id: TERM-type2#1
+  card: TERM-type2
+  row: 1
+  q: この検定の第2種の過誤の確率 β はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-reject
+  - TERM-h0
+  - TERM-prob
+  action: 外れの文を直す
+  why: 帰無仮説の外の、1つの分布を決めること。母数の値（μ）だけでなく、σ なども決まって、はじめて1つの分布になる。外れの文「β が定まらない」を「求められない」に
+  prints:
+    row: 1c3a33a40591
+    card: 7ad1d1a38b0a
+    from:
+      TERM-reject: 1c74d12666cc
+      TERM-h0: c6c156650de0
+      TERM-prob: 470716f51bd3
+- id: TERM-power#1
+  card: TERM-power
+  row: 1
+  q: この検定の検出力はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-type2
+  action: 外れの文を直す
+  why: 〈第2種の過誤〉#1 と同じ条件。外れの文「検出力が定まらない」を「求められない」に
+  prints:
+    row: 8700859194c8
+    card: 10b5814bd281
+    from:
+      TERM-type2: b243c22d0076
+- id: TERM-pool#1.i
+  card: TERM-pool
+  row: 1
+  q: この2群の標本の、プールした比率はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-sample-prop
+  action: 分ける
+  why: どちらの群も、大きさが1以上であること。0 の群には標本比率がない。〈標本比率〉#1.i と同じ条件
+  prints:
+    row: 908f7163d564
+    card: 08028f5e91e5
+    from:
+      TERM-sample-prop: 368c46c76d9b
+- id: TERM-pool#1.ii
+  card: TERM-pool
+  row: 1
+  q: この2群の標本の、プールした比率はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 分ける
+  why: 各個体の値が 0 か 1 であること。〈標本比率〉#1.ii と同じ条件
+  prints:
+    row: 908f7163d564
+    card: 08028f5e91e5
+    from: {}
+- id: TERM-expected#1
+  card: TERM-expected
+  row: 1
+  q: この欄の期待度数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-h0
+  - TERM-expect
+  action: 外れの文を直す
+  why: 帰無仮説が各欄の確率を決めるか、度数から推定する方法を決めること。どちらもなければ、比べる基準がない。外れの文「定まらない」を「求められない」に
+  prints:
+    row: 1907ecdd042e
+    card: ba05afe6de65
+    from:
+      TERM-h0: c6c156650de0
+      TERM-expect: 9a80b0b86331
+- id: TERM-indep-test#1
+  card: TERM-indep-test
+  row: 1
+  q: この検定は、カイ二乗検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test
+  - TERM-crosstab
+  - TERM-expected
+  action: 外れの文を直す
+  why: 各個体がちょうど1つのセルに入ること。〈クロス集計表〉#1.ii と同じ条件。外れの文「この検定として定まらない」を「この手続きとして定まらない」に
+  prints:
+    row: 8f9e30aa42d5
+    card: 9f221dfee662
+    from:
+      TERM-test: 39a166b556a1
+      TERM-crosstab: eb520e5caf0e
+      TERM-expected: 82d0427e36ff
+- id: TERM-indep-test#2
+  card: TERM-indep-test
+  row: 2
+  q: カイ二乗分布での近似を勧められるか
+  qtype: 保証が使えるか
+  about: 適用の目安
+  role: 表の外（目安）
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: Σ(O−E)²÷E をカイ二乗分布で近似してよいかの、数の基準。外れても手続きは定まる
+  prints:
+    row: 646f10acdc7e
+    card: 9f221dfee662
+    from: {}
+- id: TERM-gof#1
+  card: TERM-gof
+  row: 1
+  q: この検定は、適合度検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test
+  - TERM-expected
+  action: 外れの文を直す
+  why: 各観測がちょうど1つの区分に入ること。どの区分にも入らない観測があっても、2つに入っても、度数の合計が総数と合わない。外れの文を「この手続きとして定まらない」に
+  prints:
+    row: 5cdda50aad8f
+    card: 545bea97ba9b
+    from:
+      TERM-test: 39a166b556a1
+      TERM-expected: 82d0427e36ff
+- id: TERM-gof#2
+  card: TERM-gof
+  row: 2
+  q: カイ二乗分布での近似を勧められるか
+  qtype: 保証が使えるか
+  about: 適用の目安
+  role: 表の外（目安）
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 〈クロス集計表のカイ二乗検定〉#2 と同じ目安
+  prints:
+    row: f0bede5a8a26
+    card: 545bea97ba9b
+    from: {}
+- id: TERM-paired-t#1
+  card: TERM-paired-t
+  row: 1
+  q: この検定は、対応のある t 検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 数学
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test
+  - TERM-sample-mean
+  - TERM-unbvar
+  action: 外れの文を直す
+  why: 2つの測定値が組になっていて、差 D を作れること。組の数が2以上で、s_D を計算できること。2つの部分は役目・必要性・答えが同じなので分けない。差が独立に正規分布に従うことは、主張 CLM-35 の仮定で、ここの条件ではない
+  prints:
+    row: 8d5a23e71553
+    card: 8b7fdf22ecd1
+    from:
+      TERM-test: 39a166b556a1
+      TERM-sample-mean: 167ececa1086
+      TERM-unbvar: 2e20e62e381b
+- id: TERM-welch#1.i
+  card: TERM-welch
+  row: 1
+  q: この検定は、ウェルチの t 検定の手続きとして定まるか（問いA）
+  qtype: 定まるか
+  about: 手続きの要件
+  role: 手続きの要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-test
+  - TERM-sample-mean
+  - TERM-unbvar
+  action: 分ける
+  why: 2群が、同じ対象の組になっていないこと（取り方）。組のデータでも式の値は計算できるが、教材は別々に取った2群に限る。組なら〈対応のある t 検定〉を使う
+  prints:
+    row: 82dce20ae8d0
+    card: 6fa689b0332e
+    from:
+      TERM-test: 39a166b556a1
+      TERM-sample-mean: 167ececa1086
+      TERM-unbvar: 2e20e62e381b
+- id: TERM-welch#1.ii
+  card: TERM-welch
+  row: 1
+  q: ウェルチの t の分布は、n が大きいとき標準正規分布に近づくか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 移す
+  dest: CLM-44
+  why: 2群が互いに独立であること。手続きの保証の側の仮定で、主張 CLM-44 の行1 が持つ
+  prints:
+    row: 82dce20ae8d0
+    card: 6fa689b0332e
     from: {}
 candidates: []
 no_inherit:
