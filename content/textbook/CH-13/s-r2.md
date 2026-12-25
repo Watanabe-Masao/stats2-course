@@ -51,7 +51,7 @@ R² ＝1−{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5))
 アイスの変動の約{{val:100 * (1 - (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)) / sum((x - mean(ice5)) ** 2 for x in ice5))|.0f}}%を、気温の直線で表せた。残りの約{{val:100 * (sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)) / sum((x - mean(ice5)) ** 2 for x in ice5)|.0f}}%は、気温の直線では表せない分である。
 :::
 
-**相関係数の2乗と同じ値になる。** 単回帰では、xもyも値が全部同じでなければ、R² ＝r² である。第12章で求めた相関係数（約{{val:statistics.correlation(tmp5, ice5)|.3f}}）を2乗すると、約{{val:statistics.correlation(tmp5, ice5) ** 2|.2f}}になる。2乗すると符号が消えるので、R² だけでは、右上がりか右下がりかは分からない。傾きの符号と一緒に出す。
+**相関係数の2乗と同じ値になる。** 単回帰では、xもyも値が全部同じでなければ、R² ＝r² である。直線の分はどの組もb(x−x̄) なので、回帰変動はb² ×（xの偏差の2乗の和）で、13.2の式のbを入れて全変動で割ると、r² の式になる。第12章で求めた相関係数（約{{val:statistics.correlation(tmp5, ice5)|.3f}}）を2乗すると、約{{val:statistics.correlation(tmp5, ice5) ** 2|.2f}}になる。2乗すると符号が消えるので、R² だけでは、右上がりか右下がりかは分からない。傾きの符号と一緒に出す。
 
 xとyを入れ替えて引き直しても、r² は同じなので、R² も同じ値になる。13.3の{{val:len(vis4)}}日では、2本の直線の傾き{{val:statistics.linear_regression(vis4, sal4).slope}}と{{val:statistics.linear_regression(sal4, vis4).slope}}を掛けると{{val:statistics.linear_regression(vis4, sal4).slope * statistics.linear_regression(sal4, vis4).slope}}になり、これがR² に等しい。2本の直線が図の上で重なるのは、R² が1のとき、つまり全部の点が1本の直線に乗るときだけである。
 

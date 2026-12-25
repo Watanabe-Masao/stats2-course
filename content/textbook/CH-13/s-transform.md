@@ -8,7 +8,7 @@
 | 4 | {{val:buz_y[3]}} | {{val:buz_y[3] / buz_y[2]}} |
 | 5 | {{val:buz_y[4]}} | {{val:buz_y[4] / buz_y[3]}} |
 
-そのまま直線を引くと ŷ＝{{val:statistics.linear_regression(buz_x, buz_y).intercept}}＋{{val:statistics.linear_regression(buz_x, buz_y).slope}}xで、1日目の見込みは{{val:statistics.linear_regression(buz_x, buz_y).intercept + statistics.linear_regression(buz_x, buz_y).slope}}（百回）という、ありえない値になる。範囲の中なのに、である。残差にも谷の形が残る。再生数は、毎日同じ数だけ増えたのではなく、毎日同じ倍率で増えているからである。
+そのまま直線を引くと ŷ＝{{val:statistics.linear_regression(buz_x, buz_y).intercept}}＋{{val:statistics.linear_regression(buz_x, buz_y).slope}}xで、1日目の見込みは{{val:statistics.linear_regression(buz_x, buz_y).intercept + statistics.linear_regression(buz_x, buz_y).slope}}（百回）という、ありえない値になる。範囲の中なのに、である。0に直して済ませず、直線という形を見直す。残差にも谷の形が残っている。再生数は、毎日同じ数だけ増えたのではなく、毎日同じ倍率で増えているからである。
 
 **何倍かを、足し算に直す目盛り。** 2を何回掛けるとその数になるかを数える。2は1回、4は2回、8は3回、16は4回、32は5回である。この「回数」を、2を底とする**対数**といい、$\log_2$ と書く。
 
