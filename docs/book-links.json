@@ -898,7 +898,7 @@
    "個体→TERM-individual": 1,
    "変数→TERM-variable": 2,
    "平均→TERM-mean": 1,
-   "擬相関→TERM-spurious": 25,
+   "擬相関→TERM-spurious": 28,
    "相関係数→TERM-corr": 16,
    "第2章→CH-02": 1,
    "第32章→CH-32": 1,
