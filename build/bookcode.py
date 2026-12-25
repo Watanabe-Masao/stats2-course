@@ -124,6 +124,13 @@ def _corr(xs, ys) -> float:
     return _cross(xs, ys) / math.sqrt(_ss(xs) * _ss(ys))
 
 
+def _slope(xs, ys) -> float:
+    """最小二乗の直線の傾き（x の値が全部同じなら Excel は #DIV/0!）"""
+    if _ss(xs) == 0:
+        _no("x の値が全部同じ（Excel では #DIV/0!）")
+    return _cross(xs, ys) / _ss(xs)
+
+
 def _mode1(xs):
     """最頻値（1つに決まらなければ止める。Excel の MODE.SNGL は最初に出た値を返すが、本文はその場合を例にしない）"""
     cnt = {x: xs.count(x) for x in xs}
@@ -202,6 +209,9 @@ EXCEL = {
     # 2つの並びの関数（第12章 12.2・12.3）。COVARIANCE.P は n で割る（この本のデータの共分散）
     "COVARIANCE.P": lambda xs, ys: _cross(_vec(xs), _vec(ys)) / len(_vec(xs)),
     "CORREL": lambda xs, ys: _corr(_vec(xs), _vec(ys)),
+    # 回帰直線（第13章）。並びは y が先・x が後（逆に書くと別の直線になる）
+    "SLOPE": lambda ys, xs: _slope(_vec(xs), _vec(ys)),
+    "RSQ": lambda ys, xs: _corr(_vec(xs), _vec(ys)) ** 2,
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
@@ -220,6 +230,7 @@ R = {
     "range": lambda xs: [min(_vec(xs)), max(_vec(xs))],
     "diff": lambda xs: [b - a for a, b in zip(_vec(xs), _vec(xs)[1:])],
     "cor": lambda xs, ys: _corr(_vec(xs), _vec(ys)),
+    "cov": lambda xs, ys: _cross(_vec(xs), _vec(ys)) / (len(_vec(xs)) - 1) if len(_vec(xs)) > 1 else _no("cov は組が1つだと NA"),   # n−1 で割る
     "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
     "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
     "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
@@ -305,11 +316,13 @@ _AGG_R = {"mean", "median", "quantile", "var", "sd", "max", "min", "sum", "lengt
 SHAPES = {
     "excel": {"F(A)", "F(A, N)", "ROUND(F(A), N)", "F(A) - F(A)",
               "COVARIANCE.P(A, A)", "ROUND(CORREL(A, A), N)",   # 第12章 12.2・12.3
+              "ROUND(SLOPE(A, A), N)", "ROUND(RSQ(A, A), N)",   # 第13章 13.2・13.4
               "ROUND(F(A) - N, N)",
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "F((X - F(X)) * (X - F(X)))", "round(cor(X, X), N)",   # 第12章 12.2・12.3
+          "round(cov(X, X) / F(X), N)", "round(cor(X, X) ** N, N)",   # 第13章 13.2・13.4
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",

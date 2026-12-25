@@ -619,7 +619,7 @@ missing:
   inherits:
   - TERM-dev
   from: BLK-B（基準の定義から拾った）。R978E の F-07
-  card_print: d16f018c0adb
+  card_print: a40534496c1c
 - id: TERM-r2+2
   card: TERM-r2
   text: 目的変数と説明変数の値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -630,7 +630,7 @@ missing:
   inherits:
   - TERM-resid
   from: 残差のカードに足した要件（2026-12-25 の相談）
-  card_print: d16f018c0adb
+  card_print: a40534496c1c
 - id: TERM-ma+1
   card: TERM-ma
   text: 窓の幅 m が 1≦m≦T の整数
@@ -711,7 +711,7 @@ missing:
   inherits:
   - TERM-resid
   from: 残差のカードに足した要件（2026-12-25 の相談）
-  card_print: a5b8caf1611e
+  card_print: fb3464e90033
 - id: TERM-qual+1
   card: TERM-qual
   text: 値の尺度が、名義尺度か順序尺度である
@@ -3478,7 +3478,7 @@ units:
   why: 行の文も「最小二乗法の要件」を指していて、同じ条件
   prints:
     row: ccb6c41d02d5
-    card: a5b8caf1611e
+    card: fb3464e90033
     from:
       TERM-ols: 9bc96d4ee55a
   doubt: 説明変数が2つ以上のとき、係数の組が1つに決まらなくても、重なりに入らない説明変数の係数は1つに決まる。「求められない」と答えてよいのは、その係数自体が決まらないときだけ。必要性の分け方は、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
@@ -3499,7 +3499,7 @@ units:
   why: 別々の個体の値でも数は出るが、組み方を表すだけになる。共分散#1 と同じ条件・同じ必要性
   prints:
     row: d7b814ca39c5
-    card: ff3991f5aec0
+    card: 3f04c54ceafe
     from: {}
 - id: TERM-resid#2
   card: TERM-resid
@@ -3517,7 +3517,7 @@ units:
   why: 数は出るが、番号や点の付け方で変わる。0 と 1 のダミー変数は、差が1通りなので満たす
   prints:
     row: 4f5c42a7c81d
-    card: ff3991f5aec0
+    card: 3f04c54ceafe
     from: {}
 - id: TERM-r2#1
   card: TERM-r2
@@ -3535,7 +3535,7 @@ units:
   why: 係数が1組に決まらなくても、最小二乗法の予測値は1つに決まるので、決定係数は求められる。最小二乗法の要件は引き継がない。「0〜1に収まる」「割合と読める」ための条件（切片を含む最小二乗法）は、主張 CLM-51 が持つ
   prints:
     row: f24d8c71cac3
-    card: d16f018c0adb
+    card: a40534496c1c
     from: {}
 - id: TERM-extrap#1
   card: TERM-extrap
@@ -3554,7 +3554,7 @@ units:
   doubt: 説明変数が2つ以上のとき、どれも1つずつは範囲の中でも、組としてはデータのない所になることがある。基準の定義の「説明変数の値の範囲の外」がどちらを指すかは、第32〜35章の塊の骨格の前（重回帰は第33章）に決める。第13章は説明変数が1つなので影響しない
   prints:
     row: 04cb81fb4a7f
-    card: 85b207b38f78
+    card: a3bbb7371e01
     from: {}
 - id: TERM-ma#1
   card: TERM-ma

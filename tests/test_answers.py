@@ -901,6 +901,113 @@ def o_ch12_rv3(q, a):
     return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらの組も{r[0]:.2f}", f"合わせると{al:.2f}".replace("-", "−")]
 
 
+def _line(x, y):
+    """（切片, 傾き, 残差）。正規方程式 na＋bΣx＝Σy・aΣx＋bΣx²＝Σxy を解く（本文の偏差の式・statistics は使わない）"""
+    x, y = [fr(v) for v in x], [fr(v) for v in y]
+    n, sx, sy, sxx, sxy = len(x), sum(x), sum(y), sum(v * v for v in x), sum(a * b for a, b in zip(x, y))
+    det = n * sxx - sx * sx
+    a, b = (sy * sxx - sx * sxy) / det, (n * sxy - sx * sy) / det
+    return a, b, [v - a - b * u for u, v in zip(x, y)]
+
+
+def _eq(a, b):
+    return f"ŷ＝{num(a)}{'＋' if b > 0 else '−'}{num(abs(b))}x"
+
+
+def _lst(v):
+    return ", ".join(num(x) for x in v)
+
+
+def _sq(e):
+    return sum(v * v for v in e)
+
+
+def o_ch13_coef(q, a):
+    b = fr(re.search(r"ŷ＝80＋(\d+)x", q)[1])
+    assert "100枚多い日" in q and f"{num(b)}人多い" in q and f"傾きは{num(b / 100)}になる" in q     # (1)・(4) は言える文
+    return [f"{num(b)}÷100＝{num(b / 100)}人", "(1) 言える", "(4) 言える"]
+
+
+def o_ch13_extrap(q, a):
+    x, y = D("cut_x"), D("cut_y")
+    c, b, e = _line(x, y)
+    up = fr(re.search(r"(\d+)円の値下げ", q)[1]) / 10
+    assert up > max(x) and [v > 0 for v in e] == [False, True, True, True, False]   # 範囲の外・山の形
+    return [_eq(c, b), f"{num(c)}＋{num(b)}×{num(up)}＝{num(c + b * up)}個", f"{num(min(x) * 10)}〜{num(max(x) * 10)}円の外", f"残差が{num(e[-1])}"]
+
+
+def o_ch13_log(q, a):
+    v = [int(x) for x in re.search(r"順に([\d, ]+)個", q)[1].split(",")]
+    k = []
+    for x in v:                                                  # log を使わず、1になるまで2で割った回数で数える
+        n = 0
+        while x > 1:
+            assert x % 2 == 0
+            x //= 2; n += 1
+        k.append(n)
+    step, = {b - c for c, b in zip(k, k[1:])}                    # 点が1本の直線に乗る（減り方がどの週も同じ）
+    assert step == -1 and all(c == 2 * b for c, b in zip(v, v[1:]))
+    return [f"順に{_lst(k)}", "傾きは−1", f"対数は{k[-1]}からさらに1減って{k[-1] - 1}", f"2を{k[-1] - 1}回掛けて{v[-1] // 2}個", "外挿"]
+
+
+def o_ch13_line(q, a):
+    pts, = _pts(q)
+    e = [y - 1 - x for x, y in pts]
+    big = [i + 1 for i, v in enumerate(e) if v == max(e)]
+    return [f"1＋5＝{num(1 + 5)}（万円）", f"予測値は{_lst([1 + x for x, _ in pts])}なので、残差は{_lst(e)}（万円）",
+            f"{'と'.join(f'{i}日目' for i in big)}で、どちらも見込みより{num(max(e))}万円多く"]
+
+
+def o_ch13_ols(q, a):
+    x, y = D("vis4"), D("sal4")
+    c, b, e = _line(x, y)
+    mx, my, p, sx, _ = _xy(x, y)
+    return [f"偏差の積の和は{num(sum(p))}、来店数の偏差の2乗の和は{num(sx)}", f"来店数が{num(mx)}、売上が{num(my)}", f"b＝{num(sum(p))}÷{num(sx)}＝{num(b)}",
+            f"a＝{num(my)}−{num(b)}×{num(mx)}＝{num(c)}", _eq(c, b), f"予測値は{_lst([c + b * v for v in x])}、残差は{_lst(e)}で、和は{num(sum(e))}",
+            f"回帰直線は{num(_sq(e))}、ŷ＝1＋xは{num(_sq([v - 1 - u for u, v in zip(x, y)]))}"]
+
+
+def o_ch13_r2(q, a):
+    x, y = D("vis4"), D("sal4")
+    e = _line(x, y)[2]
+    r2 = 1 - _sq(e) / ss(y)
+    r = _r(*_xy(x, y)[2:])
+    assert abs(r * r - r2) < 1e-12
+    return [f"残差の2乗の和が{num(_sq(e))}、売上の偏差の2乗の和が{num(ss(y))}", f"1−{num(_sq(e))}÷{num(ss(y))}＝{num(r2)}", f"売上の変動の{num(r2 * 100)}%",
+            f"{num(fr(round(r, 10)))}² ＝{num(r2)}", "(3) 求められない"]
+
+
+def o_ch13_rv1(q, a):
+    pts, = _pts(q)
+    x, y = zip(*pts)
+    c, b, e = _line(x, y)
+    mx, my, p, sx, sy = _xy(x, y)
+    return [f"平均は{num(mx)}分と{num(my)}万円", f"偏差の積の和は{num(sum(p))}、xの偏差の2乗の和は{num(sx)}", f"b＝{num(sum(p))}÷{num(sx)}＝{num(b)}",
+            f"a＝{num(my)}＋{num(-b)}×{num(mx)}＝{num(c)}", _eq(c, b), f"残差は{_lst(e)}（万円）", f"残差の2乗の和は{num(_sq(e))}、yの偏差の2乗の和は{num(sy)}",
+            f"1−{num(_sq(e))}÷{num(sy)}＝{num(1 - _sq(e) / sy)}", f"{num(c)}−{num(-b)}×7＝{num(c + b * 7)}万円"]
+
+
+def o_ch13_rv2(q, a):
+    x, y = D("wk5"), D("rent5")
+    c, b, e = _line(x, y)
+    r2 = 1 - _sq(e) / ss(y)
+    assert c + b * 20 < 0 and max(x) < 20
+    return [f"平均して{num(-b * 10000)}円安い", f"{num(c)}−{num(-b)}×20＝{num(c + b * 20)}", f"{num(min(x))}〜{num(max(x))}分なので外挿", f"決定係数が{num(r2)}なので、{num(r2 * 100)}%",
+            f"家賃の変動の{num(r2 * 100)}%を、この{len(x)}つの部屋"]
+
+
+def o_ch13_rv3(q, a):
+    one, two = _pts(a)
+    out = []
+    for g in (one, two):
+        x, y = zip(*g)
+        _, b, e = _line(x, y)
+        assert sum(e) == 0
+        out.append((b, 1 - _sq(e) / ss(y)))
+    assert out[1][1] == 1
+    return [f"傾きは{num(out[0][0])}、決定係数は{num(out[0][1])}", f"傾きは{num(out[1][0])}で、全部の点が直線に乗る"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -934,6 +1041,15 @@ ORACLES = {
     "CH-12/s-review#問1（図と数）": o_ch12_rv1,
     "CH-12/s-review#問2（替えても変わらないもの）": o_ch12_rv2,
     "CH-12/s-review#問3（反例を作る）": o_ch12_rv3,
+    "CH-13/s-line#問（予測値と残差）": o_ch13_line,
+    "CH-13/s-ols#問（回帰直線を求める）": o_ch13_ols,
+    "CH-13/s-coef#問（係数を読む）": o_ch13_coef,
+    "CH-13/s-r2#問（決定係数を求める）": o_ch13_r2,
+    "CH-13/s-extrap#問（どこまで使えるか）": o_ch13_extrap,
+    "CH-13/s-transform#問（対数に直して読む）": o_ch13_log,
+    "CH-13/s-review#問1（直線を引く）": o_ch13_rv1,
+    "CH-13/s-review#問2（言えること・言えないこと）": o_ch13_rv2,
+    "CH-13/s-review#問3（データを作る）": o_ch13_rv3,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
@@ -1003,6 +1119,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 # ここに書いた数だけ（独立審査 2026-12-14 の S1-05。前は「計算した文字列が答えにあるか」だけを見たので、足した誤った数が通った）
 INPUTS: dict[str, tuple[set[str], str]] = {
     "CH-12/s-review#問3（反例を作る）": ({"12.4", "12.5"}, "節の番号"),
+    "CH-13/s-review#問3（データを作る）": ({"400", "600", "0.02", "0.03"}, "問いが作らせた点（答えの例）"),
     "CH-05/s-review#問2（判定）": ({"3", "6", "9"}, "時刻の例（9時・3時・6時間遅い）"),
     "CH-05/s-review#問3（説明）": ({"2000"}, "0の置き方を替える例（2000年を0にする）"),
     "CH-05/s-review#問6（反例）": ({"3", "10", "30"}, "反例に置いた部門コード（10・20・30）と部門の数"),

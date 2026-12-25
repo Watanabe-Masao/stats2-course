@@ -56,6 +56,7 @@
    "決定係数→TERM-r2": 1
   },
   "short": {
+   "最小二乗法→TERM-ols": 1,
    "決定係数→TERM-r2": 1,
    "自由度→TERM-df": 1
   },
@@ -67,6 +68,7 @@
   "principle": {
    "割合→TERM-ratio": 1,
    "変数→TERM-variable": 1,
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "自由度→TERM-df": 3
   },
@@ -2068,6 +2070,7 @@
   },
   "definition": {
    "分散分析→TERM-anova": 1,
+   "最小二乗法→TERM-ols": 1,
    "残差→TERM-resid": 1,
    "自由度→TERM-df": 1
   },
@@ -2835,7 +2838,9 @@
  },
  "stats2:TERM-r2": {
   "short": {
-   "割合→TERM-ratio": 1
+   "偏差→TERM-dev": 1,
+   "割合→TERM-ratio": 1,
+   "残差→TERM-resid": 1
   },
   "definition": {
    "偏差→TERM-dev": 1,
@@ -2856,8 +2861,7 @@
   "misconceptions.0": {
    "偏差→TERM-dev": 1,
    "割合→TERM-ratio": 1,
-   "標準偏差→TERM-sd": 1,
-   "残差→TERM-resid": 2,
+   "残差→TERM-resid": 1,
    "確率→TERM-prob": 1
   },
   "misconceptions.1": {
@@ -2928,7 +2932,8 @@
   },
   "definition": {
    "単回帰→TERM-slr": 1,
-   "平均→TERM-mean": 1
+   "平均→TERM-mean": 1,
+   "最小二乗法→TERM-ols": 1
   },
   "principle": {
    "単回帰→TERM-slr": 2,
@@ -2938,7 +2943,7 @@
   },
   "example": {
    "偏差→TERM-dev": 1,
-   "標準偏差→TERM-sd": 1,
+   "標準偏差→TERM-sd": 2,
    "相関係数→TERM-corr": 1
   },
   "misconceptions.0": {
@@ -3415,7 +3420,8 @@
   },
   "counterexample": {
    "平均→TERM-mean": 1,
-   "残差→TERM-resid": 1
+   "残差→TERM-resid": 1,
+   "決定係数→TERM-r2": 1
   }
  },
  "stats2:TERM-spurious": {

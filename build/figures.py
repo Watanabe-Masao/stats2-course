@@ -912,18 +912,24 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
         every = [q for _, g in groups for q in g]
         mx = sum(a for a, _ in every) / len(every); my = sum(b for _, b in every) / len(every)
         c.line(X(mx), T, X(mx), B, INK2, 1.5, "5 4"); c.line(L, Y(my), R, Y(my), INK2, 1.5, "5 4")
-    if p.get("fit"):                             # 全部の点に当てた最小二乗の直線（枠の中だけに引く）
+    if p.get("fit") or p.get("line"):            # 最小二乗の直線（fit: all＝全部の点・first＝1つ目の組だけ）か、式を渡した直線（line: [切片, 傾き]）。枠の中だけに引く
         every = [q for _, g in groups for q in g]
-        a1, b1 = _fit([q for _, g in groups for q in g] if p["fit"] == "all" else groups[0][1])
+        a1, b1 = (float(v) for v in p["line"]) if p.get("line") else _fit(every if p["fit"] == "all" else groups[0][1])
         xs = [q[0] for q in every]; u, v = (xt[0], xt[-1]) if p.get("fit_wide", True) else (min(xs), max(xs))
         if b1:                                   # 縦の枠からはみ出さない所まで
             ends = sorted([(yt[0] - a1) / b1, (yt[-1] - a1) / b1]); u, v = max(u, ends[0]), min(v, ends[1])
-        c.line(X(u), Y(a1 + b1 * u), X(v), Y(a1 + b1 * v), INK, 2)
+        seg = [(u, v, None)]
+        if p.get("beyond"):                      # 当てはめに使った範囲の外（外挿）は点線にする（S13-07）
+            used = [q[0] for q in (every if p.get("fit") == "all" else groups[0][1])]; lo, hi = max(u, min(used)), min(v, max(used))
+            seg = [(u, lo, "5 4"), (lo, hi, None), (hi, v, "5 4")]
+        for s0, s1, dash in seg:
+            if s1 > s0:
+                c.line(X(s0), Y(a1 + b1 * s0), X(s1), Y(a1 + b1 * s1), INK, 2, dash)
     for k, (_, pts) in enumerate(groups):
         col = cols[k % 3] if groups[k][0] else INK   # 名前のない組は中立の色（分けた図の「1つ目の組」と取り違えない）
         if p.get("connect"):
             c.add(f'<polyline points="{" ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in pts)}" fill="none" stroke="{col}" stroke-width="{2.5 if k else 1.5}" stroke-linejoin="round"/>')
-        r = 2.5 if p.get("connect") else 4.5
+        r = 2.5 if p.get("connect") else 3 if p.get("resid") and width < 200 else 4.5   # 小さい枠で残差の線を出すときは、短い線が点に隠れないよう印を小さく（S13-08）
         seen: dict = {}
         for a, b in pts:
             seen[(a, b)] = seen.get((a, b), 0) + 1
@@ -938,13 +944,16 @@ def _dots_panel(c: Canvas, p: dict, x0: float, width: float, top: float, height:
                 c.circle(X(a), Y(b), r, col)
             if m > 1:
                 c.text(X(a) + 7, Y(b) - 5, f"{m}個", 11, INK2)
+    if p.get("resid"):                           # 残差：点から直線までの縦の線。短い残差が点に隠れないよう、点の上に描く
+        for a, b in every:
+            c.line(X(a), Y(b), X(a), Y(a1 + b1 * a), ORANGE, 2.5)
 
 
 def dots(sp: dict) -> str:
     """点を打っただけの散布図（第12〜14章。issue 946）。組ごとに印の形と色を変え、枠を1つか2つ並べる。目盛りはデータから決める。
     panels: [{title, x: 横の名前, y: 縦の名前, groups: [{label, x: [...], y: [...]}], cross, fit, zero_line, connect}]
-    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
-    side: true で2つの枠を横に並べる。share: true で目盛りをそろえる。偏差の積の長方形・残差の線は scatter（show: cov・resid）を使う"""
+    cross＝平均の十字、fit: all＝全部の点に当てた最小二乗の直線（first＝1つ目の組だけに当てる）、line: [切片, 傾き]＝式を渡した直線、resid＝残差の縦の線、beyond＝直線の、当てはめに使った範囲の外を点線にする、zero_line＝0の線（残差の図）、connect＝横の順に線で結ぶ（長い時系列。値の字は出さない）。
+    side: true で2つの枠を横に並べる。share: true で目盛りをそろえる。偏差の積の長方形・偏差と残差を並べた線は scatter（show: cov・resid）を使う"""
     c = Canvas()
     ps = sp["panels"]; share = sp.get("share"); side = sp.get("side") and len(ps) == 2
     rng = []
@@ -955,6 +964,8 @@ def dots(sp: dict) -> str:
             ys = ys + [0.0]
         if p.get("y_zero"):
             ys = ys + [0.0]
+        if p.get("fit") == "all":                # 直線の、データの範囲の両端も枠に入れる（途中で切れて「負の見込み」が見えなくなるのを防ぐ）
+            a1, b1 = _fit([q for _, g in _dots_groups(p) for q in g]); ys = ys + [a1 + b1 * min(xs), a1 + b1 * max(xs)]
         rng.append((min(xs), max(xs), min(ys), max(ys)))
     if share:
         one = (min(r[0] for r in rng), max(r[1] for r in rng), min(r[2] for r in rng), max(r[3] for r in rng)); rng = [one] * len(ps)
@@ -997,6 +1008,16 @@ def dots(sp: dict) -> str:
     return c.done(y + 2)
 
 
+def _line_say(p: dict) -> str:
+    """直線の読み上げ：左右の図で直線が違うことが伝わるように、式を言う（本文にまだ出ていない数にならないよう、小数第3位まで）"""
+    if not (p.get("fit") or p.get("line")):
+        return ""
+    groups = _dots_groups(p)
+    a, b = (float(v) for v in p["line"]) if p.get("line") else _fit([q for _, g in groups for q in g] if p["fit"] == "all" else groups[0][1])
+    a, b = round(a, 3), round(b, 3)
+    return f"直線が1本引いてある（縦＝{_num(a)}{'−' if b < 0 else '＋'}{_num(abs(b))}×横）。"+("直線は、使った範囲の外では点線になっている。" if p.get("beyond") else "")
+
+
 def dots_alt(sp: dict) -> str:
     """読み上げの代わりの文：枠ごと・組ごとの点の数と、点が12個以下なら座標を全部言う"""
     out = []
@@ -1005,6 +1026,9 @@ def dots_alt(sp: dict) -> str:
         t += f"横は{p['x']}、縦は{p['y']}。"
         for lab, pts in _dots_groups(p):
             t += (f"{lab}：" if lab else "") + f"{len(pts)}個の点" + ("。" if len(pts) > 12 else "（" + "、".join(f"{_num(round(a, 3))}と{_num(round(b, 3))}" for a, b in pts) + "）。")
+        # 点のほかに引いた線（組み合わせは枠の設定どおりに言う）
+        t += "".join(say for on, say in ((p.get("cross"), "平均を通る縦と横の線がある。"), (p.get("fit") or p.get("line"), _line_say(p)),
+                                         (p.get("resid"), "点ごとに、直線までの縦の線がある。"), (p.get("zero_line"), "0の高さに横の線がある。")) if on)
         out.append(t)
     return "".join(out) + "".join(f"{t}。" for t in sp.get("lines") or [])
 
@@ -1592,7 +1616,12 @@ def bands_alt(sp: dict) -> str | None:
 
 def scatter_alt(sp: dict) -> str | None:
     """平均で4つに分けた散布図（show: cov）の読み上げの代わりの文（BLK-B-12-17。issue 946）：平均の線・4つの区切り・長方形と、点を全部言う。
-    図にない数（相関係数）は言わない。ほかの show は None（説明を読む）"""
+    図にない数（相関係数）は言わない。平均からの偏差と残差の図（show: resid）は、2種類の線と点ごとの長さを言う。ほかの show は None（説明を読む）"""
+    if sp.get("show", "cov") == "resid" and sp.get("values", True) and not sp.get("r2"):
+        pts = [(float(a), float(b)) for a, b in sp["points"]]
+        a1, b1 = _fit(pts); my = sum(b for _, b in pts) / len(pts)
+        return (f"散布図。横軸は{sp['x']['label']}、縦軸は{sp['y']['label']}。縦軸の平均{_num(round(my, 3))}を通る横の線と、最小二乗法の直線がある。点ごとに、平均からの偏差が点線、直線からの残差が実線で引いてある。"
+                + "、".join(f"({_num(a)}, {_num(b)})は偏差{_num(round(b - my, 3))}・残差{_num(round(b - a1 - b1 * a, 3))}" for a, b in pts) + "。")
     if sp.get("show", "cov") != "cov":
         return None
     pts = [(Fraction(str(a)), Fraction(str(b))) for a, b in sp["points"]]
@@ -1978,7 +2007,7 @@ def specs(course: Course) -> dict[str, dict]:
     return out
 
 
-LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "zero_line", "y_zero", "connect")
+LAYOUT_KEYS = ("type", "plain", "family", "band", "mark_mean", "highlight_label", "caption", "scale", "mark", "density", "cumulative", "fence", "step", "decimals", "k", "whole", "mean", "mark_extremes", "geom", "zero", "dash", "show_values", "side", "share", "cross", "fit", "fit_wide", "beyond", "zero_line", "y_zero", "connect")
 
 
 def _strings(v):
