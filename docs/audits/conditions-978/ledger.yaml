@@ -1,6 +1,6 @@
-version: v18（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した）
+version: v19（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足した。独立なレビューの前）
 date: '2026-12-25'
-source: v17（16語のカードの直し）に、〈標本〉のカードの直しを反映した（行1・3・4。R978H の指摘まで）
+source: v18（〈標本〉のカードの直しまで）に、第19〜21章で使う6語（7行）の振り分けを足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -205,6 +205,19 @@ scope:
   TERM-var:
   - 1
   TERM-sd:
+  - 1
+  TERM-std:
+  - 1
+  TERM-statistic:
+  - 1
+  - 2
+  TERM-estimator:
+  - 1
+  TERM-sample-mean:
+  - 1
+  TERM-sampdist:
+  - 1
+  TERM-se:
   - 1
 missing:
 - id: TERM-confound+1
@@ -777,6 +790,16 @@ missing:
   - TERM-dist
   from: BLK-C（式の記号の表の X・p(x)・f(x) から拾った）。R978G の G-02
   card_print: 79dbacb30b5c
+- id: TERM-estimator+1
+  card: TERM-estimator
+  text: 母数 θ を推し量る目的で使う
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第19〜21章の6語（基準の定義から拾った。迷い7：「統計量である」と「推定に使う」の2つの「かつ」で、後ろだけが外れることがある（検定だけに使う統計量）ので置いた。目的は式からは決まらず、同じ式が推定量にも検定統計量にもなる。条件として数えてよいか、定義そのものとして外すか）
+  card_print: 38a588121eb6
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -1212,6 +1235,77 @@ cases:
 - case: いつも3になる X の、標準偏差を問う
   fails: []
   answer: 標準偏差は0（値が全部同じでも範囲の内。標準化はできない）
+  holds: true
+- case: いつも5をとる量の標準化を問う
+  fails:
+  - TERM-std#1.ii
+  answer: 標準偏差が0で、求められない
+- case: 期待値は0だが、分散が ∞ になる分布（自由度2の t 分布）に従う量の標準化を問う
+  fails:
+  - TERM-std#1.i
+  answer: 割る標準偏差が有限の値にならず、求められない
+- case: 期待値1・標準偏差1の指数分布に従う X の標準化を問う
+  fails: []
+  answer: Z＝X−1（期待値0・標準偏差1。正規分布にはならない）
+  holds: true
+- case: 母平均 μ が分からないときの X̄−μ が、統計量かを問う
+  fails:
+  - TERM-statistic#1
+  answer: この量は、値が標本だけからは決まらず、統計量ではない
+- case: 母標準偏差10が分かっているときの (X̄−50)÷(10÷√n) が、統計量かを問う
+  fails: []
+  answer: この量は、統計量である（50と10は分かっている定数）
+  holds: true
+- case: (X̄−50)÷(σ÷√n) が統計量かを問う。σ が分かっているかは書かれていない
+  fails: []
+  answer: この情報からは判断できない（σ が分かっていれば統計量、分からなければ統計量ではない）
+- case: X̄ の分布は分からない μ で変わる。X̄ が統計量かを問う
+  fails: []
+  answer: X̄ は、統計量である（分布が μ で変わっても、値は標本だけで決まる）
+  holds: true
+- case: 3店の売上の、最小と最大の組が、1つの統計量かを問う
+  fails:
+  - TERM-statistic#2
+  answer: この組は、最小と最大のそれぞれは統計量だが、1つの統計量ではない
+- case: 標本平均と母平均の中間 (X̄＋μ)÷2 が、μ の推定量かを問う
+  fails:
+  - TERM-estimator#1
+  answer: この量は、μ の推定量ではない
+- case: 標本の最大値を、母平均 μ を推し量るために使う。μ の推定量かを問う
+  fails: []
+  answer: 標本の最大値は、μ の推定量である（よい推定量かは、別に偏りとばらつきで比べる）
+  holds: true
+- case: H₀：μ＝50 を確かめるためだけに作った z＝(X̄−50)÷(10÷√n) が、μ の推定量かを問う
+  fails:
+  - TERM-estimator+1
+  answer: この z は、統計量ではあるが、μ の推定量ではない
+- case: 100人に頼み、1人も答えなかった調査の、標本平均を問う
+  fails:
+  - TERM-sample-mean#1
+  answer: 割る数が0になり、求められない
+- case: 1人だけが答えた調査の、購入額の標本平均を問う
+  fails: []
+  answer: その1人の購入額（n＝1 でも標本平均はある）
+  holds: true
+- case: 5店から2店をくじで選ぶとだけ決め、戻して選ぶかを決めていないときの、標本平均の標本分布を問う
+  fails:
+  - TERM-sampdist#1
+  answer: 標本の出方が決まっていないので、標本分布は1つに決まらず、作れない
+- case: 7日の売上が独立に正規分布 N(μ, σ²) に従うと仮定する（μ・σ は分からない）ときの、標本平均の標本分布を問う
+  fails: []
+  answer: N(μ, σ²÷7)（μ・σ の値が分からなくても、分布は1つに決まる）
+  holds: true
+- case: 分散が ∞ になる分布（自由度2の t 分布）から独立に取る16個の、標本平均の標準誤差を問う
+  fails:
+  - TERM-se#1
+  answer: この定義の標準誤差（有限の値）としては対象外
+- case: コーシー分布から独立に取る16個の、標本平均の標準誤差を問う
+  fails:
+  - TERM-expect#1.i
+  answer: 標本平均の期待値が定まらず、求められない
+- case: 5店から戻さずに5店の全部を取る設計の、標本平均の標準誤差を問う
+  fails: []
+  answer: 0（どの回も同じ5店なので、標本平均が変わらない）
   holds: true
 units:
 - id: TERM-random-sampling#1.i
@@ -3925,7 +4019,185 @@ units:
     card: 0d61c53a26ff
     from:
       TERM-var: db7e39e730a5
-candidates: []
+- id: TERM-std#1.i
+  card: TERM-std
+  row: 1
+  q: X を標準化した Z はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-expect
+  - TERM-sd
+  action: 分ける
+  why: 分散が有限であること。∞ で割っても、期待値0・標準偏差1の量は作れない。期待値と標準偏差は、式の μ・σ として引き継ぐ。期待値が定まらないときは、引き継いだ要件を先に見る
+  doubt: 迷い1：引き継ぐ標準偏差の側は「教材の範囲」（∞ と言う流儀もある）。標準化は ∞ では作れないので「数学」にした。同じ事実の必要性が、カードによって変わってよいか
+  prints:
+    row: 0dc36d32c652
+    card: baae42009082
+    from:
+      TERM-expect: 9a80b0b86331
+      TERM-sd: 4536796604ae
+- id: TERM-std#1.ii
+  card: TERM-std
+  row: 1
+  q: X を標準化した Z はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-sd
+  action: 分ける
+  why: 標準偏差が0でないこと。0で割ることになる。標準偏差0は、標準偏差のカードでは範囲の内なので、引き継ぎでは足りない
+  prints:
+    row: 0dc36d32c652
+    card: baae42009082
+    from:
+      TERM-sd: 4536796604ae
+- id: TERM-statistic#1
+  card: TERM-statistic
+  row: 1
+  q: 標本から作るこの量は、統計量か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-sample
+  - TERM-rv
+  action: そのまま
+  why: 式に μ が書いてあるかではなく、値が標本だけで決まるかで分ける（(X₁＋μ)−(X₂＋μ) は X₁−X₂ なので統計量）。分布が分からない母数で変わることは、外れる理由にならない。標本からは、確率変数として読む問い（標本#4）を引き継ぐ。標本#3（全部がそろった組は標本と呼ばない）は、値の組としての問いなので当てない（sample-edges.md の問い2の最後の端）
+  doubt: 迷い2：確率のモデルを考えず、手元の値をまとめただけの平均は、標本#4 が外れるので「この定義の統計量としては対象外」になる。基準の定義は「観測したあとの値も同じ名前で呼ぶ」とも言い、第2章2.2 は「標本から計算する数」と言う。対象外でよいか、呼び名としては統計量でよいか。迷い3：推定量の行は「標本の値と分かっている定数だけで決まる」、この行は「標本の値だけで決まる」。母標準偏差 σ が分かっているときの (X̄−50)÷(σ÷√n) が外れるように読めるので、この行にも「分かっている定数」を足すか
+  prints:
+    row: 127566efcd2f
+    card: c350c09995bb
+    from:
+      TERM-sample: 0265c00c5bfa
+      TERM-rv: 1619e9458dd4
+- id: TERM-statistic#2
+  card: TERM-statistic
+  row: 2
+  q: 標本から作るこの量は、統計量か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 数の組や区間も統計量と呼ぶ本はあるが、この教材は実数1つに限る。区間は2つの統計量から作る
+  doubt: 迷い4：標本の出方によって、値が定まらない回があるとき（応募で1つも集まらない回の平均、平均が0の回の変動係数）。(ア) 統計量ではない、(イ) 値が定まる回に限った統計量として読む、のどちらか。案は (イ)：sample-edges.md の問い2で、平均の偏りを「1件以上集まる場合に限って考える」としたのと同じ。標本平均・標本分布・標準誤差にも効く
+  prints:
+    row: 739530ae6932
+    card: c350c09995bb
+    from: {}
+- id: TERM-estimator#1
+  card: TERM-estimator
+  row: 1
+  q: 標本から作るこの量は、母数 θ の推定量か
+  qtype: 当たるか
+  about: 対象を分ける
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-statistic
+  - TERM-parameter
+  action: 引き継ぎで足りる
+  why: 基準の定義が「統計量」なので、統計量#1 と同じ条件。値が実数1つ（統計量#2）も引き継ぐ。近い値を出すかは問わない（標本の最大値も μ の推定量で、よしあしは偏り・ばらつきで比べる）
+  prints:
+    row: 42ed637c54ce
+    card: 38a588121eb6
+    from:
+      TERM-statistic: f7e8c9b81c9f
+      TERM-parameter: befa92b6034c
+- id: TERM-sample-mean#1
+  card: TERM-sample-mean
+  row: 1
+  q: この標本の標本平均 X̄ はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-statistic
+  action: そのまま
+  why: n＝0 なら0で割ることになる。n は個数なので、整数であることは分けない。n＝1 は範囲の内（X̄＝X₁）。期待値が μ、分散が σ²÷n になることは主張で、ここの条件ではない
+  prints:
+    row: 2f5ff6266d12
+    card: d0e74926c9a3
+    from:
+      TERM-statistic: f7e8c9b81c9f
+- id: TERM-sampdist#1
+  card: TERM-sampdist
+  row: 1
+  q: この統計量と、この標本の出方から、標本分布は作れるか
+  qtype: 母数から
+  about: 母数
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-statistic
+  - TERM-dist
+  action: そのまま
+  why: 統計量と標本の出方の、どちらを決めなくても分布が1つに決まらない。役目・必要性・材料・答えが同じなので分けない。確率の値が分かるかは情報の条件で、行に入れない（モデルとして1つに決めていれば足りる）
+  doubt: 迷い5：③ の表は、分布の問いを「A 母数から作れるか／B この候補は〜か」とする。標本分布は、母数ではなく「統計量と標本の出方」から決まる。A の「母数」を「分布を決めるもの」と読んで A に入れた。答えの言い方は「作れない」になる。この読み方でよいか
+  prints:
+    row: 3fc567b14b89
+    card: c91758bba2f3
+    from:
+      TERM-statistic: f7e8c9b81c9f
+      TERM-dist: e690b397838e
+- id: TERM-se#1
+  card: TERM-se
+  row: 1
+  q: この推定量の標準誤差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-estimator
+  - TERM-sampdist
+  - TERM-sd
+  action: 引き継ぎで足りる
+  why: 標準誤差は標本分布の標準偏差なので、標準偏差・分散の要件をそのまま引き継ぐ。推定量の期待値が定まらないとき（コーシー分布の標本平均）は、期待値の要件を先に見て「求められない」。分散が0（全部を調べる設計）は範囲の内で、標準誤差は0
+  doubt: 迷い6：外れの文「標準誤差が定まらない」は、必要性「教材の範囲」の言い方と合わない。標準偏差・分散のカードと同じ「この定義の標準誤差（有限の値）としては対象外」に直すか
+  prints:
+    row: b560fff653c7
+    card: 10c2214ef189
+    from:
+      TERM-estimator: 49f458bf54fc
+      TERM-sampdist: 3523a24b0e6c
+      TERM-sd: 4536796604ae
+candidates:
+- card: TERM-sample-mean
+  text: X₁, …, Xₙ は量的変数の値（足すことに意味がある）
+  why: 〈平均（算術平均）〉の基準の定義と条件の行にはあるが、標本平均の基準の定義にも行にも、引き継ぎ先の統計量・標本にもない。血液型に付けた番号の平均も、文のとおりなら標本平均になる。標本比率の 0・1 は個数を数えているので、足すことに意味がある
+  plan: 迷い8：基準の定義と行に足すか、今のまま（平均のカードと読み方で足りる）か。足すと標本平均の定義の変更になるので、独立なレビューで相談してから
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
