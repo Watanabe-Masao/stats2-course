@@ -1,6 +1,6 @@
-version: v13（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決）
+version: v14（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本#1〜#3 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。標本#4 は未決。第12〜14章のカードの直し（擬相関・移動平均・自己相関）と〈トレンド〉の3行を足した。独立な確かめは
 date: '2026-12-25'
-source: v12 に、基準の定義の文の「定義の要件」を「範囲の要件」に置き換えた 28 枚の指紋を取り直した（役目は変えていない）
+source: v13（基準の定義の文の「定義の要件」を「範囲の要件」に置き換えた 28 枚の指紋の取り直し）に、第12〜14章のカードの直しと〈トレンド〉を足した（#944）
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -148,6 +148,10 @@ scope:
   - 1
   - 2
   TERM-acf:
+  - 1
+  - 2
+  - 3
+  TERM-trend:
   - 1
   - 2
   - 3
@@ -455,7 +459,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 90b019cfe628
+  card_print: 8a1f15f70e9a
 - id: TERM-partial-corr+2
   card: TERM-partial-corr
   text: 3つの値が同じ個体の組で、どの変数も値の差にどこでも同じ意味がある
@@ -467,7 +471,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）
-  card_print: 90b019cfe628
+  card_print: 8a1f15f70e9a
 - id: TERM-spurious+1
   card: TERM-spurious
   text: 2つの変数の相関係数が求められる
@@ -478,7 +482,7 @@ missing:
   inherits:
   - TERM-corr
   from: BLK-B（基準の定義から拾った）
-  card_print: 1c9ab0ba4ce2
+  card_print: 64d2d48a929c
 - id: TERM-spurious+2.i
   card: TERM-spurious
   text: 相関係数が0ではない（材料はデータ。どれくらい離れていれば気にするかは製本 ⑧。丸めて 0.00 と出た表示だけなら、この表示からは判断できない）
@@ -488,17 +492,17 @@ missing:
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 1c9ab0ba4ce2
+  card_print: 64d2d48a929c
 - id: TERM-spurious+2.ii
   card: TERM-spurious
-  text: 離れているのは、両方に効く第3の変数（共通の原因）か、性質の違う群の混ざりのためである（材料は設定か見立て。偶然だけ・データの選び方のためなら外れる）
+  text: 離れているのは、両方に効く第3の変数（共通の原因）か、性質の違う群の混ざりのためである（材料は設定か見立て。偶然だけ・データの選び方のためなら外れる。時間そのものは原因に、後から区切った時期は群に数えない）
   role: 定義の要件
   need: 教材の範囲
   qtype: 当たるか
   about: 対象を分ける
   inherits: []
   from: BLK-B（基準の定義から拾った）。R978E の F-01
-  card_print: 1c9ab0ba4ce2
+  card_print: 64d2d48a929c
 - id: TERM-spurious+3
   card: TERM-spurious
   text: 2つの値が同じ個体の組で、どちらの変数も値の差にどこでも同じ意味がある
@@ -510,7 +514,7 @@ missing:
   - TERM-data-cov
   - TERM-data-sd
   from: BLK-B（基準の定義から拾った）。R978E の F-03
-  card_print: 1c9ab0ba4ce2
+  card_print: 64d2d48a929c
 - id: TERM-slr+1
   card: TERM-slr
   text: 説明変数 x の値が全部同じではない
@@ -2737,7 +2741,7 @@ units:
   why: 値が2組だけのデータでは、相関係数がどれも ±1 になるので、ここで外れる。丸めて 1.00 と出た相関係数だけでは、±1 かどうかは決まらない
   prints:
     row: e95a58d3dc27
-    card: 90b019cfe628
+    card: 8a1f15f70e9a
     from: {}
 - id: TERM-spurious#1
   card: TERM-spurious
@@ -2752,10 +2756,10 @@ units:
   - c
   inherits: []
   action: そのまま
-  why: 相関があるもののうち、擬相関とそうでないものを分ける条件。直接の因果がないことは相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
+  why: 相関があるもののうち、擬相関とそうでないものを分ける条件。効く道がないこと（途中の量・逆向きも含める）は相関係数からは決まらない。問題文の設定なら確かな材料、現場の見立てなら ⑧ の2段目の答えだけに使う
   prints:
-    row: 85d5acff57ec
-    card: 1c9ab0ba4ce2
+    row: 158adaa9b0b7
+    card: 64d2d48a929c
     from: {}
 - id: TERM-ols#1
   card: TERM-ols
@@ -2886,7 +2890,7 @@ units:
   action: そのまま
   why: 間隔が違っても m 個の平均の計算はできる。変わるのは「m 期の平均」という意味
   prints:
-    row: dde8f8de1e7a
+    row: 53a5679352e6
     card: c913fee22888
     from: {}
 - id: TERM-ma#2
@@ -2942,7 +2946,7 @@ units:
   action: そのまま
   why: 間隔が違っても計算はできる。変わるのは「k 期ずらす」の意味。移動平均#1 と同じ
   prints:
-    row: 24cf267de0d0
+    row: 2251238bfdcc
     card: e54d0ddd6ac9
     from: {}
 - id: TERM-acf#3
@@ -2965,6 +2969,59 @@ units:
     card: e54d0ddd6ac9
     from:
       TERM-data-var: c3f2923a1d4a
+- id: TERM-trend#1
+  card: TERM-trend
+  row: 1
+  q: この材料から、この系列のトレンドを求められるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 時点のない値にも計算はできるが、時間の動きという意味がない
+  prints:
+    row: 7ef6efae49c9
+    card: f9fbe611cf05
+    from: {}
+- id: TERM-trend#2
+  card: TERM-trend
+  row: 2
+  q: この材料から、この系列のトレンドを求められるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: そのまま
+  why: 段階に付けた点でも計算はできる。変わるのは値の差の意味。移動平均や直線を選べば、その側の要件とも同じ
+  prints:
+    row: ca5f8f94fc88
+    card: f9fbe611cf05
+    from: {}
+- id: TERM-trend#3
+  card: TERM-trend
+  row: 3
+  q: この材料から、この系列のトレンドを求められるか
+  role: 移す:手続きの設定
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: 移す
+  dest: 新設：トレンドの求め方（分け方と求め方を決めて、記録する）
+  why: 値を求める前に決めること。決めなければ、時点ごとの値が1つに決まらない。求め方に移動平均を選んだときの等間隔・欠けは、移動平均の側の要件（カードの読み方に書いた）
+  changed: C1-05（移動平均の窓の置き方・幹葉図の葉の位と同じ形なので、扱いをそろえた。カードの行はそのまま）
+  prints:
+    row: 88bf3a4c5ca0
+    card: f9fbe611cf05
+    from: {}
 - id: TERM-ratio#1.i
   card: TERM-ratio
   row: 1
@@ -3191,6 +3248,8 @@ questions:
   - 作れるか
   - 当たるか：出来上がりの図は、散布図か
   TERM-ma:
+  - 作れるか
+  TERM-trend:
   - 作れるか
   TERM-sampling-error:
   - 量
