@@ -75,11 +75,13 @@ class TestCorrelationText(unittest.TestCase):
                 self.assertEqual(got(rf"気温の平均は{NUM}℃、アイスの平均は{NUM}個", t), [mx, my])
                 self.assertEqual(got(rf"積の和は{NUM}で、日数の{NUM}で割って平均すると、{NUM}÷{NUM}＝{NUM}", t),
                                  [sxy, len(x), sxy, len(x), float(sxy / len(x))])
-                self.assertEqual(got(rf"（この5日なら{NUM}）", t), [float(sxy / (len(x) - 1))])
+                self.assertEqual(got(rf"（この5日では、{NUM}÷{NUM}＝{NUM}）", t), [sxy, len(x) - 1, float(sxy / (len(x) - 1))])
                 t = expand("CH-12/s-corr", tmp5=x, ice5=y)
                 r = corr(x, y)
                 self.assertLess(abs(got(rf"≒\*\*{NUM}\*\*", t)[0] - r), 0.00501)
                 self.assertEqual(got(rf"{NUM}÷√\({NUM}×{NUM}\)≒", t), [sxy, sxx, syy])
+                self.assertEqual(got(rf"偏差の2乗の和は、気温が{NUM}、アイスが{NUM}で、{NUM}で割ると{NUM}と{NUM}になる", t),
+                                 [sxx, syy, len(x), float(sxx / len(x)), float(syy / len(x))])
                 for unit, k in (("℃と個", 1), ("℃と円（1個150円）", 150), ("℉と個", F(9, 5))):
                     c, rr = got(rf"\| {re.escape(unit)} \| {NUM} \| {NUM} \|", t)
                     self.assertAlmostEqual(c, float(sxy / len(x) * k), places=6)
@@ -101,6 +103,17 @@ class TestCorrelationText(unittest.TestCase):
                     between += (gx - mx) * (gy - my) * len(X)
                 self.assertEqual(between, sxy)            # 群の中（0）＋群の間＝合わせた積の和
                 self.assertEqual(got(rf"合わせて{NUM}。合わせた積の和も{NUM}である", t), [float(sxy)] * 2)
+
+    def test_reverse(self):
+        """群の中＋群の平均のずれ＝合わせた積の和（逆転する例。BLK-B-12-10・32）。ずれの側は群の平均から別に求める"""
+        ds = load_yaml(datasets.PATH)
+        A, a, B, b = (ds[k]["values"] for k in ("hr_a", "sc_a", "hr_b", "sc_b"))
+        t = expand("CH-12/s-layer")
+        mx, my, whole, _, _ = sums(A + B, a + b)
+        parts = [sums(X, Y) for X, Y in ((A, a), (B, b))]
+        between = sum((g[0] - mx) * (g[1] - my) * len(X) for g, X in zip(parts, (A, B)))
+        v = got(rf"群の中の積の和は{NUM}と{NUM}で合計{NUM}、群の平均のずれから来る分は{NUM}で、合わせると{NUM}になる", t)
+        self.assertEqual(v, [parts[0][2], parts[1][2], parts[0][2] + parts[1][2], between, whole])
 
     def test_partial(self):
         z = [1, 2, 3, 4, 5]

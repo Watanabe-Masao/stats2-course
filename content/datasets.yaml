@@ -934,6 +934,20 @@ sb_s:
   name: 同じ2店の売れた数
   unit: '個'
   values: [20, 30]
+tri_x:
+  name: 12.3 の、2つずつの相関が正・正でも残りが正とは限らない例の x
+  unit: '件'
+  values: [5, 5, 1, 5, 0]
+  assumptions:
+    - {expr: 'len(tri_x) == len(tri_y) == len(tri_z) and statistics.correlation(tri_x, tri_y) > 0.5 and statistics.correlation(tri_y, tri_z) > 0.5 and statistics.correlation(tri_x, tri_z) < -0.3', why: x と y・y と z は正、x と z は負（端の表 12-28）, used_in: [CH-12 s-corr]}
+tri_y:
+  name: 同じ例の y
+  unit: '件'
+  values: [3, 3, 1, 4, 3]
+tri_z:
+  name: 同じ例の z
+  unit: '件'
+  values: [1, 1, 0, 2, 4]
 area5:
   name: 12.7 の、5店の売場面積
   unit: '百㎡'

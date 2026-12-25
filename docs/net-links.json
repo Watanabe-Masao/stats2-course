@@ -938,7 +938,7 @@
    "偏差→TERM-dev": 1,
    "共分散→TERM-cov": 1,
    "分散→TERM-var": 1,
-   "平均→TERM-mean": 3,
+   "平均→TERM-mean": 2,
    "散布図→TERM-scatter": 1,
    "相関係数→TERM-corr": 2
   },
@@ -3255,7 +3255,7 @@
    "個体→TERM-individual": 1,
    "共分散→TERM-cov": 1,
    "変数→TERM-variable": 1,
-   "平均→TERM-mean": 2,
+   "平均→TERM-mean": 1,
    "相関係数→TERM-corr": 2,
    "箱ひげ図→TERM-boxplot": 1
   },
@@ -3432,9 +3432,6 @@
    "偏相関係数→TERM-partial-corr": 1,
    "変数→TERM-variable": 1,
    "相関係数→TERM-corr": 1
-  },
-  "misconceptions.1": {
-   "交絡→TERM-confound": 1
   }
  },
  "stats2:TERM-statistic": {
