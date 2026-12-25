@@ -1030,9 +1030,9 @@
   },
   "s-trend": {
    "トレンド→TERM-trend": 12,
-   "割合→TERM-ratio": 4,
+   "割合→TERM-ratio": 6,
    "外挿→TERM-extrap": 1,
-   "平均→TERM-mean": 5,
+   "平均→TERM-mean": 7,
    "相関係数→TERM-corr": 1,
    "第12章→CH-12": 1,
    "第13章→CH-13": 2
@@ -1055,7 +1055,7 @@
    "確率→TERM-prob": 1,
    "移動平均→TERM-ma": 1,
    "第12章→CH-12": 2,
-   "自己相関→TERM-acf": 11
+   "自己相関→TERM-acf": 12
   },
   "s-growth": {
    "増減率→TERM-growth": 6,

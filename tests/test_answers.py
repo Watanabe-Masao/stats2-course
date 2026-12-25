@@ -1023,6 +1023,13 @@ def _acf(x, k):
     return top / (sum(v * v for v in x) - n * m * m)
 
 
+def o_ch14_trend(q, a):
+    av, sat = (tuple(int(v) for v in re.findall(r"(\d+)個", s)) for s in re.search(r"週ごとに(.+?)で、土曜は(.+?)だった", q).groups())
+    dif, mul = [s - m for m, s in zip(av, sat)], {F(s, m) for m, s in zip(av, sat)}
+    assert len(av) == len(sat) == 3 and dif == sorted(set(dif)) and len(mul) == 1                # 差は広がり、倍はそろう
+    return ["(5) 割合。", f"差は{'、'.join(f'{d}個' for d in dif)}と広がる", f"どの週も{num(mul.pop())}倍"]
+
+
 def o_ch14_ma(q, a):
     x = listed(q, r"順に([\d, ]+)だった"); v = _moving(x, 3)
     ok = [t for t in range(2, len(x)) if 4 not in (t - 1, t, t + 1)]      # 4日目が欠けたとき、窓に入らない日
@@ -1125,6 +1132,7 @@ ORACLES = {
     "CH-13/s-review#問1（直線を引く）": o_ch13_rv1,
     "CH-13/s-review#問2（言えること・言えないこと）": o_ch13_rv2,
     "CH-13/s-review#問3（データを作る）": o_ch13_rv3,
+    "CH-14/s-trend#問（どの動きか）": o_ch14_trend,
     "CH-14/s-ma#問（移動平均を求める）": o_ch14_ma,
     "CH-14/s-ma-read#問（ならして読む）": o_ch14_maread,
     "CH-14/s-acf#問（コレログラムを読む）": o_ch14_acf,
