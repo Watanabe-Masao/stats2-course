@@ -4490,7 +4490,7 @@ units:
   action: 分ける
   why: m・n がどちらも正であること。0 なら U÷m か V÷n で0で割る
   prints:
-    row: 15ea9ee02956
+    row: 1a52bb14b67b
     card: 0ff04c430fb2
     from:
       TERM-chi2: 6e5b065b8f07
@@ -4509,7 +4509,7 @@ units:
   action: 分ける
   why: m・n が整数であること。整数でない正の数でも、密度の式を使えば F 分布がある。t(k) と同じ形
   prints:
-    row: 15ea9ee02956
+    row: 1a52bb14b67b
     card: 0ff04c430fb2
     from:
       TERM-chi2: 6e5b065b8f07
@@ -4686,7 +4686,7 @@ units:
   changed: 'R978L（迷い2）。分布のカードの #1 から移した'
   prints:
     row: 4e04a9de8df0
-    card: 7e40688a5ea5
+    card: e4c900176ae7
     from: {}
 - id: CLM-88#1
   card: CLM-88
