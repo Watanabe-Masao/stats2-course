@@ -181,7 +181,7 @@ learning:
     from: TERM-quant
     to: TERM-class
     version: 1
-    reason: 階級は、量的なデータの値の範囲を区間に分けたもの。値が量的であることは定義の要件なので、まず量的変数とは何かを知ってから、その値を区切る階級を学ぶ。
+    reason: 階級は、量的なデータの値の範囲を区間に分けたもの。値が量的であることが要るので、まず量的変数とは何かを知ってから、その値を区切る階級を学ぶ。
     units: [U05]
   - id: LRN-relfreq-cumrelfreq   # issue 790 の2つ目の組（独立な確かめ V-13）
     op: add
