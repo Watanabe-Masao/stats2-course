@@ -18,7 +18,7 @@
 <div class="tabs" id="tabs"></div>
 
 <div id="m-scatter" class="mode">
- <p class="mut" style="margin:0">点を指で動かすと、平均の十字・偏差の長方形・共分散・相関係数 r が同時に動く。右上と左下（偏差の積が＋）の長方形が多いほど r は＋、左上と右下（積が−）が多いほど −。</p>
+ <p class="mut" style="margin:0">点を指で動かすと、平均の十字・偏差の長方形・共分散・相関係数 r が同時に動く。右上と左下（偏差の積が＋）の長方形の面積の合計の方が大きければ r は＋、左上と右下（積が−）の合計の方が大きければ −。</p>
  <div class="ctl pic" id="sbox"></div>
  <p class="hint ctl">点はドラッグで動く（0.5 刻み）。</p>
  <div class="row ctl"><button type="button" class="sub" id="sadd">点を足す</button><button type="button" class="sub" id="sdel">点を消す</button><button type="button" class="sub" id="sreset">元に戻す</button></div>
@@ -170,7 +170,7 @@ function pRender(){const P=pVals(),H=150,cx={x:[60,120],y:[280,120],z:[170,30]};
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="3つの変数の相関">`+edge("x","y",P.rxy,"r_xy "+f(P.rxy,2))+edge("x","z",P.rxz,"r_xz "+f(P.rxz,2))+edge("y","z",P.ryz,"r_yz "+f(P.ryz,2));
  ["x","y","z"].forEach(k=>s+=`<circle cx="${cx[k][0]}" cy="${cx[k][1]}" r="16" fill="var(--card)" stroke="var(--fg)"/><text x="${cx[k][0]}" y="${cx[k][1]+5}" font-size="14" text-anchor="middle" fill="var(--fg)">${k}</text>`);
  $("pplot").innerHTML=s+`</svg><div class="legend mut"><span>線の太さ＝相関の強さ</span><span><i class="sw" style="background:var(--pos)"></i>正</span><span><i class="sw" style="background:var(--neg)"></i>負</span></div>`;
- $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z で見込める分を除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">z と x・y の両方に強い相関があると、r_xy の多くは、z と直線的に一緒に動く分。偏相関が残っても、ほかの交絡がないとは言えない。</div>`;}
+ $("psum").innerHTML=`<div>r_xy・z＝(${f(P.rxy,2)}−${f(P.rxz,2)}×${f(P.ryz,2)})÷√((1−${f(P.rxz,2)}²)(1−${f(P.ryz,2)}²))＝<b>${f(P.rp,4)}</b></div><div>z で見込める分を除く前の r_xy＝${f(P.rxy,2)}</div>${P.ok?"":`<div class="ng">この3つの組み合わせは同時には起こりえない（相関行列が成り立たない）</div>`}<div class="mut">z と x・y の両方に強い相関があると、r_xy の多くは、z と直線的に一緒に動く分。偏相関が残っても、ほかの共通の原因がないとは言えない。</div>`;}
 LK.register("partial",{name:"偏相関",
  init(){["pxy","pxz","pyz"].forEach(id=>LK.stepper($(id),pRender));pRender();},
  apply(s){if(s.rxy!==undefined)LK.setRange("pxy",s.rxy);if(s.rxz!==undefined)LK.setRange("pxz",s.rxz);if(s.ryz!==undefined)LK.setRange("pyz",s.ryz);pRender();},

@@ -817,6 +817,90 @@ def o_ch09_q8(q, a):
     return [f"平均{tm}℃は", f"（{ts}÷{tm}＝{num(F(ts, tm))}）", f"{cs}÷{cm}＝{num(F(cs, cm))}"]
 
 
+def _xy(x, y):
+    """偏差の積の並びと、2乗の和（第12・13章）"""
+    x, y = [fr(v) for v in x], [fr(v) for v in y]
+    mx, my = mean(x), mean(y)
+    return mx, my, [(a - mx) * (b - my) for a, b in zip(x, y)], ss(x), ss(y)
+
+
+def _pts(q, pat=r"((?:\(−?[\d.]+, −?[\d.]+\))+)"):
+    """問いの文の (1, 2)(3, 4)… を読む。並びごとに [(x, y), …]"""
+    return [[(fr(a.replace("−", "-")), fr(b.replace("−", "-"))) for a, b in re.findall(r"\((−?[\d.]+), (−?[\d.]+)\)", g)] for g in re.findall(pat, q)]
+
+
+def _r(p, sx, sy):
+    return float(sum(p)) / math.sqrt(sx * sy)
+
+
+def o_ch12_cov(q, a):
+    # 12.2：問いの組から、平均・偏差の積・共分散。千円にすると10倍
+    pts, = _pts(q)
+    mx, my, p, _, _ = _xy(*zip(*pts))
+    c = sum(p) / len(p)
+    return [f"来店数が{num(mx)}十人、売上が{num(my)}万円", f"順に{', '.join(num(v) for v in p)}で、和は{num(sum(p))}", f"{num(sum(p))}÷{len(p)}＝{num(c)}",
+            f"{num(c)}×10＝{num(c * 10)}"]
+
+
+def o_ch12_corr(q, a):
+    # 12.3：問いにある共分散と分散から。もとの4組（12.2 の問い）からも別に求めて一致を見る
+    c, vx, vy = (fr(v) for v in re.search(r"共分散が([\d.]+)、データの標準偏差は来店数が√([\d.]+)、売上が√([\d.]+)だった", q).groups())
+    _, _, p, sx, sy = _xy(D("vis4"), D("sal4"))
+    r = float(c) / math.sqrt(vx * vy)
+    assert abs(r - _r(p, sx, sy)) < 1e-12
+    t = num(fr(round(r, 10)))
+    return [f"{num(c)}÷(√{num(vx)}×√{num(vy)})＝{t}", f"(2) {t}のまま", f"売上の偏差も標準偏差も{10000 // 1000}倍", "(3) 求められない"]
+
+
+def o_ch12_layer(q, a):
+    # 12.5：4店を合わせた平均・積の和の符号と、2店ずつの相関係数
+    g1, g2 = _pts(q)
+    mx, my, p, _, _ = _xy(*zip(*(g1 + g2)))
+    one = []
+    for g in (g1, g2):
+        _, _, pp, sx, sy = _xy(*zip(*g))
+        one.append(num(fr(round(_r(pp, sx, sy), 10))))
+    return [f"値引き率{num(mx)}%、売れた数{num(my)}個", f"順に{', '.join(num(v) for v in p)}で、和は{num(sum(p))}",
+            "相関係数は負" if sum(p) < 0 else "相関係数は正", f"2組なので{one[0]}。郊外も{one[1]}"]
+
+
+def o_ch12_partial(q, a):
+    # 12.7：3つの相関係数から。分子と分母を分数で
+    xy, z = (fr(v) for v in re.search(r"相関係数は([\d.]+)、気温zとの相関係数は、アイスも飲み物も([\d.]+)だった", q.replace(" ", "")).groups())
+    top, bot = xy - z * z, 1 - z * z   # 2つの z との相関が同じなので、√ の中は (1−z²)²
+    return [f"({num(xy)}−{num(z)}×{num(z)})", f"＝{num(top)}÷{num(bot)}≒{num(fr(round(float(top / bot), 2)))}"]
+
+
+def o_ch12_rv1(q, a):
+    pts, = _pts(q)
+    mx, my, p, sx, sy = _xy(*zip(*pts))
+    return [f"平均の点({num(mx)}, {num(my)})", f"順に{', '.join(num(v) for v in p)}で、和は{num(sum(p))}", f"{num(sum(p))}÷{len(p)}＝{num(sum(p) / len(p))}",
+            f"広告費が{num(sx)}、売上が{num(sy)}", f"{num(sum(p))}÷√({num(sx)}×{num(sy)})≒{_r(p, sx, sy):.2f}"]
+
+
+def o_ch12_rv2(q, a):
+    # 問1のデータを、実際に替えて計算し直す（広告費を10倍・売上に5を足す・60から引く）
+    x, y = D("rv_ad"), D("rv_sa")
+    out = []
+    for X, Y in (([v * 10 for v in x], y), (x, [v + 5 for v in y]), (x, [60 - v for v in y])):
+        _, _, p, sx, sy = _xy(X, Y)
+        out.append((sum(p) / len(p), f"{_r(p, sx, sy):.2f}".replace("-", "−")))
+    base = _xy(x, y)
+    assert out[1][0] == sum(base[2]) / len(x) and out[1][1] == out[0][1] == f"{_r(*base[2:]):.2f}"
+    return [f"共分散は10倍の{num(out[0][0])}。相関係数は{out[0][1]}のまま", "共分散も相関係数も変わらない", f"共分散は{num(out[2][0])}、相関係数は{out[2][1]}"]
+
+
+def o_ch12_rv3(q, a):
+    x = [fr(v) for v in (-2, -1, 0, 1, 2)]
+    y = [v * v for v in x]
+    _, _, p, _, _ = _xy(x, y)
+    assert sum(p) == 0
+    r = [_r(*_xy(D(f"hr_{k}"), D(f"sc_{k}"))[2:]) for k in "ab"]
+    al = _r(*_xy(D("hr_a") + D("hr_b"), D("sc_a") + D("sc_b"))[2:])
+    assert f"{r[0]:.2f}" == f"{r[1]:.2f}"
+    return [f"2乗の{', '.join(num(v) for v in y)}", f"偏差の積の和が{num(sum(p))}になり", f"どちらの組も{r[0]:.2f}", f"合わせると{al:.2f}".replace("-", "−")]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -843,6 +927,13 @@ ORACLES = {
     "CH-11/s-review#問3（関連を読む）": o_ch11_rv3,
     "CH-11/s-review#問4（層で向きが変わる）": o_ch11_rv4,
     "CH-11/s-review#問5（報告を読む）": o_ch11_rv5,
+    "CH-12/s-cov#問（共分散を求める）": o_ch12_cov,
+    "CH-12/s-corr#問（相関係数を求める）": o_ch12_corr,
+    "CH-12/s-layer#問（分けると、どう変わるか）": o_ch12_layer,
+    "CH-12/s-partial#問（偏相関係数を求めて読む）": o_ch12_partial,
+    "CH-12/s-review#問1（図と数）": o_ch12_rv1,
+    "CH-12/s-review#問2（替えても変わらないもの）": o_ch12_rv2,
+    "CH-12/s-review#問3（反例を作る）": o_ch12_rv3,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
@@ -892,6 +983,7 @@ ORACLES = {
     "CH-10/s-review#問6（応用）": o_ch10_r6,
 }
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
+    "CH-12/s-read#問（数だけの報告を読む）": "散布図の形の例の店の数（9店と1店・2つの群）と節の番号（12.5）で、計算した数ではない",
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
     "CH-02/s-census#問（全数か標本か）": "節の番号（2.4・第3章3.3）を指すだけで、計算はない",
@@ -910,6 +1002,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 # 答えに置いた入力の数（例の値・反例の値・換算の倍率・数え方の言葉）。計算し直しの数（ORACLES の文の数）と問いの数のほかに、答えに出てよい数は
 # ここに書いた数だけ（独立審査 2026-12-14 の S1-05。前は「計算した文字列が答えにあるか」だけを見たので、足した誤った数が通った）
 INPUTS: dict[str, tuple[set[str], str]] = {
+    "CH-12/s-review#問3（反例を作る）": ({"12.4", "12.5"}, "節の番号"),
     "CH-05/s-review#問2（判定）": ({"3", "6", "9"}, "時刻の例（9時・3時・6時間遅い）"),
     "CH-05/s-review#問3（説明）": ({"2000"}, "0の置き方を替える例（2000年を0にする）"),
     "CH-05/s-review#問6（反例）": ({"3", "10", "30"}, "反例に置いた部門コード（10・20・30）と部門の数"),
@@ -924,6 +1017,7 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 }
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
+    "CH-12/s-read#問（数だけの報告を読む）": {"9"},
     "CH-03/s-confound#問（場面を分ける）": {"34"},
     "CH-02/s-census#問（全数か標本か）": {"2.4"},   # 節の番号
     "CH-02/s-review#問3（反例）": {"2.4", "10", "30", "100", "40"},   # 2.4 は節の番号（「2.4の場面」）。40 は 2.4 の熱心な店の数（eager_n。仮定の上で協力店が超えない数。BLK-A9-02）
