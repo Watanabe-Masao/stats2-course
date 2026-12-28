@@ -8,6 +8,9 @@ const {chromium}=require('playwright');const path=require('path');
   L.apply('dir',{data:'1,2 2,3 3,6 4,7'});const d=L.dVals();
   L.apply('fit',{data:'1,3 2,5 3,4 4,6 5,7',px:5});
   return {f:[f.b,f.a,f.sse,f.r2,f.f,f.yhat,f.inrange,f.esum],f20:[f20.yhat,f20.inrange],l:[l.sseUser,l.sseLS],rs:[rs.r2,rs.shape],d:[d.bxy,d.byx,d.prod,d.r2]};});
+ // 最小の線を隠す版（教科書 13.2）：想定する故障＝押す前に答えの値か線が出る、元の版まで隠れる
+ const h=await p.evaluate(()=>{const L=window.__LAB__,t=()=>document.getElementById("lsum").textContent.includes("最小二乗の直線")+"/"+document.querySelectorAll("#lbox line[stroke-dasharray]").length,D='20,30 22,34 24,35 26,40 28,41';
+  L.apply('line',{data:D,m:1,c:12,hide:1});const a=t(),s=L.lVals();document.getElementById("lshow").click();const b=t();L.apply('line',{data:D,m:1,c:12});const c=t();L.apply('fit',{data:'1,3 2,5 3,4 4,6 5,7',px:5});return {a,b,c,s:[s.sseUser,s.sumUser,s.sseLS]};});
  const c=await p.$('#fbox circle.pt[data-i="4"]');const bb=await c.boundingBox();
  await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width/2,bb.y+150,{steps:6});await p.mouse.up();
  const after=await p.evaluate(()=>window.__LAB__.fVals().b);
@@ -15,5 +18,5 @@ const {chromium}=require('playwright');const path=require('path');
  const n=(x,y,t=1e-4)=>Math.abs(x-y)<=t;
  const ok=n(r.f[0],0.9,1e-9)&&n(r.f[1],2.3,1e-9)&&n(r.f[2],1.9,1e-9)&&n(r.f[3],0.81,1e-9)&&n(r.f[4],12.789474)&&n(r.f[5],6.8,1e-9)&&r.f[6]==='範囲内'&&n(r.f[7],0,1e-9)
   &&n(r.f20[0],20.3,1e-9)&&r.f20[1]==='外挿'&&n(r.l[0],4.75,1e-9)&&n(r.l[1],1.9,1e-9)&&n(r.rs[0],0.907801)&&r.rs[1]==='山形'
-  &&n(r.d[0],1.8,1e-9)&&n(r.d[1],0.529412)&&n(r.d[2],r.d[3],1e-9)&&after<0.9-0.1;
+  &&n(r.d[0],1.8,1e-9)&&n(r.d[1],0.529412)&&n(r.d[2],r.d[3],1e-9)&&after<0.9-0.1&&h.a==="false/0"&&h.b==="true/1"&&h.c==="true/1"&&n(h.s[0],10,1e-9)&&n(h.s[1],0,1e-9)&&n(h.s[2],3.6,1e-9);
  console.log(ok?'✅ 数値の検算 OK':'❌ 数値が想定と違う');await b.close();process.exit(ok?0:1);})();
