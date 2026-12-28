@@ -1139,11 +1139,12 @@
   "s-choose": {
    "確率→TERM-prob": 2,
    "第16章→CH-16": 1,
-   "組合せ→TERM-comb": 4,
+   "組合せ→TERM-comb": 5,
    "重複順列→TERM-perm-rep": 1,
    "順列→TERM-perm": 3
   },
   "s-cond": {
+   "積の法則→TERM-product-rule": 2,
    "組合せ→TERM-comb": 1,
    "順列→TERM-perm": 1
   },
