@@ -154,7 +154,7 @@ contracts:
 - formula: F-joint-marginal
   kinds: [恒等式]
   properties: [条件しだい]
-  review: ['足すのは y の全部の値で、x は動かさないこと', '値がとびとびのときの形で、連続なら y で積分すること']
+  review: ['足すのは y の全部の値で、x は動かさないこと', '値がとびとびのときの形であること']
 - formula: F-cov-def
   kinds: [定義, 恒等式]
   properties: [対称, 同値]
