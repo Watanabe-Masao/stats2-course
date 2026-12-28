@@ -837,10 +837,11 @@
    "第7章→CH-07": 1
   },
   "s-assoc": {
-   "割合→TERM-ratio": 33,
+   "割合→TERM-ratio": 34,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 1,
    "第31章→CH-31": 1,
+   "第5章→CH-05": 1,
    "第6章→CH-06": 1,
    "関連→TERM-assoc": 13
   },
@@ -873,8 +874,8 @@
    "共分散→TERM-data-cov": 1,
    "割合→TERM-ratio": 1,
    "平均→TERM-mean": 1,
-   "散布図→TERM-scatter": 4,
-   "相関係数→TERM-corr": 1,
+   "散布図→TERM-scatter": 5,
+   "相関係数→TERM-corr": 2,
    "第11章→CH-11": 2,
    "第13章→CH-13": 1,
    "第5章→CH-05": 3,
@@ -1067,7 +1068,7 @@
    "第13章→CH-13": 2
   },
   "s-ma": {
-   "平均→TERM-mean": 26,
+   "平均→TERM-mean": 27,
    "移動平均→TERM-ma": 3
   },
   "s-ma-read": {
