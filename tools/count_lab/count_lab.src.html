@@ -104,7 +104,9 @@ function shuffle(a){return R.shuffle(a);}
 function perms(arr,r){const out=[],used=arr.map(()=>false),cur=[];(function rec(){if(cur.length===r){out.push(cur.slice());return;}
  for(let i=0;i<arr.length;i++){if(!used[i]){used[i]=true;cur.push(arr[i]);rec();cur.pop();used[i]=false;}}})();return out;}
 function lVals(){const n=+$("ln").value,r=Math.min(+$("lr").value,n),role=$("lrole").value;let perm=1;for(let i=0;i<r;i++)perm*=n-i;const comb=perm/fact(r);return {n,r,role,perm,comb,count:role==="あり"?perm:comb};}
-function lRender(){const L=lVals();$("lr").max=Math.min(4,L.n);
+// max を下げるとブラウザが値も下げるので、下げたあとに必ず横の数を直す（値を見比べてからだと、もう下がっていて直らない。issue 1034）
+function capMax(id,mx){const e=$(id);e.max=mx;LK.setRange(id,Math.min(+e.value,mx));}
+function lRender(){const L=lVals();capMax("lr",Math.min(4,L.n));
  const prod=Array.from({length:L.r},(_,i)=>L.n-i).join("×");
  $("lsum").innerHTML=`<div${L.role==="あり"?' style="font-weight:700"':""}>順列 ${pp(L.n,L.r)}＝${prod}＝${fmt(L.perm)}通り</div><div${L.role==="なし"?' style="font-weight:700"':""}>組合せ ${cc(L.n,L.r)}＝${fmt(L.perm)}÷${L.r}!＝${fmt(L.perm)}÷${fact(L.r)}＝${fmt(L.comb)}通り</div><div class="mut">役割を区別すると、同じ組の中に ${L.r}!＝${fact(L.r)} 通りの並べ方がある。区別しなければ、それを1通りと数える。</div>`;
  const names="ABCDEFGHIJ".slice(0,L.n).split(""),MAX=20;
@@ -125,7 +127,7 @@ LK.register("list",{name:"並べて数える",
 // ---- パスカル
 function bVals(){const n=+$("pn").value,r=Math.min(+$("pr").value,n),p=+$("pp").value;const probs=Array.from({length:n+1},(_,k)=>C(n,k)*p**k*(1-p)**(n-k));
  return {n,r,p,c:C(n,r),left:C(n-1,r-1),right:C(n-1,r),rowsum:2**n,probs,psum:probs.reduce((a,b)=>a+b,0)};}
-function pRender(){const B=bVals();$("pr").max=B.n;if(+$("pr").value>B.n)LK.setRange("pr",B.n);
+function pRender(){const B=bVals();capMax("pr",B.n);
  const rows=Math.max(8,B.n),w=Math.max(22,Math.min(34,Math.floor(340/(rows+1))-3)),fs=w<28?10:12;
  let h='<div class="tri">';for(let n=0;n<=rows;n++){h+="<div>";for(let r=0;r<=n;r++){let c="cell";
   if(n===B.n&&r===B.r)c+=" sel";else if(B.n>0&&n===B.n-1&&(r===B.r-1||r===B.r)&&B.r>0&&B.r<B.n)c+=" par";else if(n===B.n&&r===B.n-B.r)c+=" mir";
@@ -206,7 +208,7 @@ function cVals2(){const kind=$("ckind").value,n=+$("cn").value,r=Math.min(+$("cr
  else if(kind==="adjacent"){count=2*fact(n-1);total=fact(n);}
  else{count=C(m,k)*C(n-m,r-k);total=C(n,r);}
  return {kind,n,r,m,k,count,total,prob:count/total};}
-function cRender2(){const n=+$("cn").value;$("cr").max=Math.min(5,n);$("cm").max=n-1;[["cr",Math.min(5,n)],["cm",n-1]].forEach(([id,mx])=>{if(+$(id).value>mx)LK.setRange(id,mx);});$("ck").max=Math.min(+$("cr").value,+$("cm").value);if(+$("ck").value>+$("ck").max)LK.setRange("ck",+$("ck").max);const X=cVals2();
+function cRender2(){const n=+$("cn").value;capMax("cr",Math.min(5,n));capMax("cm",n-1);capMax("ck",Math.min(+$("cr").value,+$("cm").value));const X=cVals2();
  const show={cr:X.kind!=="adjacent",cm:X.kind==="atleast"||X.kind==="hyper",ck:X.kind==="hyper"};
  Object.entries(show).forEach(([id,on])=>{const w=$(id).closest(".lk-step");if(w)w.style.display=on?"":"none";});
  const L="ABCDEFGHIJ".slice(0,X.n).split(""),mark=L.slice(0,X.m);
