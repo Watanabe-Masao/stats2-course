@@ -5510,7 +5510,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#1.ii
   card: TERM-perm
@@ -5529,7 +5529,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#2
   card: TERM-perm
@@ -5548,7 +5548,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 62f846f9c44e
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#3
   card: TERM-perm
@@ -5567,7 +5567,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: fcba00f0dfa4
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-comb#1.i
   card: TERM-comb
@@ -5585,7 +5585,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 54a98e51b892
-    card: c02b7ec17a89
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#1.ii
   card: TERM-comb
@@ -5604,7 +5604,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 54a98e51b892
-    card: c02b7ec17a89
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#2
   card: TERM-comb
@@ -5623,7 +5623,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 6fa2eb8a5292
-    card: c02b7ec17a89
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#3
   card: TERM-comb
@@ -5642,7 +5642,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 0fa269e9307a
-    card: c02b7ec17a89
+    card: 882447ebb18c
     from: {}
 - id: TERM-fact#1
   card: TERM-fact
