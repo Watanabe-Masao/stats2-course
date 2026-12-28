@@ -1,6 +1,6 @@
-version: v35（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた。カードの直しを v33 で反映した。第9・10章の11語は v34 で足し、独立なレビュー R978S の指摘を当てた。カードの直しを v35 で反映した）
-date: '2026-12-25'
-source: v34 に、第9・10章の11語のカードの直しを反映した
+version: v36（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた。カードの直しを v33 で反映した。第9・10章の11語は v34 で足し、独立なレビュー R978S の指摘を当てた。カードの直しを v35 で反映した）
+date: '2026-12-28'
+source: v35 に、第15〜18章のカードの直しと、新しい4語の行を足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -387,6 +387,19 @@ scope:
   - 2
   TERM-chisq-uniform:
   - 1
+  TERM-joint:
+  - 1
+  - 2
+  - 3
+  TERM-count:
+  - 1
+  - 2
+  TERM-tree:
+  - 1
+  TERM-perm-rep:
+  - 1
+  - 2
+  - 3
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -934,7 +947,7 @@ missing:
   inherits:
   - TERM-cond
   from: BLK-C（基準の定義が指す条件付き確率から拾った）
-  card_print: 65fa0d1e370c
+  card_print: 46b5e43c8563
 - id: TERM-expect+1
   card: TERM-expect
   text: X は確率変数で、その分布が決まっている
@@ -3121,6 +3134,46 @@ cases:
   fails:
   - TERM-freq#1
   answer: 数は出るが、分類が人について重なり、この定義の度数としては対象外なので、カイ二乗値も対象外
+- case: 「10人から3人の担当を選ぶ」とだけ書かれた文から、何通りかを問う
+  fails:
+  - TERM-count#1
+  answer: 3人が同じ仕事かどうかで 120 通りにも 720 通りにもなり、数は求められない（仕事の中身を確かめに戻る）
+- case: 引いたくじを毎回戻しながら、当たりが出るまで引くとき、引く回数が何通りあるかを問う
+  fails:
+  - TERM-count#2
+  answer: 1回、2回、…と限りなくあり、個数は求められない
+- case: 0より大きく1より小さい小数から1つ選ぶ選び方を、樹形図に書く
+  fails:
+  - TERM-tree#1
+  answer: 枝を全部は書けず、樹形図は作れない
+- case: 3種類から −1 個を、何度使ってもよいとして並べる並べ方の数を問う
+  fails:
+  - TERM-perm-rep#1.i
+  answer: 並べる個数が負なので、数は求められない
+- case: 使える数字が1つもないとき、2桁の番号の数を nʳ で問う
+  fails:
+  - TERM-perm-rep#1.ii
+  answer: 0通りと数えられるが、この定義の重複順列としては対象外
+- case: 見分けのつかない赤玉2個と白玉1個の中から、何度使ってもよいとして2つを並べる数を 3² で問う
+  fails:
+  - TERM-perm-rep#2
+  answer: 2² の4通りと数えられるが、n を3としたこの定義の重複順列としては対象外
+- case: 5人からレジ係と品出し係を1人ずつ、兼ねずに選ぶ数を 5² で問う
+  fails:
+  - TERM-perm-rep#3
+  answer: 20通りと数えられるが、この定義の重複順列としては対象外（順列）
+- case: A店の客の弁当の割合と、B店の客のお茶の割合から、2つの同時分布を書く
+  fails:
+  - TERM-joint#1
+  answer: 同じ客の値の組にならず、同時分布は作れない
+- case: 両方 −0.1、弁当だけ 0.6、お茶だけ 0.5、どちらもなし 0 とした表
+  fails:
+  - TERM-joint#2
+  answer: 合計は1だが、この表は、同時分布ではない
+- case: 両方 0.3、弁当だけ 0.5、お茶だけ 0.4、どちらもなし 0 とした表
+  fails:
+  - TERM-joint#3.i
+  answer: 合計が 1.2 で、この表は、同時分布ではない
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -5436,7 +5489,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#1.ii
   card: TERM-perm
@@ -5455,7 +5508,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#2
   card: TERM-perm
@@ -5474,7 +5527,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 62f846f9c44e
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#3
   card: TERM-perm
@@ -5493,7 +5546,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: fcba00f0dfa4
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-comb#1.i
   card: TERM-comb
@@ -5511,7 +5564,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 54a98e51b892
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#1.ii
   card: TERM-comb
@@ -5530,7 +5583,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 54a98e51b892
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#2
   card: TERM-comb
@@ -5549,7 +5602,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 6fa2eb8a5292
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#3
   card: TERM-comb
@@ -5568,7 +5621,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 0fa269e9307a
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-fact#1
   card: TERM-fact
@@ -5752,7 +5805,7 @@ units:
   changed: R978G の 迷い4
   prints:
     row: c961391af5a3
-    card: 4ca03312fa9e
+    card: 31858e3e6032
     from:
       TERM-prob: 470716f51bd3
       TERM-event: 00e50fec8ec7
@@ -5792,7 +5845,7 @@ units:
   changed: R978G の 迷い6
   prints:
     row: 4c020146d7e7
-    card: 65fa0d1e370c
+    card: 46b5e43c8563
     from: {}
 - id: TERM-expect#1.i
   card: TERM-expect
@@ -8249,6 +8302,206 @@ units:
     card: c6f74ea8c770
     from:
       TERM-freq: 9372786ba735
+- id: TERM-joint#1
+  card: TERM-joint
+  row: 1
+  q: X・Y の値の組に確率を対応させた、同時分布を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-rv
+  - TERM-prob
+  action: そのまま
+  why: 2つの値が1回の試行の結果から一緒に決まらないと、組の確率を問えない
+  prints:
+    row: 7edcbc3e75f3
+    card: 37cba0163f0c
+    from:
+      TERM-rv: 1619e9458dd4
+      TERM-prob: 470716f51bd3
+- id: TERM-joint#2
+  card: TERM-joint
+  row: 2
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 確率なので負にならない。確率分布#1 と同じ形
+  prints:
+    row: b8374dfdd6f9
+    card: 37cba0163f0c
+    from: {}
+- id: TERM-joint#3.i
+  card: TERM-joint
+  row: 3
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: とびとびの値なら、組ごとの確率の合計が1。確率分布#2.i と同じ形
+  prints:
+    row: 92b28d0b9004
+    card: 37cba0163f0c
+    from: {}
+- id: TERM-joint#3.ii
+  card: TERM-joint
+  row: 3
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 同時の密度で表すときは、それを全体で積分した値が1。Y＝X のように、連続でも同時の密度がない同時分布があるので、「連続なら」とは書かない。1つの変数の密度のカードからは引き継げない。密度がないときは、括弧の外の「全部合わせた確率が1」だけが当たる
+  prints:
+    row: 92b28d0b9004
+    card: 37cba0163f0c
+    from: {}
+- id: TERM-count#1
+  card: TERM-count
+  row: 1
+  q: この数え方で、全部で何通りあるか（場合の数はいくつか）
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: 1通りの決め方が決まらないと、数が1つに決まらない。問題文に書かれていないだけなら、材料を確かめに戻る
+  prints:
+    row: 5073068fceed
+    card: 074766faa9fc
+    from: {}
+- id: TERM-count#2
+  card: TERM-count
+  row: 2
+  q: この数え方で、全部で何通りあるか（場合の数はいくつか）
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 無限にあるもの（くじを毎回戻して、当たるまで引く回数）には、個数という1つの整数がない
+  prints:
+    row: d206d18c0011
+    card: 074766faa9fc
+    from: {}
+- id: TERM-tree#1
+  card: TERM-tree
+  row: 1
+  q: この選び方で樹形図を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 段が終わらない（くじを毎回戻しながら当たるまで引く）と、どの段も「当たり・外れ」と書けても、枝を全部は書けないので、段は有限個とする。段に分けることと、枝を書き出せることは、どちらが欠けても図にならず、答えが同じなので分けない。道と1通りが1つずつ対応することは、図を作る条件ではなく、枝の先を数えるときの読み方なので data に置く
+  prints:
+    row: 523bccbfd731
+    card: f55230dee5f9
+    from: {}
+- id: TERM-perm-rep#1.i
+  card: TERM-perm-rep
+  row: 1
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n と r が0以上の整数であること。順列#1.i と同じ
+  prints:
+    row: 5144336c49d8
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#1.ii
+  card: TERM-perm-rep
+  row: 1
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n≧1 であること。n＝0 でも r≧1 なら0通りと数えられるが、教材の範囲の外とする（r＝0 の 0⁰ を決めずにすむ）。r＞n は範囲の内で、順列と違う
+  prints:
+    row: 5144336c49d8
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#2
+  card: TERM-perm-rep
+  row: 2
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 区別できないものがあっても、種類の数で数え直せる。順列#2 と同じ扱い
+  prints:
+    row: c8173393898b
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#3
+  card: TERM-perm-rep
+  row: 3
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 回数に制限があっても数は出るが、nʳ ではない。順列#3 と同じ扱い
+  prints:
+    row: cc7e6dd890f5
+    card: f61ab2128ee6
+    from: {}
 candidates: []
 no_inherit:
   TERM-random-sampling:
@@ -8458,3 +8711,11 @@ questions:
   - 当たるか：この数え方は、組合せか
   TERM-center:
   - 当たるか
+  TERM-tree:
+  - 作れるか
+  TERM-joint:
+  - 作れるか
+  - 候補が
+  TERM-perm-rep:
+  - 量
+  - 当たるか：この数え方は、重複順列か

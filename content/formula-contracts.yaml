@@ -18,6 +18,30 @@ contracts:
 - formula: F-perm-def
   kinds: [恒等式]
   properties: [非負, 条件しだい]
+- formula: F-perm-prod
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+  review: ['掛ける数がちょうど r 個で、最後が n−r+1 であること（r＝0 は1）']
+- formula: F-comb-perm
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+  review: ['割る数が r!（選んだ r 個の並べ替え）であること（(n−r)! ではない）']
+- formula: F-comb-sym
+  kinds: [恒等式]
+  properties: [非負, 対称, 条件しだい]
+  review: ['選ぶ r 個と、残す n−r 個が1つずつ対応すること']
+- formula: F-product-rule
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+  review: ['m₂ は、1段目で何を選んでも同じ数であること']
+- formula: F-sum-rule
+  kinds: [恒等式]
+  properties: [非負, 条件しだい]
+  review: ['2つの場合に重なりも漏れもないこと']
+- formula: F-perm-rep
+  kinds: [恒等式]
+  properties: [非負, 単調, 条件しだい]
+  review: ['底が選べるものの種類の数 n で、指数が並べる個数 r であること（逆にしない）', 'r が n より大きくてもよいこと']
 - formula: F-complement
   kinds: [恒等式]
   properties: [条件しだい]
@@ -127,6 +151,10 @@ contracts:
   kinds: [恒等式]
   properties: [正規化]
   note: 確率変数（TERM-rv）にも同じ式を出す（ref。D2）
+- formula: F-joint-marginal
+  kinds: [恒等式]
+  properties: [条件しだい]
+  review: ['足すのは y の全部の値で、x は動かさないこと', '値がとびとびのときの形であること']
 - formula: F-cov-def
   kinds: [定義, 恒等式]
   properties: [対称, 同値]
