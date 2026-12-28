@@ -72,7 +72,7 @@ function gauss(r){return r.normal();}
 // 区間を数直線に描く
 function bar(lo,hi,c,mark,label,cmp){const H=96,L=16,R=W-16,span=(hi-lo)||1,a=Math.min(lo,cmp?cmp[0]:lo)-span*0.35,b=Math.max(hi,cmp?cmp[1]:hi)+span*0.35,X=x=>L+(x-a)/(b-a)*(R-L),y=40;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(label)}">`;
- if(cmp)s+=`<line x1="${X(cmp[0])}" y1="${y+20}" x2="${X(cmp[1])}" y2="${y+20}" stroke="var(--mut)" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><text x="${X(cmp[1])+4}" y="${y+24}" font-size="10" fill="var(--mut)">${esc(cmp[2])}</text>`;
+ if(cmp)s+=`<line x1="${X(cmp[0])}" y1="${y+32}" x2="${X(cmp[1])}" y2="${y+32}" stroke="var(--mut)" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><text x="${X(cmp[1])+4}" y="${y+36}" font-size="10" fill="var(--mut)">${esc(cmp[2])}</text>`;
  s+=`<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(c)}" cy="${y}" r="6" fill="var(--fg)"/>`;
  s+=`<text x="${X(lo)}" y="${y-12}" font-size="11" text-anchor="middle" fill="var(--fg)">${f(lo,4)}</text><text x="${X(hi)}" y="${y-12}" font-size="11" text-anchor="middle" fill="var(--fg)">${f(hi,4)}</text><text x="${X(c)}" y="${y+16}" font-size="10.5" text-anchor="middle" fill="var(--fg)">${esc(mark)}</text>`;
  return s+`</svg>`;}
