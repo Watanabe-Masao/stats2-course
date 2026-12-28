@@ -137,7 +137,7 @@ function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e
 let sOne=null;const sg=v=>f(v,2).replace("-","−");
 function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name],h:215});
  if(q.first===undefined)q.first=S.covn;const v=S.covn,z=Math.abs(v)<1e-9;const neg=!z&&v<0;if(neg)q.neg=true;
- $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?`<b>つまり</b>　${esc(q.gist)}`:!q.moved?`つまみを左へ動かして、${esc(q.name)}の${esc(q.what)}を減らしてみよう。`:z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":""}</div>`;
+ $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?`<b>つまり</b>　${esc(q.gist)}`:z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":`つまみを左へ動かして、${esc(q.name)}の${esc(q.what)}を減らしてみよう。`}</div>`;
  $("seq").innerHTML=`<table><tr><th>${esc(q.xlab)}の偏差</th><th>${esc(q.ylab)}の偏差</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${sg(x-S.xbar)}</td><td>${sg(y-S.ybar)}</td><td>${sg((x-S.xbar)*(y-S.ybar))}</td></tr>`).join("")}</table><div>積の和 ${sg(S.sxy)}÷${S.n}＝<b>${sg(v)}</b></div><div class="mut">この本の共分散は n で割る。n−1 で割ると ${sg(S.cov)}。平均の線（点線）も、動かした点につられて動く。</div>`;}
 function oSetup(s){const on=s.one!==undefined;sOne=on?{one:s.one,name:s.name,xlab:s.xlab,ylab:s.ylab,what:s.what,unit:s.unit,gist:s.gist}:null;
  ["sone","smore"].forEach(i=>$(i).hidden=!on);["sdesc","shint","sbtn","ssum","stab"].forEach(i=>$(i).hidden=on);$("smore").open=false;
@@ -148,7 +148,7 @@ function sRender(){if(sOne){oRender();return;}scatter($("sbox"),sP,sD,{drag:sRen
 function sApply(s){if(s.data){sOrig=parse(s.data);sP=sOrig.map(p=>p.slice());sD=domain(sP);}oSetup(s);sRender();}
 LK.register("scatter",{name:"散布図",
  init(){$("sadd").onclick=()=>{const S=stats(sP);sP.push([Math.round(((sD.x0+sD.x1)/2)*2)/2,Math.round(((sD.y0+sD.y1)/2)*2)/2]);sRender();};
-  $("sdel").onclick=()=>{if(sP.length>2){sP.pop();sRender();}};$("sreset").onclick=()=>{sP=sOrig.map(p=>p.slice());sD=domain(sP);sRender();};LK.stepper($("sv"),()=>{sOne.moved=true;sP[sOne.one][1]=+$("sv").value;sRender();});sRender();},
+  $("sdel").onclick=()=>{if(sP.length>2){sP.pop();sRender();}};$("sreset").onclick=()=>{sP=sOrig.map(p=>p.slice());sD=domain(sP);sRender();};LK.stepper($("sv"),()=>{sP[sOne.one][1]=+$("sv").value;sRender();});sRender();},
  apply:sApply,
  render:sRender,
  value(key){const S=sVals(),v=S[key];return {v,text:typeof v==="string"?v:f(v)};}});
