@@ -43,6 +43,42 @@ learning:
     version: 1
     reason: 面積で確率を読む見方の土台（ヒストグラムの柱の面積が割合になることを、確率密度関数の曲線の下の面積が確率になることへ広げる）。
     units: [U16]
+  # 場合の数の5語（#1033。第15章の並び。check-pairs.md その45）
+  - id: LRN-count-tree
+    op: add
+    from: TERM-count
+    to: TERM-tree
+    version: 1
+    reason: 樹形図は、起こり方や選び方を漏れなく書き出すために使う。何を1通りとして数えるのかを先に決める。
+    units: [U09]
+  - id: LRN-tree-product
+    op: add
+    from: TERM-tree
+    to: TERM-product-rule
+    version: 1
+    reason: 掛けてよいのは枝の分かれる数がどこでもそろうときなので、枝分かれの図を読めるようにしてから、掛けて数える。
+    units: [U09]
+  - id: LRN-tree-sum
+    op: add
+    from: TERM-tree
+    to: TERM-sum-rule
+    version: 1
+    reason: 枝の分かれる数がそろわないときに場合に分けて足すことを、枝分かれの図で確かめる。
+    units: [U09]
+  - id: LRN-product-fact
+    op: add
+    from: TERM-product-rule
+    to: TERM-fact
+    version: 1
+    reason: 階乗が並べ方の数になることは、置くたびに1つずつ減る数を掛けて示す。
+    units: [U09]
+  - id: LRN-product-permrep
+    op: add
+    from: TERM-product-rule
+    to: TERM-perm-rep
+    version: 1
+    reason: 重複順列の nʳ は、どの場所にも n 通りあることを掛けて出す。
+    units: [U09]
   - id: LRN-fact-perm
     op: add
     from: TERM-fact
@@ -408,6 +444,20 @@ learning:
     to: TERM-uniform
     version: 1
     reason: 一様分布の説明が期待値・分散（例：期待値5分・分散 100/12）を使うので、期待値と分散を先に学ぶ。
+  - id: LRN-dist-joint   # 範囲表92（#1033。check-pairs.md）
+    op: add
+    from: TERM-dist
+    to: TERM-joint
+    version: 1
+    reason: 1つの確率変数の値と確率の一覧を読めるようになってから、2つの値の組の一覧へ広げる。
+    units: [U13]
+  - id: LRN-joint-cov
+    op: add
+    from: TERM-joint
+    to: TERM-cov
+    version: 1
+    reason: 共分散は、2つの値の組が一緒に出る確率で、ずれの積を重み付けして求める。まず組の確率の表を読めるようにする。
+    units: [U13]
   - id: LRN-dist-bernoulli
     op: add
     from: TERM-dist

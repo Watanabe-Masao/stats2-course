@@ -1918,8 +1918,8 @@ class TestNetwork(unittest.TestCase):
         # 検出の確かめ：主張に教材名を付けないと型の claimId で落ちる（M7 の前に確かめた形のまま）
         from v2_checks import v2_errors
         c = course()
-        c.terms["TERM-perm"]["claims"] = ["CLM-90"]
-        claims = self.n.load_claims() + [{"id": "CLM-90", "label": "④-90", "kind": "等しい", "version": 1,
+        c.terms["TERM-perm"]["claims"] = ["CLM-98"]
+        claims = self.n.load_claims() + [{"id": "CLM-98", "label": "④-98", "kind": "等しい", "version": 1,
                                           "statement": {"text": "テストの主張"}, "premises": {"subjects": ["TERM-perm"]}}]
         orig = self.n.load_claims
         self.n.load_claims = lambda: claims
@@ -1928,7 +1928,7 @@ class TestNetwork(unittest.TestCase):
             v2 = self.n.export_network(c, TARGET)
             self.assertEqual(self.n.schema_errors(v2), [])
             self.assertEqual(v2_errors(v2), [])
-            self.assertIn("stats2:CLM-90", [x["id"] for x in v2["claims"]])
+            self.assertIn("stats2:CLM-98", [x["id"] for x in v2["claims"]])
             c.terms["TERM-perm"].pop("forms")
             self.assertTrue(any("姿（forms）がない" in x for x in v2_errors(self.n.export_network(c, TARGET))))
             c.terms["TERM-perm"]["forms"] = ["箱"]
@@ -2917,7 +2917,9 @@ class TestBookCommonStops(unittest.TestCase):
             # 36：BLK-A8-02 の直しで、3.4 問1 の答えに「（3.1）」が増えた
             # 39：第12章の答えの節の番号3か所（12.8 問3 の「12.4の」「12.5の」など。issue 946）
         # 40：13.8 問1 の答えの「値下げの例（13.5）」（issue 947）
-            "答えの中で節の番号として数から外した所（strip_refs）45、そのうち教科書にない節の番号 0"])
+        # 47：7.8 の答え2つの「折れ線グラフ（第14章14.1）」（公開の前に「後の章」を章の番号にした。issue 944）
+        # 49：4.6・4.7 の答えの「（第2章2.2）」2か所（公開中の章の指し先を節の番号まで書いた）
+            "答えの中で節の番号として数から外した所（strip_refs）49、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")

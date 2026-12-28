@@ -1166,15 +1166,21 @@ def _halves(people, size):
 
 
 def o_ch15_choose(q, a):
-    assert "3桁の番号" in q and "0から始まってもよい" in q and "6人を3人ずつの2組" in q and "2種類の飲み物から3本" in q and "新商品3つと定番3つから2つ" in q
+    assert "3桁の番号" in q and "0から始まってもよい" in q and "2種類の飲み物から3本" in q
     nums = [f"{k:03d}" for k in range(1000)]
+    return [f"10³＝{len(nums)}通り", f"10×9×8＝{sum(1 for v in nums if len(set(v)) == 3)}通り", f"0・1・2・3本の{_ways('XY', 3, order=False, reuse=True)}通り"]
+
+
+def o_ch15_cond(q, a):
+    assert "6人を3人ずつの2組" in q and "新商品3つと定番3つから2つ" in q
     named, plain = _halves("ABCDEF", 3)
     items = ["新1", "新2", "新3", "定1", "定2", "定3"]
     al, no = _ways(items, 2, order=False), _ways(items, 2, order=False, ok=lambda p: all(v[0] == "定" for v in p))
     new = _ways(items, 2, order=False, ok=lambda p: any(v[0] == "新" for v in p))
     assert al - no == new
-    return [f"10³＝{len(nums)}通り", f"10×9×8＝{sum(1 for v in nums if len(set(v)) == 3)}通り", f"₆C₃＝{named}通り", f"{named}÷2＝{plain}通り",
-            f"0・1・2・3本の{_ways('XY', 3, order=False, reuse=True)}通り", f"₆C₂＝{al}通り", f"₃C₂＝{no}通りを引いて、{new}通り"]
+    n, win, r, k = _ints(q, r"(\d+)本のくじのうち、(\d+)本が当たりである。9本から(\d+)本を選ぶとき、当たりがちょうど(\d+)本")
+    hit = _ways(range(n), r, order=False, ok=lambda p: sum(v < win for v in p) == k)
+    return [f"₆C₃＝{named}通り", f"{named}÷2＝{plain}通り", f"はずれの{n - win}本から{r - k}本", f"₃C₁×₆C₃＝{win}×{hit // win}＝{hit}通り", f"₆C₂＝{al}通り", f"₃C₂＝{no}通りを引いて、{new}通り"]
 
 
 def o_ch15_rv1(q, a):
@@ -1196,16 +1202,16 @@ def o_ch15_rv3(q, a):
     p5 = "ABCDE"
     od, sm, re2 = _ways(p5, 2), _ways(p5, 2, order=False), _ways(p5, 2, reuse=True)
     assert [f"({k}) {v}通りになる場面" in q for k, v in ((1, od), (2, sm), (3, re2))] == [True] * 3
-    return [f"5×4＝{od}通り", f"{od}÷2＝{sm}通り", f"5×5＝{re2}通り"]
+    return [f"5×4＝{od}通り", f"{od}÷2＝{sm}通り", f"5×5＝{re2}通り", f"{od}を2で割った{sm}"]
 
 
 def o_ch15_rv4(q, a):
-    x, y, r, wrong = _ints(q, r"新商品(\d+)つと定番(\d+)つの6つから、チラシに載せる(\d+)つ.*?＝(\d+)通りある")
+    x, y, r, wrong = _ints(q, r"新商品(\d+)つと定番(\d+)つの7つから、チラシに載せる(\d+)つ.*?＝(\d+)通りある")
     items = [f"新{i}" for i in range(x)] + [f"定{i}" for i in range(y)]
     cnt = lambda f: _ways(items, r, order=False, ok=lambda p: f(sum(v[0] == "新" for v in p)))  # noqa: E731
     al, none, one, two = cnt(lambda k: True), cnt(lambda k: k == 0), cnt(lambda k: k == 1), cnt(lambda k: k == 2)
     assert one + 2 * two == wrong and al - none == one + two == wrong - two
-    return [f"そのような選び方は{two}通り", f"₆C₃−₄C₃＝{al}−{none}＝{al - none}通り", f"2×₄C₂＋1×₄C₁＝{one}＋{two}＝{one + two}通り", f"{wrong}から、2回目に数えた{two}通りを引いても"]
+    return [f"そのような選び方は{two}通り", f"₇C₃−₅C₃＝{al}−{none}＝{al - none}通り", f"2×₅C₂＋1×₅C₁＝{one}＋{two}＝{one + two}通り", f"{wrong}から、2回目に数えた{two}通りを引いても"]
 
 
 ORACLES = {
@@ -1265,6 +1271,7 @@ ORACLES = {
     "CH-15/s-perm#問（順列で数える）": o_ch15_perm,
     "CH-15/s-comb#問（組合せで数える）": o_ch15_comb,
     "CH-15/s-choose#問（数え方を選ぶ）": o_ch15_choose,
+    "CH-15/s-cond#問（条件がつくとき）": o_ch15_cond,
     "CH-15/s-review#問1（数え方を選ぶ）": o_ch15_rv1,
     "CH-15/s-review#問2（条件を確かめる）": o_ch15_rv2,
     "CH-15/s-review#問3（場面を作る）": o_ch15_rv3,
@@ -1325,7 +1332,6 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
     "CH-02/s-review#問3（反例）": "2.4 の仮の数（協力店の数・全100店）を指すだけで、計算した数ではない",
     "CH-02/s-review#問4（報告を書き直す）": "2.1 の数（10店・平均・全100店）を書き直すだけで、計算はない",
     "CH-03/s-review#問4（組み方を変える）": "「第34章」の章の番号（組み方を説明する問いで、計算はない）",
-    "CH-04/s-review#問5（記号の約束）": "「第2章」の章の番号（記号の使い方を直す説明の問いで、計算はない）",
     "CH-08/s-review#問4（説明）": "「2乗の和」の言葉の中の数で、計算した数ではない",
     "CH-08/s-review#問8（つながり）": "「第9章」の章の番号",
     "CH-09/s-review#問1（知識）": "「2つの値」の数え方で、計算した数ではない",
@@ -1360,7 +1366,6 @@ EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-02/s-review#問3（反例）": {"2.4", "10", "30", "100", "40"},   # 2.4 は節の番号（「2.4の場面」）。40 は 2.4 の熱心な店の数（eager_n。仮定の上で協力店が超えない数。BLK-A9-02）
     "CH-02/s-review#問4（報告を書き直す）": {"100"},
     "CH-03/s-review#問4（組み方を変える）": {"34"},
-    "CH-04/s-review#問5（記号の約束）": {"2"},
     "CH-07/s-shape#問（形を言葉にする）": {"2"},
     "CH-08/s-review#問4（説明）": {"2"},
     "CH-08/s-review#問8（つながり）": {"9"},

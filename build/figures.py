@@ -1457,6 +1457,48 @@ def listing(sp: dict) -> str:
     return c.done(y + 12)
 
 
+def _ordergrid_counts(n: int) -> list[tuple[str, str, int]]:
+    """n 種類から2個：数え方・数えるマス・数。式でなく、マスを数えて出す"""
+    cells = [(i, j) for i in range(n) for j in range(n)]
+    pick = [("順番を区別する・何度でも", "全部", lambda i, j: True), ("順番を区別する・1回まで", "斜めを除く", lambda i, j: i != j),
+            ("区別しない・1回まで", "右上だけ", lambda i, j: i < j), ("区別しない・何度でも", "右上と斜め", lambda i, j: i <= j)]
+    return [(a, b, sum(1 for i, j in cells if f(i, j))) for a, b, f in pick]
+
+
+def ordergrid(sp: dict) -> str:
+    """n 種類から2個を選ぶ n×n のマス（第15章 15.5。issue 1034）。1個目を縦、2個目を横に取り、斜め（同じ種類）・右上・左下（右上の順番を逆にしたもの）を塗り分け、
+    4つの数え方が、どのマスを数えるかを下に並べる。sp：{items: [種類…], first: 縦の名, second: 横の名}"""
+    items = sp["items"]
+    n = len(items)
+    c = Canvas()
+    x0, top, h = 66, 52, 44
+    w = (344 - x0) / n
+    c.text(x0 + n * w / 2, 18, sp["second"], 12.5, INK2, "middle")
+    c.text(12, top - 8, sp["first"], 12.5, INK2)
+    for j, name in enumerate(items):
+        c.text(x0 + (j + 0.5) * w, top - 8, name, 13, INK, "middle", "bold")
+    for i, a in enumerate(items):
+        c.text(12, top + (i + 0.5) * h + 4.5, a, 13, INK, weight="bold")
+        for j, b in enumerate(items):
+            col, op = (ORANGE, 0.28) if i == j else (BLUE, 0.22) if i < j else (SURFACE, 1)
+            c.add(f'<rect x="{x0 + j * w + 1:.1f}" y="{top + i * h + 1:.1f}" width="{w - 2:.1f}" height="{h - 2}" rx="4" fill="{col}" fill-opacity="{op}" stroke="{INK3}" stroke-width="1"/>')
+            c.text(x0 + (j + 0.5) * w, top + (i + 0.5) * h + 4.5, f"{a}→{b}", 12.5, INK, "middle")
+    y = top + n * h + 24
+    for a, b, k in _ordergrid_counts(n):
+        c.text(12, y, a, 12.5, INK)
+        c.text(196, y, b, 12.5, INK2)
+        c.text(344, y, f"{k}通り", 13, INK, "end", "bold")
+        y += 22
+    return c.done(y - 6)
+
+
+def ordergrid_alt(sp: dict) -> str:
+    """マスの図の読み上げの代わりの文"""
+    items = sp["items"]
+    return (f"{sp['first']}を縦、{sp['second']}を横にとった表。どちらも{'・'.join(items)}で、マスは{len(items) ** 2}。"
+            + "。".join(f"{a}なら、{b}のマスを数えて{k}通り" for a, b, k in _ordergrid_counts(len(items))) + "。")
+
+
 def listing_alt(sp: dict) -> str:
     """樹形図の読み上げの代わりの文：枝の先までの道すじを全部言う"""
     leaves = _leaves(sp["branches"])
@@ -1732,7 +1774,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2081,7 +2123,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:

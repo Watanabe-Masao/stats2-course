@@ -1,6 +1,6 @@
-version: v32（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた）
-date: '2026-12-25'
-source: v31 に、第6・8章で使う11語の行を足した
+version: v35（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた。カードの直しを v33 で反映した。第9・10章の11語は v34 で足し、独立なレビュー R978S の指摘を当てた。v35 で、〈組合せ〉〈事前確率〉〈事後確率〉の定義の直しに合わせて指紋を取り直し、〈同時分布〉〈場合の数〉〈樹形図〉〈重複順列〉の行を足した。#1033）
+date: '2026-12-28'
+source: v34 に、第15〜18章のカードの直しと、新しい4語の行を足した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -359,6 +359,46 @@ scope:
   - 2
   TERM-dev:
   - 1
+  TERM-range:
+  - 1
+  TERM-iqr:
+  - 1
+  - 2
+  TERM-outlier:
+  - 1
+  TERM-data-var:
+  - 1
+  TERM-data-sd:
+  - 1
+  TERM-unbvar:
+  - 1
+  TERM-cv:
+  - 1
+  - 2
+  TERM-data-std:
+  - 1
+  - 2
+  TERM-skew:
+  - 1
+  - 2
+  TERM-kurt:
+  - 1
+  - 2
+  TERM-chisq-uniform:
+  - 1
+  TERM-joint:
+  - 1
+  - 2
+  - 3
+  TERM-count:
+  - 1
+  - 2
+  TERM-tree:
+  - 1
+  TERM-perm-rep:
+  - 1
+  - 2
+  - 3
 missing:
 - id: TERM-confound+1
   card: TERM-confound
@@ -906,7 +946,7 @@ missing:
   inherits:
   - TERM-cond
   from: BLK-C（基準の定義が指す条件付き確率から拾った）
-  card_print: 65fa0d1e370c
+  card_print: 46b5e43c8563
 - id: TERM-expect+1
   card: TERM-expect
   text: X は確率変数で、その分布が決まっている
@@ -931,7 +971,7 @@ missing:
   card_print: f3ca1b0b0e38
 - id: TERM-sample-mean+1
   card: TERM-sample-mean
-  text: X₁, …, Xₙ は、足すことに意味のある値
+  text: X₁, …, Xₙ は、差に意味のある値（量的）
   role: 範囲の要件
   need: 教材の範囲
   qtype: 量
@@ -939,7 +979,7 @@ missing:
   inherits:
   - TERM-mean
   from: 第19〜21章の6語（〈平均〉から引き継ぐ。基準の定義を〈平均〉から作る形にした。0・1 は個数を数えるので当たる。R978I の 迷い8）
-  card_print: b57ef4a6868b
+  card_print: 1c571653acca
 - id: TERM-unbiased+1
   card: TERM-unbiased
   text: モデル（母数のとりうる値の全部と、それぞれの値での分布）が決まっている
@@ -1250,7 +1290,7 @@ missing:
   about: 量
   inherits: []
   from: 第6・8章の11語（基準の定義から拾った）
-  card_print: 5924969f5aba
+  card_print: 84cf7c3a1ebd
 - id: TERM-geomean+1
   card: TERM-geomean
   text: 値が1つ以上ある（n≧1）
@@ -1280,7 +1320,7 @@ missing:
   about: 量
   inherits: []
   from: 第6・8章の11語（基準の定義から拾った）
-  card_print: b9f77ba53355
+  card_print: cd04fc16cc26
 - id: TERM-median+1
   card: TERM-median
   text: 値が1つ以上ある（n≧1）
@@ -1300,7 +1340,7 @@ missing:
   about: 量
   inherits: []
   from: 第6・8章の11語（基準の定義から拾った。データの値から直に求めるときも、度数分布表から読むときも要る）
-  card_print: 640f87091227
+  card_print: 228ba9d2b5f8
 - id: TERM-quantile+1
   card: TERM-quantile
   text: 値が1つ以上ある（n≧1）
@@ -1321,6 +1361,103 @@ missing:
   inherits: []
   from: 第6・8章の11語（基準の定義から拾った。「データの各値から」の部分）
   card_print: 03f00ed6311c
+- id: TERM-range+1
+  card: TERM-range
+  text: 値が1つ以上ある（n≧1）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits: []
+  from: 第9・10章の11語（基準の定義から拾った。1個なら範囲は0）
+  card_print: 02bacde913b4
+- id: TERM-outlier+1
+  card: TERM-outlier
+  text: その値が、柵の外にある（Q₁−1.5×四分位範囲 より小さいか、Q₃＋1.5×四分位範囲 より大きい。ちょうど乗った値は入らない）
+  role: 定義の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象を分ける
+  inherits: []
+  from: 第9・10章の11語（基準の定義から拾った）
+  card_print: 649f3360b02f
+- id: TERM-outlier+2
+  card: TERM-outlier
+  text: 値が量的（四分位範囲が求められるデータの値である）
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-iqr
+  from: 第9・10章の11語（基準の定義から拾った。柵を四分位数から作るため）
+  card_print: 649f3360b02f
+- id: TERM-outlier+3
+  card: TERM-outlier
+  text: 値が2個以上ある（n≧2。四分位範囲が求められるデータの値である）
+  role: 範囲の要件
+  need: 数学
+  qtype: 当たるか
+  about: 対象の範囲
+  inherits:
+  - TERM-iqr
+  from: 第9・10章の11語（基準の定義から拾った。柵を四分位数から作るため）
+  card_print: 649f3360b02f
+- id: TERM-data-var+1
+  card: TERM-data-var
+  text: 値が1つ以上ある（n≧1）
+  role: 範囲の要件
+  need: 数学
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-dev
+  from: 第9・10章の11語（基準の定義から拾った。偏差から引き継ぐ。1個なら分散は0）
+  card_print: 217c72edae1e
+- id: TERM-unbvar+1
+  card: TERM-unbvar
+  text: X₁, …, Xₙ は、差に意味のある値（量的）
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-sample-mean
+  from: 第9・10章の11語（基準の定義から拾った。標本平均から引き継ぐ）
+  card_print: e984387d2426
+- id: TERM-cv+1
+  card: TERM-cv
+  text: データが量的
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-mean
+  - TERM-unbvar
+  from: 第9・10章の11語（基準の定義から拾った。平均・不偏分散から引き継ぐ）
+  card_print: 24cf3d09cd70
+- id: TERM-data-std+1
+  card: TERM-data-std
+  text: 平均と標準偏差は、z に直すデータ自身から求めたもの
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits: []
+  from: 第9・10章の11語（基準の定義から拾った。自分の入っていない集団の平均・標準偏差を使うと、平均0・標準偏差1 にならない（カードの読み方にある））
+  card_print: 4fcc0e365c19
+- id: TERM-chisq-uniform+1
+  card: TERM-chisq-uniform
+  text: 1つの質的変数の度数である（金額・割合を並べた表ではない）
+  role: 範囲の要件
+  need: 教材の範囲
+  qtype: 量
+  about: 量
+  inherits:
+  - TERM-freq
+  from: 第9・10章の11語（基準の定義から拾った）
+  card_print: c6f74ea8c770
 cases:
 - case: 最初の階級が「10未満」で下の端がない表から、累積度数グラフを描く
   fails:
@@ -2754,12 +2891,24 @@ cases:
   answer: 15分
   holds: true
 - case: 滞在時間の表で、度数は 0〜10分が8人、10〜20分が9人、20〜60分が13人だった。表から読む最頻値（階級値）を問う
+  fails: []
+  answer: 15分（1分あたりの人数は 0.8・0.9・0.325 で、10〜20分がいちばん高い）
+  holds: true
+- case: 滞在時間の表で、度数は 0〜10分が6人、10〜20分が4人、20〜40分が12人だった。表から読む最頻値（階級値）を問う
+  fails: []
+  answer: 5分と30分の2つ（1分あたりの人数が 0.6・0.4・0.6 で、2つの階級が同じ高さ）
+  holds: true
+- case: 滞在時間の表で、度数は 0〜10分が8人、10〜20分が9人、20分以上が13人だった。表から読む最頻値（階級値）を問う
   fails:
-  - TERM-mode#1.ii
-  answer: 度数がいちばん多い 20〜60分は選べるが、この定義の最頻値としては対象外（1分あたりの度数では 10〜20分がいちばん多い）
+  - TERM-mode#1
+  answer: 20分以上の階級は、度数密度も階級値も決まらないので、求められない
+- case: 購入額の表で、0円ちょうどが5人、0円より大きく1,000円以下が9人だった。表から読む最頻値を問う
+  fails:
+  - TERM-mode#1
+  answer: 0円ちょうどの行は幅が0で、度数密度が決まらないので、求められない
 - case: 滞在時間を秒まで記録し、階級にまとめるとだけ決めた。区切り方は決めていない。表から読む最頻値を問う
   fails:
-  - TERM-mode#1.i
+  - TERM-mode#1
   answer: 比べる階級が決まらないので、求められない
 - case: 滞在時間の表で、10分ずつの階級の度数が、全部0人だった。表から読む最頻値を問う
   fails:
@@ -2817,6 +2966,235 @@ cases:
   fails:
   - TERM-dev+1
   answer: 今日は先週のデータの値ではないので、この定義の偏差としては対象外（先週の平均との差は10個）
+- case: 10人について、会員を1、会員でない人を0で記録した。会員は6人だった。平均を問う
+  fails: []
+  answer: 0.6（会員の割合）
+  holds: true
+- case: 5日の販売数が 9・10・10・11・30 個だった。範囲を問う
+  fails: []
+  answer: 21個
+  holds: true
+- case: 1日だけ営業し、12個売れた。1日の販売数の範囲を問う
+  fails: []
+  answer: 0個
+  holds: true
+- case: 満足度に1〜5点を付けた点の、範囲を問う。1点の人も5点の人もいた。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-range#1
+  answer: 4 という数は出るが、この定義の範囲としては対象外（点の付け方で変わる）
+- case: 1日も営業していない月の、1日の販売数の範囲を問う
+  fails:
+  - TERM-range+1
+  answer: 値が1つもないので、求められない
+- case: 8個のデータ 10・20・21・22・23・24・25・40 の、四分位範囲を問う
+  fails: []
+  answer: 4（Q₁＝20.5、Q₃＝24.5）
+  holds: true
+- case: 満足度に1〜5点を付けた点の、四分位範囲を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-iqr#1
+  answer: 数は出るが、この定義の四分位範囲としては対象外
+- case: 1個だけのデータの、四分位範囲を問う
+  fails:
+  - TERM-quartile#1.i
+  answer: Q₁・Q₃ がないので、求められない
+- case: 8個のデータ 10・20・21・22・23・24・25・40 の、40 を 400 に変えた。四分位範囲は変わらないと言えるかを問う
+  fails: []
+  answer: この根拠の保証が使える（4 のまま）
+  holds: true
+- case: 1〜9 の9個のデータの、8 と 9 をどちらも 100 に変えた。四分位範囲は変わらないと言えるかを問う
+  fails:
+  - TERM-iqr#2
+  answer: この根拠では保証されない（5 から 51 に変わる）
+- case: 8日の来店客数 47・49・51・52・55・58・60・120 で、120 が外れ値かを問う
+  fails: []
+  answer: 外れ値である（上の柵は 72.5）
+  holds: true
+- case: 8日の来店客数 47・49・51・52・55・58・120・120 で、120 が外れ値かを問う
+  fails:
+  - TERM-outlier+1
+  answer: 上の柵が 147.5 なので、120 は、このデータの外れ値ではない
+- case: 8日の来店客数 47・49・51・52・55・58・60・120 の、60 も 120 に変える。柵は動かないと言えるかを問う
+  fails:
+  - TERM-outlier#1
+  answer: この根拠では保証されない（上の柵が 72.5 から 147.5 に動く）
+- case: 上の柵がちょうど 72.5 のデータで、72.5 という値が外れ値かを問う
+  fails:
+  - TERM-outlier+1
+  answer: 柵にちょうど乗っているので、この値は、この定義の外れ値ではない
+- case: 満足度に1〜5点を付けた点で、1点の回答が外れ値かを問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-outlier+2
+  answer: 柵は計算できるが、この定義の外れ値としては対象外（点の付け方で変わる）
+- case: 1個だけのデータで、その値が外れ値かを問う
+  fails:
+  - TERM-outlier+3
+  answer: 四分位数を決められず、柵が作れないので、対象外
+- case: 販売数 8・9・10・11・12 個の、データの分散と標準偏差を問う
+  fails: []
+  answer: 分散は2（個²）、標準偏差は √2≒1.41個
+  holds: true
+- case: 販売数 5・5・5 個の、データの標準偏差を問う
+  fails: []
+  answer: 0個
+  holds: true
+- case: 満足度に1〜5点を付けた点の、データの分散を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-data-var#1
+  answer: 数は出るが、この定義のデータの分散としては対象外（点の付け方で変わる）
+- case: 満足度に1〜5点を付けた点の、データの標準偏差を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-data-sd#1
+  answer: 数は出るが、この定義のデータの標準偏差としては対象外
+- case: 1人も来店しなかった日の、客の購入額の分散を問う
+  fails:
+  - TERM-data-var+1
+  answer: 値が1つもないので、求められない
+- case: 2個の標本 1・5 の、不偏分散を問う
+  fails: []
+  answer: '8'
+  holds: true
+- case: 1個だけの標本の、不偏分散を問う
+  fails:
+  - TERM-unbvar#1
+  answer: n−1＝0 で割ることになり、求められない
+- case: 手元の5日が、たまたま続いた5日で、独立に取ったとは言えない。この5個の値の不偏分散を問う
+  fails: []
+  answer: 偏差の2乗の和を4で割れば求められる（期待値が母分散に一致するかは、別の問い）
+  holds: true
+- case: 客20人の血液型に付けた番号の、不偏分散を問う
+  fails:
+  - TERM-unbvar+1
+  answer: 数は出るが、この定義の不偏分散としては対象外
+- case: 日販の平均が200円、不偏分散の平方根が40円の商品の、変動係数を問う
+  fails: []
+  answer: '0.2'
+  holds: true
+- case: 前年との差の額が −2・−1・3 万円だった。変動係数を問う
+  fails:
+  - TERM-cv#1.i
+  answer: 平均が0で割れないので、求められない
+- case: 前年との差の額が −4・−2・−3 万円だった。変動係数を問う
+  fails:
+  - TERM-cv#1.ii
+  answer: −1/3 という数は出るが、この定義の変動係数としては対象外
+- case: 1日だけの日販で、変動係数を問う
+  fails:
+  - TERM-cv#2
+  answer: 不偏分散が決まらないので、求められない
+- case: 日販が3日とも 200円だった。変動係数を問う
+  fails: []
+  answer: '0'
+  holds: true
+- case: 3日の最高気温 10・15・20℃ の、変動係数を問う
+  fails: []
+  answer: 約0.33 と求められる（℉ に直すと約0.15 で、単位に依らない物差しにはならない）
+  holds: true
+- case: 平均60点・標準偏差10点のテストの、80点の z を問う
+  fails: []
+  answer: '2'
+  holds: true
+- case: 3日の販売数が 5・5・5 個だった。5個の日の z を問う
+  fails:
+  - TERM-data-std#2
+  answer: 標準偏差が0で割れないので、求められない
+- case: 満足度に1〜5点を付けた点の、5点の z を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-data-std#1
+  answer: 数は出るが、この定義の z としては対象外
+- case: 2・4・6 を、平均4と、n−1 で割った標準偏差2 で z に直す。z を問う
+  fails: []
+  answer: −1・0・1（どちらの標準偏差で割ったかを添える）
+  holds: true
+- case: 全国の平均・標準偏差で、うちの店の客20人の値を z に直した。この20個のデータの標準化かを問う
+  fails:
+  - TERM-data-std+1
+  answer: この定義の、この20個のデータの標準化としては対象外（全国の平均と標準偏差を物差しにした z とは言える。どのデータの物差しかを添える）
+- case: 5日の販売数 2・3・3・4・13 個の、歪度を問う
+  fails: []
+  answer: 約1.41
+  holds: true
+- case: 1・2・3・4・5 の、尖度を問う
+  fails: []
+  answer: '1.7'
+  holds: true
+- case: 販売数が3日とも5個だった。歪度と尖度を問う
+  fails:
+  - TERM-skew#1
+  - TERM-kurt#1
+  answer: 標準偏差が0で割れないので、どちらも求められない
+- case: 満足度に1〜5点を付けた点の、歪度を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-skew#2
+  answer: 数は出るが、この定義の歪度としては対象外（点の付け方で符号も変わる）
+- case: 満足度に1〜5点を付けた点の、尖度を問う。段階の間隔の大きさは決めていない
+  fails:
+  - TERM-kurt#2
+  answer: 数は出るが、この定義の尖度としては対象外
+- case: 3つの商品を60人に聞いて、26人・20人・14人だった。一様な頻度からのずれのカイ二乗値を問う
+  fails: []
+  answer: '3.6'
+  holds: true
+- case: 3人が2つの分類に、2人と1人に分かれた。一様な頻度からのずれのカイ二乗値を問う
+  fails: []
+  answer: 1/3（E＝1.5 は、実際にない人数でもよい）
+  holds: true
+- case: だれも答えなかった調査の、一様な頻度からのずれのカイ二乗値を問う
+  fails:
+  - TERM-chisq-uniform#1.i
+  answer: 同じ数ずつのときの度数が0で割れないので、求められない
+- case: 分類が1つだけの表の、一様な頻度からのずれのカイ二乗値を問う
+  fails:
+  - TERM-chisq-uniform#1.ii
+  answer: 0 という数は出るが、この定義のカイ二乗値としては対象外
+- case: 3つの売場の売上の額 26・20・14 万円から、一様な頻度からのずれのカイ二乗値を問う
+  fails:
+  - TERM-chisq-uniform+1
+  answer: 3.6 という数は出るが、度数ではなく、この定義のカイ二乗値としては対象外（円で計算すると値が変わる）
+- case: 1人が2つまで選べる質問で、選ばれた数を売場ごとに数えた。延べの数を総数として、一様な頻度からのずれのカイ二乗値を問う
+  fails:
+  - TERM-freq#1
+  answer: 数は出るが、分類が人について重なり、この定義の度数としては対象外なので、カイ二乗値も対象外
+- case: 「10人から3人の担当を選ぶ」とだけ書かれた文から、何通りかを問う
+  fails:
+  - TERM-count#1
+  answer: 3人が同じ仕事かどうかで 120 通りにも 720 通りにもなり、数は求められない（仕事の中身を確かめに戻る）
+- case: 当たりが出るまでくじを引くとき、引く回数が何通りあるかを問う
+  fails:
+  - TERM-count#2
+  answer: 1回、2回、…と限りなくあり、個数は求められない
+- case: 0より大きく1より小さい小数から1つ選ぶ選び方を、樹形図に書く
+  fails:
+  - TERM-tree#1
+  answer: 枝を全部は書けず、樹形図は作れない
+- case: 3種類から −1 個を、何度使ってもよいとして並べる並べ方の数を問う
+  fails:
+  - TERM-perm-rep#1.i
+  answer: 並べる個数が負なので、数は求められない
+- case: 使える数字が1つもないとき、2桁の番号の数を nʳ で問う
+  fails:
+  - TERM-perm-rep#1.ii
+  answer: 0通りと数えられるが、この定義の重複順列としては対象外
+- case: 見分けのつかない赤玉2個と白玉1個の中から、何度使ってもよいとして2つを並べる数を 3² で問う
+  fails:
+  - TERM-perm-rep#2
+  answer: 2² の4通りと数えられるが、n を3としたこの定義の重複順列としては対象外
+- case: 5人からレジ係と品出し係を1人ずつ、兼ねずに選ぶ数を 5² で問う
+  fails:
+  - TERM-perm-rep#3
+  answer: 20通りと数えられるが、この定義の重複順列としては対象外（順列）
+- case: A店の客の弁当の割合と、B店の客のお茶の割合から、2つの同時分布を書く
+  fails:
+  - TERM-joint#1
+  answer: 同じ客の値の組にならず、同時分布は作れない
+- case: 両方 −0.1、弁当だけ 0.6、お茶だけ 0.5、どちらもなし 0 とした表
+  fails:
+  - TERM-joint#2
+  answer: 合計は1だが、この表は、同時分布ではない
+- case: 両方 0.3、弁当だけ 0.5、お茶だけ 0.4、どちらもなし 0 とした表
+  fails:
+  - TERM-joint#3.i
+  answer: 合計が 1.2 で、この表は、同時分布ではない
 units:
 - id: TERM-random-sampling#1.i
   card: TERM-random-sampling
@@ -3699,7 +4077,7 @@ units:
     row: fbd3523dd78c
     card: 2c0af897c368
     from:
-      TERM-quartile: 1f3b30135fba
+      TERM-quartile: 780ade06377f
 - id: TERM-boxplot#1.ii
   card: TERM-boxplot
   row: 1
@@ -3719,7 +4097,7 @@ units:
     row: fbd3523dd78c
     card: 2c0af897c368
     from:
-      TERM-quartile: 1f3b30135fba
+      TERM-quartile: 780ade06377f
 - id: TERM-crosstab#1.i
   card: TERM-crosstab
   row: 1
@@ -4567,12 +4945,12 @@ units:
   inherits:
   - TERM-dev
   action: そのまま
-  why: 偏差のカードも「データが量」を持つが、外れの文は分類の場合だけ。段階に付けた点で符号まで変わる場合は、この行にしかない
+  why: 偏差のカードも「データが量」を持つ。段階に付けた点で共分散の符号まで変わることは、この行にしかない
   prints:
     row: c2b820390f03
     card: e36f98fe7d51
     from:
-      TERM-dev: a2fd0f685a4a
+      TERM-dev: 612802062ffb
 - id: TERM-corr#1
   card: TERM-corr
   row: 1
@@ -4799,7 +5177,7 @@ units:
     row: f40614b69c83
     card: c913fee22888
     from:
-      TERM-mean: 2e8e89959b29
+      TERM-mean: 6b16a32914d2
 - id: TERM-acf#1
   card: TERM-acf
   row: 1
@@ -5132,7 +5510,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#1.ii
   card: TERM-perm
@@ -5151,7 +5529,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 123b6ada97af
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#2
   card: TERM-perm
@@ -5170,7 +5548,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 62f846f9c44e
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-perm#3
   card: TERM-perm
@@ -5189,7 +5567,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: fcba00f0dfa4
-    card: 8bf16baecd5e
+    card: b953b28ed9f9
     from: {}
 - id: TERM-comb#1.i
   card: TERM-comb
@@ -5207,7 +5585,7 @@ units:
   why: n と r が0以上の整数であること。個数を表す数なので、半端な数や負の数では数え上げが定まらない。r＝0 は範囲の内（1通り）
   prints:
     row: 54a98e51b892
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#1.ii
   card: TERM-comb
@@ -5226,7 +5604,7 @@ units:
   changed: R978G の 迷い1
   prints:
     row: 54a98e51b892
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#2
   card: TERM-comb
@@ -5245,7 +5623,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 6fa2eb8a5292
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-comb#3
   card: TERM-comb
@@ -5264,7 +5642,7 @@ units:
   changed: R978G の 迷い2
   prints:
     row: 0fa269e9307a
-    card: 6ee512d6bb7a
+    card: 882447ebb18c
     from: {}
 - id: TERM-fact#1
   card: TERM-fact
@@ -5448,7 +5826,7 @@ units:
   changed: R978G の 迷い4
   prints:
     row: c961391af5a3
-    card: 4ca03312fa9e
+    card: 31858e3e6032
     from:
       TERM-prob: 470716f51bd3
       TERM-event: 00e50fec8ec7
@@ -5488,7 +5866,7 @@ units:
   changed: R978G の 迷い6
   prints:
     row: 4c020146d7e7
-    card: 65fa0d1e370c
+    card: 46b5e43c8563
     from: {}
 - id: TERM-expect#1.i
   card: TERM-expect
@@ -5689,10 +6067,10 @@ units:
   inherits:
   - TERM-statistic
   action: そのまま
-  why: n＝0 なら0で割ることになる。n は個数なので、整数であることは分けない。n＝1 は範囲の内（X̄＝X₁）。期待値が μ、分散が σ²÷n になることは主張で、ここの条件ではない
+  why: n＝0 なら0で割ることになる。n は個数なので、整数であることは分けない。n＝1 は範囲の内（X̄＝X₁）。期待値が μ、分散が σ²÷n になることは主張で、ここの条件ではない。カードを直した（v33）
   prints:
     row: 2f5ff6266d12
-    card: b57ef4a6868b
+    card: 1c571653acca
     from:
       TERM-statistic: d20cea904b5d
 - id: TERM-sampdist#1
@@ -6109,7 +6487,7 @@ units:
     row: ac30cb739209
     card: 337c07d8fc22
     from:
-      TERM-sample-mean: 167ececa1086
+      TERM-sample-mean: 351abe73567e
 - id: TERM-sample-prop#1.ii
   card: TERM-sample-prop
   row: 1
@@ -6679,7 +7057,7 @@ units:
     card: bc4eade323ed
     from:
       TERM-test: f7f3f4301b9b
-      TERM-sample-mean: 167ececa1086
+      TERM-sample-mean: 351abe73567e
       TERM-unbvar: 2e20e62e381b
   changed: R978N の Q-4・Q-5（迷い6）
 - id: TERM-paired-t#1.ii
@@ -6725,7 +7103,7 @@ units:
     card: f06162172b2c
     from:
       TERM-test: f7f3f4301b9b
-      TERM-sample-mean: 167ececa1086
+      TERM-sample-mean: 351abe73567e
       TERM-unbvar: 2e20e62e381b
   changed: R978N の 迷い4
 - id: TERM-welch#1.ii
@@ -7211,10 +7589,10 @@ units:
   inherits:
   - TERM-ratio
   action: 外れの文を直す
-  why: 増減率の差は倍率の差と同じで、倍率も指数も〈割合〉を百分率で表した数なので、どちらも外れない（R978Q）。2つの数の差は、どんな値でも計算できる。ポイントという言い方を、割合を百分率で表した値の差に限っている（基準の定義）。外れの文は「対象外」にそろえる。それぞれの割合が求められることは〈割合〉から引き継ぐ。分母の決め方がそろうことは、差の計算ではなく比べ方の話なので、読み方のまま
+  why: 増減率の差は倍率の差と同じで、倍率は〈割合〉で、指数は〈割合〉を百分率で表した数なので、どちらも外れない（R978Q）。2つの数の差は、どんな値でも計算できる。ポイントという言い方を、割合を百分率で表した値の差に限っている（基準の定義）。外れの文は「対象外」にそろえる。それぞれの割合が求められることは〈割合〉から引き継ぐ。分母の決め方がそろうことは、差の計算ではなく比べ方の話なので、読み方のまま。カードを直した（v33）
   prints:
-    row: 1b639c66fb7c
-    card: de021828b54c
+    row: ec6e11a08955
+    card: 66a53a8a52c3
     from:
       TERM-ratio: af15bf77683e
 - id: TERM-growth#1.i
@@ -7231,9 +7609,9 @@ units:
   inherits:
   - TERM-ratio
   action: 分ける
-  why: B が0でないこと。0 で割ることになり、増減率が定まらない。〈割合〉#1 と同じ分け方
+  why: B が0でないこと。0 で割ることになり、増減率が定まらない。〈割合〉#1 と同じ分け方。カードを直した（v33）
   prints:
-    row: d5abe903a4f4
+    row: cc812c754ce7
     card: e21bb4e13ead
     from:
       TERM-ratio: af15bf77683e
@@ -7251,9 +7629,9 @@ units:
   inherits:
   - TERM-ratio
   action: 分ける
-  why: B が負でないこと。割り算はできるが、増えたのに率が負になるなど符号の意味が逆になるので、教材が正の量に限っている。0 の場合と必要性が違う
+  why: B が負でないこと。割り算はできるが、増えたのに率が負になるなど符号の意味が逆になるので、教材が正の量に限っている。0 の場合と必要性が違う。カードを直した（v33）
   prints:
-    row: d5abe903a4f4
+    row: cc812c754ce7
     card: e21bb4e13ead
     from:
       TERM-ratio: af15bf77683e
@@ -7271,9 +7649,9 @@ units:
   inherits:
   - TERM-ratio
   action: 外れの文を直す
-  why: A が負でも計算はできる。教材が0以上の量に限っている。A＝0 は外れない（−100%）
+  why: A が負でも計算はできる。教材が0以上の量に限っている。A＝0 は外れない（−100%）。カードを直した（v33）
   prints:
-    row: 3227c7c92eef
+    row: c489c7feb5c7
     card: e21bb4e13ead
     from:
       TERM-ratio: af15bf77683e
@@ -7291,10 +7669,10 @@ units:
   inherits:
   - TERM-ratio
   action: 分ける
-  why: B が0でないこと。0 で割ることになり、指数が定まらない
+  why: B が0でないこと。0 で割ることになり、指数が定まらない。カードを直した（v33）
   prints:
-    row: 6f43d4f428e6
-    card: 5924969f5aba
+    row: a80dd39ae839
+    card: 84cf7c3a1ebd
     from:
       TERM-ratio: af15bf77683e
 - id: TERM-index#1.ii
@@ -7311,10 +7689,10 @@ units:
   inherits:
   - TERM-ratio
   action: 分ける
-  why: B が負でないこと。割り算はできるが、教材が正の量に限っている。いまの外れの文は、B＝0 の場合しか書いていない
+  why: B が負でないこと。割り算はできるが、教材が正の量に限っている。いまの外れの文は、B＝0 の場合しか書いていない。カードを直した（v33）
   prints:
-    row: 6f43d4f428e6
-    card: 5924969f5aba
+    row: a80dd39ae839
+    card: 84cf7c3a1ebd
     from:
       TERM-ratio: af15bf77683e
 - id: TERM-index#2
@@ -7331,10 +7709,10 @@ units:
   inherits:
   - TERM-ratio
   action: 外れの文を直す
-  why: A が負でも計算はできる。教材が0以上の量に限っている。A＝0 は外れない（指数は0）
+  why: A が負でも計算はできる。教材が0以上の量に限っている。A＝0 は外れない（指数は0）。カードを直した（v33）
   prints:
-    row: e38971d9cf97
-    card: 5924969f5aba
+    row: 40942f4a39ce
+    card: 84cf7c3a1ebd
     from:
       TERM-ratio: af15bf77683e
 - id: TERM-geomean#1
@@ -7350,9 +7728,9 @@ units:
   - b
   inherits: []
   action: 外れの文を直す
-  why: 0 を含めば積も n 乗根も0と計算でき、負の値を含んでも n 乗根が実数になることがある。それでも教材は正の値に限っている（基準の定義）。0 と負の値で、計算できるかは違うが、答えはどちらも「対象外」なので分けない
+  why: 0 を含めば積も n 乗根も0と計算でき、負の値を含んでも n 乗根が実数になることがある。それでも教材は正の値に限っている（基準の定義）。0 と負の値で、計算できるかは違うが、答えはどちらも「対象外」なので分けない。カードを直した（v33）
   prints:
-    row: d825ad7c91cc
+    row: 74f42ca01be7
     card: 47f38ddec9f6
     from: {}
 - id: TERM-center#1
@@ -7368,9 +7746,9 @@ units:
   - d
   inherits: []
   action: 外れの文を直す
-  why: 値が1つもなければ、中心を問う分布がない。代表値は1つの計算式ではなく、平均・中央値・最頻値・幾何平均をまとめた呼び名なので、「いくつか」ではなく「当たるか」を問う。どの種類の値に使えるかは、それぞれのカードの行が言う
+  why: 値が1つもなければ、中心を問う分布がない。代表値は1つの計算式ではなく、平均・中央値・最頻値・幾何平均をまとめた呼び名なので、「いくつか」ではなく「当たるか」を問う。どの種類の値に使えるかは、それぞれのカードの行が言う。カードを直した（v33）
   prints:
-    row: 2a04e1427a90
+    row: 95c6af59e71c
     card: 28aae95356dc
     from: {}
 - id: TERM-mean#1
@@ -7386,10 +7764,10 @@ units:
   - b
   inherits: []
   action: 外れの文を直す
-  why: 番号や段階の点でも、足して割る計算はできる。教材が量的なデータに限っている（基準の定義）。量的かどうかは、間隔尺度でも満たす。段階の間隔が等しいとみなすと決めて付けた点は、その仮定のもとで量として扱う
+  why: 番号や段階の点でも、足して割る計算はできる。教材が量的なデータに限っている（基準の定義）。量的かどうかは、間隔尺度でも満たす。段階の間隔が等しいとみなすと決めて付けた点は、その仮定のもとで量として扱う。カードを直した（v33）
   prints:
-    row: 372ce020c71d
-    card: b9f77ba53355
+    row: 21d02fb4ed89
+    card: cd04fc16cc26
     from: {}
 - id: TERM-median#1
   card: TERM-median
@@ -7404,9 +7782,9 @@ units:
   - d
   inherits: []
   action: 外れの文を直す
-  why: 順序がなければ、並べた真ん中の位置がない。番号を数の大小で並べることはできても、それは番号の順で、値の順序ではない
+  why: 順序がなければ、並べた真ん中の位置がない。番号を数の大小で並べることはできても、それは番号の順で、値の順序ではない。カードを直した（v33）
   prints:
-    row: 9edb025fce56
+    row: 2d7436bd8190
     card: 3910511c550c
     from: {}
 - id: TERM-median#2
@@ -7422,12 +7800,12 @@ units:
   - d
   inherits: []
   action: 外れの文を直す
-  why: n が偶数で、真ん中の2つが違うときだけの条件。順序だけの2つの段階には、和の半分がない。真ん中の2つが同じなら、順序だけのデータでも決まる
+  why: n が偶数で、真ん中の2つが違うときだけの条件。順序だけの2つの段階には、和の半分がない。真ん中の2つが同じなら、順序だけのデータでも決まる。カードを直した（v33）
   prints:
-    row: a76ef6a41384
+    row: f520cad556a5
     card: 3910511c550c
     from: {}
-- id: TERM-mode#1.i
+- id: TERM-mode#1
   card: TERM-mode
   row: 1
   q: この度数分布表から読む最頻値（階級値）はいくつか
@@ -7440,31 +7818,11 @@ units:
   - b
   inherits:
   - TERM-freq
-  action: 分ける
-  why: 階級の分け方が決まっていなければ、どの階級の度数を比べるかが決まらない。分け方を変えると値が変わることは、外れたときの答えではなく、読み方の注意
+  action: 文を直す
+  why: 度数密度（度数÷幅）がいちばん高い階級を選ぶので、階級の分け方が決まり、どの階級も幅が正で有限でないといけない（幅が0なら、0で割ることになる）。幅がそろうことは要らない。区切りが決まらないときも、端の開いた階級や1つの値だけの行があるときも、答えは同じ「求められない」なので分けない。分け方を変えると値が変わることは、読み方に置いた。カードを直した（v33）
   prints:
-    row: 723e2dee58bf
-    card: 640f87091227
-    from:
-      TERM-freq: 9372786ba735
-- id: TERM-mode#1.ii
-  card: TERM-mode
-  row: 1
-  q: この度数分布表から読む最頻値（階級値）はいくつか
-  qtype: 量
-  about: 量
-  role: 範囲の要件
-  need: 教材の範囲
-  materials:
-  - a
-  - b
-  inherits:
-  - TERM-freq
-  action: 分ける
-  why: 幅がそろわない表でも、度数がいちばん多い階級は選べる。幅の広い階級が選ばれやすいので、教材がそろった表に限っている。端が開いた階級（50以上 など）は、幅が決まらないので外れる
-  prints:
-    row: 723e2dee58bf
-    card: 640f87091227
+    row: 3cb8ed65bdee
+    card: 228ba9d2b5f8
     from:
       TERM-freq: 9372786ba735
 - id: TERM-quartile#1.i
@@ -7481,12 +7839,12 @@ units:
   inherits:
   - TERM-median
   action: 分ける
-  why: n≧2 であること。1個では、下の半分も上の半分もない
+  why: n≧2 であること。1個では、下の半分も上の半分もない。カードを直した（v33）
   prints:
-    row: 3108daa39224
+    row: 9c821447ed27
     card: 3195032fbae9
     from:
-      TERM-median: 1601cfa133be
+      TERM-median: 3c8d7698d0ff
 - id: TERM-quartile#1.ii
   card: TERM-quartile
   row: 1
@@ -7501,12 +7859,12 @@ units:
   inherits:
   - TERM-median
   action: 分ける
-  why: 値が量的であること。順序だけのデータでも、半分の中央値が1つの段階に決まることはあるが、教材が量的な値に限っている（基準の定義）
+  why: 値が量的であること。順序だけのデータでも、半分の中央値が1つの段階に決まることはあるが、教材が量的な値に限っている（基準の定義）。カードを直した（v33）
   prints:
-    row: 3108daa39224
+    row: 9c821447ed27
     card: 3195032fbae9
     from:
-      TERM-median: 1601cfa133be
+      TERM-median: 3c8d7698d0ff
 - id: TERM-quantile#1
   card: TERM-quantile
   row: 1
@@ -7520,9 +7878,9 @@ units:
   - b
   inherits: []
   action: 外れの文を直す
-  why: 位置が整数なら、順序だけのデータでも値は読める。間を比例で埋める決め方なので、教材が量的な値に限っている
+  why: 位置が整数なら、順序だけのデータでも値は読める。間を比例で埋める決め方なので、教材が量的な値に限っている。カードを直した（v33）
   prints:
-    row: 63125a830d91
+    row: b5c8219fa56e
     card: 828beabbc374
     from: {}
 - id: TERM-quantile#2
@@ -7538,9 +7896,9 @@ units:
   - d
   inherits: []
   action: 外れの文を直す
-  why: p が0より小さい・1より大きいと、並びの外の位置になり、値がない。p＝0 は最小値、p＝1 は最大値
+  why: p が0より小さい・1より大きいと、並びの外の位置になり、値がない。p＝0 は最小値、p＝1 は最大値。カードを直した（v33）
   prints:
-    row: 124e3e4596a3
+    row: 248710f0b018
     card: 828beabbc374
     from: {}
 - id: TERM-dev#1.i
@@ -7557,12 +7915,12 @@ units:
   inherits:
   - TERM-mean
   action: 引き継ぎで足りる
-  why: データが量であること。〈平均〉#1 と同じ条件
+  why: データが量であること。〈平均〉#1 と同じ条件。カードを直した（v33）
   prints:
-    row: be28130ce78f
+    row: b9cd7a19c067
     card: 03f00ed6311c
     from:
-      TERM-mean: 2e8e89959b29
+      TERM-mean: 6b16a32914d2
 - id: TERM-dev#1.ii
   card: TERM-dev
   row: 1
@@ -7577,17 +7935,581 @@ units:
   inherits:
   - TERM-mean
   action: 引き継ぎで足りる
-  why: 値が1つ以上あること。〈平均〉+1 と同じ条件
+  why: 値が1つ以上あること。〈平均〉+1 と同じ条件。カードを直した（v33）
   prints:
-    row: be28130ce78f
+    row: b9cd7a19c067
     card: 03f00ed6311c
     from:
-      TERM-mean: 2e8e89959b29
+      TERM-mean: 6b16a32914d2
+- id: TERM-range#1
+  card: TERM-range
+  row: 1
+  q: このデータの範囲はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits: []
+  action: 外れの文を直す
+  why: 段階に付けた点でも計算はできる。教材が、差に意味のある値（量的）に限っている。引き継ぐ相手がないので、この行が持つ
+  prints:
+    row: 554bd64c889b
+    card: 02bacde913b4
+    from: {}
+- id: TERM-iqr#1
+  card: TERM-iqr
+  row: 1
+  q: このデータの四分位範囲はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-quartile
+  action: 引き継ぎで足りる
+  why: 四分位数の範囲（値が量的）と同じ条件。外れの文にある、段階までは言えることも、四分位数の側にある
+  prints:
+    row: d91d06ac4948
+    card: d65362afef48
+    from:
+      TERM-quartile: 780ade06377f
+- id: TERM-iqr#2
+  card: TERM-iqr
+  row: 2
+  q: 端の値を変えても、四分位範囲は変わらないと言えるか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-quartile
+  action: 移す
+  dest: 新設：片側の端にある k 個の値だけを、端にある順位を保ったまま変え、ほかの値は変えないとき、k が片側の半分の個数 m＝⌊n/2⌋ の半分より少なければ（k＜m/2）、その側の四分位数も、四分位範囲も、上下の柵も変わらない。両側を変えるなら、それぞれの側で同じことが要る
+  why: 「いくつか」の条件ではなく、「変わらない」という保証の条件。外れても四分位範囲は求められる。外れても変わらないことがある（変えた値の平均が同じになるときなど）ので、十分条件
+  prints:
+    row: 26fac2850c5f
+    card: d65362afef48
+    from:
+      TERM-quartile: 780ade06377f
+- id: TERM-outlier#1
+  card: TERM-outlier
+  row: 1
+  q: 飛び抜けた値の大きさを変えても、柵は動かないと言えるか
+  role: 移す:主張の仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-iqr
+  action: 移す
+  dest: 新設：片側の端にある k 個の値だけを、端にある順位を保ったまま変え、ほかの値は変えないとき、k が片側の半分の個数 m＝⌊n/2⌋ の半分より少なければ（k＜m/2）、その側の四分位数も、四分位範囲も、上下の柵も変わらない。両側を変えるなら、それぞれの側で同じことが要る
+  why: 「外れ値か」の条件ではなく、「柵が動かない」という保証の条件。四分位範囲#2 と同じ主張から出る。外れても、いまの柵と、いまの値が柵の外かどうかは決まる
+  prints:
+    row: 6662a7f8e3f9
+    card: 649f3360b02f
+    from:
+      TERM-iqr: f80231f21a44
+- id: TERM-data-var#1
+  card: TERM-data-var
+  row: 1
+  q: このデータの分散はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-dev
+  action: 引き継ぎで足りる
+  why: 偏差の範囲（データが量）と同じ条件。段階に付けた点の例は、この行にもある
+  prints:
+    row: 641263e6d744
+    card: 217c72edae1e
+    from:
+      TERM-dev: 612802062ffb
+- id: TERM-data-sd#1
+  card: TERM-data-sd
+  row: 1
+  q: このデータの標準偏差はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-data-var
+  action: 引き継ぎで足りる
+  why: データの分散#1 と同じ条件。0以上の平方根は、分散が求められればいつも1つに決まる
+  prints:
+    row: d518d1f5d279
+    card: 58f268c6d2af
+    from:
+      TERM-data-var: c3f2923a1d4a
+- id: TERM-unbvar#1
+  card: TERM-unbvar
+  row: 1
+  q: この標本の不偏分散 s² はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-statistic
+  - TERM-sample-mean
+  action: 外れの文を直す
+  why: n＝1 なら、n−1＝0 で割ることになる。母分散を推し量れること（独立に同じ分布から取る）は、数を求めるときの条件ではなく、不偏の主張（CLM-11）の仮定
+  prints:
+    row: 4715d27d365f
+    card: e984387d2426
+    from:
+      TERM-statistic: d20cea904b5d
+      TERM-sample-mean: 351abe73567e
+- id: TERM-cv#1.i
+  card: TERM-cv
+  row: 1
+  q: このデータの変動係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-unbvar
+  - TERM-mean
+  action: 分ける
+  why: 平均が0でないこと。0 で割ることになる。〈割合〉#1 と同じ分け方
+  prints:
+    row: 6c0a97f6e15e
+    card: 24cf3d09cd70
+    from:
+      TERM-unbvar: 2e20e62e381b
+      TERM-mean: 6b16a32914d2
+- id: TERM-cv#1.ii
+  card: TERM-cv
+  row: 1
+  q: このデータの変動係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-unbvar
+  - TERM-mean
+  action: 分ける
+  why: 平均が負でないこと。割り算はできるが、「平均の何割」と読めないので、教材が正に限っている
+  prints:
+    row: 6c0a97f6e15e
+    card: 24cf3d09cd70
+    from:
+      TERM-unbvar: 2e20e62e381b
+      TERM-mean: 6b16a32914d2
+- id: TERM-cv#2
+  card: TERM-cv
+  row: 2
+  q: このデータの変動係数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-unbvar
+  - TERM-mean
+  action: 引き継ぎで足りる
+  why: n≧2 は不偏分散#1 と同じ条件。s＝0（全部が同じ値）は外れない（変動係数は0）
+  prints:
+    row: fc27aa23237f
+    card: 24cf3d09cd70
+    from:
+      TERM-unbvar: 2e20e62e381b
+      TERM-mean: 6b16a32914d2
+- id: TERM-data-std#1
+  card: TERM-data-std
+  row: 1
+  q: この値を、このデータで標準化した z はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-data-sd
+  action: 引き継ぎで足りる
+  why: データの標準偏差#1 と同じ条件
+  prints:
+    row: 712089668ed2
+    card: 4fcc0e365c19
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-data-std#2
+  card: TERM-data-std
+  row: 2
+  q: この値を、このデータで標準化した z はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-data-sd
+  action: 外れの文を直す
+  why: 標準偏差が0なら、0で割ることになる。標準偏差0は、データの標準偏差では範囲の内なので、引き継ぎでは足りない。〈標準化〉#1.ii と同じ形
+  prints:
+    row: e3b6e4f677ff
+    card: 4fcc0e365c19
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-skew#1
+  card: TERM-skew
+  row: 1
+  q: このデータの歪度はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-data-sd
+  action: 外れの文を直す
+  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない
+  prints:
+    row: 56a44a2512d5
+    card: 498a0c7d3bf7
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-skew#2
+  card: TERM-skew
+  row: 2
+  q: このデータの歪度はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-data-sd
+  action: 引き継ぎで足りる
+  why: データの標準偏差#1 と同じ条件
+  prints:
+    row: c60a09f8ac27
+    card: 498a0c7d3bf7
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-kurt#1
+  card: TERM-kurt
+  row: 1
+  q: このデータの尖度はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-data-sd
+  action: 外れの文を直す
+  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない
+  prints:
+    row: 2871f36cd19a
+    card: 29156a886084
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-kurt#2
+  card: TERM-kurt
+  row: 2
+  q: このデータの尖度はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-data-sd
+  action: 引き継ぎで足りる
+  why: データの標準偏差#1 と同じ条件
+  prints:
+    row: 2d118f7563e2
+    card: 29156a886084
+    from:
+      TERM-data-sd: 9a035f614db1
+- id: TERM-chisq-uniform#1.i
+  card: TERM-chisq-uniform
+  row: 1
+  q: この度数の、一様な頻度からのずれのカイ二乗値はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits:
+  - TERM-freq
+  action: 分ける
+  why: 総数が正であること。0 なら E＝0 で割ることになる
+  prints:
+    row: c8c702c2fd76
+    card: c6f74ea8c770
+    from:
+      TERM-freq: 9372786ba735
+- id: TERM-chisq-uniform#1.ii
+  card: TERM-chisq-uniform
+  row: 1
+  q: この度数の、一様な頻度からのずれのカイ二乗値はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  inherits:
+  - TERM-freq
+  action: 分ける
+  why: 分類が2つ以上であること。1つなら O＝E で、いつも0と計算できるが、比べる分類がないので、教材が2つ以上に限っている
+  prints:
+    row: c8c702c2fd76
+    card: c6f74ea8c770
+    from:
+      TERM-freq: 9372786ba735
+- id: TERM-joint#1
+  card: TERM-joint
+  row: 1
+  q: X・Y の値の組に確率を対応させた、同時分布を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits:
+  - TERM-rv
+  - TERM-prob
+  action: そのまま
+  why: 2つの値が1回の試行の結果から一緒に決まらないと、組の確率を問えない
+  prints:
+    row: 7edcbc3e75f3
+    card: 6b98beb132cd
+    from:
+      TERM-rv: 1619e9458dd4
+      TERM-prob: 470716f51bd3
+- id: TERM-joint#2
+  card: TERM-joint
+  row: 2
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 確率なので負にならない。確率分布#1 と同じ形
+  prints:
+    row: 2c0eb32f55f3
+    card: 6b98beb132cd
+    from: {}
+- id: TERM-joint#3.i
+  card: TERM-joint
+  row: 3
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: とびとびの値では、全部の組の確率の合計が1。確率分布#2.i と同じ形
+  prints:
+    row: 1553f86f4b93
+    card: 6b98beb132cd
+    from: {}
+- id: TERM-joint#3.ii
+  card: TERM-joint
+  row: 3
+  q: この値の組と確率の表は同時分布か
+  qtype: 候補が
+  about: 候補
+  role: 定義の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: 連続では、同時の密度を全体で積分した値が1。1つの変数の密度のカードからは引き継げない
+  prints:
+    row: 1553f86f4b93
+    card: 6b98beb132cd
+    from: {}
+- id: TERM-count#1
+  card: TERM-count
+  row: 1
+  q: この数え方で、全部で何通りあるか（場合の数はいくつか）
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  inherits: []
+  action: そのまま
+  why: 1通りの決め方が決まらないと、数が1つに決まらない。問題文に書かれていないだけなら、材料を確かめに戻る
+  prints:
+    row: 5073068fceed
+    card: 074766faa9fc
+    from: {}
+- id: TERM-count#2
+  card: TERM-count
+  row: 2
+  q: この数え方で、全部で何通りあるか（場合の数はいくつか）
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 無限にあるもの（当たるまで引く回数）には、個数という1つの整数がない
+  prints:
+    row: d206d18c0011
+    card: 074766faa9fc
+    from: {}
+- id: TERM-tree#1
+  card: TERM-tree
+  row: 1
+  q: この選び方で樹形図を作れるか
+  qtype: 作れるか
+  about: 材料
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 段に分けることと、枝を書き出せることは、どちらが欠けても図にならず、答えが同じなので分けない。道と1通りが1つずつ対応することは、図を作る条件ではなく、枝の先を数えるときの読み方なので data に置く
+  prints:
+    row: 0d95b932d8d5
+    card: f55230dee5f9
+    from: {}
+- id: TERM-perm-rep#1.i
+  card: TERM-perm-rep
+  row: 1
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 数学
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n と r が0以上の整数であること。順列#1.i と同じ
+  prints:
+    row: 5144336c49d8
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#1.ii
+  card: TERM-perm-rep
+  row: 1
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: 分ける
+  why: n≧1 であること。n＝0 でも r≧1 なら0通りと数えられるが、教材の範囲の外とする（r＝0 の 0⁰ を決めずにすむ）。r＞n は範囲の内で、順列と違う
+  prints:
+    row: 5144336c49d8
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#2
+  card: TERM-perm-rep
+  row: 2
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 区別できないものがあっても、種類の数で数え直せる。順列#2 と同じ扱い
+  prints:
+    row: c8173393898b
+    card: f61ab2128ee6
+    from: {}
+- id: TERM-perm-rep#3
+  card: TERM-perm-rep
+  row: 3
+  q: 異なる n 個を何度使ってもよいとして r 個を1列に並べる並べ方の数はいくつか
+  qtype: 量
+  about: 量
+  role: 範囲の要件
+  need: 教材の範囲
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 回数に制限があっても数は出るが、nʳ ではない。順列#3 と同じ扱い
+  prints:
+    row: cc7e6dd890f5
+    card: f61ab2128ee6
+    from: {}
 candidates:
-- card: TERM-mode
-  text: 幅がそろわない表では、度数密度がいちばん高い階級の階級値を最頻値とする
-  why: 定義の欄と第8章8.4 は度数密度で比べると言い、基準の定義は幅がそろった表に限っている。幅がそろえば、度数の順と密度の順は同じ
-  plan: 基準の定義を「度数がいちばん多い階級（幅がそろわない表では、度数密度がいちばん高い階級）の階級値を同じ名前で呼ぶ」に直し、最頻値#1.ii を当て直す（R978Q の迷い11）。答えが変わる直しなので、もう1つの独立な目にも確かめてもらう
+- card: TERM-iqr
+  text: 片側の端の値を少しだけ変えても、四分位数・四分位範囲・柵は変わらない
+  why: 四分位範囲#2 と外れ値#1 は、数を求める条件ではなく、この保証の条件
+  plan: 主張（CLM-）を1つ立て、2つの行をそこへ移す。外れ値の行は「値が量的で、2個以上ある」に置き換える（R978S の迷い3・4・5）
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
@@ -7796,3 +8718,11 @@ questions:
   - 当たるか：この数え方は、組合せか
   TERM-center:
   - 当たるか
+  TERM-tree:
+  - 作れるか
+  TERM-joint:
+  - 作れるか
+  - 候補が
+  TERM-perm-rep:
+  - 量
+  - 当たるか：この数え方は、重複順列か

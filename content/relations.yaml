@@ -159,6 +159,21 @@ relations:
     type: 定める
     description: 確率分布は、確率変数がとる値と、それぞれの値をとる確率の対応。確率変数がなければ分布は作れない。
     basis: {units: [U13]}
+  - id: REL-rv-joint   # 範囲表92（#1033。check-pairs.md）
+    from: TERM-rv
+    to: TERM-joint
+    version: 1
+    type: 定める
+    description: 同時分布は、2つの確率変数の値の組と、それぞれの組が一緒に出る確率の対応。
+    basis: {units: [U13]}
+  - id: REL-prob-joint
+    from: TERM-prob
+    to: TERM-joint
+    version: 1
+    type: 定める
+    from_form: function
+    description: 同時分布は、値の組に確率を対応させたもの。確率は同時分布の定義に直接出る。
+    basis: {units: [U13]}
   - id: REL-dist-expect
     from: TERM-dist
     to: TERM-expect
@@ -325,6 +340,28 @@ relations:
     figures: [FIG-LAB-pois-rel-negbinom-tour-1, FIG-LAB-pois-rel-negbinom-tour-2]
     basis: {units: [U15]}
   # ---- P1 骨格：W1（U09〜U12 数え上げ・確率）。#105
+  # 場合の数（#1033。check-pairs.md その45）
+  - id: REL-perm-count
+    from: TERM-perm
+    to: TERM-count
+    version: 1
+    type: 一種
+    description: 順列は、異なるものから順番を区別して並べる並べ方を数えた、場合の数の1つ。
+    basis: {units: [U09]}
+  - id: REL-comb-count
+    from: TERM-comb
+    to: TERM-count
+    version: 1
+    type: 一種
+    description: 組合せは、異なるものから順番を区別せずに選ぶ選び方を数えた、場合の数の1つ。
+    basis: {units: [U09]}
+  - id: REL-permrep-count
+    from: TERM-perm-rep
+    to: TERM-count
+    version: 1
+    type: 一種
+    description: 重複順列は、同じものを何度使ってもよいとして並べる並べ方を数えた、場合の数の1つ。
+    basis: {units: [U09]}
   - id: REL-perm-comb-contrast
     from: TERM-perm
     to: TERM-comb
@@ -1770,7 +1807,7 @@ relations:
     to: TERM-cond
     version: 1
     type: 一種
-    description: 事後確率は、結果 D を見たあとの原因（仮説）H の条件付き確率 P(H|D)。
+    description: 事後確率は、観測した結果の全部 D を見たあとの原因（仮説）H の条件付き確率 P(H|D)。
     basis:
       units: [U12]
 
@@ -1780,7 +1817,7 @@ relations:
     version: 1
     type: 一種
     to_form: number
-    description: 事前確率は、結果を見る前に原因（仮説）H に割り当てる確率 P(H)。確率の値の1つ。
+    description: 事前確率は、これから更新に使う結果 D を見る前に、原因（仮説）H に割り当てる確率 P(H)。確率の値の1つ。
     basis:
       units: [U12]
 

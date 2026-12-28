@@ -225,6 +225,7 @@ EXCEL = {
     "SLOPE": lambda ys, xs: _slope(_vec(xs), _vec(ys)),
     "RSQ": lambda ys, xs: _corr(_vec(xs), _vec(ys)) ** 2,
     # 場合の数（第15章 15.4）。0≦r≦n の整数だけを認める（Excel は r＞n や負の数で #NUM!。小数は切り捨てるが、本文はその書き方をしない）
+    "FACT": lambda n: _count(n, n, False),   # 階乗（第15章 15.4）
     "PERMUT": lambda n, r: _count(n, r, False),
     "COMBIN": lambda n, r: _count(n, r, True),
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
@@ -335,13 +336,13 @@ SHAPES = {
               "COVARIANCE.P(A, A)", "ROUND(CORREL(A, A), N)",   # 第12章 12.2・12.3
               "ROUND(SLOPE(A, A), N)", "ROUND(RSQ(A, A), N)",   # 第13章 13.2・13.4
               "ROUND(F(A) - N, N)",
-              "PERMUT(N, N)", "COMBIN(N, N)",   # 第15章 15.4
+              "FACT(N)", "PERMUT(N, N)", "COMBIN(N, N)", "N ** N",   # 第15章 15.4
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "F((X - F(X)) * (X - F(X)))", "round(cor(X, X), N)",   # 第12章 12.2・12.3
           "round(cov(X, X) / F(X), N)", "round(cor(X, X) ** N, N)",   # 第13章 13.2・13.4
-          "choose(N, N)", "choose(N, N) * factorial(N)",   # 第15章 15.4
+          "choose(N, N)", "choose(N, N) * factorial(N)", "factorial(N)", "N ** N",   # 第15章 15.4
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",
