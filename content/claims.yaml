@@ -1358,8 +1358,10 @@ claims:
     - TERM-perm
     - TERM-fact
   grounds:
+  - claim: CLM-92
   - source:
       title: r 個を並べた1つの並びからは、並べた r 個の組がちょうど1つ決まる。逆に1つの組からは、その r 個の並べ替えの r! 通りの並びが出る。並びは組ごとに重なりなく分かれるので ₙPᵣ＝r!·ₙCᵣ（r＝0 では 0!＝1 で両辺が1）
+      uses: [CLM-92]
   teaching:
     conclusion: true
     proof: 扱う
@@ -1385,8 +1387,10 @@ claims:
     predicates:
     - TERM-fact
   grounds:
+  - claim: CLM-90
   - source:
       title: 先頭に置くものは n 通り、その各々で2番目は残りの n−1 通り……と、最後は1通り。積の法則で並べ方は n(n−1)…1＝n!（n＝0 では何も並べない並べ方が1通りで、空の積 0!＝1 と一致）
+      uses: [CLM-90]
   teaching:
     conclusion: true
     proof: 扱う

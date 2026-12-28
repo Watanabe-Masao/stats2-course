@@ -1918,8 +1918,8 @@ class TestNetwork(unittest.TestCase):
         # 検出の確かめ：主張に教材名を付けないと型の claimId で落ちる（M7 の前に確かめた形のまま）
         from v2_checks import v2_errors
         c = course()
-        c.terms["TERM-perm"]["claims"] = ["CLM-90"]
-        claims = self.n.load_claims() + [{"id": "CLM-90", "label": "④-90", "kind": "等しい", "version": 1,
+        c.terms["TERM-perm"]["claims"] = ["CLM-98"]
+        claims = self.n.load_claims() + [{"id": "CLM-98", "label": "④-98", "kind": "等しい", "version": 1,
                                           "statement": {"text": "テストの主張"}, "premises": {"subjects": ["TERM-perm"]}}]
         orig = self.n.load_claims
         self.n.load_claims = lambda: claims
@@ -1928,7 +1928,7 @@ class TestNetwork(unittest.TestCase):
             v2 = self.n.export_network(c, TARGET)
             self.assertEqual(self.n.schema_errors(v2), [])
             self.assertEqual(v2_errors(v2), [])
-            self.assertIn("stats2:CLM-90", [x["id"] for x in v2["claims"]])
+            self.assertIn("stats2:CLM-98", [x["id"] for x in v2["claims"]])
             c.terms["TERM-perm"].pop("forms")
             self.assertTrue(any("姿（forms）がない" in x for x in v2_errors(self.n.export_network(c, TARGET))))
             c.terms["TERM-perm"]["forms"] = ["箱"]
