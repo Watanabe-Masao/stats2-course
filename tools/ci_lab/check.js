@@ -12,4 +12,11 @@ const {chromium}=require('playwright');const path=require('path');
  const ok=n(r.m[0],48.04)&&n(r.m[1],51.96)&&n(r.m[2],1.96)&&r.m[3]===385&&n(r.t[0],2.131449,2e-6)&&n(r.t[1],4.262899,4e-6)
   &&n(r.p[0],0.2)&&n(r.p[1],0.02)&&n(r.p[2],0.1608)&&n(r.p[3],0.2392)&&r.p[4]===1068&&n(r.w[0],-0.031481,2e-6)&&n(r.w[1],0.027866,2e-6)&&n(r.w[2],0.301038,2e-6)
   &&Math.abs(r.c[0]-0.95)<0.02&&r.c[1]==='約95%が含む'&&Math.abs(r.c[2]-0.878)<0.03&&r.c[3]==='95%より少ない'&&Math.abs(r.c[4]-0.95)<0.02&&r.c[5]==='約95%が含む';
- console.log(ok?'✅ 数値の検算 OK':'❌ 数値が想定と違う');await b.close();process.exit(ok?0:1);})();
+ // つまみの横の数と値のずれ（#1034）：ほかのつまみで上限が下がったとき、横の数だけが前のまま残る故障を見る。上の検算は値だけを見るので、これは見つからない
+ const stale=await p.evaluate(()=>{const R=[...document.querySelectorAll('input[type=range]')].filter(e=>e._lkUpd),bad=[];
+  const go=(e,v)=>{e.value=v;e.dispatchEvent(new Event('input'));};
+  for(const e of R){R.forEach(q=>go(q,q.max));go(e,e.min);
+   for(const q of R){const s=q.parentElement.querySelector('.lk-val').textContent;if(parseFloat(s)!==+q.value)bad.push(`${e.id}→${q.id}：${s}（値 ${q.value}）`);}}
+  return bad;});
+ console.log(stale.length?'❌ つまみの横の数が値と違う：'+stale.join('、'):'✅ つまみの横の数 OK');
+ console.log(ok?'✅ 数値の検算 OK':'❌ 数値が想定と違う');await b.close();process.exit(ok&&!stale.length?0:1);})();
