@@ -8319,7 +8319,7 @@ units:
   why: 2つの値が1回の試行の結果から一緒に決まらないと、組の確率を問えない
   prints:
     row: 7edcbc3e75f3
-    card: 6b98beb132cd
+    card: 37cba0163f0c
     from:
       TERM-rv: 1619e9458dd4
       TERM-prob: 470716f51bd3
@@ -8338,8 +8338,8 @@ units:
   action: そのまま
   why: 確率なので負にならない。確率分布#1 と同じ形
   prints:
-    row: 2c0eb32f55f3
-    card: 6b98beb132cd
+    row: b8374dfdd6f9
+    card: 37cba0163f0c
     from: {}
 - id: TERM-joint#3.i
   card: TERM-joint
@@ -8354,10 +8354,10 @@ units:
   - d
   inherits: []
   action: 分ける
-  why: とびとびの値では、全部の組の確率の合計が1。確率分布#2.i と同じ形
+  why: とびとびの値なら、組ごとの確率の合計が1。確率分布#2.i と同じ形
   prints:
-    row: ad8fb15026b3
-    card: 6b98beb132cd
+    row: 92b28d0b9004
+    card: 37cba0163f0c
     from: {}
 - id: TERM-joint#3.ii
   card: TERM-joint
@@ -8372,10 +8372,10 @@ units:
   - d
   inherits: []
   action: 分ける
-  why: 同時の密度で表すときは、それを全体で積分した値が1。Y＝X のように、連続でも同時の密度がない同時分布があるので、「連続なら」とは書かない。1つの変数の密度のカードからは引き継げない
+  why: 同時の密度で表すときは、それを全体で積分した値が1。Y＝X のように、連続でも同時の密度がない同時分布があるので、「連続なら」とは書かない。1つの変数の密度のカードからは引き継げない。密度がないときは、括弧の外の「全部合わせた確率が1」だけが当たる
   prints:
-    row: ad8fb15026b3
-    card: 6b98beb132cd
+    row: 92b28d0b9004
+    card: 37cba0163f0c
     from: {}
 - id: TERM-count#1
   card: TERM-count

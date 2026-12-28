@@ -2212,16 +2212,6 @@ relations:
     basis:
       units: [U07]
 
-  - id: REL-mean-cv
-    from: TERM-mean
-    to: TERM-cv
-    version: 2
-    type: 定める
-    description: 変動係数は、不偏分散の平方根を平均で割ったもの。平均が定義に直接出る。
-    basis:
-      units:
-      - U07
-
   - id: REL-datacov-corr
     from: TERM-data-cov
     to: TERM-corr

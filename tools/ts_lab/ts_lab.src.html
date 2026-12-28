@@ -40,9 +40,10 @@
 </div>
 
 <div id="m-ma" class="mode">
- <p class="mut" style="margin:0">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると滑らかになるが、急な変化に遅れる。</p>
+ <p class="mut" style="margin:0">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると、ふつう細かい上下は小さくなる。その日までの値を平均する「後方」は、変化に遅れて動く。</p>
  <div class="row ctl"><label>データ <select id="mdata" data-key="series"></select></label></div>
  <div class="row ctl seg" id="mk"></div>
+ <input type="range" id="mw" min="2" max="14" step="1" value="3" data-name="窓の幅" data-unit="日">
  <div class="row ctl seg" id="mtype"><button type="button" data-v="center" class="on">中央（当期に置く）</button><button type="button" data-v="trail">後方（過去だけ）</button></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="mplot"></div>
@@ -131,26 +132,36 @@ const WEEK=[1.0,0.2,-0.4,-0.6,-0.3,0.6,1.5];   // 曜日の波（月〜日）
 function daily(wave,trend,n=56){const g=rng(11);return Array.from({length:n},(_,t)=>+(50+trend*0.25*t+wave*WEEK[t%7]*2+(g()+g()+g()-1.5)*2.2).toFixed(1));}
 const SERIES={qty:{name:"月別数量（1〜5月）",v:[10,14,12,18,16],lab:["1月","2月","3月","4月","5月"]},sales:{name:"月別売上（1〜5月）",v:[20,26,23,29,32],lab:["1月","2月","3月","4月","5月"]},
  day:{name:"日販（4週間）",v:daily(6,2,28),lab:null}};
-let mK=3,mType="center";
+// data の版（教科書 第14章）：章の日ごとの値を受け取り、窓を2〜14日で動かす。ほかの版の選び方（3点・7点など）は変えない
+let mK=3,mType="center",mOwn=null;
+function mSeries(){const v=$("mdata").value;return v==="own"?mOwn:SERIES[v];}
 function maOf(v,k,type){return v.map((_,i)=>{const lo=type==="center"?i-(k-1)/2:i-k+1,hi=type==="center"?i+(k-1)/2:i;if(lo<0||hi>=v.length)return null;let s=0;for(let j=lo;j<=hi;j++)s+=v[j];return s/k;});}
-function mRender(){const S=SERIES[$("mdata").value],ks=S.v.length<=5?[3,5]:[3,7];if(!ks.includes(mK))mK=ks[0];
+function mRender(){const S=mSeries(),own=S===mOwn,u=own?"日":"点",ks=S.v.length<=5?[3,5]:[3,7];if(!own&&!ks.includes(mK))mK=ks[0];
+ $("mw").closest(".lk-step").style.display=own?"":"none";$("mk").style.display=own?"none":"";if(own)LK.setRange("mw",mK);
+ document.querySelector('#mtype [data-v="center"]').textContent=own?"中央（真ん中の日に置く）":"中央（当期に置く）";document.querySelector('#mtype [data-v="trail"]').textContent=own?"後方（最後の日に置く）":"後方（過去だけ）";
  $("mk").innerHTML=ks.map(k=>`<button type="button" data-k="${k}" class="${k===mK?"on":""}">${k}点の平均</button>`).join("");
  $("mk").querySelectorAll("button").forEach(b=>b.onclick=()=>{mK=+b.dataset.k;mRender();});
  document.querySelectorAll("#mtype button").forEach(b=>b.classList.toggle("on",b.dataset.v===mType));
- const m=maOf(S.v,mK,mType);
+ // 幅が偶数だと真ん中の日がないので、中央の線は描かない（14.3）
+ const gap=mType==="center"&&mK%2===0,m=gap?S.v.map(()=>null):maOf(S.v,mK,mType);
  $("mplot").innerHTML=lineSvg([{v:S.v,color:"var(--mut)",dots:S.v.length<=7,w:1.5},{v:m,color:"var(--acc)",dots:S.v.length<=7,values:S.v.length<=7}],
-  {labels:S.lab,aria:"元の値と移動平均",legend:[["var(--mut)","元の値"],["var(--acc)",`${mK}点の${mType==="center"?"中央":"後方"}移動平均`]]});
+  {labels:S.lab,aria:"元の値と移動平均",legend:[["var(--mut)","元の値"]].concat(gap?[]:[["var(--acc)",`${mK}${u}の${mType==="center"?"中央":"後方"}移動平均`]])});
+ // 章の版は表が28行と長いので、まとめ（求められる日の数・線が出ないわけ）を図のすぐ下に置く
+ (own?$("mplot"):$("mtab").closest(".card")).after($("msum"));
  const lab=i=>S.lab?S.lab[i]:(i+1)+"日目";
  $("mtab").innerHTML="<tr><th>時点</th><th>元の値</th><th>移動平均</th></tr>"+S.v.map((x,i)=>`<tr><td>${lab(i)}</td><td>${f(x)}</td><td>${m[i]===null?"—":f(+m[i].toFixed(2))}</td></tr>`).join("");
  const nn=m.filter(x=>x!==null).length;
- $("msum").innerHTML=`<div>計算できる時点：<b>${nn}</b>（全 ${S.v.length}）。${mType==="center"?`中央は前後${(mK-1)/2}点ずつ要るので、最初と最後の${(mK-1)/2}点は計算できない（最新の時点は確定しない）。`:`後方は過去${mK-1}点が要るので最初の${mK-1}点は計算できないが、最新の時点まで計算できる。その代わり変化に遅れる。`}</div>`;}
-LK.register("ma",{name:"移動平均",
- init(){$("mdata").innerHTML=Object.entries(SERIES).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join("");$("mdata").onchange=mRender;
+ $("msum").innerHTML=gap?`<div>幅が偶数だと、真ん中の日がない。後方で求める。</div>`:`<div>計算できる時点：<b>${nn}</b>（全 ${S.v.length}）。${mType==="center"?`中央は前後${(mK-1)/2}${u}ずつ要るので、最初と最後の${(mK-1)/2}${u}は計算できない（最新の時点は確定しない）。`:`後方は${own?"前の":"過去"}${mK-1}${u}が要るので最初の${mK-1}${u}は計算できないが、最新の時点まで計算できる。その代わり変化に遅れる。`}</div>`;}
+const MA_={name:"移動平均",
+ init(){$("mdata").innerHTML=Object.entries(SERIES).map(([k,s])=>`<option value="${k}">${s.name}</option>`).join("");$("mdata").onchange=mRender;LK.stepper($("mw"),()=>{mK=+$("mw").value;mRender();});
   document.querySelectorAll("#mtype button").forEach(b=>b.onclick=()=>{mType=b.dataset.v;mRender();});mRender();},
- apply(s){if(s.series)$("mdata").value=s.series;if(s.k)mK=+s.k;if(s.type)mType=s.type;mRender();},
+ apply(s){mOwn=null;$("mdata").querySelector('option[value="own"]')?.remove();
+  if(s.data){mOwn={name:s.name||"この章の記録",v:String(s.data).split(",").map(Number),lab:null};const o=document.createElement("option");o.value="own";o.textContent=mOwn.name;$("mdata").prepend(o);$("mdata").value="own";}
+  if(s.series)$("mdata").value=s.series;if(s.k)mK=+s.k;if(s.type)mType=s.type;mRender();},
  render:mRender,
- value(key){const S=SERIES[$("mdata").value],m=maOf(S.v,mK,mType);if(key==="count"){const c=m.filter(x=>x!==null).length;return {v:c,text:c+"時点"};}
-  const v=m[+key.split(":")[1]];return v===null?{v:NaN,text:"—"}:{v,text:f(+v.toFixed(2))};}});
+ value(key){const S=mSeries(),m=mType==="center"&&mK%2===0?S.v.map(()=>null):maOf(S.v,mK,mType);if(key==="count"){const c=m.filter(x=>x!==null).length;return {v:c,text:c+"時点"};}
+  const v=m[+key.split(":")[1]];return v===null?{v:NaN,text:"—"}:{v,text:f(+v.toFixed(2))};}};
+LK.register("ma",MA_);
 
 // ---- 自己相関
 function acf(x,k){const n=x.length,mu=x.reduce((a,b)=>a+b,0)/n;let num=0,den=0;for(let t=0;t<n;t++)den+=(x[t]-mu)**2;for(let t=0;t<n-k;t++)num+=(x[t]-mu)*(x[t+k]-mu);return num/den;}
@@ -162,14 +173,14 @@ function aRender(){const A=aVals();
  s+=`<svg viewBox="0 0 ${W} ${H+18}" width="${W}" role="img" aria-label="自己相関"><line x1="24" y1="${H/2}" x2="${W-8}" y2="${H/2}" stroke="var(--line)"/>`;
  [1,0.5,-0.5,-1].forEach(t=>{s+=`<text x="18" y="${Y(t)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${t}</text>`;});
  A.r.forEach((r,i)=>{const x=28+i*bw,top=Math.min(Y(r),H/2),h=Math.abs(Y(r)-H/2),on=i+1===aK;s+=`<g class="lagbar" data-k="${i+1}" role="button" aria-label="ラグ${i+1}の散布図"><rect x="${x-2}" y="0" width="${bw}" height="${H+18}" fill="transparent"/><rect x="${x}" y="${top}" width="${bw-4}" height="${Math.max(1,h)}" rx="2" fill="${(i+1)%7===0?"var(--acc2)":"var(--acc)"}" fill-opacity="${on?1:.6}"${on?' stroke="var(--fg)" stroke-width="2"':""}/><text x="${x+(bw-4)/2}" y="${H+14}" font-size="10" text-anchor="middle" fill="${on?"var(--fg)":"var(--mut)"}"${on?' font-weight="700"':""}>${i+1}</text></g>`;});
- s+="</svg>"+'<div class="mut">棒＝ラグ k（日）の自己相関。ラグ7・14（色付き）は1週・2週ずらしたもの。</div>';
+ s+="</svg>"+'<div class="mut"><b>コレログラム</b>（横にラグ、縦に自己相関）。棒＝ラグ k（日）の自己相関。ラグ7・14（色付き）は1週・2週ずらしたもの。</div>';
  // 選んだラグの組（その日 xₜ と k 日後 xₜ₊ₖ）の散布図。点が右上がりに並ぶほど、棒が高い
  const k=aK,xs=A.x.slice(0,A.x.length-k),ys=A.x.slice(k),lo=Math.min(...A.x),hi=Math.max(...A.x),S=180,O=34,P=v=>(v-lo)/((hi-lo)||1)*S;
  s+=`<div class="glab">ラグ${k}：その日（横）と ${k}日後（縦）の組 ${xs.length}個</div><svg viewBox="0 0 ${W} ${S+40}" width="${W}" role="img" aria-label="ラグ${k}の散布図"><rect x="${O}" y="8" width="${S}" height="${S}" fill="none" stroke="var(--line)"/>`;
  xs.forEach((v,t)=>{s+=`<circle cx="${(O+P(v)).toFixed(1)}" cy="${(8+S-P(ys[t])).toFixed(1)}" r="3.2" fill="var(--acc)" fill-opacity=".7"/>`;});
  s+=`<text x="${O+S/2}" y="${S+24}" font-size="11" text-anchor="middle" fill="var(--mut)">その日の日販</text><text x="${O+S+10}" y="24" font-size="11" fill="var(--mut)">${k}日後の日販</text><text x="${O+S+10}" y="44" font-size="12" fill="var(--fg)">自己相関 ${A.r[k-1].toFixed(2)}</text></svg>`;
  $("aplot").innerHTML=s;
- $("asum").innerHTML=`<div>ラグ1：<b>${A.r[0].toFixed(2)}</b>　ラグ7：<b>${A.r[6].toFixed(2)}</b>　ラグ14：<b>${A.r[13].toFixed(2)}</b></div><div class="mut">曜日の波を0にするとラグ7の山が消え、トレンドを大きくすると全部のラグが正に寄る。棒が高くても原因（曜日）が確定したわけではない。</div>`;}
+ $("asum").innerHTML=`<div>ラグ1：<b>${A.r[0].toFixed(2)}</b>　ラグ7：<b>${A.r[6].toFixed(2)}</b>　ラグ14：<b>${A.r[13].toFixed(2)}</b></div><div class="mut">曜日の波を0にするとラグ7の山が消え、トレンドを大きくすると、この図のラグ1〜14は、どれも正になっていく（もっと先のラグには負が出る。ラグ1から最後まで足すと、必ず −0.5）。棒が高くても原因（曜日）が確定したわけではない。</div>`;}
 LK.register("acf",{name:"自己相関",
  init(){LK.stepper($("aw"),aRender);LK.stepper($("at"),aRender);$("aplot").addEventListener("click",ev=>{const g=ev.target.closest&&ev.target.closest(".lagbar");if(!g)return;aK=+g.dataset.k;aRender();});aRender();},
  apply(s){if(s.wave!==undefined)LK.setRange("aw",s.wave);if(s.trend!==undefined)LK.setRange("at",s.trend);if(s.lag!==undefined)aK=+s.lag;aRender();},
@@ -193,6 +204,6 @@ LK.register("contrib",{name:"寄与度",
  value(key){const C=cVals(),v={total:C.tot,cA:C.cA,cB:C.cB,rateA:C.rA}[key];return {v,text:(v>=0?"＋":"−")+f(Math.abs(+v.toFixed(2)))};}});
 
 LK.start("ratio");
-window.__LAB__={LK,rVals,gVals,maOf,acf,daily,SERIES,cVals,aVals,getLag:()=>aK};
+window.__LAB__={LK,apply:(k,o)=>{if(k==="ma")MA_.apply(o);},rVals,gVals,maOf,acf,daily,SERIES,cVals,aVals,getLag:()=>aK};
 </script>
 </body></html>
