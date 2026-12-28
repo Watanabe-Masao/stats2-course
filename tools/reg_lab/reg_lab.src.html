@@ -10,6 +10,9 @@
 .mode .lk-step .lk-name{max-width:6.4em}
 .pic svg{touch-action:none;user-select:none;-webkit-user-select:none}
 .pt{cursor:grab}
+#lsum .now{font-size:22px}
+#lsay{min-height:3em}
+#lmore summary{min-height:44px;line-height:44px;cursor:pointer}
 .hint{font-size:12px;color:var(--mut);margin:2px 0 0}
 </style></head><body>
 <h1>🧪 回帰ラボ</h1>
@@ -28,13 +31,13 @@
 </div>
 
 <div id="m-line" class="mode">
- <p class="mut" style="margin:0">自分で直線を引く。傾きと切片を動かして、残差の2乗の合計（残差平方和。正方形の面積の合計）を小さくしていく。<span id="lnote">いちばん小さくできるのが最小二乗の直線（点線）。</span></p>
+ <p class="mut" style="margin:0" id="ldesc">自分で直線を引く。傾きと切片を動かして、残差の2乗の合計（残差平方和。正方形の面積の合計）を小さくしていく。いちばん小さくできるのが最小二乗の直線（点線）。</p>
  <div class="ctl pic" id="lbox"></div>
  <input type="range" id="lm" min="-5" max="5" step="0.1" value="0.5" data-name="傾き">
  <input type="range" id="lc" min="-20" max="20" step="0.1" value="4" data-name="切片">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res key" id="lsum"></div>
- <div class="row" id="lshowbox" hidden><button type="button" class="sub" id="lshow">最小の線を出す</button></div>
+ <details id="lmore" class="card" hidden><summary>くわしく（式・切片）</summary><div id="leq"></div><div id="lslot"></div><div class="row"><button type="button" class="sub" id="lfree">切片も自分で動かす</button></div></details>
 </div>
 
 <div id="m-resid" class="mode">
@@ -89,7 +92,7 @@ function plot(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B
  if(opts.mean)s+=`<circle cx="${X(opts.mean[0])}" cy="${Y(opts.mean[1])}" r="4" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
  if(opts.pred){const [px,py]=opts.pred,cx=X(Math.min(D.x1,Math.max(D.x0,px))),cy=Y(Math.min(D.y1,Math.max(D.y0,py)));s+=`<path d="M${cx} ${cy-7}L${cx+7} ${cy}L${cx} ${cy+7}L${cx-7} ${cy}Z" fill="var(--card)" stroke="var(--ln)" stroke-width="2"/>`;}
  s+=`</g>`;
- P.forEach((p,i)=>{const cx=X(p[0]),cy=Y(p[1]);s+=`<circle class="pt" data-i="${i}" cx="${cx}" cy="${cy}" r="7" fill="var(--acc)" fill-opacity=".9" stroke="var(--bg)" stroke-width="2"/>`;});
+ P.forEach((p,i)=>{const cx=X(p[0]),cy=Y(p[1]);s+=`<circle class="pt" data-i="${i}" cx="${cx}" cy="${cy}" r="${opts.dot||7}" fill="var(--acc)" fill-opacity=".9" stroke="var(--bg)" stroke-width="2"/>`;});
  box.innerHTML=s+`</svg>`+(opts.legend||"");
  box._st={P,D,L,R,T,B,snap:opts.snap||0.5,drag:opts.drag};
  if(opts.drag&&!box._on){box._on=true;let di=-1;
@@ -122,18 +125,35 @@ reg_("fit",{name:"回帰直線",
  value(key){const F=fVals(),v=F[key];return {v,text:typeof v==="string"?v:f(v)};}});
 
 // ---- 自分で直線を引く
-// hide の版（教科書 第13章 13.2）：最小の線と最小の値は、押すまで出さない。ほかの版は、はじめから出す
-let lP=parse(DEF),lD=domain(lP),lHide=false,lOpen=false;
-function lVals(){const m=+$("lm").value,c=+$("lc").value,R=reg(lP),eu=lP.map(([x,y])=>y-(c+m*x)),su=eu.reduce((s,v)=>s+v*v,0);
- return {m,c,sseUser:su,sumUser:eu.reduce((s,v)=>s+v,0),sseLS:R.sse,b:R.b,a:R.a,diff:su-R.sse};}
-function lRender(){const Lv=lVals(),ls=!lHide||lOpen;
- plot($("lbox"),lP,lD,{label:"自分で引いた直線",line:{a:Lv.c,b:Lv.m},squares:true,lines:[...(ls?[{a:Lv.a,b:Lv.b,col:"var(--mut)",dash:"5 4",w:1.5}]:[]),{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],legend:`<div class="legend mut"><span><i class="sw" style="background:var(--ln)"></i>自分の直線</span>${ls?"<span>点線＝最小二乗の直線</span>":""}<span>正方形の面積＝残差²</span></div>`});
- $("lsum").innerHTML=`<div>自分の直線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x：残差平方和＝<b>${f(Lv.sseUser,4)}</b>（残差の合計 ${f(Lv.sumUser,3)}）</div>`+(ls?`<div>最小二乗の直線 ${lineTxt(Lv.a,Lv.b)}：残差平方和＝<b>${f(Lv.sseLS,4)}</b></div><div>差＝${f(Lv.diff,4)}${Lv.diff<1e-9?"（最小二乗と同じ）":""}</div><div class="mut">傾きや切片をどう動かしても、最小二乗の残差平方和より小さくはならない。</div>`:"");
- $("lshowbox").hidden=!lHide;$("lshow").textContent=lOpen?"最小の線を隠す":"最小の線を出す";
- $("lnote").textContent=lHide?"もう小さくできないと思ったら「最小の線を出す」を押し、最小二乗の直線（点線）と比べる。":"いちばん小さくできるのが最小二乗の直線（点線）。";}
+// pivot の版（教科書 第13章 13.2）：線を平均の点 (x̄, ȳ) に留めて、傾きだけを動かす（切片は ȳ−傾き×x̄）。最初の画面は、問い・図・傾き・
+// 合計（はじめ→いま）と線が通る点の数だけにし、式と切片は「くわしく」に畳む。つまり（gist）は、自分で行き過ぎて戻るまで言わない。ほかの版の動きは変えない
+let lP=parse(DEF),lD=domain(lP),lPiv=null;
+function lVals(){const m=+$("lm").value,R=reg(lP),c=lPiv&&!lPiv.free?R.ybar-m*R.xbar:+$("lc").value,eu=lP.map(([x,y])=>y-(c+m*x)),su=eu.reduce((s,v)=>s+v*v,0);
+ return {m,c,sseUser:su,sumUser:eu.reduce((s,v)=>s+v,0),sseLS:R.sse,b:R.b,a:R.a,xbar:R.xbar,ybar:R.ybar,diff:su-R.sse,hit:eu.filter(v=>Math.abs(v)<1e-9).length};}
+function lRender(){const Lv=lVals();if(lPiv){pRender(Lv);return;}
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.a,b:Lv.b,col:"var(--mut)",dash:"5 4",w:1.5},{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],legend:`<div class="legend mut"><span><i class="sw" style="background:var(--ln)"></i>自分の直線</span><span>点線＝最小二乗の直線</span><span>正方形の面積＝残差²</span></div>`});
+ $("lsum").innerHTML=`<div>自分の直線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x：残差平方和＝<b>${f(Lv.sseUser,4)}</b>（残差の合計 ${f(Lv.sumUser,3)}）</div><div>最小二乗の直線 ${lineTxt(Lv.a,Lv.b)}：残差平方和＝<b>${f(Lv.sseLS,4)}</b></div><div>差＝${f(Lv.diff,4)}${Lv.diff<1e-9?"（最小二乗と同じ）":""}</div><div class="mut">傾きや切片をどう動かしても、最小二乗の残差平方和より小さくはならない。</div>`;}
+function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9;
+ if(q.free)return Lv.sseUser<q.prev-1e-9?"小さくなった。":Lv.sseUser>q.prev+1e-9?"大きくなった。":"";
+ if(!at)q[Lv.m<Lv.b?"lo":"hi"]=true;
+ if(at&&q.lo&&q.hi)return `<b>つまり</b>　${esc(q.gist)}`;
+ if(!q.moved)return "＋か−で傾きを動かして、この合計がいちばん小さい線を探そう。";
+ if(at)return "小さくなった。同じ向きに、もう1回動かすと？";
+ return Lv.sseUser<q.prev-1e-9?"小さくなった。もっと小さくできる？":Lv.sseUser>q.prev+1e-9?"大きくなった。1つ戻すと？":"";}
+function pRender(Lv){const q=lPiv;
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],legend:`<div class="legend mut"><span>縦の線＝点と線のずれ（残差）</span><span>正方形の面積＝ずれの2乗</span></div>`});
+ if(q.first===undefined)q.first=q.prev=Lv.sseUser;
+ const t=pSay(Lv);q.prev=Lv.sseUser;
+ $("lsum").innerHTML=`<div>正方形の面積の合計　はじめ ${f(q.first,2)} → いま <b class="now">${f(Lv.sseUser,2)}</b></div><div>線がぴったり通る点　<b>${Lv.hit?Lv.hit+"つ":"なし"}</b></div><div id="lsay">${t}</div>`;
+ $("leq").innerHTML=`<div>いまの線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x（残差の合計 ${f(Lv.sumUser,3)}）</div><div class="mut">${q.free?"切片も動かせる。どう動かしても、傾きだけのときのいちばん小さい合計より、小さくはならない。":`○は平均の点（${f(Lv.xbar,2)}, ${f(Lv.ybar,2)}）。どの傾きでも、線がここを通るときに合計がいちばん小さい。だから、線を○に留めてある。切片は ${f(Lv.ybar,2)}−傾き×${f(Lv.xbar,2)} で決まる。`}</div>`;
+ $("lfree").textContent=q.free?"線を○に留める":"切片も自分で動かす";$("lc").parentNode.hidden=!q.free;}
+function pSetup(s){lPiv=s.pivot?{xlab:s.xlab,ylab:s.ylab,gist:s.gist,free:false}:null;const w=$("lc").parentNode,on=!!lPiv;
+ $("lmore").hidden=!on;$("lmore").open=false;$("ldesc").hidden=on;w.hidden=false;if(on)$("lslot").append(w);else $("lm").parentNode.after(w);
+ [["lm",on?[0,2]:[-5,5]],["lc",on?[-12,36]:[-20,20]]].forEach(([id,[lo,hi]])=>{$(id).min=lo;$(id).max=hi;});}
 reg_("line",{name:"自分で引く",
- init(){["lm","lc"].forEach(id=>LK.stepper($(id),lRender));$("lshow").onclick=()=>{lOpen=!lOpen;lRender();};lRender();},
- apply(s){if(s.data){lP=parse(s.data);lD=domain(lP);}if(s.m!==undefined)LK.setRange("lm",s.m);if(s.c!==undefined)LK.setRange("lc",s.c);lHide=!!s.hide;lOpen=false;lRender();},
+ init(){["lm","lc"].forEach(id=>LK.stepper($(id),()=>{if(lPiv)lPiv.moved=true;lRender();}));
+  $("lfree").onclick=()=>{const Lv=lVals();lPiv.free=!lPiv.free;if(lPiv.free)LK.setRange("lc",Lv.c);lRender();};lRender();},
+ apply(s){pSetup(s);if(s.data){lP=parse(s.data);lD=domain(lP);}if(s.m!==undefined)LK.setRange("lm",s.m);if(s.c!==undefined)LK.setRange("lc",s.c);lRender();},
  render:lRender,
  value(key){const Lv=lVals(),v=Lv[key];return {v,text:f(v)};}});
 
@@ -166,6 +186,7 @@ reg_("dir",{name:"回帰の向き",
  value(key){const Dv=dVals(),v=Dv[key];return {v,text:f(v)};}});
 
 LK.start("fit");
+if(lPiv)document.body.append($("lk-bar"));   // 問い→図→操作の間に、ほかの画面への出口を置かない
 window.__LAB__={LK,fVals,lVals,rVals,dVals,reg,apply:(k,s)=>{LK.show(k);SPEC[k].apply(s);}};
 </script>
 </body></html>

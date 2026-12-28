@@ -14,8 +14,8 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
   - key: line
     name: 自分で引く
     purpose: 傾きと切片を動かして自分の直線を引き、その残差平方和（正方形の面積の合計）を最小二乗の直線と比べる
-    set: [data, m, c, hide]              # hide: 1 なら、最小の線と最小の値を「最小の線を出す」を押すまで出さない
-    values: [sseUser, sumUser, sseLS, b, a, diff]
+    set: [data, m, c, pivot, xlab, ylab, gist]   # pivot: 1 なら、線を平均の点に留めて傾きだけを動かす（切片は「くわしく」）。gist は、最小を自分で確かめたあとに出す「つまり」
+    values: [sseUser, sumUser, sseLS, b, a, diff, hit]
   - key: resid
     name: 残差プロット
     purpose: 散布図と回帰直線の下に、横に x・縦に残差の図を描く。点をドラッグで動かせる。残差と (x−x̄)² の相関で形（山形・谷形・ばらばら）を判定する
@@ -42,10 +42,10 @@ presets:
     predict: {type: number, key: sseUser, label: "残差平方和"}
     expect: 4.75
     why: 残差は −1.5, 0, −1.5, 0, 0.5。傾きと切片を動かして小さくしていくと、最小二乗の1.9 より小さくはならない。
-  ch13-line:   # 教科書 第13章 13.2（例題の前）。本文の5日と、本文の線 12＋x から始める。答えの線は押すまで出さない
+  ch13-line:   # 教科書 第13章 13.2（例題の前）。本文の5日と、本文の線 12＋x から始める。線を平均の点に留めて、傾きだけを動かす（pivot）
     mode: line
-    set: {data: "{{val:tmp5[0]}},{{val:ice5[0]}} {{val:tmp5[1]}},{{val:ice5[1]}} {{val:tmp5[2]}},{{val:ice5[2]}} {{val:tmp5[3]}},{{val:ice5[3]}} {{val:tmp5[4]}},{{val:ice5[4]}}", m: 1, c: 12, hide: 1}
-    task: 気温とアイスの5日に、ŷ＝12＋x の線を引いてある。残差の2乗の和（残差平方和）を、もっと小さくしよう。傾きを0.1変えると、2乗の和はいったん大きくなる。そこで、残差の合計が0になるまで切片を動かし、はじめの{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}と比べる。小さくなったら、同じ向きにもう一度くり返す。大きくなったら、1つ前に戻す。はじめの1回で大きくなったら、傾きを逆の向きに動かす。切片は、つまみで大きく動かし、＋と−で細かく合わせる。
+    set: {data: "{{val:tmp5[0]}},{{val:ice5[0]}} {{val:tmp5[1]}},{{val:ice5[1]}} {{val:tmp5[2]}},{{val:ice5[2]}} {{val:tmp5[3]}},{{val:ice5[3]}} {{val:tmp5[4]}},{{val:ice5[4]}}", m: 1, pivot: 1, xlab: "気温（℃）", ylab: "アイス（個）", gist: "この5日にいちばん合う線は、どの日の点も通らなかった。選んだのは、どれか1日をぴったり当てる線ではなく、5日全体のずれ（2乗の和）がいちばん小さい線だからである。この線を使うと、記録にない23℃の日も、{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 23}}個と見当がつけられる。"}
+    task: 明日の気温から、アイスが何個売れるか見当をつける線がほしい。5日の点に、いちばん合う線はどれだろう。その線は、いくつの点をぴったり通ると思う？
   s3-free:
     mode: fit
     modes: [fit, line, resid, dir]
