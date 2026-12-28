@@ -8,13 +8,13 @@ const {chromium}=require('playwright');const path=require('path');
   L.apply('dir',{data:'1,2 2,3 3,6 4,7'});const d=L.dVals();
   L.apply('fit',{data:'1,3 2,5 3,4 4,6 5,7',px:5});
   return {f:[f.b,f.a,f.sse,f.r2,f.f,f.yhat,f.inrange,f.esum],f20:[f20.yhat,f20.inrange],l:[l.sseUser,l.sseLS],rs:[rs.r2,rs.shape],d:[d.bxy,d.byx,d.prod,d.r2]};});
- // 平均の点に留める版（教科書 13.2）：想定する故障＝動かす前や行き過ぎる前に答えを言う、切片が平均の点からずれる、元の版まで変わる
+ // 平均の点に留める版（教科書 13.2）：想定する故障＝動かす前や行き過ぎる前に答えを言う、線が平均の点からずれる、高さを動かしたあとの傾きで軸が図の外へ替わる、最小を通り過ぎたあと戻る先を言わない、元の版まで変わる
  const h=await p.evaluate(()=>{const L=window.__LAB__,$=i=>document.getElementById(i),D='20,30 22,34 24,35 26,40 28,41',up=()=>$('lm').parentNode.querySelectorAll('button')[1].click(),say=()=>$('lsay').textContent;
   L.apply('line',{data:D,m:1,pivot:1,gist:'GIST'});const seq=[L.lVals().sseUser],first=say();for(let i=0;i<4;i++){up();seq.push(L.lVals().sseUser);}const atMin=say();up();seq.push(L.lVals().sseUser);const over=say();$('lm').parentNode.querySelectorAll('button')[0].click();const end=say(),hit=L.lVals().hit;
-  const dash=document.querySelectorAll('#lbox line[stroke-dasharray]').length,hid=$('lc').parentNode.hidden;$('lfree').click();const fr=[L.lVals().c,$('lc').parentNode.hidden];
-  L.apply('line',{data:D,m:1,c:12});const o=[L.lVals().c,$('lc').parentNode.hidden,$('lmore').hidden,$('ldesc').hidden,$('lm').min,$('lm').max,$('lc').min,$('lc').max,document.querySelectorAll('#lbox line[stroke-dasharray]').length,$('lsum').textContent.includes('最小二乗の直線')].join();
-  L.apply('fit',{data:'1,3 2,5 3,4 4,6 5,7',px:5});return {seq,first,atMin,over,end,hit,dash,hid,fr,o};});
- const hok=h.seq.every((v,i)=>Math.abs(v-[10,7.2,5.2,4,3.6,4][i])<1e-9)&&!/GIST/.test(h.first+h.atMin+h.over)&&h.end.includes('GIST')&&h.hit===0&&h.dash===0&&h.hid&&Math.abs(h.fr[0]-2.4)<1e-9&&!h.fr[1]&&h.o==='12,false,true,false,-5,5,-20,20,1,true';
+  const dash=document.querySelectorAll('#lbox line[stroke-dasharray]').length,hid=$('lc').parentNode.hidden;$('lfree').click();const fr=[L.lVals().c,$('lc').parentNode.hidden];$('lc').value=38;$('lc').dispatchEvent(new Event('input'));const ax=()=>$('laxis').getAttribute('cy'),a0=ax(),s0=L.lVals().sseUser;up();const ht=[s0,L.lVals().sseUser,L.lVals().c+24*L.lVals().m,ax()===a0,say().includes('20')];$('lfree').click();ht.push(L.lVals().h,say().includes('これまでの最小は傾き1.4'));
+  L.apply('line',{data:D,m:1,c:12});const o=[L.lVals().c,$('lc').parentNode.hidden,$('lmore').hidden,$('ldesc').hidden,$('lm').min,$('lm').max,$('lc').min,$('lc').max,$('lc').step,document.querySelectorAll('#lbox line[stroke-dasharray]').length,$('lsum').textContent.includes('最小二乗の直線')].join();
+  L.apply('fit',{data:'1,3 2,5 3,4 4,6 5,7',px:5});return {seq,first,atMin,over,end,hit,dash,hid,fr,ht,o};});
+ const hok=h.seq.every((v,i)=>Math.abs(v-[10,7.2,5.2,4,3.6,4][i])<1e-9)&&!/GIST/.test(h.first+h.atMin+h.over)&&h.end.includes('GIST')&&h.hit===0&&h.dash===1&&h.hid&&h.over.includes('これまでの最小は傾き1.4')&&Math.abs(h.ht[0]-23.6)<1e-9&&Math.abs(h.ht[1]-24)<1e-9&&Math.abs(h.ht[2]-38)<1e-9&&h.ht[3]&&h.ht[4]&&h.ht[5]===36&&h.ht[6]&&Math.abs(h.fr[0]-2.4)<1e-9&&!h.fr[1]&&h.o==='12,false,true,false,-5,5,-20,20,0.1,1,true';
  if(!hok)console.log(JSON.stringify(h));
  const c=await p.$('#fbox circle.pt[data-i="4"]');const bb=await c.boundingBox();
  await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width/2,bb.y+150,{steps:6});await p.mouse.up();
