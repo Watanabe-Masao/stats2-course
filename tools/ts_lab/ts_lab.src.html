@@ -40,7 +40,7 @@
 </div>
 
 <div id="m-ma" class="mode">
- <p class="mut" style="margin:0">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると滑らかになるが、急な変化に遅れる。</p>
+ <p class="mut" style="margin:0">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると、ふつう細かい上下は小さくなる。その日までの値を平均する「後方」は、変化に遅れて動く。</p>
  <div class="row ctl"><label>データ <select id="mdata" data-key="series"></select></label></div>
  <div class="row ctl seg" id="mk"></div>
  <div class="row ctl seg" id="mtype"><button type="button" data-v="center" class="on">中央（当期に置く）</button><button type="button" data-v="trail">後方（過去だけ）</button></div>
@@ -162,14 +162,14 @@ function aRender(){const A=aVals();
  s+=`<svg viewBox="0 0 ${W} ${H+18}" width="${W}" role="img" aria-label="自己相関"><line x1="24" y1="${H/2}" x2="${W-8}" y2="${H/2}" stroke="var(--line)"/>`;
  [1,0.5,-0.5,-1].forEach(t=>{s+=`<text x="18" y="${Y(t)+4}" font-size="10" text-anchor="end" fill="var(--mut)">${t}</text>`;});
  A.r.forEach((r,i)=>{const x=28+i*bw,top=Math.min(Y(r),H/2),h=Math.abs(Y(r)-H/2),on=i+1===aK;s+=`<g class="lagbar" data-k="${i+1}" role="button" aria-label="ラグ${i+1}の散布図"><rect x="${x-2}" y="0" width="${bw}" height="${H+18}" fill="transparent"/><rect x="${x}" y="${top}" width="${bw-4}" height="${Math.max(1,h)}" rx="2" fill="${(i+1)%7===0?"var(--acc2)":"var(--acc)"}" fill-opacity="${on?1:.6}"${on?' stroke="var(--fg)" stroke-width="2"':""}/><text x="${x+(bw-4)/2}" y="${H+14}" font-size="10" text-anchor="middle" fill="${on?"var(--fg)":"var(--mut)"}"${on?' font-weight="700"':""}>${i+1}</text></g>`;});
- s+="</svg>"+'<div class="mut">棒＝ラグ k（日）の自己相関。ラグ7・14（色付き）は1週・2週ずらしたもの。</div>';
+ s+="</svg>"+'<div class="mut"><b>コレログラム</b>（横にラグ、縦に自己相関）。棒＝ラグ k（日）の自己相関。ラグ7・14（色付き）は1週・2週ずらしたもの。</div>';
  // 選んだラグの組（その日 xₜ と k 日後 xₜ₊ₖ）の散布図。点が右上がりに並ぶほど、棒が高い
  const k=aK,xs=A.x.slice(0,A.x.length-k),ys=A.x.slice(k),lo=Math.min(...A.x),hi=Math.max(...A.x),S=180,O=34,P=v=>(v-lo)/((hi-lo)||1)*S;
  s+=`<div class="glab">ラグ${k}：その日（横）と ${k}日後（縦）の組 ${xs.length}個</div><svg viewBox="0 0 ${W} ${S+40}" width="${W}" role="img" aria-label="ラグ${k}の散布図"><rect x="${O}" y="8" width="${S}" height="${S}" fill="none" stroke="var(--line)"/>`;
  xs.forEach((v,t)=>{s+=`<circle cx="${(O+P(v)).toFixed(1)}" cy="${(8+S-P(ys[t])).toFixed(1)}" r="3.2" fill="var(--acc)" fill-opacity=".7"/>`;});
  s+=`<text x="${O+S/2}" y="${S+24}" font-size="11" text-anchor="middle" fill="var(--mut)">その日の日販</text><text x="${O+S+10}" y="24" font-size="11" fill="var(--mut)">${k}日後の日販</text><text x="${O+S+10}" y="44" font-size="12" fill="var(--fg)">自己相関 ${A.r[k-1].toFixed(2)}</text></svg>`;
  $("aplot").innerHTML=s;
- $("asum").innerHTML=`<div>ラグ1：<b>${A.r[0].toFixed(2)}</b>　ラグ7：<b>${A.r[6].toFixed(2)}</b>　ラグ14：<b>${A.r[13].toFixed(2)}</b></div><div class="mut">曜日の波を0にするとラグ7の山が消え、トレンドを大きくすると全部のラグが正に寄る。棒が高くても原因（曜日）が確定したわけではない。</div>`;}
+ $("asum").innerHTML=`<div>ラグ1：<b>${A.r[0].toFixed(2)}</b>　ラグ7：<b>${A.r[6].toFixed(2)}</b>　ラグ14：<b>${A.r[13].toFixed(2)}</b></div><div class="mut">曜日の波を0にするとラグ7の山が消え、トレンドを大きくすると、この図のラグ1〜14は、どれも正になっていく（もっと先のラグには負が出る。ラグ1から最後まで足すと、必ず −0.5）。棒が高くても原因（曜日）が確定したわけではない。</div>`;}
 LK.register("acf",{name:"自己相関",
  init(){LK.stepper($("aw"),aRender);LK.stepper($("at"),aRender);$("aplot").addEventListener("click",ev=>{const g=ev.target.closest&&ev.target.closest(".lagbar");if(!g)return;aK=+g.dataset.k;aRender();});aRender();},
  apply(s){if(s.wave!==undefined)LK.setRange("aw",s.wave);if(s.trend!==undefined)LK.setRange("at",s.trend);if(s.lag!==undefined)aK=+s.lag;aRender();},

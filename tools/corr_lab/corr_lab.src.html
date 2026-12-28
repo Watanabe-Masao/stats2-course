@@ -125,7 +125,7 @@ const DEF="1,3 2,5 3,4 4,6 5,7";
 let sOrig=parse(DEF),sP=sOrig.map(p=>p.slice()),sD=domain(sP);
 function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e-9?"正":S.r<-1e-9?"負":"0",data:sP.map(p=>p.join(",")).join(" ")};}
 function sRender(){scatter($("sbox"),sP,sD,{drag:sRender,label:"散布図と偏差の長方形"});const S=sVals();
- $("ssum").innerHTML=`<div>x̄＝${f(S.xbar,3)}、ȳ＝${f(S.ybar,3)}（n＝${S.n}）</div><div>偏差の積の和 Σ(x−x̄)(y−ȳ)＝<b>${f(S.sxy,3)}</b>　共分散 s_xy＝${f(S.sxy,3)}÷${S.n-1}＝<b>${f(S.cov,4)}</b></div><div>相関係数 r＝${f(S.sxy,3)}÷√(${f(S.sxx,3)}×${f(S.syy,3)})＝<b>${f(S.r,4)}</b></div>${S.n===2&&isFinite(S.r)?`<div>点が2つなら、必ず1か−1になる。関係の強さは読めない。</div>`:""}<div class="mut">r は偏差の長方形の「＋の面積−−の面積」を、x と y のばらつきで割って −1〜1 にそろえたもの。</div>`;
+ $("ssum").innerHTML=`<div>x̄＝${f(S.xbar,3)}、ȳ＝${f(S.ybar,3)}（n＝${S.n}）</div><div>偏差の積の和 Σ(x−x̄)(y−ȳ)＝<b>${f(S.sxy,3)}</b>　共分散 s_xy＝${f(S.sxy,3)}÷${S.n-1}＝<b>${f(S.cov,4)}</b></div><div class="mut">この共分散は n−1 で割る。n で割ると ${f(S.covn,4)}。相関係数は、共分散と標準偏差の割り方をそろえれば、どちらでも同じ。</div><div>相関係数 r＝${f(S.sxy,3)}÷√(${f(S.sxx,3)}×${f(S.syy,3)})＝<b>${f(S.r,4)}</b></div>${S.n===2&&isFinite(S.r)?`<div>点が2つなら、必ず1か−1になる。関係の強さは読めない。</div>`:""}<div class="mut">r は偏差の長方形の「＋の面積−−の面積」を、x と y のばらつきで割って −1〜1 にそろえたもの。</div>`;
  $("stab").innerHTML=`<table><tr><th>x</th><th>y</th><th>x−x̄</th><th>y−ȳ</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${f(x,2)}</td><td>${f(y,2)}</td><td>${f(x-S.xbar,3)}</td><td>${f(y-S.ybar,3)}</td><td>${f((x-S.xbar)*(y-S.ybar),3)}</td></tr>`).join("")}<tr><th>計</th><td></td><td></td><td></td><th>${f(S.sxy,3)}</th></tr></table><div class="mut">Σ(x−x̄)²＝${f(S.sxx,3)}、Σ(y−ȳ)²＝${f(S.syy,3)}、s_x＝${f(S.sx,4)}、s_y＝${f(S.sy,4)}、x＋y の分散＝${f(S.vsum,4)}（＝s_x²＋s_y²＋2s_xy）、n で割る共分散＝${f(S.covn,4)}</div>`;}
 LK.register("scatter",{name:"散布図",
  init(){$("sadd").onclick=()=>{const S=stats(sP);sP.push([Math.round(((sD.x0+sD.x1)/2)*2)/2,Math.round(((sD.y0+sD.y1)/2)*2)/2]);sRender();};
@@ -139,7 +139,7 @@ let uP=parse(DEF);
 function uVals(){const a=+$("ua").value,b=+$("ub").value,c=+$("uc").value,S0=stats(uP),Q=uP.map(([x,y])=>[a*x+b,c*y]),S=stats(Q);
  return {a,b,c,cov0:S0.cov,r0:S0.r,cov:S.cov,r:S.r,ratio:S.cov/S0.cov,Q};}
 function uRender(){const U=uVals();scatter($("ubox"),U.Q,domain(U.Q),{h:200,label:"単位を変えた散布図",xlab:"a x＋b",ylab:"c y"});
- $("usum").innerHTML=`<table><tr><th></th><th>元の単位</th><th>変えた単位</th></tr><tr><td>共分散</td><td>${f(U.cov0,4)}</td><td><b>${f(U.cov,4)}</b></td></tr><tr><td>相関係数 r</td><td>${f(U.r0,4)}</td><td><b>${f(U.r,4)}</b></td></tr></table><div>共分散は a×c＝${f(U.a*U.c,3)} 倍（b は効かない）。r は a×c が正なら同じ、負なら符号だけ逆。a が0なら、x が全部同じ値になり、r は求められない。</div>`;}
+ $("usum").innerHTML=`<table><tr><th></th><th>元の単位</th><th>変えた単位</th></tr><tr><td>共分散（n−1 で割る）</td><td>${f(U.cov0,4)}</td><td><b>${f(U.cov,4)}</b></td></tr><tr><td>相関係数 r</td><td>${f(U.r0,4)}</td><td><b>${f(U.r,4)}</b></td></tr></table><div>共分散は a×c＝${f(U.a*U.c,3)} 倍（b は効かない）。r は a×c が正なら同じ、負なら符号だけ逆。a が0なら、x が全部同じ値になり、r は求められない。</div>`;}
 LK.register("unit",{name:"単位を変える",
  init(){["ua","ub","uc"].forEach(id=>LK.stepper($(id),uRender));uRender();},
  apply(s){if(s.data)uP=parse(s.data);if(s.a!==undefined)LK.setRange("ua",s.a);if(s.b!==undefined)LK.setRange("ub",s.b);if(s.c!==undefined)LK.setRange("uc",s.c);uRender();},
