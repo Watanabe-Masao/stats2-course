@@ -1471,7 +1471,7 @@ def ordergrid(sp: dict) -> str:
     items = sp["items"]
     n = len(items)
     c = Canvas()
-    x0, top, h = 66, 52, 44
+    x0, top, h = 56, 52, 44
     w = (344 - x0) / n
     c.text(x0 + n * w / 2, 18, sp["second"], 12.5, INK2, "middle")
     c.text(12, top - 8, sp["first"], 12.5, INK2)
@@ -1482,7 +1482,7 @@ def ordergrid(sp: dict) -> str:
         for j, b in enumerate(items):
             col, op = (ORANGE, 0.28) if i == j else (BLUE, 0.22) if i < j else (SURFACE, 1)
             c.add(f'<rect x="{x0 + j * w + 1:.1f}" y="{top + i * h + 1:.1f}" width="{w - 2:.1f}" height="{h - 2}" rx="4" fill="{col}" fill-opacity="{op}" stroke="{INK3}" stroke-width="1"/>')
-            c.text(x0 + (j + 0.5) * w, top + (i + 0.5) * h + 4.5, f"{a}→{b}", 12.5, INK, "middle")
+            c.text(x0 + (j + 0.5) * w, top + (i + 0.5) * h + 4.5, f"{a}→{b}", 12, INK, "middle")
     y = top + n * h + 24
     for a, b, k in _ordergrid_counts(n):
         c.text(12, y, a, 12.5, INK)
