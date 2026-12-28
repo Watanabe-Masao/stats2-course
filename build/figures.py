@@ -1495,8 +1495,9 @@ def ordergrid(sp: dict) -> str:
 def ordergrid_alt(sp: dict) -> str:
     """マスの図の読み上げの代わりの文"""
     items = sp["items"]
+    cells = {"全部": "全部のマス", "斜めを除く": "斜めを除いたマス", "右上だけ": "右上のマスだけ", "右上と斜め": "右上と斜めのマス"}
     return (f"{sp['first']}を縦、{sp['second']}を横にとった表。どちらも{'・'.join(items)}で、マスは{len(items) ** 2}。"
-            + "。".join(f"{a}なら、{b}のマスを数えて{k}通り" for a, b, k in _ordergrid_counts(len(items))) + "。")
+            + "。".join(f"{a}なら、{cells[b]}を数えて{k}通り" for a, b, k in _ordergrid_counts(len(items))) + "。")
 
 
 def listing_alt(sp: dict) -> str:
