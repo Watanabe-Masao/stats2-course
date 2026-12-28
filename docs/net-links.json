@@ -3888,7 +3888,7 @@
    "独立→TERM-indep": 1
   },
   "principle": {
-   "偏差→TERM-dev": 3,
+   "偏差→TERM-dev": 1,
    "分散→TERM-var": 1,
    "平均→TERM-mean": 2,
    "期待値→TERM-expect": 1,

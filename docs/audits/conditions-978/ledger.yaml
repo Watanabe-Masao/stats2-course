@@ -1,6 +1,6 @@
-version: v34（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた。カードの直しを v33 で反映した。第9・10章の11語は v34 で足し、独立なレビュー R978S の指摘を当てた）
+version: v35（概念の試しの56行は 2026-12-22、第12〜14章の10語と、割合・質的変数・標本 は 2026-12-25 に固めた。残差の2行は、カードに足したときに入れた。第12〜14章のカードの直しと〈トレンド〉の3行は v14 で足した。第15〜18章の16語は、2026-12-25 に独立なレビュー R978G の指摘を当て、カードも直した。第19〜21章の6語は v19 で足し、独立なレビュー R978I の指摘を当てた。〈統計量〉〈標本平均〉〈標準誤差〉〈標本分布〉のカードの直しを v20 で反映した。第22〜24章の9語は v21 で足し、独立なレビュー R978L の指摘を当てた。カードの直しを v22 で反映した。第25〜27章の4語は v23 で足し、独立なレビュー R978M の指摘を当てた。カードの直しを v24 で反映した。第28〜31章の17語は v25 で足し、独立なレビュー R978N の指摘を当てた。カードの直しを v26 で反映した。第32〜35章の6語は v27 で足し、独立なレビュー R978O の指摘を当てた。カードの直しを v28 で反映した。移動平均#1 と自己相関#2 を、等間隔と値の欠けの2行に v29 で分けた。#948。第2〜5章の10語は v30 で足し、独立なレビュー R978P の指摘を当てた。カードの直しを v31 で反映した。第6・8章の11語は v32 で足し、独立なレビュー R978Q の指摘を当てた。カードの直しを v33 で反映した。第9・10章の11語は v34 で足し、独立なレビュー R978S の指摘を当てた。カードの直しを v35 で反映した）
 date: '2026-12-25'
-source: v33 に、第9・10章で使う11語の行を足した
+source: v34 に、第9・10章の11語のカードの直しを反映した
 books:
   concepts: d3b3c50ab3d2
   conditions: 34d97459cfbb
@@ -245,6 +245,8 @@ scope:
   - 1
   CLM-88:
   - 1
+  CLM-89:
+  - 1
   TERM-ci:
   - 1
   TERM-conf-level:
@@ -363,7 +365,6 @@ scope:
   - 1
   TERM-iqr:
   - 1
-  - 2
   TERM-outlier:
   - 1
   TERM-data-var:
@@ -1357,7 +1358,7 @@ missing:
   about: 量
   inherits: []
   from: 第9・10章の11語（基準の定義から拾った。1個なら範囲は0）
-  card_print: 02bacde913b4
+  card_print: 8829d95a4750
 - id: TERM-outlier+1
   card: TERM-outlier
   text: その値が、柵の外にある（Q₁−1.5×四分位範囲 より小さいか、Q₃＋1.5×四分位範囲 より大きい。ちょうど乗った値は入らない）
@@ -1367,28 +1368,6 @@ missing:
   about: 対象を分ける
   inherits: []
   from: 第9・10章の11語（基準の定義から拾った）
-  card_print: 649f3360b02f
-- id: TERM-outlier+2
-  card: TERM-outlier
-  text: 値が量的（四分位範囲が求められるデータの値である）
-  role: 範囲の要件
-  need: 教材の範囲
-  qtype: 当たるか
-  about: 対象の範囲
-  inherits:
-  - TERM-iqr
-  from: 第9・10章の11語（基準の定義から拾った。柵を四分位数から作るため）
-  card_print: 649f3360b02f
-- id: TERM-outlier+3
-  card: TERM-outlier
-  text: 値が2個以上ある（n≧2。四分位範囲が求められるデータの値である）
-  role: 範囲の要件
-  need: 数学
-  qtype: 当たるか
-  about: 対象の範囲
-  inherits:
-  - TERM-iqr
-  from: 第9・10章の11語（基準の定義から拾った。柵を四分位数から作るため）
   card_print: 649f3360b02f
 - id: TERM-data-var+1
   card: TERM-data-var
@@ -2991,7 +2970,7 @@ cases:
   holds: true
 - case: 1〜9 の9個のデータの、8 と 9 をどちらも 100 に変えた。四分位範囲は変わらないと言えるかを問う
   fails:
-  - TERM-iqr#2
+  - CLM-89#1
   answer: この根拠では保証されない（5 から 51 に変わる）
 - case: 8日の来店客数 47・49・51・52・55・58・60・120 で、120 が外れ値かを問う
   fails: []
@@ -3003,7 +2982,7 @@ cases:
   answer: 上の柵が 147.5 なので、120 は、このデータの外れ値ではない
 - case: 8日の来店客数 47・49・51・52・55・58・60・120 の、60 も 120 に変える。柵は動かないと言えるかを問う
   fails:
-  - TERM-outlier#1
+  - CLM-89#1
   answer: この根拠では保証されない（上の柵が 72.5 から 147.5 に動く）
 - case: 上の柵がちょうど 72.5 のデータで、72.5 という値が外れ値かを問う
   fails:
@@ -3011,11 +2990,11 @@ cases:
   answer: 柵にちょうど乗っているので、この値は、この定義の外れ値ではない
 - case: 満足度に1〜5点を付けた点で、1点の回答が外れ値かを問う。段階の間隔の大きさは決めていない
   fails:
-  - TERM-outlier+2
+  - TERM-outlier#1.ii
   answer: 柵は計算できるが、この定義の外れ値としては対象外（点の付け方で変わる）
 - case: 1個だけのデータで、その値が外れ値かを問う
   fails:
-  - TERM-outlier+3
+  - TERM-outlier#1.i
   answer: 四分位数を決められず、柵が作れないので、対象外
 - case: 販売数 8・9・10・11・12 個の、データの分散と標準偏差を問う
   fails: []
@@ -4859,7 +4838,7 @@ units:
     row: b6a1966010cf
     card: e6587470e805
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
 - id: TERM-data-cov#1
   card: TERM-data-cov
   row: 1
@@ -5198,7 +5177,7 @@ units:
     row: 45fcc4b267e1
     card: b6ac083ea238
     from:
-      TERM-data-var: c3f2923a1d4a
+      TERM-data-var: 9fc42722b565
 - id: TERM-trend#1
   card: TERM-trend
   row: 1
@@ -6369,6 +6348,23 @@ units:
     row: b68ecaba21cb
     card: f39e10b2363f
     from: {}
+- id: CLM-89#1
+  card: CLM-89
+  row: 1
+  q: 端の値を変えても、四分位範囲と柵は変わらないと言えるか
+  role: 仮定
+  need: 十分条件
+  materials:
+  - a
+  - d
+  inherits: []
+  action: そのまま
+  why: 「変わらない」という保証の条件で、四分位範囲や、外れ値かどうかを求めるときの条件ではない。外れても変わらないことがある（変えた値の平均が同じになるときなど）ので、十分条件
+  changed: R978S（迷い3・4）。四分位範囲と外れ値のカードにあった個数の行から移した
+  prints:
+    row: d6fc6cd3cafa
+    card: 8df99e00f3b5
+    from: {}
 - id: TERM-ci#1
   card: TERM-ci
   row: 1
@@ -7005,7 +7001,7 @@ units:
     from:
       TERM-test: f7f3f4301b9b
       TERM-sample-mean: 351abe73567e
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
   changed: R978N の Q-4・Q-5（迷い6）
 - id: TERM-paired-t#1.ii
   card: TERM-paired-t
@@ -7026,7 +7022,7 @@ units:
     row: 635e8f6a939e
     card: bc4eade323ed
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
   changed: R978N の Q-4
 - id: TERM-welch#1.i
   card: TERM-welch
@@ -7051,7 +7047,7 @@ units:
     from:
       TERM-test: f7f3f4301b9b
       TERM-sample-mean: 351abe73567e
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
   changed: R978N の 迷い4
 - id: TERM-welch#1.ii
   card: TERM-welch
@@ -7072,7 +7068,7 @@ units:
     row: 76617c797069
     card: f06162172b2c
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
   changed: R978N の 迷い4
 - id: CLM-44#1
   card: CLM-44
@@ -7901,10 +7897,10 @@ units:
   - b
   inherits: []
   action: 外れの文を直す
-  why: 段階に付けた点でも計算はできる。教材が、差に意味のある値（量的）に限っている。引き継ぐ相手がないので、この行が持つ
+  why: 段階に付けた点でも計算はできる。教材が、差に意味のある値（量的）に限っている。引き継ぐ相手がないので、この行が持つ。カードを直した（v35）
   prints:
-    row: 554bd64c889b
-    card: 02bacde913b4
+    row: 21443373e7e1
+    card: 8829d95a4750
     from: {}
 - id: TERM-iqr#1
   card: TERM-iqr
@@ -7920,50 +7916,51 @@ units:
   inherits:
   - TERM-quartile
   action: 引き継ぎで足りる
-  why: 四分位数の範囲（値が量的）と同じ条件。外れの文にある、段階までは言えることも、四分位数の側にある
+  why: 四分位数の範囲（値が量的）と同じ条件。外れの文にある、段階までは言えることも、四分位数の側にある。カードを直した（v35）
   prints:
-    row: d91d06ac4948
+    row: 85b853ddb386
     card: d65362afef48
     from:
       TERM-quartile: 780ade06377f
-- id: TERM-iqr#2
-  card: TERM-iqr
-  row: 2
-  q: 端の値を変えても、四分位範囲は変わらないと言えるか
-  role: 移す:主張の仮定
-  need: 十分条件
-  materials:
-  - a
-  - d
-  inherits:
-  - TERM-quartile
-  action: 移す
-  dest: 新設：片側の端にある k 個の値だけを、端にある順位を保ったまま変え、ほかの値は変えないとき、k が片側の半分の個数 m＝⌊n/2⌋ の半分より少なければ（k＜m/2）、その側の四分位数も、四分位範囲も、上下の柵も変わらない。両側を変えるなら、それぞれの側で同じことが要る
-  why: 「いくつか」の条件ではなく、「変わらない」という保証の条件。外れても四分位範囲は求められる。外れても変わらないことがある（変えた値の平均が同じになるときなど）ので、十分条件
-  prints:
-    row: 26fac2850c5f
-    card: d65362afef48
-    from:
-      TERM-quartile: 780ade06377f
-- id: TERM-outlier#1
+- id: TERM-outlier#1.i
   card: TERM-outlier
   row: 1
-  q: 飛び抜けた値の大きさを変えても、柵は動かないと言えるか
-  role: 移す:主張の仮定
-  need: 十分条件
+  q: この値は、このデータの外れ値か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  inherits: &id012
+  - TERM-iqr
+  action: 引き継ぎで足りる
+  need: 数学
   materials:
   - a
   - d
-  inherits:
-  - TERM-iqr
-  action: 移す
-  dest: 新設：片側の端にある k 個の値だけを、端にある順位を保ったまま変え、ほかの値は変えないとき、k が片側の半分の個数 m＝⌊n/2⌋ の半分より少なければ（k＜m/2）、その側の四分位数も、四分位範囲も、上下の柵も変わらない。両側を変えるなら、それぞれの側で同じことが要る
-  why: 「外れ値か」の条件ではなく、「柵が動かない」という保証の条件。四分位範囲#2 と同じ主張から出る。外れても、いまの柵と、いまの値が柵の外かどうかは決まる
+  why: 値が2個以上あること。四分位数の要件（n≧2）を、四分位範囲を通して引き継ぐ。1個だけなら柵が作れず、外か中かを決められない。カードを直した（v35）
   prints:
-    row: 6662a7f8e3f9
+    row: a363546b27b6
     card: 649f3360b02f
     from:
-      TERM-iqr: f80231f21a44
+      TERM-iqr: ad3cc0f46765
+- id: TERM-outlier#1.ii
+  card: TERM-outlier
+  row: 1
+  q: この値は、このデータの外れ値か
+  qtype: 当たるか
+  about: 対象の範囲
+  role: 範囲の要件
+  inherits: *id012
+  action: 引き継ぎで足りる
+  need: 教材の範囲
+  materials:
+  - a
+  - b
+  why: 値が量的であること。四分位範囲の要件と同じ。カードを直した（v35）
+  prints:
+    row: a363546b27b6
+    card: 649f3360b02f
+    from:
+      TERM-iqr: ad3cc0f46765
 - id: TERM-data-var#1
   card: TERM-data-var
   row: 1
@@ -7978,9 +7975,9 @@ units:
   inherits:
   - TERM-dev
   action: 引き継ぎで足りる
-  why: 偏差の範囲（データが量）と同じ条件。段階に付けた点の例は、この行にもある
+  why: 偏差の範囲（データが量）と同じ条件。段階に付けた点の例は、この行にもある。カードを直した（v35）
   prints:
-    row: 641263e6d744
+    row: ecb1744bc671
     card: 217c72edae1e
     from:
       TERM-dev: 612802062ffb
@@ -7998,12 +7995,12 @@ units:
   inherits:
   - TERM-data-var
   action: 引き継ぎで足りる
-  why: データの分散#1 と同じ条件。0以上の平方根は、分散が求められればいつも1つに決まる
+  why: データの分散#1 と同じ条件。0以上の平方根は、分散が求められればいつも1つに決まる。カードを直した（v35）
   prints:
-    row: d518d1f5d279
+    row: c22415bc3e82
     card: 58f268c6d2af
     from:
-      TERM-data-var: c3f2923a1d4a
+      TERM-data-var: 9fc42722b565
 - id: TERM-unbvar#1
   card: TERM-unbvar
   row: 1
@@ -8019,9 +8016,9 @@ units:
   - TERM-statistic
   - TERM-sample-mean
   action: 外れの文を直す
-  why: n＝1 なら、n−1＝0 で割ることになる。母分散を推し量れること（独立に同じ分布から取る）は、数を求めるときの条件ではなく、不偏の主張（CLM-11）の仮定
+  why: n＝1 なら、n−1＝0 で割ることになる。母分散を推し量れること（独立に同じ分布から取る）は、数を求めるときの条件ではなく、不偏の主張（CLM-11）の仮定。カードを直した（v35）
   prints:
-    row: 4715d27d365f
+    row: 5a89e7fba4ec
     card: e984387d2426
     from:
       TERM-statistic: d20cea904b5d
@@ -8041,12 +8038,12 @@ units:
   - TERM-unbvar
   - TERM-mean
   action: 分ける
-  why: 平均が0でないこと。0 で割ることになる。〈割合〉#1 と同じ分け方
+  why: 平均が0でないこと。0 で割ることになる。〈割合〉#1 と同じ分け方。カードを直した（v35）
   prints:
-    row: 6c0a97f6e15e
+    row: 5b4b91d230e3
     card: 24cf3d09cd70
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
       TERM-mean: 6b16a32914d2
 - id: TERM-cv#1.ii
   card: TERM-cv
@@ -8063,12 +8060,12 @@ units:
   - TERM-unbvar
   - TERM-mean
   action: 分ける
-  why: 平均が負でないこと。割り算はできるが、「平均の何割」と読めないので、教材が正に限っている
+  why: 平均が負でないこと。割り算はできるが、「平均の何割」と読めないので、教材が正に限っている。カードを直した（v35）
   prints:
-    row: 6c0a97f6e15e
+    row: 5b4b91d230e3
     card: 24cf3d09cd70
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
       TERM-mean: 6b16a32914d2
 - id: TERM-cv#2
   card: TERM-cv
@@ -8085,12 +8082,12 @@ units:
   - TERM-unbvar
   - TERM-mean
   action: 引き継ぎで足りる
-  why: n≧2 は不偏分散#1 と同じ条件。s＝0（全部が同じ値）は外れない（変動係数は0）
+  why: n≧2 は不偏分散#1 と同じ条件。s＝0（全部が同じ値）は外れない（変動係数は0）。カードを直した（v35）
   prints:
-    row: fc27aa23237f
+    row: 1de732063940
     card: 24cf3d09cd70
     from:
-      TERM-unbvar: 2e20e62e381b
+      TERM-unbvar: 758ed0f873b5
       TERM-mean: 6b16a32914d2
 - id: TERM-data-std#1
   card: TERM-data-std
@@ -8106,12 +8103,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 引き継ぎで足りる
-  why: データの標準偏差#1 と同じ条件
+  why: データの標準偏差#1 と同じ条件。カードを直した（v35）
   prints:
-    row: 712089668ed2
+    row: c86d2508d4a5
     card: 4fcc0e365c19
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-data-std#2
   card: TERM-data-std
   row: 2
@@ -8126,12 +8123,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 外れの文を直す
-  why: 標準偏差が0なら、0で割ることになる。標準偏差0は、データの標準偏差では範囲の内なので、引き継ぎでは足りない。〈標準化〉#1.ii と同じ形
+  why: 標準偏差が0なら、0で割ることになる。標準偏差0は、データの標準偏差では範囲の内なので、引き継ぎでは足りない。〈標準化〉#1.ii と同じ形。カードを直した（v35）
   prints:
-    row: e3b6e4f677ff
+    row: 626830c10b13
     card: 4fcc0e365c19
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-skew#1
   card: TERM-skew
   row: 1
@@ -8146,12 +8143,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 外れの文を直す
-  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない
+  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない。カードを直した（v35）
   prints:
-    row: 56a44a2512d5
+    row: 3cbb9ec3da91
     card: 498a0c7d3bf7
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-skew#2
   card: TERM-skew
   row: 2
@@ -8166,12 +8163,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 引き継ぎで足りる
-  why: データの標準偏差#1 と同じ条件
+  why: データの標準偏差#1 と同じ条件。カードを直した（v35）
   prints:
-    row: c60a09f8ac27
+    row: 496d2f2fbeb9
     card: 498a0c7d3bf7
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-kurt#1
   card: TERM-kurt
   row: 1
@@ -8186,12 +8183,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 外れの文を直す
-  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない
+  why: 標準偏差が0なら、0で割ることになる。値がすべて同じではないなら n≧2 も成り立つので、分けない。カードを直した（v35）
   prints:
-    row: 2871f36cd19a
+    row: 3cbb9ec3da91
     card: 29156a886084
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-kurt#2
   card: TERM-kurt
   row: 2
@@ -8206,12 +8203,12 @@ units:
   inherits:
   - TERM-data-sd
   action: 引き継ぎで足りる
-  why: データの標準偏差#1 と同じ条件
+  why: データの標準偏差#1 と同じ条件。カードを直した（v35）
   prints:
-    row: 2d118f7563e2
+    row: 360789d2ad8b
     card: 29156a886084
     from:
-      TERM-data-sd: 9a035f614db1
+      TERM-data-sd: 6db1337c90b8
 - id: TERM-chisq-uniform#1.i
   card: TERM-chisq-uniform
   row: 1
@@ -8226,9 +8223,9 @@ units:
   inherits:
   - TERM-freq
   action: 分ける
-  why: 総数が正であること。0 なら E＝0 で割ることになる
+  why: 総数が正であること。0 なら E＝0 で割ることになる。カードを直した（v35）
   prints:
-    row: c8c702c2fd76
+    row: 8a668f3499f5
     card: c6f74ea8c770
     from:
       TERM-freq: 9372786ba735
@@ -8246,17 +8243,13 @@ units:
   inherits:
   - TERM-freq
   action: 分ける
-  why: 分類が2つ以上であること。1つなら O＝E で、いつも0と計算できるが、比べる分類がないので、教材が2つ以上に限っている
+  why: 分類が2つ以上であること。1つなら O＝E で、いつも0と計算できるが、比べる分類がないので、教材が2つ以上に限っている。カードを直した（v35）
   prints:
-    row: c8c702c2fd76
+    row: 8a668f3499f5
     card: c6f74ea8c770
     from:
       TERM-freq: 9372786ba735
-candidates:
-- card: TERM-iqr
-  text: 片側の端の値を少しだけ変えても、四分位数・四分位範囲・柵は変わらない
-  why: 四分位範囲#2 と外れ値#1 は、数を求める条件ではなく、この保証の条件
-  plan: 主張（CLM-）を1つ立て、2つの行をそこへ移す。外れ値の行は「値が量的で、2個以上ある」に置き換える（R978S の迷い3・4・5）
+candidates: []
 no_inherit:
   TERM-random-sampling:
     TERM-prob: 同じ標本空間の事象に割り当てることは、枠と選び方を決めれば満たす
