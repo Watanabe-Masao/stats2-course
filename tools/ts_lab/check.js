@@ -12,12 +12,12 @@ const {chromium}=require('playwright');const path=require('path');
  r.lag=lag;
  // 章の値を渡す版（教科書 14.4）：想定する故障＝渡した値でなく元の系列を描く、中央で偶数の幅を選ぶと半端な窓で計算する、元の版の選び方が変わる
  const own=await p.evaluate(()=>{const L=window.__LAB__.LK,D="20,18,19,21,25,35,30,21,19,18",el=document.getElementById("mw"),go=(k,t)=>{el.value=k;el.dispatchEvent(new Event("input"));document.querySelector(`#mtype [data-v="${t}"]`).click();return L.value("count").v;};
-  L.show("ma");window.__LAB__.apply("ma",{data:D,name:"x",k:7,type:"center"});const v=L.value("ma:3").v,c7=L.value("count").v,ce=go(8,"center"),te=go(8,"trail"),sel=document.getElementById("mdata"),pick=x=>{sel.value=x;sel.dispatchEvent(new Event("change"));return L.value("count").v;};const qty=pick("qty"),again=pick("own");
-  window.__LAB__.apply("ma",{series:"day",k:3,type:"center"});return {v,c7,ce,te,qty,again,own0:!!sel.querySelector('[value="own"]'),back:[...document.querySelectorAll("#mk button")].map(b=>b.textContent),slider:document.getElementById("mw").closest(".lk-step").style.display};});
+  L.show("ma");window.__LAB__.apply("ma",{data:D,name:"x",k:7,type:"center"});const v=L.value("ma:3").v,c7=L.value("count").v,ce=go(8,"center"),te=go(8,"trail"),sel=document.getElementById("mdata"),under=document.getElementById("mplot").nextElementSibling.id,pick=x=>{sel.value=x;sel.dispatchEvent(new Event("change"));return L.value("count").v;};const qty=pick("qty"),again=pick("own");
+  window.__LAB__.apply("ma",{series:"day",k:3,type:"center"});return {v,c7,ce,te,under,qty,again,own0:!!sel.querySelector('[value="own"]'),back0:document.getElementById("mplot").nextElementSibling.id,back:[...document.querySelectorAll("#mk button")].map(b=>b.textContent),slider:document.getElementById("mw").closest(".lk-step").style.display};});
  r.own=own;
  console.log(JSON.stringify(r));
  const near=(a,b)=>Math.abs(a-b)<0.005;
  const ok=r.ma[0]===null&&near(r.ma[1],12)&&near(r.ma[2],44/3)&&near(r.ma[3],46/3)&&r.ma[4]===null&&near(r.ma2[1],23)&&near(r.ma2[2],26)&&near(r.ma2[3],28)
   &&r.tr[0]===null&&r.tr[1]===null&&near(r.tr[4],46/3)&&r.lag.k===3&&r.lag.n===53&&r.peak===7&&r.r7>0.5&&r.peak0<0.35&&r.trendPos
-  &&near(own.v,24)&&own.c7===4&&own.ce===0&&own.te===3&&own.qty===3&&own.again===8&&!own.own0&&own.back.join()==="3点の平均,7点の平均"&&own.slider==="none";
+  &&near(own.v,24)&&own.c7===4&&own.ce===0&&own.te===3&&own.under==="msum"&&own.back0!=="msum"&&own.qty===3&&own.again===8&&!own.own0&&own.back.join()==="3点の平均,7点の平均"&&own.slider==="none";
  console.log(ok?'✅ 数値の検算 OK':'❌ 数値が想定と違う');await b.close();process.exit(ok?0:1);})();

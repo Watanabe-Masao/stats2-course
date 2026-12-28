@@ -146,6 +146,8 @@ function mRender(){const S=mSeries(),own=S===mOwn,u=own?"日":"点",ks=S.v.lengt
  const gap=mType==="center"&&mK%2===0,m=gap?S.v.map(()=>null):maOf(S.v,mK,mType);
  $("mplot").innerHTML=lineSvg([{v:S.v,color:"var(--mut)",dots:S.v.length<=7,w:1.5},{v:m,color:"var(--acc)",dots:S.v.length<=7,values:S.v.length<=7}],
   {labels:S.lab,aria:"元の値と移動平均",legend:[["var(--mut)","元の値"]].concat(gap?[]:[["var(--acc)",`${mK}${u}の${mType==="center"?"中央":"後方"}移動平均`]])});
+ // 章の版は表が28行と長いので、まとめ（求められる日の数・線が出ないわけ）を図のすぐ下に置く
+ (own?$("mplot"):$("mtab").closest(".card")).after($("msum"));
  const lab=i=>S.lab?S.lab[i]:(i+1)+"日目";
  $("mtab").innerHTML="<tr><th>時点</th><th>元の値</th><th>移動平均</th></tr>"+S.v.map((x,i)=>`<tr><td>${lab(i)}</td><td>${f(x)}</td><td>${m[i]===null?"—":f(+m[i].toFixed(2))}</td></tr>`).join("");
  const nn=m.filter(x=>x!==null).length;
