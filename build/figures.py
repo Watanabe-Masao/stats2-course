@@ -1406,6 +1406,119 @@ def paths(sp: dict) -> str:
     return c.done(y + 14)
 
 
+def _leaves(node) -> list[list[str]]:
+    """listing の枝分かれ（辞書＝次の段がある、並び＝最後の段）を、枝の先までの道すじに開く"""
+    if isinstance(node, dict):
+        return [[str(k), *rest] for k, v in node.items() for rest in _leaves(v)]
+    return [[str(x)] for x in node]
+
+
+def listing(sp: dict) -> str:
+    """樹形図で書き出して数える（第15章 15.1・15.2。issue 1034）。確率を付けない枝分かれで、枝の先が1通り。枝の数は段ごとに違ってよい。
+    sp：{stages: [段の名前…], branches: {選んだ物: {…} か [最後の段の物…]}}。右の番号と下の「全部で何通り」は図の中で数える"""
+    stages, root = sp["stages"], sp["branches"]
+    leaves = _leaves(root)
+    assert all(len(p) == len(stages) for p in leaves) and len({tuple(p) for p in leaves}) == len(leaves)
+    c = Canvas()
+    x0, right, top, row = 14, 316, 52, 27
+    colw = (right - x0 - 26) / len(stages)
+    xs = [x0 + 26 + k * colw for k in range(len(stages))]
+    for x, name in zip(xs, stages):
+        c.text(x, 20, name, 12.5, INK2)
+    c.text(right, 20, "番号", 12.5, INK2, "middle")
+    num = [0]
+
+    def draw(node, depth: int) -> float:
+        """枝を描き、この節の高さ（枝の先の真ん中）を返す"""
+        items = list(node.items()) if isinstance(node, dict) else [(str(v), None) for v in node]
+        ys = []
+        for name, sub in items:
+            if sub is None:
+                y = top + num[0] * row
+                num[0] += 1
+                c.text(right, y + 4.5, str(num[0]), 13, BLUE, "middle", "bold")
+            else:
+                y = draw(sub, depth + 1)
+            c.text(xs[depth], y + 4.5, str(name), 14, INK, weight="bold")
+            if sub is not None:   # 名前の右端から、次の段の名前の左まで
+                x1 = xs[depth] + sum(_w(ch) for ch in str(name)) * 14 + 6
+                for y2 in kids.pop():
+                    c.add(f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{xs[depth + 1] - 6:.1f}" y2="{y2:.1f}" stroke="{INK3}" stroke-width="1.4"/>')
+            ys.append(y)
+        kids.append(ys)
+        return (ys[0] + ys[-1]) / 2
+
+    kids: list[list[float]] = []
+    y0 = draw(root, 0)
+    for y in kids.pop():
+        c.add(f'<line x1="{x0}" y1="{y0:.1f}" x2="{xs[0] - 6:.1f}" y2="{y:.1f}" stroke="{INK3}" stroke-width="1.4"/>')
+    y = top + len(leaves) * row + 8
+    c.text(14, y, f"全部で{len(leaves)}通り", 13.5, INK, weight="bold")
+    return c.done(y + 12)
+
+
+def _ordergrid_counts(n: int) -> list[tuple[str, str, int]]:
+    """n 種類から2個：数え方・数えるマス・数。式でなく、マスを数えて出す"""
+    cells = [(i, j) for i in range(n) for j in range(n)]
+    pick = [("順番を区別する・何度でも", "全部", lambda i, j: True), ("順番を区別する・1回まで", "斜めを除く", lambda i, j: i != j),
+            ("区別しない・1回まで", "右上だけ", lambda i, j: i < j), ("区別しない・何度でも", "右上と斜め", lambda i, j: i <= j)]
+    return [(a, b, sum(1 for i, j in cells if f(i, j))) for a, b, f in pick]
+
+
+def ordergrid(sp: dict) -> str:
+    """n 種類から2個を選ぶ n×n のマス（第15章 15.5。issue 1034）。1個目を縦、2個目を横に取り、斜め（同じ種類）・右上・左下（右上の順番を逆にしたもの）を塗り分け、
+    4つの数え方が、どのマスを数えるかを下に並べる。sp：{items: [種類…], first: 縦の名, second: 横の名}"""
+    items = sp["items"]
+    n = len(items)
+    c = Canvas()
+    x0, top, h = 56, 52, 44
+    w = (344 - x0) / n
+    c.text(x0 + n * w / 2, 18, sp["second"], 12.5, INK2, "middle")
+    c.text(12, top - 8, sp["first"], 12.5, INK2)
+    for j, name in enumerate(items):
+        c.text(x0 + (j + 0.5) * w, top - 8, name, 13, INK, "middle", "bold")
+    for i, a in enumerate(items):
+        c.text(12, top + (i + 0.5) * h + 4.5, a, 13, INK, weight="bold")
+        for j, b in enumerate(items):
+            col, op = (ORANGE, 0.28) if i == j else (BLUE, 0.22) if i < j else (SURFACE, 1)
+            c.add(f'<rect x="{x0 + j * w + 1:.1f}" y="{top + i * h + 1:.1f}" width="{w - 2:.1f}" height="{h - 2}" rx="4" fill="{col}" fill-opacity="{op}" stroke="{INK3}" stroke-width="1"/>')
+            c.text(x0 + (j + 0.5) * w, top + (i + 0.5) * h + 4.5, f"{a}→{b}", 12, INK, "middle")
+    y = top + n * h + 24
+    for a, b, k in _ordergrid_counts(n):
+        c.text(12, y, a, 12.5, INK)
+        c.text(196, y, b, 12.5, INK2)
+        c.text(344, y, f"{k}通り", 13, INK, "end", "bold")
+        y += 22
+    return c.done(y - 6)
+
+
+def ordergrid_alt(sp: dict) -> str:
+    """マスの図の読み上げの代わりの文"""
+    items = sp["items"]
+    cells = {"全部": "全部のマス", "斜めを除く": "斜めを除いたマス", "右上だけ": "右上のマスだけ", "右上と斜め": "右上と斜めのマス"}
+    return (f"{sp['first']}を縦、{sp['second']}を横にとった表。どちらも{'・'.join(items)}で、マスは{len(items) ** 2}。"
+            + "。".join(f"{a}なら、{cells[b]}を数えて{k}通り" for a, b, k in _ordergrid_counts(len(items))) + "。")
+
+
+def listing_alt(sp: dict) -> str:
+    """樹形図の読み上げの代わりの文：枝の先までの道すじを全部言う"""
+    leaves = _leaves(sp["branches"])
+    return (f"樹形図。{'、'.join(sp['stages'])}の順に枝が分かれる。" + "、".join(f"{k}は{'→'.join(p)}" for k, p in enumerate(leaves, 1)) + f"。全部で{len(leaves)}通り。")
+
+
+def arrange_alt(sp: dict) -> str | None:
+    """並べた一覧（役割あり）の読み上げの代わりの文：帯ごとの組と、帯の中の並べ方を言う。全部を出せない人数・役割なしは説明を読む"""
+    import itertools
+    import math
+    n, r = sp["n"], sp["r"]
+    if sp.get("role") != "あり" or math.comb(n, r) > 6:
+        return None
+    gs = list(itertools.combinations("ABCDEFGHIJ"[:n], r))
+    return (f"{n}人から{r}人を順番に並べた一覧。同じ{r}人の組ごとに帯が1本あり、帯は{len(gs)}本。"
+            + "".join(f"{'・'.join(g)}の帯には、{'、'.join('→'.join(p) for p in itertools.permutations(g))}。" for g in gs)
+            + f"1つの組の中の並べ方は{math.factorial(r)}通り、全部で{math.perm(n, r)}通り。")
+
+
 def arrange(sp: dict) -> str:
     """並べて数える（#45 の U09。解説付き再生の静止図）：n 人から r 人。組（帯1本）ごとに、役割ありならその中の並べ方、なしなら組を1つ。
     画面の場面（math-lab の list）と同じ書き出し（組は役割ありで 6、なしで 18 まで）。下に順列・組合せの数の行。"""
@@ -1416,7 +1529,8 @@ def arrange(sp: dict) -> str:
     groups = list(itertools.combinations(names, r))
     perm, comb, rf = math.perm(n, r), math.comb(n, r), math.factorial(r)
     c = Canvas()
-    c.text(16, 18, f"{n} 人から {r} 人。役割を{'区別する' if role else '区別しない'}（{perm if role else comb} 通り）", 12.5, INK2)
+    head = sp.get("title") or f"{n} 人から {r} 人。役割を{'区別する' if role else '区別しない'}"   # title：教科書は「順番」で言う（第15章）
+    c.text(16, 18, f"{head}（{perm if role else comb} 通り）", 12.5, INK2)
     y = 26
     shown = groups[:6] if role else groups[:18]
     if role:
@@ -1661,7 +1775,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2010,7 +2124,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:
