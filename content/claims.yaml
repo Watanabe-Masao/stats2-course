@@ -1358,10 +1358,10 @@ claims:
     - TERM-perm
     - TERM-fact
   grounds:
-  - claim: CLM-92
+  - claim: CLM-93
   - source:
       title: r 個を並べた1つの並びからは、並べた r 個の組がちょうど1つ決まる。逆に1つの組からは、その r 個の並べ替えの r! 通りの並びが出る。並びは組ごとに重なりなく分かれるので ₙPᵣ＝r!·ₙCᵣ（r＝0 では 0!＝1 で両辺が1）
-      uses: [CLM-92]
+      uses: [CLM-93]
   teaching:
     conclusion: true
     proof: 扱う
@@ -1387,10 +1387,10 @@ claims:
     predicates:
     - TERM-fact
   grounds:
-  - claim: CLM-90
+  - claim: CLM-91
   - source:
       title: 先頭に置くものは n 通り、その各々で2番目は残りの n−1 通り……と、最後は1通り。積の法則で並べ方は n(n−1)…1＝n!（n＝0 では何も並べない並べ方が1通りで、空の積 0!＝1 と一致）
-      uses: [CLM-90]
+      uses: [CLM-91]
   teaching:
     conclusion: true
     proof: 扱う
@@ -3046,8 +3046,8 @@ claims:
       version: 54640ae
     external: なし
   version: 1   # 2026-12-25 に立てた（分布のカードにあった独立の行を、主張の仮定へ移した。R978L の迷い2。#978）
-- id: CLM-89
-  label: ④-89
+- id: CLM-90
+  label: ④-90
   kind: 等しい
   statement:
     text: 同じ標本空間の上で、同じ確率 P で決まる2つの確率変数 X・Y の期待値がどちらも有限なら、X と Y が独立でもそうでなくても、E(X＋Y)＝E(X)＋E(Y)
@@ -3066,8 +3066,8 @@ claims:
     conclusion: true
     proof: 扱う
   version: 1   # 2026-12-25 に立てた（第18章の端の表の Q6。原本に主張も式もなかった。#1033）
-- id: CLM-90
-  label: ④-90
+- id: CLM-91
+  label: ④-91
   kind: 等しい
   statement:
     text: 数えるものの1つ1つが、k 段（k≧1）の選び方の列とちょうど1つずつ対応し、どの段 i でも、それより前の段で何を選んでも選び方の数が同じ mᵢ 通り（0以上の整数）なら、数えるものの数は、段ごとの数の積 m₁×m₂×…×m_k（どこかの段が0通りなら、全部で0通り）
@@ -3093,8 +3093,8 @@ claims:
     conclusion: true
     proof: 扱う
   version: 1   # 2026-12-25 に立てた（#1033。第15章の端の表の Q6）
-- id: CLM-91
-  label: ④-91
+- id: CLM-92
+  label: ④-92
   kind: 等しい
   statement:
     text: 有限個の数えるものを k 個（k≧1）の場合に分け、どの1つも、ちょうど1つの場合に入るなら、全部の数は、場合ごとの数の和 n₁＋n₂＋…＋n_k
@@ -3117,8 +3117,8 @@ claims:
     conclusion: true
     proof: 扱う
   version: 1   # 2026-12-25 に立てた（#1033。第15章の端の表の Q7）
-- id: CLM-92
-  label: ④-92
+- id: CLM-93
+  label: ④-93
   kind: 等しい
   statement:
     text: 有限個の並びや選び方を、同じとみなすものどうしで1通りにまとめ、どの1通りにも元の並びや選び方がちょうど m 個（m≧1）ずつ入るなら、1通りの数は、元の数を m で割ったもの
@@ -3130,10 +3130,10 @@ claims:
     kind: 仮定
     outside: m で割った数になるとは保証されない（3種類から順に2個を選ぶ 3×3＝9 通りでは、違う種類の組は2回、同じ種類の組は1回数えられていて、2で割れない。組は6通り）
   grounds:
-  - claim: CLM-91
+  - claim: CLM-92
   - source:
       title: 1通りの数を K とすると、元のものは K 個のまとまりに重なりなく漏れなく分かれ、どのまとまりにも m 個ある。和の法則で元の数は m を K 回足した mK なので、K は元の数÷m
-      uses: [CLM-91]
+      uses: [CLM-92]
   teaching:
     conclusion: true
     proof: 扱う

@@ -340,7 +340,7 @@
   category: 数学の道具
   group: GRP-math-count
   forms: [proposition]
-  claims: [CLM-90]
+  claims: [CLM-91]
   basis:
     text: 数えるものの1通り1通りが、段ごとの選び方の列とちょうど1つずつ対応し、どの段でも、それまでの段で何を選んでも選び方の数が同じなら、場合の数は、段ごとの選び方の数の積
     terms: [TERM-count]
@@ -359,7 +359,7 @@
     - {symbol: m₂, meaning: 2段目の選び方の数。1段目で何を選んでも同じ, key: m2, kind: value, domain: {min: 0, integer: true}}
     tree: {"op": "eq", "args": [{"sym": "N"}, {"op": "mul", "args": [{"sym": "m1"}, {"sym": "m2"}]}]}
   conditions:
-    math: []   # 仮定は主張 CLM-90 の条件
+    math: []   # 仮定は主張 CLM-91 の条件
     data:
     - 次の段の選び方の数が、前の段の選び方で変わらないかを確かめる。変わるなら、場合に分けて足す
     - 段での選び方が違うのに、同じ1通りになるものがないかを確かめる
@@ -380,7 +380,7 @@
   category: 数学の道具
   group: GRP-math-count
   forms: [proposition]
-  claims: [CLM-91]
+  claims: [CLM-92]
   basis:
     text: 数えるもの（有限個）を場合に分け、どの1通りも、ちょうど1つの場合に入るなら、全体の場合の数は、場合ごとの数の和
     terms: [TERM-count]
@@ -399,7 +399,7 @@
     - {symbol: n₂, meaning: 2つ目の場合に入る数（1つ目と重ならない）, key: n2, kind: value, domain: {min: 0, integer: true}}
     tree: {"op": "eq", "args": [{"sym": "N"}, {"op": "add", "args": [{"sym": "n1"}, {"sym": "n2"}]}]}
   conditions:
-    math: []   # 仮定は主張 CLM-91 の条件
+    math: []   # 仮定は主張 CLM-92 の条件
     data:
     - どの1通りも、分けた場合のどれか1つにだけ入るかを、境目になりそうなもの（両方に当てはまるもの・どれにも当てはまらないもの）で確かめる
   example: 弁当4種類と飲み物3種類から、どちらか1つだけを選ぶ。弁当を選ぶ場合と飲み物を選ぶ場合は重ならないので、4＋3＝7 通り。
