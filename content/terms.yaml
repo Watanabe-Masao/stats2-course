@@ -2586,6 +2586,25 @@
   version: 3   # 欠けの条件を書いた（第14章。issue 948）
   chart: {kind: line, series: [{label: 来店客数（百人）, values: [30, 36, 33, 39, 42]}], labels: [1週目, 2週目, 3週目, 4週目, 5週目], ma: 3, note: 中央3点移動平均は2〜4週目に33・36・38。上下がならされて、増えている傾向が見える。1週目と5週目は前後の値が足りず、求めない。}   # 概要の図（#577 段3 の見直し。例と同じ数）
   principle: 窓の中の短い上下は平均で打ち消し合い、窓より長い変化（傾向）は残る。同じ形・同じ大きさでくり返す波なら、窓の幅を波の周期（曜日なら7日）かその倍数にそろえると、ちょうど消える。その代わり、窓が系列からはみ出す端の時点では求められない。後方移動平均は、直線の傾向に対しては (m−1)/2 期遅れた位置の値になり、段差のような急な変化には m−1 期かけて追いつく。
+  formulas:
+  - id: F-ma-center
+    label: 中央移動平均（平均を窓の真ん中の時点に置く。窓の幅 m＝2h＋1 は奇数）
+    symbols:
+    - {symbol: M, meaning: "移動平均（時点 t に置く値を Mₜ と書く）", key: M, kind: data}   # concept を付けない：画面で開くと、もう1つの式の定義が入り、中央＝後方になる（948 の A-01）
+    - {symbol: x, meaning: "時系列の値（時点 i の値を xᵢ と書く）", key: x, kind: data}
+    - {symbol: t, meaning: 平均を置く時点（窓の真ん中）, key: t, kind: value, range: "窓が記録の最初と最後からはみ出さない時点だけ（h＋1 から、最後の時点の h 期前まで）", domain: {min: 1, integer: true}}
+    - {symbol: i, meaning: 窓の中の時点, key: i, kind: index}
+    - {symbol: h, meaning: "窓の真ん中から端までの期の数（窓の幅 m＝2h＋1。3日なら h＝1）", key: h, kind: value, domain: {min: 0, integer: true}}
+    tree: {op: eq, args: [{op: fn, name: M, args: [{sym: t}]}, {op: div, args: [{op: sum, var: i, lower: {op: sub, args: [{sym: t}, {sym: h}]}, upper: {op: add, args: [{sym: t}, {sym: h}]}, args: [{op: fn, name: x, args: [{sym: i}]}]}, {op: add, args: [{op: mul, args: [{num: 2}, {sym: h}]}, {num: 1}]}]}]}
+  - id: F-ma-back
+    label: 後方移動平均（平均を窓の最後の時点に置く）
+    symbols:
+    - {symbol: M, meaning: "移動平均（時点 t に置く値を Mₜ と書く）", key: M, kind: data}   # concept を付けない：画面で開くと、もう1つの式の定義が入り、中央＝後方になる（948 の A-01）
+    - {symbol: x, meaning: "時系列の値（時点 i の値を xᵢ と書く）", key: x, kind: data}
+    - {symbol: t, meaning: 平均を置く時点（窓の最後）, key: t, kind: value, range: "窓が記録の最初からはみ出さない時点だけ（t≧m）", domain: {min: 1, integer: true}}
+    - {symbol: i, meaning: 窓の中の時点, key: i, kind: index}
+    - {symbol: m, meaning: 窓の幅（平均する値の個数）, key: m, kind: value, domain: {min: 1, integer: true}}
+    tree: {op: eq, args: [{op: fn, name: M, args: [{sym: t}]}, {op: div, args: [{op: sum, var: i, lower: {op: add, args: [{op: sub, args: [{sym: t}, {sym: m}]}, {num: 1}]}, upper: {sym: t}, args: [{op: fn, name: x, args: [{sym: i}]}]}, {sym: m}]}]}
   conditions:
     math:
     - text: 時点が等間隔で、窓の中に値の欠けがない
@@ -2625,6 +2644,17 @@
   definition: 時系列で、k 期ずらした自分自身との似かたを、−1 から 1 の数で表した値（ラグ k の自己相関）。系列全体の平均からのずれを、時点 t と t＋k で掛けて足した和を、ずれの2乗の和で割って求める。
   version: 3   # 欠けの条件と、くり返しの間隔を言う条件を書いた（第14章。issue 948）
   principle: k 期前の値と今の値の、平均からのずれを掛けて足した和が正なら正、負なら負になる（符号は、ずれの向きがそろう組の数だけでは決まらない）。曜日の波がある日販ではラグ7が高く、交互に上下する系列ではラグ1が負になる。平均と割る数を系列全体でとるので、ずらした組 (xₜ, xₜ₊ₖ) をそのまま並べた相関係数とは一般に違う値になる。
+  formulas:
+  - id: F-acf-def
+    label: ラグ k の自己相関の定義
+    symbols:
+    - {symbol: r, meaning: "自己相関（k 期ずらしたときの値を rₖ と書く）", key: r, kind: data, concept: TERM-acf}
+    - {symbol: k, meaning: ずらす期の数（ラグ）, key: k, kind: value, range: 0以上 T−1 以下の整数, domain: {min: 0, integer: true}}
+    - {symbol: x, meaning: "時系列の値（時点 t の値を xₜ と書く）", key: x, kind: data}
+    - {symbol: x̄, meaning: 系列全体の平均, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: t, meaning: 時点, key: t, kind: index}
+    - {symbol: T, meaning: 時点の数, key: T, kind: value, domain: {min: 2, integer: true}}
+    tree: {op: eq, args: [{op: fn, name: r, args: [{sym: k}]}, {op: div, args: [{op: sum, var: t, lower: {num: 1}, upper: {op: sub, args: [{sym: T}, {sym: k}]}, args: [{op: mul, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: t}]}, {sym: xbar}]}, {op: sub, args: [{op: fn, name: x, args: [{op: add, args: [{sym: t}, {sym: k}]}]}, {sym: xbar}]}]}]}, {op: sum, var: t, lower: {num: 1}, upper: {sym: T}, args: [{op: pow, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: t}]}, {sym: xbar}]}, {num: 2}]}]}]}]}
   conditions:
     math:
     - text: T≧2 で、値がすべて同じではない（ずれの2乗の和が正）
@@ -2672,6 +2702,15 @@
   version: 2
   chart: {kind: scatter, show: fit, sets: [{label: 気温とアイス, points: [[20, 30], [22, 34], [24, 35], [26, 40], [28, 41]]}], x: {label: 気温（℃）, lo: 20, hi: 28, step: 2}, y: {label: 販売数（個）, lo: 30, hi: 42, step: 3}, note: 点が右上がりの直線のまわりに集まる。相関係数は 56÷√(40×82)≒0.98。}   # 概要の図（#577 D3b）
   principle: 平均からのずれが同じ向きの組では積が正、逆向きの組では負になり、その積を足した和が正なら相関係数も正、負なら負、0なら0になる（符号は、同じ向きの組の数だけでは決まらない）。それぞれの標準偏差で割るので、単位や目盛りの取り方（円か千円か）によらない数になり、すべての点が右上がりの直線に乗るとき 1、右下がりの直線に乗るとき −1 になる。直線の関係だけを測るので、曲がった関係は0に近く出ることがある。
+  formulas:
+  - id: F-corr-def
+    label: 相関係数の定義
+    symbols:
+    - {symbol: r, meaning: 相関係数, key: r, kind: value, concept: TERM-corr, range: −1 以上 1 以下, domain: {min: -1, max: 1}}
+    - {symbol: s_xy, meaning: x と y のデータの共分散, key: sxy, kind: value, concept: TERM-data-cov}
+    - {symbol: v_x, meaning: "x のデータの分散（√v_x がデータの標準偏差）", key: vx, kind: value, concept: TERM-data-var, range: 0より大きい（x が全部同じではない）, domain: {min: 0, minOpen: true}}
+    - {symbol: v_y, meaning: "y のデータの分散（√v_y がデータの標準偏差）", key: vy, kind: value, concept: TERM-data-var, range: 0より大きい（y が全部同じではない）, domain: {min: 0, minOpen: true}}
+    tree: {op: eq, args: [{sym: r}, {op: div, args: [{sym: sxy}, {op: mul, args: [{op: sqrt, args: [{sym: vx}]}, {op: sqrt, args: [{sym: vy}]}]}]}]}
   conditions:
     math:
     - text: n≧2 で、x と y のどちらも、値がすべて同じではない（標準偏差が正）
@@ -5482,6 +5521,15 @@
   definition: 3つの量的変数 x・y・z で、z と直線的に一緒に動く分を x と y の両方から取り除いたあとの、x と y の相関係数。2つずつの相関係数から r_xy・z＝(r_xy−r_xz r_yz)÷√((1−r_xz²)(1−r_yz²)) で求める。
   version: 3
   principle: x を z の直線で見込んだ残り（残差）と、y を z の直線で見込んだ残りの相関係数と同じ値になる（どちらも、切片のある直線を最小二乗法で当てはめたとき）。z が x とも y とも一緒に動くと、そのために x と y の相関係数が0から離れることがある。z と直線的に一緒に動く分を、分子と分母の両方から除くので、残るのは z の直線で見込めない部分どうしのそろい方。z と x・y が無相関（r_xz＝r_yz＝0）なら、もとの相関係数と同じになる。その残りが0から離れていても、直接の関係とは限らない。測っていない共通の原因や、z と曲がった形で一緒に動く分が残りうる。z が共通の原因か、間に入る量かの見立ても、別に要る。
+  formulas:
+  - id: F-partial-corr-def
+    label: 偏相関係数（z の分を除いた x と y の相関）
+    symbols:
+    - {symbol: "r_{xy·z}", meaning: z と直線的に一緒に動く分を除いた、x と y の偏相関係数, key: rp, kind: value, concept: TERM-partial-corr, range: −1 以上 1 以下, domain: {min: -1, max: 1}}
+    - {symbol: r_xy, meaning: x と y の相関係数, key: rxy, kind: value, concept: TERM-corr, range: −1 以上 1 以下, domain: {min: -1, max: 1}}
+    - {symbol: r_xz, meaning: x と z の相関係数, key: rxz, kind: value, concept: TERM-corr, range: −1 より大きく 1 より小さい, domain: {min: -1, max: 1, minOpen: true, maxOpen: true}}
+    - {symbol: r_yz, meaning: y と z の相関係数, key: ryz, kind: value, concept: TERM-corr, range: −1 より大きく 1 より小さい, domain: {min: -1, max: 1, minOpen: true, maxOpen: true}}
+    tree: {op: eq, args: [{sym: rp}, {op: div, args: [{op: sub, args: [{sym: rxy}, {op: mul, args: [{sym: rxz}, {sym: ryz}]}]}, {op: sqrt, args: [{op: mul, args: [{op: sub, args: [{num: 1}, {op: pow, args: [{sym: rxz}, {num: 2}]}]}, {op: sub, args: [{num: 1}, {op: pow, args: [{sym: ryz}, {num: 2}]}]}]}]}]}]}
   conditions:
     math:
     - text: x・y・z の値がどれも全部同じではなく、z の相関係数 r_xz・r_yz が ±1 でない
@@ -5652,6 +5700,14 @@
       kind: value
       domain: {min: 0, minOpen: true}
     tree: {"op": "eq", "args": [{"sym": "b"}, {"op": "div", "args": [{"sym": "Sxy"}, {"sym": "Sxx"}]}]}
+  - id: F-ols-slope-r
+    label: 単回帰の傾きを、相関係数で書く
+    symbols:
+    - {symbol: b, meaning: 単回帰の傾き, key: b, kind: value, concept: TERM-regcoef}
+    - {symbol: r, meaning: x と y の相関係数, key: r, kind: value, concept: TERM-corr, range: −1 以上 1 以下, domain: {min: -1, max: 1}}
+    - {symbol: v_y, meaning: "y のデータの分散（√v_y がデータの標準偏差）", key: vy, kind: value, concept: TERM-data-var, range: 0より大きい（y が全部同じではない）, domain: {min: 0, minOpen: true}}
+    - {symbol: v_x, meaning: "x のデータの分散（√v_x がデータの標準偏差）", key: vx, kind: value, concept: TERM-data-var, range: 0より大きい（x が全部同じではない）, domain: {min: 0, minOpen: true}}
+    tree: {op: eq, args: [{sym: b}, {op: mul, args: [{sym: r}, {op: div, args: [{op: sqrt, args: [{sym: vy}]}, {op: sqrt, args: [{sym: vx}]}]}]}]}
 - id: TERM-resid
   name: 残差
   en: residual
@@ -5666,6 +5722,14 @@
   definition: 観測した値から、回帰式の予測値を引いた値 e＝y−ŷ。散布図では、点と、当てはめた直線の縦のずれ。
   version: 3
   principle: 直線で見込めた分を取り除いた残りなので、残差に並び（曲がり・時間の順の波）が残っていれば、直線では表しきれない形がある。残差の2乗の和が、決定係数や、残差の標準偏差（残差のふだんの大きさを表す数）のもとになる。
+  formulas:
+  - id: F-resid-def
+    label: 残差の定義
+    symbols:
+    - {symbol: e, meaning: 残差, key: e, kind: value, concept: TERM-resid}
+    - {symbol: y, meaning: 観測した値, key: y, kind: value}
+    - {symbol: ŷ, meaning: "予測値（その x で、回帰式が見込む y の値）", key: yhat, kind: value}
+    tree: {op: eq, args: [{sym: e}, {op: sub, args: [{sym: y}, {sym: yhat}]}]}
   conditions:
     math:   # 仮定は主張の条件（#532 C。2026-11-26）。要件は #978 の相談で足した（2026-12-25。最小二乗法・決定係数・回帰係数・単回帰は、ここから引き継ぐ）
     - text: 目的変数と説明変数の値が、同じ個体（同じ日・同じ店など）の組になっている
@@ -5750,6 +5814,13 @@
       concept: TERM-dev
       domain: {min: 0, minOpen: true}
     tree: {"op": "eq", "args": [{"sym": "R2"}, {"op": "sub", "args": [{"num": 1}, {"op": "div", "args": [{"sym": "SSE"}, {"sym": "SST"}]}]}]}
+  - id: F-r2-decomp
+    label: 変動の分解（切片のある直線を最小二乗法で当てはめたとき）
+    symbols:
+    - {symbol: SST, meaning: "全変動。目的変数の偏差の2乗の和 Σ(yᵢ−ȳ)²", key: SST, kind: value, range: 0以上, domain: {min: 0}}
+    - {symbol: SSR, meaning: "回帰変動。予測値の、平均からのずれの2乗の和 Σ(ŷᵢ−ȳ)²", key: SSR, kind: value, range: 0以上, domain: {min: 0}}
+    - {symbol: SSE, meaning: "残差変動。残差の2乗の和 Σ(yᵢ−ŷᵢ)²", key: SSE, kind: value, range: 0以上, domain: {min: 0}, concept: TERM-resid}
+    tree: {op: eq, args: [{sym: SST}, {op: add, args: [{sym: SSR}, {sym: SSE}]}]}
 - id: TERM-extrap
   name: 外挿
   en: extrapolation
@@ -7118,6 +7189,15 @@
   version: 2
   chart: {kind: scatter, show: fit, sets: [{label: 広告回数と来店者数, points: [[1, 3], [2, 5], [3, 4], [4, 6], [5, 7]]}], x: {label: 広告回数 x, lo: 1, hi: 5, step: 1}, y: {label: 来店者数 y（百人）, lo: 3, hi: 7, step: 1}, note: ŷ＝2.3＋0.9x。広告が1回多い週は、来店者数が平均して90人多いと見込む。}   # 概要の図（#577 D3b）
   principle: 傾きは b＝Σ(x−x̄)(y−ȳ)÷Σ(x−x̄)²（y の値が全部同じでなければ r×√v_y÷√v_x。√v はデータの標準偏差）、切片は a＝ȳ−b x̄ で、直線は平均の点 (x̄, ȳ) を通る。y を x から見込む向きがあり、|r|＜1 なら、x を y から見込む直線とは別の直線になる。決定係数は相関係数の2乗に等しく、説明変数を増やした形が重回帰分析。
+  formulas:
+  - id: F-slr-line
+    label: 回帰直線（単回帰の回帰式）
+    symbols:
+    - {symbol: ŷ, meaning: "予測値（x のときに見込む y の値）", key: yhat, kind: value}
+    - {symbol: a, meaning: 切片（x＝0 のときの見込みの値）, key: a, kind: value, concept: TERM-ols}
+    - {symbol: b, meaning: 傾き（x が1大きいときの見込みの差）, key: b, kind: value, concept: TERM-regcoef}
+    - {symbol: x, meaning: 説明変数の値, key: x, kind: value}
+    tree: {op: eq, args: [{sym: yhat}, {op: add, args: [{sym: a}, {op: mul, args: [{sym: b}, {sym: x}]}]}]}
   conditions:
     math: []   # 仮定は主張の条件（#532 C。2026-11-26）
     data:
@@ -7517,6 +7597,18 @@
   version: 1
   chart: {kind: scatter, show: cov, points: [[8, 19], [9, 21], [10, 20], [11, 18], [12, 22]], x: {label: 売場A（個）, lo: 8, hi: 12, step: 2}, y: {label: 売場C（個）, lo: 18, hi: 22, step: 2}, note: '偏差の積は 2, −1, 0, −2, 4。同じ向き（右上・左下）の正の積と、逆向き（左上・右下）の負の積が打ち消し合い、足して5で割ると 3÷5＝0.6（個²）。'}   # 概要の図（#577 D3b）
   principle: 散布図を平均の十字で4つに分けると、右上と左下の点は偏差の積が正、左上と右下の点は負になる。積を平均すると、正の積の合計と負の積の合計の差し引きで符号と大きさが決まる。単位は x と y の単位の積で、x の単位を千円から円に替えると1000倍になるので、値の大きさで関係の強さは比べられない（強さは相関係数で比べる）。2つの量の和のばらつきは、それぞれの分散の和に共分散の2倍を足したものになる。n で割るこの形は手元のデータの記述に使い、n−1 で割る形もある（標準偏差の割る数もそろえれば、相関係数はどちらで求めても同じ）。
+  formulas:
+  - id: F-data-cov-def
+    label: データの共分散の定義（n で割る）
+    symbols:
+    - {symbol: s_xy, meaning: データの共分散, key: sxy, kind: value, concept: TERM-data-cov}
+    - {symbol: x, meaning: "x の値（i 番目を xᵢ と書く）", key: x, kind: data}
+    - {symbol: y, meaning: "y の値（i 番目を yᵢ と書く）", key: y, kind: data}
+    - {symbol: x̄, meaning: x の平均, key: xbar, kind: value, concept: TERM-mean}
+    - {symbol: ȳ, meaning: y の平均, key: ybar, kind: value, concept: TERM-mean}
+    - {symbol: i, meaning: 何番目の組か, key: i, kind: index}
+    - {symbol: n, meaning: 組の個数, key: n, kind: value, domain: {min: 1, integer: true}}
+    tree: {op: eq, args: [{sym: sxy}, {op: div, args: [{op: sum, var: i, lower: {num: 1}, upper: {sym: n}, args: [{op: mul, args: [{op: sub, args: [{op: fn, name: x, args: [{sym: i}]}, {sym: xbar}]}, {op: sub, args: [{op: fn, name: y, args: [{sym: i}]}, {sym: ybar}]}]}]}, {sym: n}]}]}
   conditions:
     math:
     - text: 2つの値が、同じ個体の組になっている
