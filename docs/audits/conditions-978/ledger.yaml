@@ -8446,7 +8446,7 @@ units:
   why: n と r が0以上の整数であること。順列#1.i と同じ
   prints:
     row: 5144336c49d8
-    card: f61ab2128ee6
+    card: daf132ea7ab6
     from: {}
 - id: TERM-perm-rep#1.ii
   card: TERM-perm-rep
@@ -8464,7 +8464,7 @@ units:
   why: n≧1 であること。n＝0 でも r≧1 なら0通りと数えられるが、教材の範囲の外とする（r＝0 の 0⁰ を決めずにすむ）。r＞n は範囲の内で、順列と違う
   prints:
     row: 5144336c49d8
-    card: f61ab2128ee6
+    card: daf132ea7ab6
     from: {}
 - id: TERM-perm-rep#2
   card: TERM-perm-rep
@@ -8482,7 +8482,7 @@ units:
   why: 区別できないものがあっても、種類の数で数え直せる。順列#2 と同じ扱い
   prints:
     row: c8173393898b
-    card: f61ab2128ee6
+    card: daf132ea7ab6
     from: {}
 - id: TERM-perm-rep#3
   card: TERM-perm-rep
@@ -8500,7 +8500,7 @@ units:
   why: 回数に制限があっても数は出るが、nʳ ではない。順列#3 と同じ扱い
   prints:
     row: cc7e6dd890f5
-    card: f61ab2128ee6
+    card: daf132ea7ab6
     from: {}
 candidates: []
 no_inherit:

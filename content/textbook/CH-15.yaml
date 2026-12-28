@@ -1,6 +1,40 @@
 id: CH-15
 title: 場合の数
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 「何通りあるか」を数えるとき、何を1通りとするかを決め、順列・組合せ・重複を許す数え方と階乗を、理由とともに選べる。3品の陳列の並べ方と、10人から3人の担当を選ぶ数の違いを言える。
+version: 1
+# 制作票は issue 1034（章制作システム v1.0）。塊の親は issue 1033（BLK-C）。骨格：1034 の最初のコメント（第4版。15.5 を2つに分けた）。端の表は docs/production/edges/BLK-C-15-18/CH-15.md（第2版）。
+# 「1通り」は本文の語。場合の数・樹形図・積の法則・和の法則・重複順列は概念（#1033 のコメント 8069249319）。
+# 扱わない：円順列は例1つだけ（一般の式は出さない）・数珠・重複組合せの一般の式・同じものを含む順列の一般の式・二項定理（端の表「選ばなかった端」）。
+# 例の数は、人数・品数を問いに手で書き、計算した結果は {{val:…}} で出す。15.4 の5店の廃棄数だけ、第2章と同じ datasets の pop5 を使う。
+goal: 「何通りあるか」を数えるとき、何を1通りとするかを決め、順列・組合せ・重複を許す数え方と階乗を、理由とともに選べる。3品の陳列の並べ方と、10人から同じ仕事をする3人を選ぶ数の違いを言える。
 question: 何を1通りと数えるか
+requires:
+  - {concept: TERM-population, by: CH-02}   # 15.4：標本の選び方の数
+  - {concept: TERM-sample, by: CH-02}
+practice: U09
+figures:
+  - id: FIG-CH15-shelf
+    caption: 3品A・B・Cを、左・中・右の順に決めていく。枝の先が並べ方の1つ1つになる
+    spec:
+      type: listing
+      stages: [左, 中, 右]
+      branches: {A: {B: [C], C: [B]}, B: {A: [C], C: [A]}, C: {A: [B], B: [A]}}
+  - id: FIG-CH15-warm
+    caption: おにぎりを1つ選び、温めるかどうかを決める。いくらだけは、枝が1本になる
+    spec:
+      type: listing
+      stages: [おにぎり, 温めるか]
+      branches: {鮭: [温める, そのまま], ツナ: [温める, そのまま], いくら: [そのまま]}
+  - id: FIG-CH15-same
+    caption: 4人から3人を、順番を区別して並べたもの。帯1本が、同じ3人の並べ方をまとめている
+    spec: {type: arrange, n: 4, r: 3, role: あり, title: 4人から3人を選び、順番に並べる}
+  - id: FIG-CH15-grid
+    caption: 3種類から2個を選ぶ。斜めは同じ種類を2個、右上と左下は、同じ2種類で順番が逆のもの
+    spec: {type: ordergrid, items: [鮭, ツナ, いくら], first: 1個目, second: 2個目}
+sections:
+  - {id: s-oneway, number: "15.1", title: 何を1通りと数えるか, lead: 同じとみなす物を先に決める, teaches: [TERM-count, TERM-tree]}
+  - {id: s-product, number: "15.2", title: 掛けて数える・足して数える, lead: 段に分けて掛け、場合に分けて足す, teaches: [TERM-product-rule, TERM-sum-rule]}
+  - {id: s-perm, number: "15.3", title: 順番に並べる, lead: 階乗と順列, teaches: [TERM-fact, TERM-perm, TERM-perm-rep]}
+  - {id: s-comb, number: "15.4", title: 順番を区別せずに選ぶ, lead: 同じ組を何回数えたかで割る, teaches: [TERM-comb]}
+  - {id: s-choose, number: "15.5", title: どの数え方かを選ぶ, lead: 式を探す前の3つの問い}
+  - {id: s-cond, number: "15.6", title: 条件がつくとき, lead: 掛ける・足す・割るを組み合わせる}
+  - {id: s-review, number: "15.7", title: まとめと理解の確認, lead: 選ぶ・条件を外す・作る・直す}

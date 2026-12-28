@@ -1105,5 +1105,62 @@
    "第15章→CH-15": 1,
    "自己相関→TERM-acf": 3
   }
+ },
+ "CH-15": {
+  "s-oneway": {
+   "場合の数→TERM-count": 1,
+   "樹形図→TERM-tree": 1,
+   "第16章→CH-16": 1
+  },
+  "s-product": {
+   "樹形図→TERM-tree": 1
+  },
+  "s-perm": {
+   "積の法則→TERM-product-rule": 1,
+   "組合せ→TERM-comb": 1,
+   "階乗→TERM-fact": 5,
+   "順列→TERM-perm": 6
+  },
+  "s-comb": {
+   "和の法則→TERM-sum-rule": 1,
+   "平均→TERM-mean": 7,
+   "散布図→TERM-scatter": 1,
+   "標本→TERM-sample": 3,
+   "母集団→TERM-population": 1,
+   "確率→TERM-prob": 1,
+   "第12章→CH-12": 1,
+   "第19章→CH-19": 1,
+   "第21章→CH-21": 1,
+   "第2章→CH-02": 1,
+   "組合せ→TERM-comb": 12,
+   "階乗→TERM-fact": 4,
+   "順列→TERM-perm": 9
+  },
+  "s-choose": {
+   "確率→TERM-prob": 2,
+   "第16章→CH-16": 1,
+   "組合せ→TERM-comb": 5,
+   "重複順列→TERM-perm-rep": 1,
+   "順列→TERM-perm": 3
+  },
+  "s-cond": {
+   "積の法則→TERM-product-rule": 2,
+   "組合せ→TERM-comb": 1,
+   "順列→TERM-perm": 1
+  },
+  "s-review": {
+   "二項分布→TERM-binom": 2,
+   "和の法則→TERM-sum-rule": 1,
+   "場合の数→TERM-count": 1,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 5,
+   "積の法則→TERM-product-rule": 1,
+   "第16章→CH-16": 2,
+   "第19章→CH-19": 1,
+   "組合せ→TERM-comb": 6,
+   "重複順列→TERM-perm-rep": 2,
+   "階乗→TERM-fact": 2,
+   "順列→TERM-perm": 6
+  }
  }
 }
