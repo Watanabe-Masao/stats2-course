@@ -3065,4 +3065,11 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978T。#978）
+      date: '2026-12-25'
+      version: '4092773'
+    external: なし
   version: 1   # 2026-12-25 に立てた（四分位範囲と外れ値のカードにあった個数の行を、主張の仮定へ移した。R978S の迷い3・4。#978）

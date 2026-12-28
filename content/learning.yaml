@@ -224,7 +224,6 @@ learning:
     to: TERM-mode
     version: 1
     reason: 階級の幅がそろわない度数分布表から最頻値を読むときは、度数密度がいちばん高い階級の階級値を使う（最頻値の基準の定義の括弧で「同じ名前で呼ぶ」側なので定めるにはしない）。度数密度を先に学ぶ。
-    units: [U06]
   - id: LRN-scatter-corr   # 元：REL-scatter-corr
     op: add
     from: TERM-scatter
