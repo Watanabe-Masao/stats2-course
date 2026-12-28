@@ -165,7 +165,7 @@ function wRender(){const q=mW,v=mOwn.v,n1=x=>f(+x.toFixed(1)),d=swing(mK),off=mK
  const m=maOf(v,mK,"trail");$("wplot").innerHTML=wChart(v,m,maOf(v,q.first,"trail"));
  const offs=[...q.seen].filter(k=>k>q.period&&k%q.period);if(q.seen.has(q.period)&&offs.length)q.back=off?mK:q.back||offs[offs.length-1];
  const say=mK>q.period&&!off&&q.back?`${mK}日で、また山がほとんど消えた。${q.period}日の平均と${mK}日の平均に、土曜は何回ずつ入るだろう。`:q.back&&mK>=q.period?`<b>つまり</b>　${esc(q.gist.replaceAll("{k}",q.back))}`
-  :mK===q.period?"山がほとんど消えて、少しずつ増えているのが見えた。もっと増やすと、もっと平らになる？":mK<q.first+1?"日数を増やして、線の山を低くしてみよう。":mK<q.period?"低くなった。もっと増やすと？":"とばした日数も、1日ずつ試そう。棒は、日数を増やすほど低くなっているかな。";
+  :mK===q.period?"山がほとんど消えて、少しずつ増えているのが見えた。もっと増やすと、もっと平らになる？":mK<q.first+1?"日数を増やして、線の山を低くしてみよう。":mK<q.period?"はじめより低い。もっと増やすと？":"とばした日数も、1日ずつ試そう。棒は、日数を増やすほど低くなっているかな。";
  $("wnow").innerHTML=`<div>1週間の中の、線の山と谷の差</div><div>はじめ ${n1(swing(q.first))} → いま <b class="now">${n1(d)}</b> 個</div>${wBars()}<div id="wsay">${say}</div>`;
  $("wtab").innerHTML=`<div class="mut">山と谷の差は、続く${q.period}日の線の、いちばん高い所といちばん低い所の差。その中で、いちばん大きいものを出している。少しずつ増える分や、週ごとの違いも入るので、${q.period}日でも0にはならない。${mK}日の平均は、最初の${mK-1}日は求められない。</div><table><tr><th>日</th><th>個数</th><th>${mK}日の平均</th></tr>${v.map((x,i)=>`<tr><td>${i+1}日目（${"月火水木金土日"[i%7]}）</td><td>${f(x)}</td><td>${m[i]===null?"—":f(+m[i].toFixed(2))}</td></tr>`).join("")}</table>`;}
 function wSetup(s){const on=s.period!==undefined;mW=on?{period:+s.period,first:+s.k,ylab:s.ylab,gist:s.gist,seen:new Set(),back:0}:null;
