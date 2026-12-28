@@ -1082,6 +1082,10 @@ claims:
       by: C
       date: '2026-11-08'
       version: dc2b65a
+    - method: 独立な確かめ
+      by: AI（条件の棚卸しのレビュー R978T。#978）
+      date: '2026-12-28'
+      version: 'c0826cc'
     external: なし
   version: 2   # 2026-12-28：階級は「標本の値によらず決まっている」にした（#978）
 - id: CLM-31
