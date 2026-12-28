@@ -140,8 +140,8 @@ function dRender(){const D=dVals(),how=$("dshow").value,r=rng(dSeed);dPick=dSamp
  for(let t=Math.ceil(lo/10)*10;t<=hi;t+=10)s+=`<text x="${X(t)}" y="${4*40+18}" font-size="10" text-anchor="middle" fill="var(--mut)">${t}</text>`;
  s+=`</svg>`;
  $("dplot").innerHTML=s;
- $("dsum").innerHTML=`<div>今回選んだ10店（${MNAME[how]}）の平均：<b>${f(est,2)}</b>（本当の平均 ${f(D.M,2)}）</div><div>標準誤差：単純無作為 <b>${f(D.srs,3)}</b>・層化 <b>${f(D.strat,3)}</b>・集落 <b>${f(D.clus,3)}</b>・系統 <b>${f(D.sys,3)}</b></div><div>いちばんばらつきが小さい方法：<b>${D.best}</b></div><div class="mut">地域の差が大きいと、地域ごとに選ぶ層化は強く、1地域だけ調べる集落は弱い。名簿の並びに周期があると、10店おきの系統抽出は同じ位置ばかり選んでしまう。</div>`;
- $("dtab").innerHTML=`<table><tr><th>方法</th><th>標準誤差（単純無作為との比）</th></tr>${["srs","strat","clus","sys"].map(h=>`<tr><td>${MNAME[h]}</td><td>${f(D[h],3)}（${f(D[h]/D.srs,2)}倍）</td></tr>`).join("")}</table>`;}
+ $("dsum").innerHTML=`<div>今回選んだ10店（${MNAME[how]}）の平均：<b>${f(est,2)}</b>（本当の平均 ${f(D.M,2)}）</div><div>標準誤差：単純無作為 <b>${f(D.srs,3)}</b>・層化 <b>${f(D.strat,3)}</b>・集落 <b>${f(D.clus,3)}</b>・系統 <b>${f(D.sys,3)}</b></div><div>いちばんばらつきが小さい方法：<b>${D.srs>0?D.best:"なし（どれも0）"}</b></div><div class="mut">地域の差が大きいと、地域ごとに選ぶ層化は強く、1地域だけ調べる集落は弱い。名簿の並びに周期があると、10店おきの系統抽出は同じ位置ばかり選んでしまう。</div>`;
+ $("dtab").innerHTML=`<table><tr><th>方法</th><th>標準誤差（単純無作為との比）</th></tr>${["srs","strat","clus","sys"].map(h=>`<tr><td>${MNAME[h]}</td><td>${f(D[h],3)}（${D.srs>0?f(D[h]/D.srs,2)+"倍":"—"}）</td></tr>`).join("")}</table>`;}
 LK.register("design",{name:"抽出法を比べる",
  init(){["dd","dp","ds"].forEach(id=>LK.stepper($(id),dRender));$("dshow").onchange=dRender;$("ddraw").onclick=()=>{dSeed=(dSeed*48271)%2147483647;dRender();};dRender();},
  apply(s){if(s.d!==undefined)LK.setRange("dd",s.d);if(s.p!==undefined)LK.setRange("dp",s.p);if(s.s!==undefined)LK.setRange("ds",s.s);if(s.show)$("dshow").value=s.show;dRender();},

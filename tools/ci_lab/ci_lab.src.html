@@ -72,7 +72,7 @@ function gauss(r){return r.normal();}
 // 区間を数直線に描く
 function bar(lo,hi,c,mark,label,cmp){const H=96,L=16,R=W-16,span=(hi-lo)||1,a=Math.min(lo,cmp?cmp[0]:lo)-span*0.35,b=Math.max(hi,cmp?cmp[1]:hi)+span*0.35,X=x=>L+(x-a)/(b-a)*(R-L),y=40;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(label)}">`;
- if(cmp)s+=`<line x1="${X(cmp[0])}" y1="${y+20}" x2="${X(cmp[1])}" y2="${y+20}" stroke="var(--mut)" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><text x="${X(cmp[1])+4}" y="${y+24}" font-size="10" fill="var(--mut)">${esc(cmp[2])}</text>`;
+ if(cmp)s+=`<line x1="${X(cmp[0])}" y1="${y+32}" x2="${X(cmp[1])}" y2="${y+32}" stroke="var(--mut)" stroke-width="4" stroke-linecap="round" stroke-opacity=".6"/><text x="${X(cmp[1])+4}" y="${y+36}" font-size="10" fill="var(--mut)">${esc(cmp[2])}</text>`;
  s+=`<line x1="${X(lo)}" y1="${y}" x2="${X(hi)}" y2="${y}" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/><circle cx="${X(c)}" cy="${y}" r="6" fill="var(--fg)"/>`;
  s+=`<text x="${X(lo)}" y="${y-12}" font-size="11" text-anchor="middle" fill="var(--fg)">${f(lo,4)}</text><text x="${X(hi)}" y="${y-12}" font-size="11" text-anchor="middle" fill="var(--fg)">${f(hi,4)}</text><text x="${X(c)}" y="${y+16}" font-size="10.5" text-anchor="middle" fill="var(--fg)">${esc(mark)}</text>`;
  return s+`</svg>`;}
@@ -95,7 +95,7 @@ LK.register("mean",{name:"平均の区間",
 function pVals(){const level=$("plevel").value,x=Math.min(+$("px").value,+$("pn").value),n=+$("pn").value,d=+$("pd").value,z=ZQ[level],ph=x/n,se=Math.sqrt(ph*(1-ph)/n),m=z*se;
  const z2=z*z,den=1+z2/n,wc=(ph+z2/(2*n))/den,wh=z*Math.sqrt(ph*(1-ph)/n+z2/(4*n*n))/den;
  return {level:+level,x,n,d,z,phat:ph,se,margin:m,lo:ph-m,hi:ph+m,width:2*m,nFor:Math.ceil(z2*ph*(1-ph)/(d*d)-1e-9),nWorst:Math.ceil(z2*0.25/(d*d)-1e-9),wLo:wc-wh,wHi:wc+wh,np:n*ph,nq:n*(1-ph)};}
-function pRender(){const pn=+$("pn").value;$("px").max=pn;if(+$("px").value>pn)LK.setRange("px",pn);   // x は n を超えない（つまみの表示と計算をそろえる。#47 の U22 のレビュー）
+function pRender(){const pn=+$("pn").value;$("px").max=pn;LK.setRange("px",Math.min(+$("px").value,pn));   // x は n を超えない（つまみの表示と計算をそろえる。#47 の U22 のレビュー）
  const P=pVals();
  $("pplot").innerHTML=bar(P.lo,P.hi,P.phat,`p̂＝${f(P.phat,4)}`,"割合の信頼区間",[P.wLo,P.wHi,"ウィルソン"])+`<div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>${P.level*100}%信頼区間（p̂±z×SE）</span><span><i class="sw" style="background:var(--mut);opacity:.6"></i>ウィルソンの区間（発展）</span></div>`;
  $("psum").innerHTML=`<div>p̂＝${P.x}÷${P.n}＝<b>${f(P.phat)}</b>　SE＝√(p̂(1−p̂)÷n)＝<b>${f(P.se)}</b></div><div>誤差幅＝${f(P.z,3)}×${f(P.se)}＝<b>${f(P.margin)}</b>　区間：<b>${f(P.lo)}〜${f(P.hi)}</b></div><div>誤差幅を ${f(P.d,3)} 以下にする人数：p̂ を使うと <b>${P.nFor}</b> 人、p が分からず p＝0.5 とすると <b>${P.nWorst}</b> 人</div><div class="mut">np̂＝${f(P.np,1)}、n(1−p̂)＝${f(P.nq,1)}。どちらかが小さいと近似が悪く、区間が0未満や1超えになることもある。${P.lo<0||P.hi>1?"<b>いまの区間は0〜1の外にはみ出している。</b>":""}</div>`;
