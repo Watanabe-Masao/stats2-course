@@ -3,7 +3,7 @@
   "concept": "TERM-perm",
   "index": 0,
   "id": "F-perm-prod",
-  "label": "1つずつ減らして掛ける",
+  "label": "n から1つずつ減らして、r 個掛ける：n(n−1)…(n−r+1)",
   "tex": "{}_{n}\\mathrm{P}_{r}=\\prod_{i=1}^{r}(n-i+1)",
   "symbols": [
    {
@@ -3805,7 +3805,7 @@
    },
    {
     "symbol": "y",
-    "meaning": "Y がとる値（全部の値について足す）",
+    "meaning": "Y がとる値（全部の値について足す。とびとびの値のとき。連続なら、密度を y で積分する）",
     "key": "y",
     "kind": "index"
    }

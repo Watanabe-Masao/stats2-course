@@ -2492,11 +2492,11 @@ class TestBook(unittest.TestCase):
         self.assertEqual(self.book.errors(self.c, self.lo), [])
 
     def test_missing_prerequisite_stops(self):
-        def edit(d):   # 度数分布表（最頻値の前提知識）を教える前の章も、この章の補いもない
+        def edit(d):   # 度数密度（最頻値の前提知識。#978）を教える前の章も、この章の補いもない
             d["chapters"] = [x for x in d["chapters"] if x["id"] != "CH-07"]
             self._ch8(d)["requires"].pop(1)
         errs = self._with(edit)
-        self.assertTrue(any("TERM-freqtable" in e and "⑥" in e for e in errs), errs)
+        self.assertTrue(any("TERM-freqdens" in e and "⑥" in e for e in errs), errs)
 
     def test_later_chapter_as_by_stops(self):
         def edit(d):
