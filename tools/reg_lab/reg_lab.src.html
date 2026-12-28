@@ -10,6 +10,8 @@
 .mode .lk-step .lk-name{max-width:6.4em}
 .pic svg{touch-action:none;user-select:none;-webkit-user-select:none}
 .pt{cursor:grab}
+/* 動かす所を「くわしく」まで送っても、図が見えるように画面の上に留める（低い画面では留めない） */
+@media(min-height:480px){#lbox.stick{position:sticky;top:0;z-index:2;background:var(--bg);padding-bottom:4px}}
 #lsum .now{font-size:22px}
 #lsay{min-height:3em}
 #lmore summary{min-height:44px;line-height:44px;cursor:pointer}
@@ -37,7 +39,7 @@
  <input type="range" id="lc" min="-20" max="20" step="0.1" value="4" data-name="切片">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res key" id="lsum"></div>
- <details id="lmore" class="card" hidden><summary>くわしく（式・切片）</summary><div id="leq"></div><div id="lslot"></div><div class="row"><button type="button" class="sub" id="lfree">切片も自分で動かす</button></div></details>
+ <details id="lmore" class="card" hidden><summary>くわしく（式・線の高さ）</summary><div id="leq"></div><div class="row"><button type="button" class="sub" id="lfree">線の高さも動かす</button></div></details>
 </div>
 
 <div id="m-resid" class="mode">
@@ -75,7 +77,8 @@ function domain(P,extra){const Q=P.concat(extra||[]),xs=Q.map(p=>p[0]),ys=Q.map(
  const px=Math.max((x1-x0)*0.15,1),py=Math.max((y1-y0)*0.15,1);x0-=px;x1+=px;y0-=py;y1+=py;const mx=Math.min(...xs),my=Math.min(...ys);if(mx>=0&&x0<(x1-x0)*0.6)x0=0;if(my>=0&&y0<(y1-y0)*0.6)y0=0;const sx=niceStep(x1-x0),sy=niceStep(y1-y0);
  return {x0:Math.floor(x0/sx)*sx,x1:Math.ceil(x1/sx)*sx,y0:Math.floor(y0/sy)*sy,y1:Math.ceil(y1/sy)*sy,sx,sy};}
 // 散布図：直線・残差・正方形・予測点。opts.drag で点を動かせる
-function plot(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B=H-24,X=x=>L+(x-D.x0)/(D.x1-D.x0)*(R-L),Y=y=>B-(y-D.y0)/(D.y1-D.y0)*(B-T),ky=(B-T)/(D.y1-D.y0);
+function plot(box,P,D,opts){   // opts.axis＝平均の x での線の高さ：線の回る軸（●）を描く
+ opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B=H-24,X=x=>L+(x-D.x0)/(D.x1-D.x0)*(R-L),Y=y=>B-(y-D.y0)/(D.y1-D.y0)*(B-T),ky=(B-T)/(D.y1-D.y0);
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(opts.label||"散布図と直線")}"><defs><clipPath id="${box.id}c"><rect x="${L}" y="${T}" width="${R-L}" height="${B-T}"/></clipPath></defs>`;
  for(let x=D.x0;x<=D.x1+1e-9;x+=D.sx)s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="var(--line)" stroke-width=".6"/><text x="${X(x)}" y="${B+14}" font-size="10" text-anchor="middle" fill="var(--mut)">${+x.toFixed(6)}</text>`;
  for(let y=D.y0;y<=D.y1+1e-9;y+=D.sy)s+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${Y(y)+3}" font-size="10" text-anchor="end" fill="var(--mut)">${+y.toFixed(6)}</text>`;
@@ -89,7 +92,8 @@ function plot(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B
  (opts.lines||[]).forEach(l=>{if(!isFinite(l.b))return;if(l.vertical){s+=`<line x1="${X(l.x)}" y1="${T}" x2="${X(l.x)}" y2="${B}" stroke="${l.col}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:""}/>`;return;}
    s+=`<line x1="${X(D.x0)}" y1="${Y(l.a+l.b*D.x0)}" x2="${X(D.x1)}" y2="${Y(l.a+l.b*D.x1)}" stroke="${l.col}" stroke-width="${l.w||2}" ${l.dash?`stroke-dasharray="${l.dash}"`:""}/>`;});
  if(opts.range)s+=`<rect x="${X(opts.range[0])}" y="${T}" width="${X(opts.range[1])-X(opts.range[0])}" height="${B-T}" fill="var(--acc)" fill-opacity=".05"/>`;
- if(opts.mean)s+=`<circle cx="${X(opts.mean[0])}" cy="${Y(opts.mean[1])}" r="4" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
+ if(opts.mean)s+=`<circle cx="${X(opts.mean[0])}" cy="${Y(opts.mean[1])}" r="${opts.axis!==undefined?6:4}" fill="none" stroke="var(--fg)" stroke-width="1.5"/>`;
+ if(opts.axis!==undefined)s+=`<circle id="laxis" cx="${X(opts.mean[0])}" cy="${Y(opts.axis)}" r="3" fill="var(--fg)"/>`;
  if(opts.pred){const [px,py]=opts.pred,cx=X(Math.min(D.x1,Math.max(D.x0,px))),cy=Y(Math.min(D.y1,Math.max(D.y0,py)));s+=`<path d="M${cx} ${cy-7}L${cx+7} ${cy}L${cx} ${cy+7}L${cx-7} ${cy}Z" fill="var(--card)" stroke="var(--ln)" stroke-width="2"/>`;}
  s+=`</g>`;
  P.forEach((p,i)=>{const cx=X(p[0]),cy=Y(p[1]);s+=`<circle class="pt" data-i="${i}" cx="${cx}" cy="${cy}" r="${opts.dot||7}" fill="var(--acc)" fill-opacity=".9" stroke="var(--bg)" stroke-width="2"/>`;});
@@ -126,33 +130,45 @@ reg_("fit",{name:"回帰直線",
 
 // ---- 自分で直線を引く
 // pivot の版（教科書 第13章 13.2）：線を平均の点 (x̄, ȳ) に留めて、傾きだけを動かす（切片は ȳ−傾き×x̄）。最初の画面は、問い・図・傾き・
-// 合計（はじめ→いま）と線が通る点の数だけにし、式と切片は「くわしく」に畳む。つまり（gist）は、自分で行き過ぎて戻るまで言わない。ほかの版の動きは変えない
+// 合計（はじめ→いま）と線が通る点の数だけにし、式と線の高さは「くわしく」に畳む。つまり（gist）は、自分で行き過ぎて戻るまで言わない。ほかの版の動きは変えない
+// 線の高さ（free）は、切片（x＝0 の所）でなく平均の x の所の線の値で動かす。切片だと、傾きを変えたときの軸が図の外（x＝0）へ替わり、線が跳ぶ。
+// この形なら軸はいつも図の中にあり、合計は「傾きの分」と「高さの分（個数×離れ²）」に分かれる
 let lP=parse(DEF),lD=domain(lP),lPiv=null;
-function lVals(){const m=+$("lm").value,R=reg(lP),c=lPiv&&!lPiv.free?R.ybar-m*R.xbar:+$("lc").value,eu=lP.map(([x,y])=>y-(c+m*x)),su=eu.reduce((s,v)=>s+v*v,0);
- return {m,c,sseUser:su,sumUser:eu.reduce((s,v)=>s+v,0),sseLS:R.sse,b:R.b,a:R.a,xbar:R.xbar,ybar:R.ybar,diff:su-R.sse,hit:eu.filter(v=>Math.abs(v)<1e-9).length};}
+function lVals(){const m=+$("lm").value,R=reg(lP),h=lPiv?(lPiv.free?+$("lc").value:R.ybar):null,c=lPiv?h-m*R.xbar:+$("lc").value,eu=lP.map(([x,y])=>y-(c+m*x)),su=eu.reduce((s,v)=>s+v*v,0);
+ return {m,c,h,n:lP.length,sseUser:su,sumUser:eu.reduce((s,v)=>s+v,0),sseLS:R.sse,b:R.b,a:R.a,xbar:R.xbar,ybar:R.ybar,diff:su-R.sse,hit:eu.filter(v=>Math.abs(v)<1e-9).length};}
 function lRender(){const Lv=lVals();if(lPiv){pRender(Lv);return;}
  plot($("lbox"),lP,lD,{label:"自分で引いた直線",line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.a,b:Lv.b,col:"var(--mut)",dash:"5 4",w:1.5},{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],legend:`<div class="legend mut"><span><i class="sw" style="background:var(--ln)"></i>自分の直線</span><span>点線＝最小二乗の直線</span><span>正方形の面積＝残差²</span></div>`});
  $("lsum").innerHTML=`<div>自分の直線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x：残差平方和＝<b>${f(Lv.sseUser,4)}</b>（残差の合計 ${f(Lv.sumUser,3)}）</div><div>最小二乗の直線 ${lineTxt(Lv.a,Lv.b)}：残差平方和＝<b>${f(Lv.sseLS,4)}</b></div><div>差＝${f(Lv.diff,4)}${Lv.diff<1e-9?"（最小二乗と同じ）":""}</div><div class="mut">傾きや切片をどう動かしても、最小二乗の残差平方和より小さくはならない。</div>`;}
-function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9;
- if(q.free)return Lv.sseUser<q.prev-1e-9?"小さくなった。":Lv.sseUser>q.prev+1e-9?"大きくなった。":"";
+const neg=t=>String(t).replace("-","−");
+function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9,d=Math.abs(Lv.h-Lv.ybar);
+ if(d>1e-9)return `●が○から${f(d,2)}${q.uy}離れた分だけ、○に重ねたときより合計が${f(Lv.n*d*d,2)}大きい。`;
  if(!at)q[Lv.m<Lv.b?"lo":"hi"]=true;
  if(at&&q.lo&&q.hi)return `<b>つまり</b>　${esc(q.gist)}`;
  if(!q.moved)return "＋か−で傾きを動かして、この合計がいちばん小さい線を探そう。";
- if(at)return "小さくなった。同じ向きに、もう1回動かすと？";
- return Lv.sseUser<q.prev-1e-9?"小さくなった。もっと小さくできる？":Lv.sseUser>q.prev+1e-9?"大きくなった。1つ戻すと？":"";}
-function pRender(Lv){const q=lPiv;
- plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:190,line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],legend:`<div class="legend mut"><span>縦の線＝点と線のずれ（残差）</span><span>正方形の面積＝ずれの2乗</span><span>○＝平均の点（どの日の点でもない）</span></div>`});
- if(q.first===undefined)q.first=q.prev=Lv.sseUser;
- const t=q.first!==undefined&&q.moved&&Lv.sseUser===q.prev&&q.say?q.say:pSay(Lv);q.say=t;q.prev=Lv.sseUser;
+ if(at)return q.free?"小さくなった。傾きを、もう1回動かすと？":"小さくなった。同じ向きに、もう1回動かすと？";
+ const back=q.best.s<Lv.sseUser-1e-9?`これまでの最小は傾き${f(q.best.m,2)}。`:"";
+ return Lv.sseUser<q.prev-1e-9?"小さくなった。"+(back||"もっと小さくできる？"):Lv.sseUser>q.prev+1e-9?"大きくなった。"+back:back||"さっきと同じ大きさ。その間はどうだろう？";}
+function pRender(Lv){const q=lPiv;if(q.first===undefined){q.first=q.prev=Lv.sseUser;q.l0={a:Lv.c,b:Lv.m};q.best={s:Lv.sseUser,m:Lv.m};}
+ const moved=Math.abs(Lv.c-q.l0.a)>1e-9||Math.abs(Lv.m-q.l0.b)>1e-9;
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:174,line:{a:Lv.c,b:Lv.m},squares:true,lines:(moved?[{...q.l0,col:"var(--mut)",dash:"4 3",w:1.3}]:[]).concat([{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}]),mean:[Lv.xbar,Lv.ybar],axis:Lv.h,
+  legend:`<div class="legend mut"><span>縦の線＝ずれ（残差）</span><span>正方形＝ずれの2乗</span><span>点線＝はじめの線</span><br>${q.free?"<span>○＝平均の点（重心。動かない）</span><span>●＝線が回る軸</span>":`<span>${RING}＝${Lv.n}日の平均の点（重心）。線は、ここを軸に回る</span>`}</div>`});
+ if(Lv.sseUser<q.best.s-1e-9)q.best={s:Lv.sseUser,m:Lv.m};
+ const t=q.moved&&Lv.sseUser===q.prev&&Lv.h===q.ph&&Lv.m===q.pm&&q.say?q.say:pSay(Lv);q.say=t;q.prev=Lv.sseUser;q.ph=Lv.h;q.pm=Lv.m;
  $("lsum").innerHTML=`<div>正方形の面積の合計　はじめ ${f(q.first,2)} → いま <b class="now">${f(Lv.sseUser,2)}</b></div><div>線がぴったり通る点　<b>${Lv.hit?Lv.hit+"つ":"なし"}</b></div><div id="lsay">${t}</div>`;
- $("leq").innerHTML=`<div>いまの線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x（残差の合計 ${f(Lv.sumUser,3)}）</div><div class="mut">${q.free?"切片も動かせる。どう動かしても、傾きだけのときのいちばん小さい合計より、小さくはならない。":`○は平均の点（${f(Lv.xbar,2)}, ${f(Lv.ybar,2)}）。どの傾きでも、線がここを通るときに合計がいちばん小さい。だから、線を○に留めてある。切片は ${f(Lv.ybar,2)}−傾き×${f(Lv.xbar,2)} で決まる。`}</div>`;
- $("lfree").textContent=q.free?"線を○に留める":"切片も自分で動かす";$("lc").parentNode.hidden=!q.free;}
-function pSetup(s){lPiv=s.pivot?{xlab:s.xlab,ylab:s.ylab,gist:s.gist,free:false}:null;const w=$("lc").parentNode,on=!!lPiv;
- $("lmore").hidden=!on;$("lmore").open=false;$("ldesc").hidden=on;w.hidden=false;if(on)$("lslot").append(w);else $("lm").parentNode.after(w);
- [["lm",on?[0,2]:[-5,5]],["lc",on?[-12,36]:[-20,20]]].forEach(([id,[lo,hi]])=>{$(id).min=lo;$(id).max=hi;});}
+ const x0=f(Lv.xbar,2),y0=f(Lv.ybar,2);
+ $("leq").innerHTML=`<div>いまの線 ŷ＝${neg(f(Lv.c,2))}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x（残差の合計 ${neg(f(Lv.sumUser,3))}）</div><div class="mut">${q.free?`「高さ」は、${x0}${q.ux}の所の線の値。切片（0${q.ux}の所の線の値）は、高さ−傾き×${x0}。●を○から離すと、合計はどうなるだろう。`:`${RING}は${Lv.n}日の平均の点（${x0}, ${y0}）で、どの日の点でもない。${Lv.n}日の記録が同じなら、動かない。どの傾きでも、線がここを通るときに合計がいちばん小さい。だから、線をここに留めてある。切片（0${q.ux}の所の線の値）は ${y0}−傾き×${x0} で決まる。`}</div>`;
+ $("lfree").textContent=q.free?"線を○に留める":"線の高さも動かす";$("lc").parentNode.hidden=!q.free;}
+const RING='<svg viewBox="0 0 14 14" width="13" height="13" role="img" aria-label="輪の中の点" style="display:inline-block;width:13px;height:13px;vertical-align:-2px"><circle cx="7" cy="7" r="6" fill="none" stroke="var(--fg)" stroke-width="1.5"/><circle cx="7" cy="7" r="3" fill="var(--fg)"/></svg>';   // 図の軸の印と同じ形（字の◉は書体によってつぶれる）
+const unitOf=t=>(/（(.+)）/.exec(t||"")||["",""])[1];   // 軸の名前「気温（℃）」の単位
+function pSetup(s){lPiv=s.pivot?{xlab:s.xlab,ylab:s.ylab,ux:unitOf(s.xlab),uy:unitOf(s.ylab),gist:s.gist,free:false}:null;const w=$("lc").parentNode,on=!!lPiv,nm=on?"高さ":"切片";
+ $("lbox").classList.toggle("stick",on);$("lmore").hidden=!on;$("lmore").open=false;$("ldesc").hidden=on;w.hidden=false;
+ w.querySelector(".lk-name").textContent=nm;w.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",nm+(i?"を上げる":"を下げる")));$("lc").step=on?.5:.1;
+ const yb=on?reg(parse(s.data)).ybar:0;[["lm",on?[0,2]:[-5,5]],["lc",on?[yb-6,yb+6]:[-20,20]]].forEach(([id,[lo,hi]])=>{$(id).min=lo;$(id).max=hi;});}
 reg_("line",{name:"自分で引く",
  init(){["lm","lc"].forEach(id=>LK.stepper($(id),()=>{if(lPiv)lPiv.moved=true;lRender();}));
-  $("lfree").onclick=()=>{const Lv=lVals();lPiv.free=!lPiv.free;if(lPiv.free)LK.setRange("lc",Lv.c);lRender();};lRender();},
+  $("lfree").onclick=()=>{const Lv=lVals();lPiv.free=!lPiv.free;if(lPiv.free)LK.setRange("lc",Lv.ybar);lRender();
+   window.scrollTo(0,$("m-line").getBoundingClientRect().top+window.scrollY);   // 「高さ」は傾きのすぐ下に出入りするので、図とつまみが見える所へ送る（留まった図の裏に、つまみが隠れない）
+  };lRender();},
  apply(s){pSetup(s);if(s.data){lP=parse(s.data);lD=domain(lP);}if(s.m!==undefined)LK.setRange("lm",s.m);if(s.c!==undefined)LK.setRange("lc",s.c);lRender();},
  render:lRender,
  value(key){const Lv=lVals(),v=Lv[key];return {v,text:f(v)};}});
