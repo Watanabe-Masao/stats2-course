@@ -20,7 +20,7 @@ z得点は、平均{{val:mean(buy10)}}を引いてデータの標準偏差 √{{
 {{fig:FIG-CH10-buy}}
 :::
 
-**左右対称なら、歪度は0。** 第8章・第9章の店B（{{data:shopB}}個）は、平均{{val:mean(shopB)}}のまわりで左右対称に並んでいる（平均より同じだけ小さい値と大きい値が、組になる）。組になった2つの値のzは、符号だけが逆なので、3乗も符号だけが逆になって打ち消し合う。歪度は{{val:round(sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 3 for x in shopB) / len(shopB), 10)}}である。
+**左右対称なら、歪度は0。** 第8章8.1・第9章9.1の店B（{{data:shopB}}個）は、平均{{val:mean(shopB)}}のまわりで左右対称に並んでいる（平均より同じだけ小さい値と大きい値が、組になる）。組になった2つの値のzは、符号だけが逆なので、3乗も符号だけが逆になって打ち消し合う。歪度は{{val:round(sum(((x - mean(shopB)) / statistics.pstdev(shopB)) ** 3 for x in shopB) / len(shopB), 10)}}である。
 
 **左に裾が長いと、多くは負。** すべての値に−1を掛けると、分布は左右が入れ替わり、z得点も符号が逆になる（10.2）。3乗も符号が逆になるので、歪度も符号だけが逆になる。購入額の左右を入れ替えた形なら、歪度は約−{{val:sum(((x - mean(buy10)) / statistics.pstdev(buy10)) ** 3 for x in buy10) / len(buy10)|.2f}}である。
 
