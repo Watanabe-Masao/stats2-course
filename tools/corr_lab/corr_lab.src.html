@@ -14,6 +14,7 @@
 .hint{font-size:12px;color:var(--mut);margin:2px 0 0}
 #snow .now{font-size:22px}
 #ssay{min-height:3em}
+#seq td{white-space:nowrap}
 #smore summary{min-height:44px;line-height:44px;cursor:pointer}
 </style></head><body>
 <h1>🧪 相関ラボ</h1>
@@ -134,9 +135,9 @@ function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e
 // one の版（教科書 第12章 12.2）：1つの点の y だけを、つまみで動かす。最初の画面は、問い・図・つまみ・共分散（n で割る。はじめ→いま）だけにし、
 // 積の表は「くわしく」に畳む。つまり（gist）は、自分で共分散を負にするまで言わない。ほかの版の動きは変えない
 let sOne=null;const sg=v=>f(v,2).replace("-","−");
-function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name]});
- if(q.first===undefined)q.first=S.covn;const v=S.covn,z=Math.abs(v)<1e-9;if(!z&&v<0)q.neg=true;
- $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${q.neg?`<b>つまり</b>　${esc(q.gist)}`:!q.moved?`−で${esc(q.name)}の${esc(q.what)}を減らしてみよう。`:z?"ちょうど0。もう1回減らすと？":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":""}</div>`;
+function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name],h:215});
+ if(q.first===undefined)q.first=S.covn;const v=S.covn,z=Math.abs(v)<1e-9;const neg=!z&&v<0;if(neg)q.neg=true;
+ $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?`<b>つまり</b>　${esc(q.gist)}`:!q.moved?`つまみを左へ動かして、${esc(q.name)}の${esc(q.what)}を減らしてみよう。`:z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":""}</div>`;
  $("seq").innerHTML=`<table><tr><th>${esc(q.xlab)}の偏差</th><th>${esc(q.ylab)}の偏差</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${sg(x-S.xbar)}</td><td>${sg(y-S.ybar)}</td><td>${sg((x-S.xbar)*(y-S.ybar))}</td></tr>`).join("")}</table><div>積の和 ${sg(S.sxy)}÷${S.n}＝<b>${sg(v)}</b></div><div class="mut">この本の共分散は n で割る。n−1 で割ると ${sg(S.cov)}。平均の線（点線）も、動かした点につられて動く。</div>`;}
 function oSetup(s){const on=s.one!==undefined;sOne=on?{one:s.one,name:s.name,xlab:s.xlab,ylab:s.ylab,what:s.what,unit:s.unit,gist:s.gist}:null;
  ["sone","smore"].forEach(i=>$(i).hidden=!on);["sdesc","shint","sbtn","ssum","stab"].forEach(i=>$(i).hidden=on);$("smore").open=false;

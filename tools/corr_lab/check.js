@@ -12,9 +12,9 @@ const {chromium}=require('playwright');const path=require('path');
   return {s:[s.sxy,s.cov,s.r,s.vsum],u:[u.cov,u.r],t:[t.r,t.rA,t.rB,t.rp],p:pp.rp,g:[g.r,g.n,g.rAll],q:[q.t,q.crit,q.decision]};});
  // 1つの点だけを動かす版（教科書 12.2）：想定する故障＝符号が変わる前に「つまり」を言う、割り方が本文（n）とずれる、元の版まで変わる
  const h=await p.evaluate(()=>{const L=window.__LAB__,LK=L.LK,$=i=>document.getElementById(i),down=k=>{const b=$('sv').parentNode.querySelectorAll('button')[0];for(let i=0;i<k;i++)b.click();},s=()=>[L.sVals().covn,$('ssay').textContent.includes('GIST')];
-  L.apply('scatter',{data:'20,30 22,34 24,35 26,40 28,41',one:4,lo:20,name:'金曜',what:'個数',unit:'個',xlab:'x',ylab:'y',gist:'GIST'});const a=s();down(14);const z=s();down(1);const n=s();
+  L.apply('scatter',{data:'20,30 22,34 24,35 26,40 28,41',one:4,lo:20,name:'金曜',what:'個数',unit:'個',xlab:'x',ylab:'y',gist:'GIST'});const a=s();down(14);const z=s();down(1);const n=s();$('sv').parentNode.querySelectorAll('button')[1].click();n.push(s()[1]);
   L.apply('scatter',{data:'1,3 2,5 3,4 4,6 5,7'});return {a,z,n,o:[$('sone').hidden,$('smore').hidden,$('ssum').hidden,$('sbtn').hidden].join()};});
- const N=(x,y)=>Math.abs(x-y)<1e-9,hok=N(h.a[0],11.2)&&!h.a[1]&&N(h.z[0],0)&&!h.z[1]&&N(h.n[0],-0.8)&&h.n[1]&&h.o==='true,true,false,false';if(!hok)console.log(JSON.stringify(h));
+ const N=(x,y)=>Math.abs(x-y)<1e-9,hok=N(h.a[0],11.2)&&!h.a[1]&&N(h.z[0],0)&&!h.z[1]&&N(h.n[0],-0.8)&&h.n[1]&&!h.n[2]&&h.o==='true,true,false,false';if(!hok)console.log(JSON.stringify(h));
  const c=await p.$('#sbox circle.pt[data-i="4"]');const bb=await c.boundingBox();
  await p.mouse.move(bb.x+bb.width/2,bb.y+bb.height/2);await p.mouse.down();await p.mouse.move(bb.x+bb.width/2,bb.y+200,{steps:6});await p.mouse.up();
  const after=await p.evaluate(()=>window.__LAB__.sVals().r);
