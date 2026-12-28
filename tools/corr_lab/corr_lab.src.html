@@ -12,19 +12,25 @@
 .lk-locked .pic{opacity:1}
 .pt{cursor:grab}
 .hint{font-size:12px;color:var(--mut);margin:2px 0 0}
+#snow .now{font-size:22px}
+#ssay{min-height:3em}
+#seq td{white-space:nowrap}
+#smore summary{min-height:44px;line-height:44px;cursor:pointer}
 </style></head><body>
 <h1>🧪 相関ラボ</h1>
 <div id="lk-task"></div>
 <div class="tabs" id="tabs"></div>
 
 <div id="m-scatter" class="mode">
- <p class="mut" style="margin:0">点を指で動かすと、平均の十字・偏差の長方形・共分散・相関係数 r が同時に動く。右上と左下（偏差の積が＋）の長方形の面積の合計の方が大きければ r は＋、左上と右下（積が−）の合計の方が大きければ −。</p>
+ <p class="mut" style="margin:0" id="sdesc">点を指で動かすと、平均の十字・偏差の長方形・共分散・相関係数 r が同時に動く。右上と左下（偏差の積が＋）の長方形の面積の合計の方が大きければ r は＋、左上と右下（積が−）の合計の方が大きければ −。</p>
  <div class="ctl pic" id="sbox"></div>
- <p class="hint ctl">点はドラッグで動く（0.5 刻み）。</p>
- <div class="row ctl"><button type="button" class="sub" id="sadd">点を足す</button><button type="button" class="sub" id="sdel">点を消す</button><button type="button" class="sub" id="sreset">元に戻す</button></div>
+ <div id="sone" hidden><input type="range" id="sv" min="0" max="1" step="1" value="0" data-name="値"><div class="card" id="snow"></div></div>
+ <p class="hint ctl" id="shint">点はドラッグで動く（0.5 刻み）。</p>
+ <div class="row ctl" id="sbtn"><button type="button" class="sub" id="sadd">点を足す</button><button type="button" class="sub" id="sdel">点を消す</button><button type="button" class="sub" id="sreset">元に戻す</button></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res key" id="ssum"></div>
  <div class="res det" id="stab"></div>
+ <details id="smore" class="card" hidden><summary>くわしく（積の表）</summary><div id="seq"></div></details>
 </div>
 
 <div id="m-unit" class="mode">
@@ -97,7 +103,8 @@ function domain(P){const xs=P.map(p=>p[0]),ys=P.map(p=>p[1]);let x0=Math.min(...
  const px=Math.max((x1-x0)*0.15,1),py=Math.max((y1-y0)*0.15,1);x0-=px;x1+=px;y0-=py;y1+=py;const sx=niceStep(x1-x0),sy=niceStep(y1-y0);
  return {x0:Math.floor(x0/sx)*sx,x1:Math.ceil(x1/sx)*sx,y0:Math.floor(y0/sy)*sy,y1:Math.ceil(y1/sy)*sy,sx,sy};}
 // 散布図：偏差の長方形と平均の十字。opts.drag で点を動かせる
-function scatter(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B=H-24,X=x=>L+(x-D.x0)/(D.x1-D.x0)*(R-L),Y=y=>B-(y-D.y0)/(D.y1-D.y0)*(B-T);
+function scatter(box,P,D,opts){   // opts.tag＝[番号, 名前]：動かしている点に名前を付ける
+ opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=10,B=H-24,X=x=>L+(x-D.x0)/(D.x1-D.x0)*(R-L),Y=y=>B-(y-D.y0)/(D.y1-D.y0)*(B-T);
  const S=stats(P.filter((p,i)=>!(opts.off&&opts.off[i])));let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="${esc(opts.label||"散布図")}">`;
  for(let x=D.x0;x<=D.x1+1e-9;x+=D.sx)s+=`<line x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${B}" stroke="var(--line)" stroke-width=".6"/><text x="${X(x)}" y="${B+14}" font-size="10" text-anchor="middle" fill="var(--mut)">${+x.toFixed(6)}</text>`;
  for(let y=D.y0;y<=D.y1+1e-9;y+=D.sy)s+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${Y(y)+3}" font-size="10" text-anchor="end" fill="var(--mut)">${+y.toFixed(6)}</text>`;
@@ -110,6 +117,7 @@ function scatter(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=1
  P.forEach((p,i)=>{const off=opts.off&&opts.off[i],sh=opts.shape?opts.shape[i]:"c";const pr=isFinite(S.xbar)?(p[0]-S.xbar)*(p[1]-S.ybar):0,c=off?"var(--mut)":opts.colors?opts.colors[i]:pr>0?"var(--pos)":pr<0?"var(--neg)":"var(--mut)";
   const cx=X(p[0]),cy=Y(p[1]),st=`fill="${c}" fill-opacity="${off?.35:.9}" stroke="var(--bg)" stroke-width="2"`;
   s+=sh==="t"?`<path class="pt" data-i="${i}" d="M${cx} ${cy-7}L${cx+7} ${cy+5}L${cx-7} ${cy+5}Z" ${st}/>`:`<circle class="pt" data-i="${i}" cx="${cx}" cy="${cy}" r="7" ${st}/>`;});
+ if(opts.tag){const [x,y]=P[opts.tag[0]],cy=Y(y);s+=`<text x="${X(x)}" y="${cy-T<24?cy+22:cy-12}" font-size="12" font-weight="700" text-anchor="middle" fill="var(--fg)">${esc(opts.tag[1])}</text>`;}
  box.innerHTML=s+`</svg>`+(opts.legend===false?"":`<div class="legend mut"><span><i class="sw" style="background:var(--pos);opacity:.6"></i>偏差の積＋</span><span><i class="sw" style="background:var(--neg);opacity:.6"></i>偏差の積−</span><span>灰色＝積が0</span><span>点線＝平均の十字</span></div>`);
  box._st={P,D,L,R,T,B,snap:opts.snap||0.5,drag:opts.drag};
  if(opts.drag&&!box._on){box._on=true;let di=-1;
@@ -124,13 +132,24 @@ function scatter(box,P,D,opts){opts=opts||{};const H=opts.h||250,L=34,R=W-10,T=1
 const DEF="1,3 2,5 3,4 4,6 5,7";
 let sOrig=parse(DEF),sP=sOrig.map(p=>p.slice()),sD=domain(sP);
 function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e-9?"正":S.r<-1e-9?"負":"0",data:sP.map(p=>p.join(",")).join(" ")};}
-function sRender(){scatter($("sbox"),sP,sD,{drag:sRender,label:"散布図と偏差の長方形"});const S=sVals();
+// one の版（教科書 第12章 12.2）：1つの点の y だけを、つまみで動かす。最初の画面は、問い・図・つまみ・共分散（n で割る。はじめ→いま）だけにし、
+// 積の表は「くわしく」に畳む。つまり（gist）は、自分で共分散を負にするまで言わない。ほかの版の動きは変えない
+let sOne=null;const sg=v=>f(v,2).replace("-","−");
+function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name],h:215});
+ if(q.first===undefined)q.first=S.covn;const v=S.covn,z=Math.abs(v)<1e-9;const neg=!z&&v<0;if(neg)q.neg=true;
+ $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?`<b>つまり</b>　${esc(q.gist)}`:z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":`つまみを左へ動かして、${esc(q.name)}の${esc(q.what)}を減らしてみよう。`}</div>`;
+ $("seq").innerHTML=`<table><tr><th>${esc(q.xlab)}の偏差</th><th>${esc(q.ylab)}の偏差</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${sg(x-S.xbar)}</td><td>${sg(y-S.ybar)}</td><td>${sg((x-S.xbar)*(y-S.ybar))}</td></tr>`).join("")}</table><div>積の和 ${sg(S.sxy)}÷${S.n}＝<b>${sg(v)}</b></div><div class="mut">この本の共分散は n で割る。n−1 で割ると ${sg(S.cov)}。平均の線（点線）も、動かした点につられて動く。</div>`;}
+function oSetup(s){const on=s.one!==undefined;sOne=on?{one:s.one,name:s.name,xlab:s.xlab,ylab:s.ylab,what:s.what,unit:s.unit,gist:s.gist}:null;
+ ["sone","smore"].forEach(i=>$(i).hidden=!on);["sdesc","shint","sbtn","ssum","stab"].forEach(i=>$(i).hidden=on);$("smore").open=false;
+ if(on){const y=sP[s.one][1];$("sv").min=s.lo;$("sv").max=y;$("sv").parentNode.querySelector(".lk-name").textContent=s.name;$("sv").dataset.unit=s.unit;LK.setRange("sv",y);sD=domain(sP.concat([[sP[s.one][0],s.lo]]));}}
+function sRender(){if(sOne){oRender();return;}scatter($("sbox"),sP,sD,{drag:sRender,label:"散布図と偏差の長方形"});const S=sVals();
  $("ssum").innerHTML=`<div>x̄＝${f(S.xbar,3)}、ȳ＝${f(S.ybar,3)}（n＝${S.n}）</div><div>偏差の積の和 Σ(x−x̄)(y−ȳ)＝<b>${f(S.sxy,3)}</b>　共分散 s_xy＝${f(S.sxy,3)}÷${S.n-1}＝<b>${f(S.cov,4)}</b></div><div class="mut">この共分散は n−1 で割る。n で割ると ${f(S.covn,4)}。相関係数は、共分散と標準偏差の割り方をそろえれば、どちらでも同じ。</div><div>相関係数 r＝${f(S.sxy,3)}÷√(${f(S.sxx,3)}×${f(S.syy,3)})＝<b>${f(S.r,4)}</b></div>${S.n===2&&isFinite(S.r)?`<div>点が2つなら、必ず1か−1になる。関係の強さは読めない。</div>`:""}<div class="mut">r は偏差の長方形の「＋の面積−−の面積」を、x と y のばらつきで割って −1〜1 にそろえたもの。</div>`;
  $("stab").innerHTML=`<table><tr><th>x</th><th>y</th><th>x−x̄</th><th>y−ȳ</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${f(x,2)}</td><td>${f(y,2)}</td><td>${f(x-S.xbar,3)}</td><td>${f(y-S.ybar,3)}</td><td>${f((x-S.xbar)*(y-S.ybar),3)}</td></tr>`).join("")}<tr><th>計</th><td></td><td></td><td></td><th>${f(S.sxy,3)}</th></tr></table><div class="mut">Σ(x−x̄)²＝${f(S.sxx,3)}、Σ(y−ȳ)²＝${f(S.syy,3)}、s_x＝${f(S.sx,4)}、s_y＝${f(S.sy,4)}、x＋y の分散＝${f(S.vsum,4)}（＝s_x²＋s_y²＋2s_xy）、n で割る共分散＝${f(S.covn,4)}</div>`;}
+function sApply(s){if(s.data){sOrig=parse(s.data);sP=sOrig.map(p=>p.slice());sD=domain(sP);}oSetup(s);sRender();}
 LK.register("scatter",{name:"散布図",
  init(){$("sadd").onclick=()=>{const S=stats(sP);sP.push([Math.round(((sD.x0+sD.x1)/2)*2)/2,Math.round(((sD.y0+sD.y1)/2)*2)/2]);sRender();};
-  $("sdel").onclick=()=>{if(sP.length>2){sP.pop();sRender();}};$("sreset").onclick=()=>{sP=sOrig.map(p=>p.slice());sD=domain(sP);sRender();};sRender();},
- apply(s){if(s.data){sOrig=parse(s.data);sP=sOrig.map(p=>p.slice());sD=domain(sP);}sRender();},
+  $("sdel").onclick=()=>{if(sP.length>2){sP.pop();sRender();}};$("sreset").onclick=()=>{sP=sOrig.map(p=>p.slice());sD=domain(sP);sRender();};LK.stepper($("sv"),()=>{sP[sOne.one][1]=+$("sv").value;sRender();});sRender();},
+ apply:sApply,
  render:sRender,
  value(key){const S=sVals(),v=S[key];return {v,text:typeof v==="string"?v:f(v)};}});
 
@@ -207,6 +226,7 @@ LK.register("rtest",{name:"無相関の検定",
  value(key){const Q=qVals(),v=Q[key];return {v,text:typeof v==="string"?v:f(v)};}});
 
 LK.start("scatter");
-window.__LAB__={LK,sVals,uVals,tVals,pVals,rVals,qVals,stats};
+if(sOne)document.body.append($("lk-bar"));   // 問い→図→操作の間に、ほかの画面への出口を置かない
+window.__LAB__={LK,sVals,uVals,tVals,pVals,rVals,qVals,stats,apply:(k,s)=>{LK.show(k);if(k==="scatter")sApply(s);}};
 </script>
 </body></html>

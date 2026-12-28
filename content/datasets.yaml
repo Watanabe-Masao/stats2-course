@@ -833,6 +833,7 @@ tmp5:
     - {expr: 'statistics.correlation(tmp5, ice5) > statistics.correlation(cool_ice + hot_ice, cool_acc + hot_acc) > 0.8', why: 気温とアイスも、アイスと事故も、高い正の相関, used_in: [CH-12 s-spurious]}
     - {expr: '(lambda s: sum(a != b for a, b in zip(s, s[1:])) >= 3)([y > statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * x for x, y in zip(tmp5, ice5)])', why: 残差の符号が3回以上入れ替わり、山（負・正・負）や谷（正・負・正）の並びではない, used_in: [CH-13 s-residplot・FIG-CH13-resid]}
     - {expr: 'abs(sum(x * (y - 12 - x) for x, y in zip(tmp5, ice5))) > 1e-9 and sum(y - 12 - x for x, y in zip(tmp5, ice5)) == 0 and abs(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * tmp5[2] - ice5[2]) == abs(ice5[2] - mean(ice5))', why: 目で引いた直線の残差は和が0で、気温との積の和は0でない。水曜は偏差と残差の長さが同じ, used_in: [CH-13 s-ols・s-r2]}
+    - {expr: 'ice5[1] == 12 + tmp5[1] and all(abs(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x) > 0.3 for x, y in zip(tmp5, ice5)) and min(tmp5) < 27 < max(tmp5) and 27 not in tmp5 and exact(statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27, 1)', why: 12＋xは火曜の点を通り、回帰直線はどの点も通らない。27℃は範囲の中で、記録にない, used_in: [CH-13 s-ols, LAB-reg@ch13-line]}
 ice5:
   name: 同じ5日間に売れたアイスの数
   unit: '個'
