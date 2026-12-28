@@ -1151,15 +1151,16 @@
   "s-review": {
    "二項分布→TERM-binom": 2,
    "和の法則→TERM-sum-rule": 1,
+   "場合の数→TERM-count": 1,
    "条件付き確率→TERM-cond": 1,
    "確率→TERM-prob": 5,
    "積の法則→TERM-product-rule": 1,
    "第16章→CH-16": 2,
    "第19章→CH-19": 1,
-   "組合せ→TERM-comb": 5,
+   "組合せ→TERM-comb": 6,
    "重複順列→TERM-perm-rep": 2,
    "階乗→TERM-fact": 2,
-   "順列→TERM-perm": 5
+   "順列→TERM-perm": 6
   }
  }
 }
