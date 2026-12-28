@@ -141,7 +141,7 @@ function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9;
  if(at)return "小さくなった。同じ向きに、もう1回動かすと？";
  return Lv.sseUser<q.prev-1e-9?"小さくなった。もっと小さくできる？":Lv.sseUser>q.prev+1e-9?"大きくなった。1つ戻すと？":"";}
 function pRender(Lv){const q=lPiv;
- plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:215,line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],legend:`<div class="legend mut"><span>縦の線＝点と線のずれ（残差）</span><span>正方形の面積＝ずれの2乗</span><span>○＝平均の点（どの日の点でもない）</span></div>`});
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:190,line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],legend:`<div class="legend mut"><span>縦の線＝点と線のずれ（残差）</span><span>正方形の面積＝ずれの2乗</span><span>○＝平均の点（どの日の点でもない）</span></div>`});
  if(q.first===undefined)q.first=q.prev=Lv.sseUser;
  const t=q.first!==undefined&&q.moved&&Lv.sseUser===q.prev&&q.say?q.say:pSay(Lv);q.say=t;q.prev=Lv.sseUser;
  $("lsum").innerHTML=`<div>正方形の面積の合計　はじめ ${f(q.first,2)} → いま <b class="now">${f(Lv.sseUser,2)}</b></div><div>線がぴったり通る点　<b>${Lv.hit?Lv.hit+"つ":"なし"}</b></div><div id="lsay">${t}</div>`;
