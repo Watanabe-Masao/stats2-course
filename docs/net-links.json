@@ -3819,7 +3819,8 @@
   "principle": {
    "乗法定理→TERM-multiplication": 1,
    "場合の数→TERM-count": 1,
-   "確率→TERM-prob": 3,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 5,
    "積の法則→TERM-product-rule": 1
   },
   "misconceptions.0": {
@@ -3953,7 +3954,7 @@
    "独立→TERM-indep": 1
   },
   "principle": {
-   "偏差→TERM-dev": 3,
+   "偏差→TERM-dev": 1,
    "分散→TERM-var": 1,
    "平均→TERM-mean": 2,
    "期待値→TERM-expect": 1,
