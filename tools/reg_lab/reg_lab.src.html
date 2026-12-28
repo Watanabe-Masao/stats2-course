@@ -33,11 +33,11 @@
 </div>
 
 <div id="m-line" class="mode">
- <p class="mut" style="margin:0" id="ldesc">自分で直線を引く。傾きと切片を動かして、残差の2乗の合計（残差平方和。正方形の面積の合計）を小さくしていく。いちばん小さくできるのが最小二乗の直線（点線）。</p>
+ <p class="mut" style="margin:0" id="ldesc">自分で直線を引く。<span id="lwhat">傾きと切片</span>を動かして、残差の2乗の合計（残差平方和。正方形の面積の合計）を小さくしていく。いちばん小さくできるのが最小二乗の直線（点線）。</p>
  <div class="ctl pic" id="lbox"></div>
  <input type="range" id="lm" min="-5" max="5" step="0.1" value="0.5" data-name="傾き">
  <input type="range" id="lc" min="-20" max="20" step="0.1" value="4" data-name="切片">
- <div class="row ctl" id="lpinrow"><button type="button" class="sub" id="lpin">平均の点を軸にする</button></div>
+ <div class="row ctl" id="lpinrow"><button type="button" class="sub" id="lpin">平均の点を通して回す</button></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res key" id="lsum"></div>
  <details id="lmore" class="card" hidden><summary>くわしく（式・線の高さ）</summary><div id="leq"></div><div class="row"><button type="button" class="sub" id="lfree">線の高さも動かす</button></div></details>
@@ -139,9 +139,9 @@ let lP=parse(DEF),lD=domain(lP),lPiv=null,lPin=false;
 function lVals(){const m=+$("lm").value,R=reg(lP),h=lPiv?(lPiv.free?+$("lc").value:R.ybar):lPin?R.ybar:null,c=h!==null?h-m*R.xbar:+$("lc").value,eu=lP.map(([x,y])=>y-(c+m*x)),su=eu.reduce((s,v)=>s+v*v,0);
  return {m,c,h,n:lP.length,sseUser:su,sumUser:eu.reduce((s,v)=>s+v,0),sseLS:R.sse,b:R.b,a:R.a,xbar:R.xbar,ybar:R.ybar,diff:su-R.sse,hit:eu.filter(v=>Math.abs(v)<1e-9).length};}
 function lRender(){const Lv=lVals();if(lPiv){pRender(Lv);return;}
- plot($("lbox"),lP,lD,{label:"自分で引いた直線",line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.a,b:Lv.b,col:"var(--mut)",dash:"5 4",w:1.5},{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],axis:lPin?[Lv.xbar,Lv.ybar]:[0,Lv.c],legend:`<div class="legend mut"><span><i class="sw" style="background:var(--ln)"></i>自分の直線</span><span>点線＝最小二乗の直線</span><span>正方形の面積＝残差²</span><br>${lPin?`<span>${RING}＝平均の点（重心）。線は、ここを軸に回る</span>`:"<span>○＝平均の点</span><span>●＝切片。線は、ここを軸に回る</span>"}</div>`});
- $("lpin").textContent=lPin?"切片も自分で動かす":"平均の点を軸にする";$("lc").parentNode.hidden=lPin;
- $("lsum").innerHTML=`<div>自分の直線 ŷ＝${f(Lv.c,2)}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x：残差平方和＝<b>${f(Lv.sseUser,4)}</b>（残差の合計 ${f(Lv.sumUser,3)}）</div><div>最小二乗の直線 ${lineTxt(Lv.a,Lv.b)}：残差平方和＝<b>${f(Lv.sseLS,4)}</b></div><div>差＝${f(Lv.diff,4)}${Lv.diff<1e-9?"（最小二乗と同じ）":""}</div><div class="mut">傾きや切片をどう動かしても、最小二乗の残差平方和より小さくはならない。</div>`;}
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",line:{a:Lv.c,b:Lv.m},squares:true,lines:[{a:Lv.a,b:Lv.b,col:"var(--mut)",dash:"5 4",w:1.5},{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}],mean:[Lv.xbar,Lv.ybar],axis:lPin?[Lv.xbar,Lv.ybar]:[0,Lv.c],legend:`<div class="legend mut"><span><i class="sw" style="background:var(--ln)"></i>自分の直線</span><span>点線＝最小二乗の直線</span><span>正方形の面積＝残差²</span><br>${lPin?`<span>${RING}＝平均の点（重心）。線は、ここを軸に回る</span>`:`<span>○＝平均の点</span><span>${Lv.c>=lD.y0&&Lv.c<=lD.y1?"●＝切片。傾きを変えると、ここを軸に回る":"●＝切片（いまは図の外）"}</span>`}</div>`});
+ $("lpin").textContent=lPin?"切片を軸にして回す":"平均の点を通して回す";$("lwhat").textContent=lPin?"傾き":"傾きと切片";$("lc").parentNode.hidden=lPin;
+ $("lsum").innerHTML=`<div>自分の直線 ŷ＝${neg(f(Lv.c,2))}${Lv.m<0?"−":"＋"}${f(Math.abs(Lv.m),2)}x：残差平方和＝<b>${f(Lv.sseUser,4)}</b>（残差の合計 ${neg(f(Lv.sumUser,3))}）</div><div>最小二乗の直線 ${lineTxt(Lv.a,Lv.b)}：残差平方和＝<b>${f(Lv.sseLS,4)}</b></div><div>差＝${f(Lv.diff,4)}${Lv.diff<1e-9?"（最小二乗と同じ）":""}</div><div class="mut">傾きや切片をどう動かしても、最小二乗の残差平方和より小さくはならない。</div>`;}
 const neg=t=>String(t).replace("-","−");
 function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9,d=Math.abs(Lv.h-Lv.ybar);
  if(d>1e-9)return `●が○から${f(d,2)}${q.uy}離れた分だけ、○に重ねたときより合計が${f(Lv.n*d*d,2)}大きい。`;
