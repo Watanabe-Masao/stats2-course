@@ -2,7 +2,7 @@
 ある品の{{val:len(sales3)}}日間の1日あたりの販売数（{{val:len(sales3)}}日の合計を{{val:len(sales3)}}で割った数）が{{val:mean(sales3)}}個だった。{{val:len(sales3)}}日間の合計は何個か。合計と1日あたりの数の式から、合計を取り出すにはどうすればよいか。
 :::
 
-合計を日数で割った数（**平均**。くわしくは第8章）をx̄（エックスバー）と書くと、
+合計を日数で割った数（**平均**。くわしくは第8章8.2）をx̄（エックスバー）と書くと、
 
 $$
 \bar{x}=\frac{1}{n}\sum_{i=1}^{n}x_i
@@ -38,7 +38,7 @@ $$
 \sum_{i=1}^{n}(x_i-\bar{x})^2=\sum_{i=1}^{n}x_i^2-n\bar{x}^2
 $$
 
-が出る。両辺をnで割ると、左辺は「各値と平均の差の2乗の平均」、右辺は「2乗の平均から平均の2乗を引いた数」で、9.3の2つの形が同じ値になることが分かる。{{data:sales3}}で確かめると、左辺は ({{val:sales3[0]}}−{{val:mean(sales3)}})²＋({{val:sales3[1]}}−{{val:mean(sales3)}})²＋({{val:sales3[2]}}−{{val:mean(sales3)}})²＝{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}、右辺は{{val:sum(x * x for x in sales3)}}−{{val:len(sales3)}}×{{val:mean(sales3)}}²＝{{val:sum(x * x for x in sales3)}}−{{val:len(sales3) * mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - len(sales3) * mean(sales3) ** 2}}で、同じになる。
+が出る。両辺をnで割ると、左辺は「各値と平均の差の2乗の平均」、右辺は「2乗の平均から平均の2乗を引いた数」で、第9章9.3の2つの形が同じ値になることが分かる。{{data:sales3}}で確かめると、左辺は ({{val:sales3[0]}}−{{val:mean(sales3)}})²＋({{val:sales3[1]}}−{{val:mean(sales3)}})²＋({{val:sales3[2]}}−{{val:mean(sales3)}})²＝{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}、右辺は{{val:sum(x * x for x in sales3)}}−{{val:len(sales3)}}×{{val:mean(sales3)}}²＝{{val:sum(x * x for x in sales3)}}−{{val:len(sales3) * mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - len(sales3) * mean(sales3) ** 2}}で、同じになる。
 
 ::: caution 変形・展開で崩しやすい所
 - **0で割らない。** n＝Σxᵢ÷x̄ はx̄ が0のとき使えない。割る文字が0になりうるときは、0の場合を別に考える。
