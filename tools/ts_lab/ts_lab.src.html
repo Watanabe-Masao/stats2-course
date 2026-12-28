@@ -9,6 +9,8 @@
 .legend span{margin-right:10px;font-size:12px;white-space:nowrap}
 .sw{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:4px}
 .lagbar{cursor:pointer}
+#wnow .now{font-size:22px}
+#wmore summary{min-height:44px;line-height:44px;cursor:pointer}
 .glab{font-size:12px;font-weight:700;color:var(--mut);margin:6px 0 0}
 </style></head><body>
 <h1>🧪 時系列ラボ</h1>
@@ -40,15 +42,18 @@
 </div>
 
 <div id="m-ma" class="mode">
- <p class="mut" style="margin:0">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると、ふつう細かい上下は小さくなる。その日までの値を平均する「後方」は、変化に遅れて動く。</p>
- <div class="row ctl"><label>データ <select id="mdata" data-key="series"></select></label></div>
+ <p class="mut" style="margin:0" id="mdesc">前後（または過去）の数点を平均して、細かい上下をならす。窓を広げると、ふつう細かい上下は小さくなる。その日までの値を平均する「後方」は、変化に遅れて動く。</p>
+ <div class="row ctl" id="mpick"><label>データ <select id="mdata" data-key="series"></select></label></div>
  <div class="row ctl seg" id="mk"></div>
+ <div id="wplot" hidden></div>
  <input type="range" id="mw" min="2" max="14" step="1" value="3" data-name="窓の幅" data-unit="日">
  <div class="row ctl seg" id="mtype"><button type="button" data-v="center" class="on">中央（当期に置く）</button><button type="button" data-v="trail">後方（過去だけ）</button></div>
+ <div class="card" id="wnow" hidden></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="mplot"></div>
  <div class="card res det"><table id="mtab"></table></div>
  <div class="card res key" id="msum"></div>
+ <details id="wmore" class="card" hidden><summary>くわしく（日ごとの値）</summary><div id="wtab"></div></details>
 </div>
 
 <div id="m-acf" class="mode">
@@ -136,7 +141,37 @@ const SERIES={qty:{name:"月別数量（1〜5月）",v:[10,14,12,18,16],lab:["1�
 let mK=3,mType="center",mOwn=null;
 function mSeries(){const v=$("mdata").value;return v==="own"?mOwn:SERIES[v];}
 function maOf(v,k,type){return v.map((_,i)=>{const lo=type==="center"?i-(k-1)/2:i-k+1,hi=type==="center"?i+(k-1)/2:i;if(lo<0||hi>=v.length)return null;let s=0;for(let j=lo;j<=hi;j++)s+=v[j];return s/k;});}
-function mRender(){const S=mSeries(),own=S===mOwn,u=own?"日":"点",ks=S.v.length<=5?[3,5]:[3,7];if(!own&&!ks.includes(mK))mK=ks[0];
+// period の版（教科書 第14章 14.4）：平均する日数だけを動かす。最初の画面は、問い・図・つまみ・線の山と谷の差（はじめ→いま）と、試した日数の棒だけにする。
+// つまり（gist）は、周期の幅を見たあと、周期の倍数でない広い幅で波が戻るのを自分で見るまで言わない。線は、偶数の日数でも引ける後方（その日までの平均）。ほかの版の動きは変えない
+let mW=null;
+function swing(k){const m=maOf(mOwn.v,k,"trail").filter(x=>x!==null);let g=0;for(let i=0;i+mW.period<=m.length;i++){const w=m.slice(i,i+mW.period);g=Math.max(g,Math.max(...w)-Math.min(...w));}return g;} // 続く1周期の中の、最大−最小の、いちばん大きいもの
+function wChart(v,m,m0){const H=172,L=30,R=W-8,T=16,B=H-22,X=i=>L+(i+.5)*(R-L)/v.length,Y=y=>B-(y-15)/(40-15)*(B-T),P=mW.period;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="日ごとの個数と、${mK}日の平均の線">`;
+ for(let i=0;i+P<=v.length;i+=P)s+=`<rect x="${X(i+P-2)-(R-L)/v.length/2}" y="${T}" width="${2*(R-L)/v.length}" height="${B-T}" fill="var(--line)" fill-opacity=".45"/><text x="${X(i+(P-1)/2)}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--mut)">${i/P+1}週目</text>`;
+ for(let y=15;y<=40;y+=5)s+=`<line x1="${L}" y1="${Y(y)}" x2="${R}" y2="${Y(y)}" stroke="var(--line)" stroke-width=".6"/><text x="${L-4}" y="${Y(y)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${y}</text>`;
+ s+=`<text x="${L}" y="11" font-size="11" fill="var(--mut)">${esc(mW.ylab)}</text>`;
+ const path=a=>{let d="",pen=false;a.forEach((y,i)=>{if(y===null){pen=false;return;}d+=(pen?"L":"M")+X(i).toFixed(1)+" "+Y(y).toFixed(1);pen=true;});return d;};
+ v.forEach((y,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(y)}" r="2.5" fill="var(--mut)" fill-opacity=".7"/>`;});
+ if(mK!==mW.first)s+=`<path d="${path(m0)}" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ s+=`<path d="${path(m)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
+ return s+`</svg><div class="legend mut"><span>線＝その日までの${mK}日の平均</span><span>点＝日ごと</span><span>灰色＝土日</span></div>`;}
+function wBars(){const H=62,lo=+$("mw").min,hi=+$("mw").max,w=(W-28)/(hi-lo+1),mx=swing(mW.first);
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試した日数ごとの、山と谷の差">`;
+ for(let k=lo;k<=hi;k++){const x=8+(k-lo)*w,on=k===mK;if(mW.seen.has(k)){const h=Math.max(2,swing(k)/mx*(H-20));s+=`<rect class="wb" data-k="${k}" x="${x+4}" y="${H-16-h}" width="${w-8}" height="${h}" rx="2" fill="var(${on?"--acc":"--mut"})" fill-opacity="${on?1:.55}"/>`;}
+  s+=`<text x="${x+w/2}" y="${H-3}" font-size="11" text-anchor="middle" fill="var(${on?"--fg":"--mut"})" ${on?'font-weight="700"':""}>${k}</text>`;}
+ s+=`<text x="${W}" y="${H-3}" font-size="11" text-anchor="end" fill="var(--mut)">日</text>`;
+ return s+"</svg>";}
+function wRender(){const q=mW,v=mOwn.v,n1=x=>f(+x.toFixed(1)),d=swing(mK),off=mK>q.period&&mK%q.period!==0;LK.setRange("mw",mK);q.seen.add(mK);
+ const m=maOf(v,mK,"trail");$("wplot").innerHTML=wChart(v,m,maOf(v,q.first,"trail"));
+ if(off&&q.seen.has(q.period))q.back=mK;
+ const say=mK>q.period&&!off&&q.back?`${mK}日で、また平らになった。${q.period}日と${mK}日に共通することは何だろう。`:q.back?`<b>つまり</b>　${esc(q.gist.replaceAll("{k}",q.back))}`
+  :mK===q.period?"山がほとんど消えた。もっと増やすと、もっと平らになる？":mK<q.first+1?"日数を増やして、線の山を低くしてみよう。":mK<q.period?"低くなった。もっと増やすと？":"とばした日数も試して、いちばん低い棒を探そう。";
+ $("wnow").innerHTML=`<div>線の山と谷の差　はじめ ${n1(swing(q.first))} → いま <b class="now">${n1(d)}</b> 個</div>${wBars()}<div id="wsay">${say}</div>`;
+ $("wtab").innerHTML=`<div class="mut">山と谷の差は、続く${q.period}日の線の、いちばん高い所といちばん低い所の差。その中で、いちばん大きいものを出している。${mK}日の平均は、最初の${mK-1}日は求められない。</div><table><tr><th>日</th><th>個数</th><th>${mK}日の平均</th></tr>${v.map((x,i)=>`<tr><td>${i+1}日目（${"月火水木金土日"[i%7]}）</td><td>${f(x)}</td><td>${m[i]===null?"—":f(+m[i].toFixed(2))}</td></tr>`).join("")}</table>`;}
+function wSetup(s){const on=s.period!==undefined;mW=on?{period:+s.period,first:+s.k,ylab:s.ylab,gist:s.gist,seen:new Set(),back:0}:null;
+ ["wplot","wnow","wmore"].forEach(i=>$(i).hidden=!on);["mdesc","mpick","mk","mtype","mplot","msum"].forEach(i=>$(i).hidden=on);$("mtab").closest(".card").hidden=on;$("wmore").open=false;
+ $("mw").min=on?s.k:2;if(on)$("mw").closest(".lk-step").style.display="";$("mw").closest(".lk-step").querySelector(".lk-name").textContent=on?"日数":"窓の幅";}
+function mRender(){if(mW){wRender();return;}const S=mSeries(),own=S===mOwn,u=own?"日":"点",ks=S.v.length<=5?[3,5]:[3,7];if(!own&&!ks.includes(mK))mK=ks[0];
  $("mw").closest(".lk-step").style.display=own?"":"none";$("mk").style.display=own?"none":"";if(own)LK.setRange("mw",mK);
  document.querySelector('#mtype [data-v="center"]').textContent=own?"中央（真ん中の日に置く）":"中央（当期に置く）";document.querySelector('#mtype [data-v="trail"]').textContent=own?"後方（最後の日に置く）":"後方（過去だけ）";
  $("mk").innerHTML=ks.map(k=>`<button type="button" data-k="${k}" class="${k===mK?"on":""}">${k}点の平均</button>`).join("");
@@ -157,7 +192,7 @@ const MA_={name:"移動平均",
   document.querySelectorAll("#mtype button").forEach(b=>b.onclick=()=>{mType=b.dataset.v;mRender();});mRender();},
  apply(s){mOwn=null;$("mdata").querySelector('option[value="own"]')?.remove();
   if(s.data){mOwn={name:s.name||"この章の記録",v:String(s.data).split(",").map(Number),lab:null};const o=document.createElement("option");o.value="own";o.textContent=mOwn.name;$("mdata").prepend(o);$("mdata").value="own";}
-  if(s.series)$("mdata").value=s.series;if(s.k)mK=+s.k;if(s.type)mType=s.type;mRender();},
+  if(s.series)$("mdata").value=s.series;if(s.k)mK=+s.k;if(s.type)mType=s.type;wSetup(s);mRender();},
  render:mRender,
  value(key){const S=mSeries(),m=mType==="center"&&mK%2===0?S.v.map(()=>null):maOf(S.v,mK,mType);if(key==="count"){const c=m.filter(x=>x!==null).length;return {v:c,text:c+"時点"};}
   const v=m[+key.split(":")[1]];return v===null?{v:NaN,text:"—"}:{v,text:f(+v.toFixed(2))};}};
@@ -204,6 +239,7 @@ LK.register("contrib",{name:"寄与度",
  value(key){const C=cVals(),v={total:C.tot,cA:C.cA,cB:C.cB,rateA:C.rA}[key];return {v,text:(v>=0?"＋":"−")+f(Math.abs(+v.toFixed(2)))};}});
 
 LK.start("ratio");
-window.__LAB__={LK,apply:(k,o)=>{if(k==="ma")MA_.apply(o);},rVals,gVals,maOf,acf,daily,SERIES,cVals,aVals,getLag:()=>aK};
+if(mW)document.body.append($("lk-bar"));   // 問い→図→操作の間に、ほかの画面への出口を置かない
+window.__LAB__={LK,apply:(k,o)=>{if(k==="ma")MA_.apply(o);},rVals,gVals,maOf,acf,daily,SERIES,cVals,aVals,swing,getLag:()=>aK};
 </script>
 </body></html>
