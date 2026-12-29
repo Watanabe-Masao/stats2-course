@@ -80,7 +80,25 @@ QIDS = ROOT / "docs" / "book-qids.json"   # 公開した章の問いの印（節
 IDS = ROOT / "docs" / "book-ids.json"   # 公開した節の印（URL の bs）。消えたら止める（R-01。#719）
 
 
-def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
+_OWN_KEEP = re.compile(r"\{\{.*?\}\}|\$\$.*?\$\$|\$[^$\n]+\$|\[\[[^\]]*\]\]|\[[^\]]*\]\([^)]*\)|^```.*?^```|^:::[^\n]*|^#[^\n]*", re.S | re.M)
+_OWN_NO = re.compile(r"(?<![\d.章＝=≒÷×+\-−＋約])\d+\.[1-9]\d?(?![\d.⁰¹²³⁴⁵⁶⁷⁸⁹＝=≒÷×＋])(?!\s?" + r"(?:万円|千円|円|人|日|点|個|本|件|回|kg|g|cm|分|秒|倍|割|%|％|℃|℉|K|ポイント|番|年|歳|時間|m|度)" + ")")
+
+
+def mark_own_sections(md: str, cid: str, numbers: set[str]) -> str:
+    """同じ章の中の節の番号だけの指し（「7.2」）に、画面が押せる印（[[book:CH-07|7.2]]）を付ける（issue 1042）。
+    必ず、部品（{{val:…}} など）を値に替える前の原稿に当てる：替えたあとでは、計算で入った 7.5 と節の番号 7.5 を見分けられない。
+    付けるのは、その章に本当にある節の番号だけ。部品・式・コード・リンク・箱の題・「第9章9.4」の番号・単位や演算の付いた数には付けない。
+    付けた所の数は docs/book-links.json の台帳に「7.2→CH-07」で残り、増減すると build が止まる（意味は目で見る。link_lock_errors）"""
+    def one(text: str) -> str:
+        return _OWN_NO.sub(lambda m: f"[[book:{cid}|{m.group(0)}]]" if m.group(0) in numbers else m.group(0), text)
+    out, last = [], 0
+    for m in _OWN_KEEP.finditer(md):
+        out += [one(md[last:m.start()]), m.group(0)]
+        last = m.end()
+    return "".join(out) + one(md[last:])
+
+
+def _source(c: Course, ch: dict, sec: dict, mark: bool = False) -> tuple[str, str] | None:
     """節の原稿：章の原稿（content/textbook/CH-xx/<節の id>.md）か、単元の原稿の節（from・heading）"""
     from datasets import expand_text
     if sec.get("from"):
@@ -92,6 +110,8 @@ def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
         return hits[0] if len(hits) == 1 else None
     f = BOOK / ch["id"] / f"{sec['id']}.md"
     raw = read_section(f)
+    if mark and raw is not None:   # 書き出しのときだけ（止めは印のない文を読む）
+        raw = mark_own_sections(raw, ch["id"], {str(x["number"]) for x in ch.get("sections") or [] if x.get("number")})
     return (sec.get("title", ""), expand_text(raw, str(f))) if raw is not None else None
 
 
@@ -959,7 +979,7 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
             item["teaches"] = [f"{cid}:{x}" for x in _teaches(ch)]
             secs = []
             for sec in ch.get("sections") or []:
-                head, body = _source(c, ch, sec)
+                head, body = _source(c, ch, sec, mark=True)
                 title = sec.get("title") or re.sub(r"^\S+｜", "", _plain_inline(c, head)).strip()
                 item_s = {"id": sec["id"], "title": title, "blocks": _blocks(c, t, body)}
                 if sec.get("number"):   # 原本は number（YAML の no は真偽になる）、書き出しは no
