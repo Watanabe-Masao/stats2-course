@@ -1862,6 +1862,86 @@ def joint(sp: dict) -> str:
     return c.done(y + 12)
 
 
+def distrows(sp: dict) -> str:
+    """いくつかの確率分布を、同じ横の目盛りで縦に並べる（第18章 18.3・18.4・18.7。issue 1037）。棒の高さも、どの行も同じ物差し。
+    ▲が期待値、その下の線が期待値±標準偏差。sp：{unit, rows: [{label, values, probs}]}。期待値・標準偏差は、値と確率から計算する"""
+    c = Canvas()
+    u, rows = sp.get("unit", ""), sp["rows"]
+    vs = [v for r in rows for v in r["values"]]
+    lo, hi = min(vs) - 0.5, max(vs) + 0.5
+    left, right = 16, W - 16
+    X = lambda v: left + (v - lo) / (hi - lo) * (right - left)   # noqa: E731
+    pmax, bw, y = max(p for r in rows for p in r["probs"]), min(38, (right - left) / (hi - lo) * 0.6), 4
+    for r in rows:
+        m, sd = _rv(r)
+        c.text(8, y + 16, r["label"], 13, INK, weight="bold")
+        base = y + 122
+        c.line(left, base, right, base, INK2, 1)
+        for v in range(min(vs), max(vs) + 1):
+            c.text(X(v), base + 15, f"{_num(v)}{u}", 11.5, INK2, "middle")
+        for v, p in zip(r["values"], r["probs"]):
+            h = p / pmax * 74
+            c.rect(X(v) - bw / 2, base - h, bw, h, SOFT, rx=3)
+            c.text(X(v), base - h - 5, _num(p), 11.5, INK, "middle")
+        c.line(X(m - sd), base + 30, X(m + sd), base + 30, ORANGE, 2)
+        for e in (m - sd, m + sd):
+            c.line(X(e), base + 26, X(e), base + 34, ORANGE, 2)
+        c.add(f'<path d="M{X(m):.1f},{base + 20} l-6,10 h12 z" fill="{ORANGE}"/>')
+        c.text(W / 2, base + 50, _rv_say(m, sd, u), 12, INK, "middle")
+        y = base + 62
+    return c.done(y)
+
+
+def _rv(r: dict) -> tuple[float, float]:
+    m = sum(v * p for v, p in zip(r["values"], r["probs"]))
+    return m, sum((v - m) ** 2 * p for v, p in zip(r["values"], r["probs"])) ** 0.5
+
+
+def _rv_say(m: float, sd: float, u: str) -> str:
+    near = "" if abs(sd - round(sd, 2)) < 1e-9 else "約"
+    return f"期待値 {_num(round(m, 2))}{u}　標準偏差 {near}{_num(round(sd, 2))}{u}"
+
+
+def distrows_alt(sp: dict) -> str:
+    """並べた確率分布の読み上げの代わりの文"""
+    u = sp.get("unit", "")
+    return "".join(f"{r['label']}：" + "、".join(f"{_num(v)}{u}が{_num(p)}" for v, p in zip(r["values"], r["probs"])) + f"。{_rv_say(*_rv(r), u)}。" for r in sp["rows"])
+
+
+def jointgrid(sp: dict) -> str:
+    """2つの確率変数の同時分布の表（値が3つ以上でもよい。第18章 18.5・18.6。issue 1037）。行が x、列が y。右と下に、行・列の和を書く。
+    sp：{x, y, unit, xs, ys, probs: [[行ごと]]}"""
+    c = Canvas()
+    u, xs, ys, q = sp.get("unit", ""), sp["xs"], sp["ys"], sp["probs"]
+    ox, oy, ch = 82, 46, 38
+    cw = (W - 8 - ox) / (len(ys) + 1)
+    c.text(ox + cw * len(ys) / 2, 16, sp["y"], 12.5, INK, "middle", "bold")
+    c.text(8, oy - 8, sp["x"], 12.5, INK, weight="bold")
+    for j, v in enumerate(ys):
+        c.text(ox + cw * (j + 0.5), oy - 8, f"{_num(v)}{u}", 12, INK, "middle")
+    c.text(ox + cw * (len(ys) + 0.5), oy - 8, "足すと", 12, INK2, "middle")
+    for i, v in enumerate(xs):
+        yy = oy + i * ch
+        c.text(ox - 10, yy + ch / 2 + 4, f"{_num(v)}{u}", 12, INK, "end")
+        for j, p in enumerate(q[i]):
+            c.add(f'<rect x="{ox + j * cw:.1f}" y="{yy}" width="{cw:.1f}" height="{ch}" fill="{BLUE}" fill-opacity="{0.06 + p * 1.6:.3f}" stroke="{GRID}"/>')
+            c.text(ox + cw * (j + 0.5), yy + ch / 2 + 5, f"{p:.2f}", 13.5, INK, "middle", "bold")
+        c.text(ox + cw * (len(ys) + 0.5), yy + ch / 2 + 5, _num(round(sum(q[i]), 4)), 12.5, INK2, "middle")
+    yy = oy + len(xs) * ch
+    c.text(ox - 10, yy + 20, "足すと", 12, INK2, "end")
+    for j in range(len(ys)):
+        c.text(ox + cw * (j + 0.5), yy + 20, _num(round(sum(r[j] for r in q), 4)), 12.5, INK2, "middle")
+    c.text(ox + cw * (len(ys) + 0.5), yy + 20, _num(round(sum(map(sum, q)), 4)), 12.5, INK2, "middle")
+    return c.done(yy + 30)
+
+
+def jointgrid_alt(sp: dict) -> str:
+    """同時分布の表の読み上げの代わりの文"""
+    u = sp.get("unit", "")
+    return f"{sp['x']}を縦、{sp['y']}を横にとった確率の表。" + "".join(
+        f"{sp['x']}が{_num(x)}{u}の行は、" + "、".join(f"{sp['y']}が{_num(y)}{u}で{p:.2f}" for y, p in zip(sp["ys"], r)) + f"、足すと{_num(round(sum(r), 4))}。" for x, r in zip(sp["xs"], sp["probs"]))
+
+
 def _crosstab_ratio(sp: dict) -> tuple[float, float, str]:
     """focus の割られる数・割る数と「＝25%」「≒46%」（図の式の行と、読み上げの代わりの文で同じ数を使う）"""
     vals = [[float(v) for v in r[1]] for r in sp["rows"]]
@@ -1936,7 +2016,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"tree": tree_alt, "count_tree": count_tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "count_tree": count_tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "distrows": distrows_alt, "jointgrid": jointgrid_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2285,7 +2365,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "caught": caught, "posterior": posterior, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "caught": caught, "posterior": posterior, "distrows": distrows, "jointgrid": jointgrid, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:

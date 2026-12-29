@@ -1439,6 +1439,143 @@ def o_ch17_rv4(q, a):
     return [f"{num(p)}×{num(x)}÷({num(p)}×{num(x)}＋{num(1 - p)}×{num(y)})＝{num(_pr(om, all))}÷{num(_pr(om, lambda w: w[1]))}＝約{float(_seen(om)):.2f}", "数えてよいとは言えない", f"異物入りは{round(1 / _seen(om))}個に1個くらい"]
 
 
+def _tickets(pr: dict, n=1000) -> list:
+    """第18章：確率の表を、確率どおりの枚数の札（値を1つ書く）に直す。期待値・分散は、札を全部並べた平均・偏差の2乗の平均で数える（本文の「2乗の期待値−期待値の2乗」と別の道）"""
+    out = []
+    for v, p in pr.items():
+        k = fr(p) * n
+        assert k.denominator == 1
+        out += [v] * int(k)
+    assert len(out) == n
+    return out
+
+
+def _mv(om, f=lambda w: w) -> tuple:
+    v = [F(f(w)) for w in om]
+    m = sum(v) / len(v)
+    return m, sum((x - m) ** 2 for x in v) / len(v)
+
+
+def _covn(om) -> F:
+    """札の組 (x, y) の、偏差の積の平均"""
+    mx, my = _mv(om, lambda w: w[0])[0], _mv(om, lambda w: w[1])[0]
+    return sum((x - mx) * (y - my) for x, y in om) / len(om)
+
+
+def _table(q, pat) -> list:
+    return [F(v) for v in re.search(pat, q).groups()]
+
+
+def o_ch18_rv(q, a):
+    p0, p1 = _table(q, r"0件が([\d.]+)、1件が([\d.]+)で、残りは2件")
+    k = sum(1 for x in range(1, 7) for y in range(1, 7) if x + y == 4)
+    assert "確率が0.5・0.6・−0.1の表" in q and F("0.5") + F("0.6") - F("0.1") == 1
+    return [f"P(X＝2)＝1−0.6−0.3＝{num(1 - p0 - p1)}", f"P(X≧1)＝0.3＋0.1＝{num(1 - p0)}", f"の{k}組なので、{k}/36＝1/{F(k, 36).denominator}", "いえない"]
+
+
+def o_ch18_expect(q, a):
+    x, p, y, r, s = _table(q, r"(\d+)円が([\d.]+)、(\d+)円が([\d.]+)、0円が([\d.]+)")
+    m, _ = _mv(_tickets({x: p, y: r, 0: s}))
+    n, k, c = _ints(q, r"来店客(\d+)人のうち(\d+)人が買い、買った4人の購入額の平均は(\d+)円")
+    crowd, _ = _mv([c] * k + [0] * (n - k))
+    return [f"500×0.02＋50×0.1＝{num(x * p)}＋{num(y * r)}＝{num(m)}円", f"平均して{num(20 - m)}円の損", f"500×4＝{c * k}円なので、2000÷10＝{num(crowd)}円"]
+
+
+def o_ch18_var(q, a):
+    pr = dict(zip((0, 1, 2), _table(q, r"0本が([\d.]+)、1本が([\d.]+)、2本が([\d.]+)")))
+    m, v = _mv(_tickets(pr))
+    e2, _ = _mv(_tickets(pr), lambda w: w * w)
+    one = _mv([1] * 10)
+    assert F("1.5") - F("1.3") ** 2 == F("-0.19")
+    return [f"0.2＋0.8＝{num(m)}本", f"0.2＋4×0.4＝{num(e2)}なので、分散は1.8−1＝{num(v)}、標準偏差は約{float(v) ** 0.5:.2f}本", f"期待値は{num(one[0])}本、分散は{num(one[1])}", "分散は負にならない"]
+
+
+def o_ch18_linear(q, a):
+    m, s = _ints(q, r"期待値が(\d+)時間、標準偏差が(\d+)時間")
+    om = [m - s, m + s]   # 期待値・標準偏差がこの値になる勤務時間の例（どの例でも、aX＋b の値は同じ）
+    y, v = _mv(om, lambda h: 1000 * h + 500)
+    assert _mv(om) == (m, s * s) and v == _mv(om, lambda h: 1000 * h + 800)[1]
+    return [f"1000×5＋500＝{num(y)}円、標準偏差は1000×1＝{num(F(float(v) ** 0.5))}円、分散は1000²×1＝{int(v)}（円の2乗）", "(2) 変わらない", "求めてよいとは言えない"]
+
+
+def o_ch18_sum(q, a):
+    x, y = _table(q, r"弁当の個数の期待値は([\d.]+)個、お茶の本数の期待値は([\d.]+)本")
+    b, c = _ints(q, r"雑誌を買った客は1人あたり(\d+)冊、本を買った客は1人あたり(\d+)冊")
+    p, r = _ints(q, r"来店客の(\d+)%が雑誌を、(\d+)%が本を買う")
+    # 100人を並べ、重なり方を変えても合計の平均が同じことを見る
+    ms = {_mv([b * (i < p) + c * (s <= i < s + r) for i in range(100)])[0] for s in (0, 20, 60)}
+    assert len(ms) == 1
+    return [f"0.6＋0.5＝{num(x + y)}", "変わらない", f"0.3×2＝{num(F(p, 100) * b)}冊、本は0.2×1＝{num(F(r, 100) * c)}冊なので、合わせて{num(ms.pop())}冊", f"2＋1＝{b + c}冊ではない", "(3) よい"]
+
+
+def o_ch18_cov(q, a):
+    w, x, y, z = _table(q, r"両方買う確率は([\d.]+)、弁当だけは([\d.]+)、お茶だけは([\d.]+)、どちらも買わないのは([\d.]+)")
+    om = _tickets({(1, 1): w, (1, 0): x, (0, 1): y, (0, 0): z}, 10)
+    (mx, vx), (my, vy), (mxy, _) = _mv(om, lambda t: t[0]), _mv(om, lambda t: t[1]), _mv(om, lambda t: t[0] * t[1])
+    c = _covn(om)
+    assert c != 0
+    return [f"E(X)＝0.3＋0.2＝{num(mx)}、E(Y)＝0.3＋0.1＝{num(my)}", f"E(XY)＝{num(mxy)}", f"0.3−0.5×0.4＝{num(c)}", f"0.5−0.5²＝{num(vx)}、Yが0.4−0.4²＝{num(vy)}", f"0.1÷(√0.25×√0.24)＝約{float(c) / float(vx * vy) ** 0.5:.2f}", "独立ではない", "言ってよいとは言えない"]
+
+
+def _pair(sx, sy, c=0):
+    """標準偏差 sx・sy、共分散 c の量の組の例（期待値0。2つの±1の札の組を、偏りを付けて並べる）"""
+    r = F(c, sx * sy)
+    n = 4 * r.denominator
+    k = (1 + r) * r.denominator
+    om = [(1, 1), (-1, -1)] * int(k) + [(1, -1), (-1, 1)] * int(2 * r.denominator - k)
+    assert len(om) == n
+    om = [(sx * i, sy * j) for i, j in om]
+    assert _covn(om) == c
+    return om
+
+
+def o_ch18_sumvar(q, a):
+    s, t = _ints(q, r"午前の来店客数の標準偏差は(\d+)人、午後は(\d+)人")
+    c, = _ints(q, r"共分散が(\d+)なら")
+    n, = _ints(q, r"、(\d+)人の買い方は互いに独立")
+    m, v = _table(q, r"期待値は([\d.]+)個、分散は([\d.]+)で")
+    add, sub, cc = _mv(_pair(s, t), sum)[1], _mv(_pair(s, t), lambda w: w[0] - w[1])[1], _mv(_pair(s, t, c), sum)[1]
+    r = lambda z: num(F(round(float(z) ** 0.5, 9)))
+    return [f"3²＋4²＝{num(add)}なので、合計の標準偏差は{r(add)}人。差の分散も{num(sub)}で、標準偏差は{r(sub)}人", f"25＋2×6＝{num(cc)}", f"1.1×400＝{num(m * n)}個", f"0.49×400＝{num(v * n)}なので、標準偏差は{r(v * n)}個", "110個でよい"]
+
+
+def o_ch18_pop(q, a):
+    x = _ints(q, r"先月の参加回数は(\d+)、(\d+)、(\d+)、(\d+)回")
+    m, v = _mv(x)
+    sq = "＋".join(num((F(i) - m) ** 2) for i in x)
+    return [f"(2＋4＋4＋10)÷4＝{num(m)}回", f"({sq})÷4＝{num(v)}、標準偏差は{num(F(float(v) ** 0.5))}回", "この4人が知りたい全体なので、4で割る"]
+
+
+def o_ch18_rv1(q, a):
+    pr = dict(zip((1, 2, 3), _table(q, r"1人が([\d.]+)、2人が([\d.]+)、3人が([\d.]+)")))
+    om = _tickets(pr)
+    (m, v), (e2, _), (y, w) = _mv(om), _mv(om, lambda k: k * k), _mv(om, lambda k: 300 + 100 * k)
+    return [f"0.5＋0.6＋0.6＝{num(m)}人", f"0.5＋4×0.3＋9×0.2＝{num(e2)}なので、分散は3.5−1.7²＝{num(v)}、標準偏差は約{float(v) ** 0.5:.2f}人", f"期待値は{num(y)}円、標準偏差は100×√0.61＝約{float(w) ** 0.5:.0f}円",
+            f"期待値は{num(m * 100)}人", f"0.61×100＝{num(v * 100)}なので、標準偏差は約{float(v * 100) ** 0.5:.1f}人"]
+
+
+def o_ch18_rv2(q, a):
+    s, t = _ints(q, r"標準偏差は(\d+)個と(\d+)個で、無相関")
+    v = _mv(_pair(s, t), sum)[1]
+    return [f"{s * s}＋{t * t}＝{num(v)}なので、標準偏差は{num(F(round(float(v) ** 0.5, 9)))}個", "100回の合計の期待値が1300円"]
+
+
+def o_ch18_rv3(q, a):
+    one, two = (_mv(_tickets(dict(zip((0, 1, 2), p)))) for p in (("0.1", "0.8", "0.1"), ("0.4", "0.2", "0.4")))
+    assert one[0] == two[0] == 1 and one[1] != two[1]
+    ind, same, opp = (_mv(o, sum) for o in ([(i, j) for i in (0, 1) for j in (0, 1)], [(i, i) for i in (0, 1)], [(i, 1 - i) for i in (0, 1)]))
+    assert ind[0] == same[0] == opp[0]
+    return [f"0.1＋0.1＝{num(one[1])}", f"0.4＋0.4＝{num(two[1])}", f"どちらも期待値は{num(one[0])}", f"0.5＋0.5＝{num(ind[0])}", f"0.25＋0.25＝{num(ind[1])}", f"合計が0か2なので{num(same[1])}", f"合計がいつも1なので{num(opp[1])}"]
+
+
+def o_ch18_rv4(q, a):
+    m, s = _ints(q, r"期待値が(\d+)個、標準偏差が(\d+)個")
+    n, = _ints(q, r"明日は(\d+)人が来る")
+    v = n * _mv([m - s, m + s])[1]
+    sd = num(F(float(v) ** 0.5))
+    return [f"期待値は2×100＝{m * n}個", f"1×100＝{num(v)}なので、標準偏差は{sd}個", f"独立とみなした標準偏差{sd}個より"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1521,6 +1658,18 @@ ORACLES = {
     "CH-17/s-review#問1（求める）": o_ch17_rv1,
     "CH-17/s-review#問3（場面を作る）": o_ch17_rv3,
     "CH-17/s-review#問4（説明を直す）": o_ch17_rv4,
+    "CH-18/s-rv#問（値と確率を並べる）": o_ch18_rv,
+    "CH-18/s-expect#問（期待値を求める）": o_ch18_expect,
+    "CH-18/s-var#問（分散を求める）": o_ch18_var,
+    "CH-18/s-linear#問（足す・掛ける）": o_ch18_linear,
+    "CH-18/s-sum#問（合計の期待値）": o_ch18_sum,
+    "CH-18/s-cov#問（一緒に動く分）": o_ch18_cov,
+    "CH-18/s-sumvar#問（合計の散らばり）": o_ch18_sumvar,
+    "CH-18/s-pop#問（母平均と母分散）": o_ch18_pop,
+    "CH-18/s-review#問1（求める）": o_ch18_rv1,
+    "CH-18/s-review#問2（条件を確かめる）": o_ch18_rv2,
+    "CH-18/s-review#問3（場面を作る）": o_ch18_rv3,
+    "CH-18/s-review#問4（説明を直す）": o_ch18_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
