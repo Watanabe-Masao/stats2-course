@@ -1231,7 +1231,7 @@
    "事象→TERM-event": 2,
    "余事象→TERM-complement": 1,
    "加法定理→TERM-addition": 1,
-   "独立→TERM-indep": 27,
+   "独立→TERM-indep": 28,
    "確率→TERM-prob": 45,
    "第28章→CH-28": 1
   },

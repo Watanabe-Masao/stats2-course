@@ -1706,7 +1706,7 @@ def tree(sp: dict) -> str:
     for c1, p1 in first:
         on1 = any(h[:1] == (c1,) for h in hl)
         c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{ys1[c1]}" stroke="{BLUE if on1 else thin}" stroke-width="{3 if on1 else 1.5}"/>')
-        c.text((x0 + x1) / 2 - 8, (y0 + ys1[c1]) / 2 - 6, f"{r if c1 == '赤' else b}/{n}", 12, INK)
+        c.text((x0 + x1) / 2 - 8 + (0 if not who else -12 if c1 == "赤" else 8), (y0 + ys1[c1]) / 2 - 6 - (2 if who else 0), f"{r if c1 == '赤' else b}/{n}", 12, INK)
         c.text(x1 + 6, ys1[c1] + 4, c1, 13, INK, weight="bold")
         rr, bb = (r, b) if rep else ((r - 1, b) if c1 == "赤" else (r, b - 1))
         m = rr + bb
@@ -1715,7 +1715,7 @@ def tree(sp: dict) -> str:
             y2 = ys1[c1] + (-30 if c2 == "赤" else 30)
             on2 = (c1, c2) in hl
             c.add(f'<line x1="{x1 + 22}" y1="{ys1[c1]}" x2="{x2}" y2="{y2}" stroke="{BLUE if on2 else thin}" stroke-width="{3 if on2 else 1.5}"/>')
-            c.text((x1 + 22 + x2) / 2 - 4, (ys1[c1] + y2) / 2 - 5, f"{k2}/{m}", 11.5, INK2)
+            c.text((x1 + 22 + x2) / 2 - 4 + (0 if not who else -10 if c2 == "赤" else 6), (ys1[c1] + y2) / 2 - 5 - (2 if who else 0), f"{k2}/{m}", 11.5, INK2)
             both = p1 * p2
             c.text(x2 + 6, y2 - 3, f"{c1}→{c2}", 11.5, INK, weight="bold" if on2 else "normal")
             if sp.get("products") != "highlight" or on2:   # products: highlight なら、掛けた確率は太くした道すじだけ（問題の答えを先に見せない）
