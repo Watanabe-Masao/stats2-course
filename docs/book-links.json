@@ -1,9 +1,25 @@
 {
  "CH-01": {
+  "s-word": {
+   "1.2→CH-01": 1
+  },
   "s-describe": {
+   "1.4→CH-01": 3,
    "第8章→CH-08": 1
   },
+  "s-prob": {
+   "1.2→CH-01": 2,
+   "1.4→CH-01": 1
+  },
+  "s-decide": {
+   "1.2→CH-01": 1,
+   "1.5→CH-01": 1
+  },
   "s-review": {
+   "1.1→CH-01": 3,
+   "1.2→CH-01": 2,
+   "1.3→CH-01": 2,
+   "1.4→CH-01": 1,
    "第2章→CH-02": 1,
    "第5章→CH-05": 1
   }
@@ -23,6 +39,8 @@
    "第8章→CH-08": 2
   },
   "s-parameter": {
+   "2.1→CH-02": 2,
+   "2.4→CH-02": 1,
    "個体→TERM-individual": 1,
    "割合→TERM-ratio": 2,
    "平均→TERM-mean": 18,
@@ -37,6 +55,8 @@
    "第9章→CH-09": 1
   },
   "s-census": {
+   "2.1→CH-02": 3,
+   "2.4→CH-02": 2,
    "個体→TERM-individual": 11,
    "全数調査→TERM-census": 12,
    "割合→TERM-ratio": 3,
@@ -49,6 +69,7 @@
    "第3章→CH-03": 3
   },
   "s-extend": {
+   "2.1→CH-02": 3,
    "個体→TERM-individual": 3,
    "全数調査→TERM-census": 1,
    "割合→TERM-ratio": 5,
@@ -62,6 +83,10 @@
    "第9章→CH-09": 1
   },
   "s-review": {
+   "2.1→CH-02": 2,
+   "2.2→CH-02": 1,
+   "2.3→CH-02": 1,
+   "2.4→CH-02": 2,
    "個体→TERM-individual": 7,
    "全数調査→TERM-census": 2,
    "割合→TERM-ratio": 2,
@@ -74,6 +99,7 @@
  },
  "CH-03": {
   "s-obs-exp": {
+   "3.2→CH-03": 4,
    "個体→TERM-individual": 5,
    "実験研究→TERM-experiment": 15,
    "第1章→CH-01": 1,
@@ -81,6 +107,8 @@
    "観察研究→TERM-obs-study": 12
   },
   "s-confound": {
+   "3.1→CH-03": 2,
+   "3.4→CH-03": 1,
    "交絡→TERM-confound": 15,
    "実験研究→TERM-experiment": 1,
    "第1章→CH-01": 2,
@@ -89,6 +117,7 @@
    "観察研究→TERM-obs-study": 1
   },
   "s-survey": {
+   "3.1→CH-03": 1,
    "個体→TERM-individual": 2,
    "全数調査→TERM-census": 1,
    "抽出枠→TERM-frame": 5,
@@ -101,6 +130,9 @@
    "観察研究→TERM-obs-study": 2
   },
   "s-review": {
+   "3.1→CH-03": 3,
+   "3.2→CH-03": 3,
+   "3.3→CH-03": 1,
    "交絡→TERM-confound": 8,
    "個体→TERM-individual": 1,
    "実験研究→TERM-experiment": 6,
@@ -116,24 +148,31 @@
    "第12章→CH-12": 1
   },
   "s-sigma": {
+   "4.5→CH-04": 1,
+   "4.6→CH-04": 1,
    "第9章→CH-09": 1
   },
   "s-range": {
+   "4.2→CH-04": 2,
    "第10章→CH-10": 2,
    "第7章→CH-07": 1,
    "第8章→CH-08": 3
   },
   "s-function": {
+   "4.2→CH-04": 2,
+   "4.3→CH-04": 2,
    "第8章→CH-08": 3,
    "第9章→CH-09": 1,
    "関数→TERM-function": 5
   },
   "s-transform": {
+   "4.2→CH-04": 2,
    "式の変形→TERM-eqtransform": 1,
    "第8章→CH-08": 1,
    "第9章→CH-09": 2
   },
   "s-symbols": {
+   "4.2→CH-04": 2,
    "標本→TERM-sample": 7,
    "母集団→TERM-population": 16,
    "第10章→CH-10": 2,
@@ -144,6 +183,12 @@
    "第9章→CH-09": 5
   },
   "s-review": {
+   "4.1→CH-04": 1,
+   "4.2→CH-04": 2,
+   "4.3→CH-04": 1,
+   "4.4→CH-04": 1,
+   "4.5→CH-04": 2,
+   "4.6→CH-04": 1,
    "個体→TERM-individual": 2,
    "式の変形→TERM-eqtransform": 1,
    "標本→TERM-sample": 1,
@@ -155,6 +200,9 @@
  },
  "CH-05": {
   "s-data": {
+   "5.2→CH-05": 1,
+   "5.3→CH-05": 1,
+   "5.7→CH-05": 1,
    "個体→TERM-individual": 3,
    "変数→TERM-variable": 6,
    "尺度→TERM-scale": 1,
@@ -162,6 +210,9 @@
    "第8章→CH-08": 1
   },
   "s-scale": {
+   "5.1→CH-05": 1,
+   "5.4→CH-05": 1,
+   "5.5→CH-05": 3,
    "名義尺度→TERM-scale": 3,
    "変数→TERM-variable": 14,
    "尺度→TERM-scale": 6,
@@ -173,6 +224,8 @@
    "順序尺度→TERM-scale": 5
   },
   "s-qualquant": {
+   "5.1→CH-05": 1,
+   "5.2→CH-05": 2,
    "ヒストグラム→TERM-hist": 1,
    "中央値→TERM-median": 1,
    "個体→TERM-individual": 2,
@@ -194,6 +247,8 @@
    "順序尺度→TERM-scale": 2
   },
   "s-unit": {
+   "5.2→CH-05": 2,
+   "5.5→CH-05": 1,
    "中央の段階→TERM-median": 3,
    "中央値→TERM-median": 1,
    "倍率→TERM-growth": 1,
@@ -209,6 +264,7 @@
    "順序尺度→TERM-scale": 3
   },
   "s-coding": {
+   "5.4→CH-05": 1,
    "中央の段階→TERM-median": 1,
    "個体→TERM-individual": 2,
    "割合→TERM-ratio": 10,
@@ -219,6 +275,8 @@
    "順序尺度→TERM-scale": 2
   },
   "s-choose": {
+   "5.4→CH-05": 1,
+   "5.5→CH-05": 1,
    "ヒストグラム→TERM-hist": 1,
    "不偏分散→TERM-unbvar": 1,
    "中央の段階→TERM-median": 1,
@@ -245,6 +303,8 @@
    "順序尺度→TERM-scale": 3
   },
   "s-review": {
+   "5.1→CH-05": 1,
+   "5.4→CH-05": 1,
    "中央の段階→TERM-median": 1,
    "個体→TERM-individual": 2,
    "割合→TERM-ratio": 5,
@@ -266,27 +326,36 @@
  },
  "CH-06": {
   "s-base": {
+   "6.4→CH-06": 1,
+   "6.5→CH-06": 1,
    "割合→TERM-ratio": 25,
    "平均→TERM-mean": 2,
    "百分率→TERM-ratio": 1,
    "第8章→CH-08": 1
   },
   "s-change": {
+   "6.1→CH-06": 2,
+   "6.4→CH-06": 1,
    "倍率→TERM-growth": 10,
    "割合→TERM-ratio": 1,
    "増減率→TERM-growth": 8
   },
   "s-point": {
+   "6.2→CH-06": 1,
    "倍率→TERM-growth": 1,
    "割合→TERM-ratio": 27,
    "増減率→TERM-growth": 3
   },
   "s-chain": {
+   "6.2→CH-06": 1,
+   "6.3→CH-06": 1,
    "倍率→TERM-growth": 16,
    "割合→TERM-ratio": 3,
    "増減率→TERM-growth": 14
   },
   "s-growth": {
+   "6.1→CH-06": 1,
+   "6.4→CH-06": 1,
    "倍率→TERM-growth": 19,
    "増減率→TERM-growth": 13,
    "平均→TERM-mean": 8,
@@ -295,6 +364,8 @@
    "算術平均→TERM-mean": 15
   },
   "s-index": {
+   "6.2→CH-06": 1,
+   "6.3→CH-06": 1,
    "パーセントポイント→TERM-point": 1,
    "倍率→TERM-growth": 2,
    "割合→TERM-ratio": 2,
@@ -303,6 +374,7 @@
    "第8章→CH-08": 1
   },
   "s-review": {
+   "6.1→CH-06": 1,
    "パーセントポイント→TERM-point": 1,
    "倍率→TERM-growth": 10,
    "割合→TERM-ratio": 9,
@@ -315,6 +387,10 @@
  },
  "CH-07": {
   "s-choose": {
+   "7.2→CH-07": 4,
+   "7.3→CH-07": 3,
+   "7.6→CH-07": 2,
+   "7.7→CH-07": 9,
    "クロス集計表→TERM-crosstab": 1,
    "ヒストグラム→TERM-hist": 5,
    "円グラフ→TERM-pie": 3,
@@ -339,6 +415,7 @@
    "階級→TERM-class": 1
   },
   "s-freq": {
+   "7.7→CH-07": 1,
    "中央値→TERM-median": 3,
    "分位点→TERM-quantile": 2,
    "割合→TERM-ratio": 5,
@@ -355,6 +432,9 @@
    "階級値→TERM-classmark": 2
   },
   "s-hist": {
+   "7.2→CH-07": 1,
+   "7.4→CH-07": 1,
+   "7.7→CH-07": 2,
    "ヒストグラム→TERM-hist": 5,
    "度数→TERM-freq": 13,
    "度数分布表→TERM-freqtable": 3,
@@ -369,6 +449,8 @@
    "階級の幅→TERM-class": 2
   },
   "s-bins": {
+   "7.2→CH-07": 4,
+   "7.3→CH-07": 4,
    "ヒストグラム→TERM-hist": 2,
    "中央値→TERM-median": 1,
    "割合→TERM-ratio": 1,
@@ -385,6 +467,9 @@
    "階級値→TERM-classmark": 1
   },
   "s-shape": {
+   "7.2→CH-07": 1,
+   "7.3→CH-07": 1,
+   "7.4→CH-07": 5,
    "ヒストグラム→TERM-hist": 2,
    "一様分布→TERM-uniform": 1,
    "中央値→TERM-median": 2,
@@ -405,6 +490,9 @@
    "階級の幅→TERM-class": 1
   },
   "s-stem": {
+   "7.3→CH-07": 1,
+   "7.4→CH-07": 2,
+   "7.5→CH-07": 1,
    "ヒストグラム→TERM-hist": 3,
    "中央値→TERM-median": 3,
    "平均→TERM-mean": 2,
@@ -415,6 +503,7 @@
    "階級の幅→TERM-class": 1
   },
   "s-qual": {
+   "7.3→CH-07": 1,
    "ヒストグラム→TERM-hist": 2,
    "円グラフ→TERM-pie": 4,
    "割合→TERM-ratio": 18,
@@ -428,6 +517,11 @@
    "順序尺度→TERM-scale": 1
   },
   "s-review": {
+   "7.2→CH-07": 1,
+   "7.4→CH-07": 1,
+   "7.5→CH-07": 3,
+   "7.6→CH-07": 1,
+   "7.7→CH-07": 1,
    "ヒストグラム→TERM-hist": 9,
    "中央値→TERM-median": 4,
    "代表値→TERM-center": 1,
@@ -454,6 +548,12 @@
  },
  "CH-08": {
   "s-summary": {
+   "8.2→CH-08": 2,
+   "8.3→CH-08": 1,
+   "8.4→CH-08": 1,
+   "8.5→CH-08": 1,
+   "8.6→CH-08": 1,
+   "8.7→CH-08": 1,
    "中央値→TERM-median": 2,
    "代表値→TERM-center": 5,
    "分位点→TERM-quantile": 2,
@@ -461,6 +561,8 @@
    "最頻値→TERM-mode": 2
   },
   "s-mean": {
+   "8.10→CH-08": 1,
+   "8.3→CH-08": 1,
    "中央値→TERM-median": 1,
    "代表値→TERM-center": 2,
    "偏差→TERM-dev": 2,
@@ -469,10 +571,15 @@
    "算術平均→TERM-mean": 2
   },
   "s-median": {
+   "8.10→CH-08": 1,
+   "8.2→CH-08": 1,
+   "8.8→CH-08": 2,
    "中央値→TERM-median": 18,
    "平均→TERM-mean": 15
   },
   "s-mode": {
+   "8.1→CH-08": 1,
+   "8.2→CH-08": 1,
    "ヒストグラム→TERM-hist": 1,
    "中央値→TERM-median": 4,
    "代表値→TERM-center": 3,
@@ -492,6 +599,8 @@
    "階級値→TERM-classmark": 1
   },
   "s-quantile": {
+   "8.1→CH-08": 1,
+   "8.8→CH-08": 1,
    "p分位点→TERM-quantile": 8,
    "中央値→TERM-median": 16,
    "分位点→TERM-quantile": 13,
@@ -526,6 +635,7 @@
    "階級値→TERM-classmark": 1
   },
   "s-kinds": {
+   "8.2→CH-08": 2,
    "倍率→TERM-growth": 6,
    "増減率→TERM-growth": 1,
    "平均→TERM-mean": 1,
@@ -535,6 +645,9 @@
    "算術平均→TERM-mean": 10
   },
   "s-loss": {
+   "8.2→CH-08": 1,
+   "8.3→CH-08": 1,
+   "8.5→CH-08": 1,
    "p分位点→TERM-quantile": 1,
    "中央値→TERM-median": 10,
    "代表値→TERM-center": 1,
@@ -547,6 +660,8 @@
    "第9章→CH-09": 1
   },
   "s-limits": {
+   "8.1→CH-08": 1,
+   "8.5→CH-08": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "中央値→TERM-median": 11,
@@ -562,6 +677,8 @@
    "第9章→CH-09": 1
   },
   "s-choose": {
+   "8.7→CH-08": 1,
+   "8.9→CH-08": 2,
    "中央値→TERM-median": 6,
    "代表値→TERM-center": 6,
    "分位点→TERM-quantile": 1,
@@ -574,6 +691,9 @@
    "算術平均→TERM-mean": 1
   },
   "s-review": {
+   "8.5→CH-08": 1,
+   "8.8→CH-08": 1,
+   "8.9→CH-08": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "ヒストグラム→TERM-hist": 1,
@@ -595,6 +715,10 @@
  },
  "CH-09": {
   "s-why-spread": {
+   "9.2→CH-09": 2,
+   "9.3→CH-09": 1,
+   "9.4→CH-09": 1,
+   "9.7→CH-09": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "代表値→TERM-center": 3,
@@ -607,6 +731,8 @@
    "範囲→TERM-range": 1
   },
   "s-range": {
+   "9.1→CH-09": 1,
+   "9.7→CH-09": 1,
    "中央値→TERM-median": 6,
    "四分位数→TERM-quartile": 5,
    "四分位範囲→TERM-iqr": 13,
@@ -616,6 +742,9 @@
    "範囲→TERM-range": 12
   },
   "s-variance": {
+   "9.1→CH-09": 1,
+   "9.2→CH-09": 2,
+   "9.5→CH-09": 1,
    "データの分散→TERM-data-var": 14,
    "データの標準偏差→TERM-data-sd": 1,
    "不偏分散→TERM-unbvar": 1,
@@ -637,6 +766,9 @@
    "範囲→TERM-range": 1
   },
   "s-sd": {
+   "9.3→CH-09": 1,
+   "9.5→CH-09": 3,
+   "9.7→CH-09": 2,
    "データの分散→TERM-data-var": 9,
    "データの標準偏差→TERM-data-sd": 10,
    "不偏分散→TERM-unbvar": 1,
@@ -647,6 +779,10 @@
    "第8章→CH-08": 1
   },
   "s-unbiased": {
+   "9.1→CH-09": 2,
+   "9.3→CH-09": 1,
+   "9.4→CH-09": 4,
+   "9.6→CH-09": 1,
    "データの分散→TERM-data-var": 4,
    "不偏分散→TERM-unbvar": 17,
    "個体→TERM-individual": 1,
@@ -666,6 +802,7 @@
    "統計量→TERM-statistic": 1
   },
   "s-cv": {
+   "9.4→CH-09": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "不偏分散→TERM-unbvar": 3,
    "割合→TERM-ratio": 1,
@@ -676,6 +813,10 @@
    "間隔尺度→TERM-scale": 1
   },
   "s-choose": {
+   "9.2→CH-09": 2,
+   "9.4→CH-09": 2,
+   "9.5→CH-09": 1,
+   "9.6→CH-09": 1,
    "データの標準偏差→TERM-data-sd": 4,
    "中央値→TERM-median": 4,
    "代表値→TERM-center": 2,
@@ -695,6 +836,9 @@
    "範囲→TERM-range": 2
   },
   "s-review": {
+   "9.4→CH-09": 1,
+   "9.5→CH-09": 2,
+   "9.6→CH-09": 2,
    "カイ二乗値→TERM-chisq-uniform": 1,
    "データの分散→TERM-data-var": 9,
    "データの標準偏差→TERM-data-sd": 12,
@@ -724,6 +868,10 @@
  },
  "CH-10": {
   "s-z": {
+   "10.2→CH-10": 1,
+   "10.3→CH-10": 1,
+   "10.4→CH-10": 1,
+   "10.5→CH-10": 1,
    "データの標準偏差→TERM-data-sd": 14,
    "不偏分散→TERM-unbvar": 1,
    "偏差→TERM-dev": 1,
@@ -736,6 +884,8 @@
    "第9章→CH-09": 7
   },
   "s-zprop": {
+   "10.4→CH-10": 1,
+   "10.5→CH-10": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 13,
    "ヒストグラム→TERM-hist": 1,
@@ -747,6 +897,7 @@
    "階級→TERM-class": 2
   },
   "s-outlier": {
+   "10.2→CH-10": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 8,
    "不偏分散→TERM-unbvar": 2,
@@ -759,6 +910,7 @@
    "箱ひげ図→TERM-boxplot": 1
   },
   "s-skew": {
+   "10.2→CH-10": 2,
    "データの標準偏差→TERM-data-sd": 4,
    "不偏分散→TERM-unbvar": 1,
    "偏差→TERM-dev": 2,
@@ -771,6 +923,8 @@
    "第9章→CH-09": 1
   },
   "s-kurt": {
+   "10.2→CH-10": 1,
+   "10.3→CH-10": 1,
    "データの分散→TERM-data-var": 1,
    "データの標準偏差→TERM-data-sd": 3,
    "不偏分散→TERM-unbvar": 1,
@@ -794,6 +948,12 @@
    "量的変数→TERM-quant": 1
   },
   "s-review": {
+   "10.1→CH-10": 1,
+   "10.2→CH-10": 1,
+   "10.3→CH-10": 2,
+   "10.4→CH-10": 3,
+   "10.5→CH-10": 1,
+   "10.6→CH-10": 3,
    "カイ二乗値→TERM-chisq-uniform": 5,
    "データの分散→TERM-data-var": 2,
    "データの標準偏差→TERM-data-sd": 11,
@@ -837,6 +997,8 @@
    "第7章→CH-07": 1
   },
   "s-assoc": {
+   "11.2→CH-11": 4,
+   "11.4→CH-11": 1,
    "割合→TERM-ratio": 34,
    "変数→TERM-variable": 3,
    "度数→TERM-freq": 1,
@@ -852,6 +1014,10 @@
    "第8章→CH-08": 1
   },
   "s-review": {
+   "11.1→CH-11": 1,
+   "11.2→CH-11": 2,
+   "11.3→CH-11": 3,
+   "11.4→CH-11": 2,
    "クロス集計表→TERM-crosstab": 2,
    "交絡→TERM-confound": 4,
    "個体→TERM-individual": 2,
@@ -883,6 +1049,8 @@
    "量的変数→TERM-quant": 2
   },
   "s-cov": {
+   "12.1→CH-12": 1,
+   "12.4→CH-12": 1,
    "データの共分散→TERM-data-cov": 2,
    "データの分散→TERM-data-var": 2,
    "不偏分散→TERM-unbvar": 1,
@@ -896,6 +1064,10 @@
    "量的変数→TERM-quant": 1
   },
   "s-corr": {
+   "12.1→CH-12": 2,
+   "12.2→CH-12": 2,
+   "12.4→CH-12": 2,
+   "12.7→CH-12": 1,
    "データの共分散→TERM-data-cov": 3,
    "データの標準偏差→TERM-data-sd": 7,
    "個体→TERM-individual": 2,
@@ -911,6 +1083,9 @@
    "量的変数→TERM-quant": 1
   },
   "s-read": {
+   "12.1→CH-12": 2,
+   "12.3→CH-12": 1,
+   "12.5→CH-12": 1,
    "偏差→TERM-dev": 1,
    "散布図→TERM-scatter": 4,
    "相関係数→TERM-corr": 15,
@@ -918,6 +1093,7 @@
    "第32章→CH-32": 1
   },
   "s-layer": {
+   "12.3→CH-12": 1,
    "偏差→TERM-dev": 7,
    "割合→TERM-ratio": 4,
    "平均→TERM-mean": 17,
@@ -927,6 +1103,8 @@
    "第8章→CH-08": 1
   },
   "s-spurious": {
+   "12.1→CH-12": 1,
+   "12.5→CH-12": 2,
    "交絡→TERM-confound": 3,
    "個体→TERM-individual": 1,
    "変数→TERM-variable": 2,
@@ -938,6 +1116,7 @@
    "第3章→CH-03": 4
   },
   "s-partial": {
+   "12.6→CH-12": 1,
    "個体→TERM-individual": 2,
    "偏相関係数→TERM-partial-corr": 3,
    "平均→TERM-mean": 1,
@@ -947,6 +1126,13 @@
    "量的変数→TERM-quant": 1
   },
   "s-review": {
+   "12.1→CH-12": 1,
+   "12.2→CH-12": 1,
+   "12.3→CH-12": 1,
+   "12.4→CH-12": 3,
+   "12.5→CH-12": 2,
+   "12.6→CH-12": 1,
+   "12.7→CH-12": 1,
    "データの共分散→TERM-data-cov": 2,
    "データの標準偏差→TERM-data-sd": 1,
    "個体→TERM-individual": 1,
@@ -964,6 +1150,9 @@
  },
  "CH-13": {
   "s-line": {
+   "13.3→CH-13": 2,
+   "13.4→CH-13": 1,
+   "13.7→CH-13": 1,
    "個体→TERM-individual": 1,
    "偏差→TERM-dev": 2,
    "変数→TERM-variable": 2,
@@ -973,6 +1162,7 @@
    "第8章→CH-08": 1
   },
   "s-ols": {
+   "13.1→CH-13": 2,
    "偏差→TERM-dev": 8,
    "共分散→TERM-data-cov": 3,
    "平均→TERM-mean": 8,
@@ -983,6 +1173,8 @@
    "第8章→CH-08": 3
   },
   "s-coef": {
+   "13.2→CH-13": 1,
+   "13.6→CH-13": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "平均→TERM-mean": 8,
    "最小二乗法→TERM-ols": 1,
@@ -993,6 +1185,8 @@
    "第3章→CH-03": 1
   },
   "s-r2": {
+   "13.2→CH-13": 4,
+   "13.3→CH-13": 1,
    "偏差→TERM-dev": 8,
    "割合→TERM-ratio": 6,
    "単回帰→TERM-slr": 1,
@@ -1006,6 +1200,8 @@
    "第9章→CH-09": 1
   },
   "s-residplot": {
+   "13.4→CH-13": 1,
+   "13.7→CH-13": 1,
    "個体→TERM-individual": 1,
    "平均→TERM-mean": 2,
    "散布図→TERM-scatter": 1,
@@ -1017,11 +1213,15 @@
    "第14章→CH-14": 1
   },
   "s-extrap": {
+   "13.2→CH-13": 1,
+   "13.3→CH-13": 1,
+   "13.5→CH-13": 1,
    "外挿→TERM-extrap": 10,
    "残差→TERM-resid": 3,
    "決定係数→TERM-r2": 1
   },
   "s-transform": {
+   "13.5→CH-13": 1,
    "倍率→TERM-growth": 3,
    "割合→TERM-ratio": 1,
    "外挿→TERM-extrap": 2,
@@ -1032,6 +1232,13 @@
    "第10章→CH-10": 1
   },
   "s-review": {
+   "13.1→CH-13": 1,
+   "13.2→CH-13": 1,
+   "13.3→CH-13": 1,
+   "13.4→CH-13": 1,
+   "13.5→CH-13": 2,
+   "13.6→CH-13": 1,
+   "13.7→CH-13": 1,
    "倍率→TERM-growth": 1,
    "偏差→TERM-dev": 5,
    "割合→TERM-ratio": 1,
@@ -1059,6 +1266,8 @@
    "第7章→CH-07": 1
   },
   "s-trend": {
+   "14.1→CH-14": 1,
+   "14.5→CH-14": 1,
    "トレンド→TERM-trend": 12,
    "割合→TERM-ratio": 6,
    "外挿→TERM-extrap": 1,
@@ -1068,15 +1277,19 @@
    "第13章→CH-13": 2
   },
   "s-ma": {
+   "14.1→CH-14": 1,
    "平均→TERM-mean": 27,
    "移動平均→TERM-ma": 3
   },
   "s-ma-read": {
+   "14.2→CH-14": 1,
+   "14.3→CH-14": 1,
    "トレンド→TERM-trend": 10,
    "平均→TERM-mean": 4,
    "移動平均→TERM-ma": 4
   },
   "s-acf": {
+   "14.4→CH-14": 1,
    "データの標準偏差→TERM-data-sd": 1,
    "トレンド→TERM-trend": 2,
    "偏差→TERM-dev": 11,
@@ -1088,11 +1301,18 @@
    "自己相関→TERM-acf": 13
   },
   "s-growth": {
+   "14.3→CH-14": 1,
    "増減率→TERM-growth": 6,
    "第3章→CH-03": 1,
    "第6章→CH-06": 2
   },
   "s-review": {
+   "14.1→CH-14": 1,
+   "14.2→CH-14": 2,
+   "14.3→CH-14": 1,
+   "14.4→CH-14": 1,
+   "14.5→CH-14": 2,
+   "14.6→CH-14": 1,
    "トレンド→TERM-trend": 2,
    "偏差→TERM-dev": 1,
    "場合の数→TERM-count": 1,
@@ -1108,20 +1328,28 @@
  },
  "CH-15": {
   "s-oneway": {
+   "15.3→CH-15": 1,
+   "15.4→CH-15": 1,
+   "15.5→CH-15": 1,
    "場合の数→TERM-count": 1,
    "樹形図→TERM-tree": 1,
    "第16章→CH-16": 1
   },
   "s-product": {
+   "15.4→CH-15": 1,
    "樹形図→TERM-tree": 1
   },
   "s-perm": {
+   "15.1→CH-15": 1,
+   "15.2→CH-15": 1,
    "積の法則→TERM-product-rule": 1,
    "組合せ→TERM-comb": 1,
    "階乗→TERM-fact": 5,
    "順列→TERM-perm": 6
   },
   "s-comb": {
+   "15.2→CH-15": 1,
+   "15.3→CH-15": 2,
    "和の法則→TERM-sum-rule": 1,
    "平均→TERM-mean": 7,
    "散布図→TERM-scatter": 1,
@@ -1137,6 +1365,8 @@
    "順列→TERM-perm": 9
   },
   "s-choose": {
+   "15.3→CH-15": 1,
+   "15.4→CH-15": 3,
    "確率→TERM-prob": 2,
    "第16章→CH-16": 1,
    "組合せ→TERM-comb": 5,
@@ -1144,11 +1374,21 @@
    "順列→TERM-perm": 3
   },
   "s-cond": {
+   "15.1→CH-15": 1,
+   "15.2→CH-15": 2,
+   "15.3→CH-15": 1,
+   "15.4→CH-15": 1,
    "積の法則→TERM-product-rule": 2,
    "組合せ→TERM-comb": 1,
    "順列→TERM-perm": 1
   },
   "s-review": {
+   "15.1→CH-15": 1,
+   "15.2→CH-15": 1,
+   "15.3→CH-15": 1,
+   "15.4→CH-15": 1,
+   "15.5→CH-15": 1,
+   "15.6→CH-15": 1,
    "二項分布→TERM-binom": 2,
    "和の法則→TERM-sum-rule": 1,
    "場合の数→TERM-count": 1,

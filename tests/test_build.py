@@ -2431,6 +2431,29 @@ class TestBookTerms(unittest.TestCase):
         out = self.bt.link_chapters("第7章と第8章と第19章。$第7章$ [第7章](x)", {"CH-07", "CH-08"}, "CH-08")
         self.assertEqual(out, "[[book:CH-07|第7章]]と第8章と第19章。$第7章$ [第7章](x)")
 
+    def test_own_section_numbers(self):
+        # 確かめる対象：同じ章の中の節の番号だけの指し（「7.2」）に印を付け、数・式・部品・コードには付けない（issue 1042）。
+        # 想定する故障：計算の途中の 7.5 や {{val}} で入る値が、節へのリンクになる。「第9章9.4」が2つのリンクに割れる。
+        # 見つけ方：印が付く字と付かない字を1つの文に並べ、出来上がりを字のまま照らす。test_chapter_refs は「第N章」だけを見る
+        from book import mark_own_sections as mark
+        nums = {"7.1", "7.2", "7.5", "7.10"}
+        self.assertEqual(mark("貼り方は7.2と同じ（7.10）。7.2〜7.5で見る。", "CH-07", nums),
+                         "貼り方は[[book:CH-07|7.2]]と同じ（[[book:CH-07|7.10]]）。[[book:CH-07|7.2]]〜[[book:CH-07|7.5]]で見る。")
+        for keep in ("第7章7.2", "7.3", "7.50", "17.5", "7.5点", "7.5 kg", "15÷2＝7.5", "7.5×2", "約7.5", "−7.5", "7.5%", "$x=7.5$",
+                     "{{val:7.5}}", "[7.5](x)", "[[book:CH-08|7.5]]", "::: note 7.5の話", "```excel\n=A1*7.5 \n```"):
+            self.assertEqual(mark(keep, "CH-07", nums), keep)
+
+    def test_own_section_marks_only_in_export(self):
+        # 確かめる対象：書き出した第7章の本文に印が入り、値を入れた後の数には付かない（値を入れる前に印を付ける順）。
+        # 想定する故障：印を付ける所を値を入れた後へ移す（{{val}} の値が節の番号と同じだとリンクになる）。止めが読む文に印が混ざる
+        import book
+        from unittest import mock
+        c = COURSE
+        ch = {"id": "CH-07", "sections": [{"id": "s-x", "number": "7.5"}]}
+        with mock.patch.object(book, "read_section", return_value="平均は{{val:15/2}}。くわしくは7.5。"):
+            self.assertEqual(book._source(c, ch, ch["sections"][0], mark=True)[1], "平均は7.5。くわしくは[[book:CH-07|7.5]]。")
+            self.assertEqual(book._source(c, ch, ch["sections"][0])[1], "平均は7.5。くわしくは7.5。")
+
     def test_conflict_stops(self):
         c = copy.copy(COURSE)
         terms = copy.deepcopy(COURSE.terms)
@@ -2987,7 +3010,8 @@ class TestBookCommonStops(unittest.TestCase):
         # 40：13.8 問1 の答えの「値下げの例（13.5）」（issue 947）
         # 47：7.8 の答え2つの「折れ線グラフ（第14章14.1）」（公開の前に「後の章」を章の番号にした。issue 944）
         # 49：4.6・4.7 の答えの「（第2章2.2）」2か所（公開中の章の指し先を節の番号まで書いた）
-            "答えの中で節の番号として数から外した所（strip_refs）49、そのうち教科書にない節の番号 0"])
+        # 48：3.1 の問の答えの「3.1の表の3行目」を「上の表の3行目」にした（自分の節を指すリンクは、押すと戻れない。issue 1042）
+            "答えの中で節の番号として数から外した所（strip_refs）48、そのうち教科書にない節の番号 0"])
         now = counts("\n平均は{{val:sum(buy10)}}÷{{val:len(buy10)}}。\n")
         self.assertEqual(num(now[0], "途中の式の1段目（すぐ後ろが÷・＝など）"), num(base[0], "途中の式の1段目（すぐ後ろが÷・＝など）") + 1)
         now = counts("\n::: check 問\nいくつ。\n:::\n::: toggle 答え\n9.30の例。\n:::\n")
