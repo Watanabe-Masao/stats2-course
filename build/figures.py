@@ -1530,7 +1530,7 @@ def dicegrid_alt(sp: dict) -> str:
 def crowd(sp: dict) -> str:
     """人を1マスずつ並べた絵（第16章 16.4・16.5・16.7。issue 1035）。組を左右に分け、組の中で当てはまる人を下の行から塗る。
     1つの列が10人なので、塗った段の高さが組の中の割合になる（段がそろえば独立）。sp：{hit: 買った客, panels: [{title, only: 組の名, groups: [{name, n, hit}]}]}。
-    only を書くと、その組だけを残し、ほかの組を薄くする（条件付き確率の分母）"""
+    only を書くと、その組だけを残し、ほかの組を薄くする（条件付き確率の分母）。union（名前）を書くと、左の組の全部と、ほかの組の塗ったマスを太い線で囲む（または）"""
     c = Canvas()
     rows, s, gap, y = 10, 14.5, 30, 8
     for p in sp["panels"]:
@@ -1550,11 +1550,18 @@ def crowd(sp: dict) -> str:
                     on = rows - r <= up
                     fill = "none" if off else BLUE if on else SURFACE
                     c.add(f'<rect x="{x + k * s:.1f}" y="{y + 8 + r * s:.1f}" width="{s - 2}" height="{s - 2}" rx="2" fill="{fill}" fill-opacity="0.75" stroke="{GRID if off else BLUE if on else INK3}" stroke-width="0.8"/>')
+            if sp.get("union"):   # 色だけに頼らず、重なりを1回だけ数えた範囲を線で示す
+                h = rows if g is p["groups"][0] else up
+                c.add(f'<rect x="{x - 3:.1f}" y="{y + 5 + (rows - h) * s:.1f}" width="{cols * s + 4:.1f}" height="{h * s + 4:.1f}" rx="4" fill="none" stroke="{INK}" stroke-width="2.4"/>')
             c.text(x, y + 8 + rows * s + 15, "分母から外れる" if off else f"{sp['hit']} {g['hit']}人", 12.5, INK3 if off else INK, weight=None if off else "bold")
             x += cols * s + gap
         y += 8 + rows * s + 24
     c.add(f'<rect x="16" y="{y + 1}" width="{s - 2}" height="{s - 2}" rx="2" fill="{BLUE}" fill-opacity="0.75" stroke="{BLUE}" stroke-width="0.8"/>')
     c.text(36, y + 12, f"{sp['hit']}（1マスが1人）", 12.5, INK2)
+    if sp.get("union"):
+        y += 20
+        c.add(f'<rect x="16" y="{y + 1}" width="{s - 2}" height="{s - 2}" rx="3" fill="none" stroke="{INK}" stroke-width="2.4"/>')
+        c.text(36, y + 12, f"太い線の中が、{sp['union']}", 12.5, INK2)
     return c.done(y + 26)
 
 
@@ -1565,7 +1572,8 @@ def crowd_alt(sp: dict) -> str:
         t = f"{p['title']}：" if p.get("title") else ""
         out.append(t + "、".join(f"{g['name']}{g['n']}人は、薄くして分母から外してある" if "only" in p and p["only"] != g["name"]
                                  else f"{g['name']}{g['n']}人のうち{sp['hit']}が{g['hit']}人で、下から{g['hit'] * 10 // g['n']}段目まで色がある" for g in p["groups"]))
-    return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。"
+    un = f"太い線で、{sp['union']}に当たるマスを囲んである。" if sp.get("union") else ""
+    return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。" + un
 
 
 def ordergrid_alt(sp: dict) -> str:

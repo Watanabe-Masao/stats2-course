@@ -1177,22 +1177,23 @@
    "割合→TERM-ratio": 1,
    "排反→TERM-exclusive": 9,
    "標本空間→TERM-sample-space": 7,
-   "確率→TERM-prob": 30,
+   "確率→TERM-prob": 31,
    "第22章→CH-22": 1
   },
   "s-count": {
    "事象→TERM-event": 2,
    "余事象→TERM-complement": 1,
-   "割合→TERM-ratio": 4,
+   "割合→TERM-ratio": 5,
    "排反→TERM-exclusive": 1,
-   "確率→TERM-prob": 31,
+   "確率→TERM-prob": 32,
    "第15章→CH-15": 1,
+   "第22章→CH-22": 1,
    "組合せ→TERM-comb": 1
   },
   "s-or": {
    "事象→TERM-event": 4,
    "余事象→TERM-complement": 2,
-   "割合→TERM-ratio": 1,
+   "割合→TERM-ratio": 2,
    "排反→TERM-exclusive": 2,
    "確率→TERM-prob": 15
   },
@@ -1211,15 +1212,15 @@
    "排反→TERM-exclusive": 1,
    "条件付き確率→TERM-cond": 3,
    "樹形図→TERM-tree": 1,
-   "確率→TERM-prob": 30
+   "確率→TERM-prob": 31
   },
   "s-indep": {
    "事象→TERM-event": 6,
    "割合→TERM-ratio": 4,
-   "排反→TERM-exclusive": 5,
+   "排反→TERM-exclusive": 6,
    "擬相関→TERM-spurious": 1,
    "条件付き確率→TERM-cond": 1,
-   "独立→TERM-indep": 28,
+   "独立→TERM-indep": 30,
    "確率→TERM-prob": 21,
    "第11章→CH-11": 2,
    "第12章→CH-12": 1,
@@ -1230,8 +1231,8 @@
    "事象→TERM-event": 1,
    "余事象→TERM-complement": 1,
    "加法定理→TERM-addition": 1,
-   "独立→TERM-indep": 15,
-   "確率→TERM-prob": 38,
+   "独立→TERM-indep": 19,
+   "確率→TERM-prob": 39,
    "第28章→CH-28": 1
   },
   "s-review": {
@@ -1241,8 +1242,8 @@
    "割合→TERM-ratio": 8,
    "排反→TERM-exclusive": 5,
    "標本空間→TERM-sample-space": 1,
-   "独立→TERM-indep": 11,
-   "確率→TERM-prob": 26,
+   "独立→TERM-indep": 10,
+   "確率→TERM-prob": 33,
    "第17章→CH-17": 1
   }
  }

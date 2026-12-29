@@ -3044,7 +3044,7 @@
   version: 1
   labs:
   - {id: LAB-expect, preset: s5-free, purpose: 'P(X＝x, Y＝y)＝P(X＝x)P(Y＝y) のとき、共分散が0になることを確かめる'}
-  principle: P(A∩B)＝P(A)P(B)。これが独立の定義で、確率0の事象も含めて使える。「一方が起きたかどうかで、もう一方の起こりやすさが変わらない」（P(A|B)＝P(A)）は、P(B)＞0 のときのこの式の言い換え。P(B)＝0 のときは条件付き確率 P(A|B) が定まらないが、積の式では B はどんな事象 A とも独立になる。式は A と B を入れ替えても同じなので、P(A)＞0 なら P(B|A)＝P(B) と言い換えてもよい。この式は定義として読むほかに、両辺を計算して比べれば、独立かどうかの判定にも使える。確率変数なら同時の確率が積に分かれる。独立なら共分散は0になり、和の分散は分散の和になる。
+  principle: P(A∩B)＝P(A)P(B)。これが独立の定義で、確率0の事象も含めて使える。「一方が起きたかどうかで、もう一方の起こりやすさが変わらない」（P(A|B)＝P(A)）は、P(B)＞0 のときのこの式の言い換え。P(B)＝0 のときは条件付き確率 P(A|B) が定まらないが、積の式では B はどんな事象 A とも独立になる。式は A と B を入れ替えても同じなので、P(A)＞0 なら P(B|A)＝P(B) と言い換えてもよい。この式は定義として読むほかに、両辺を計算して比べれば、独立かどうかの判定にも使える。2つ以上の試行で、それぞれの試行の結果についての事象が、どう選んでも互いに独立なとき、独立試行（独立な試行）という。さいころの次に硬貨、のように違う試行でもよい。確率変数なら同時の確率が積に分かれる。独立なら共分散は0になり、和の分散は分散の和になる。
   formulas:
   - id: F-indep-def
     symbols:
@@ -3079,6 +3079,8 @@
     correction: 3つ以上の事象が互いに独立とは、どの2つ以上の組を選んでも、その全部が起きる確率が、それぞれの確率の積になること。硬貨を2枚投げ、A を「1枚目が表」、B を「2枚目が表」、C を「2枚の面が同じ」とすると、どの2つも独立（1/2×1/2＝1/4）だが、3つとも起きる確率は 1/4 で、1/2×1/2×1/2＝1/8 にならない
   - misconception: 排反なら独立
     correction: 排反は「同時に起きない」。一方が起きたらもう一方は起きないので、どちらの確率も0でなければ、むしろ強く関係している
+  - misconception: どの回も起きる確率が同じなら、独立試行である
+    correction: 確率が同じことと、独立なことは別。赤2個・青3個の袋から戻さずに2回引くと、赤の確率はどちらの回も 2/5 だが、2回とも赤は 1/10 で、2/5×2/5＝4/25 ではない。逆に、独立試行でも、回ごとに確率が違ってよい
   sources:
   - source: 公式2級範囲表
     locator: 確率モデルの導入（確率。用語の明記なし）
@@ -3088,6 +3090,7 @@
   - Fraction(1,2)*Fraction(1,2)==Fraction(1,4) and Fraction(1,2)**3==Fraction(1,8)
   - 'all(len([w for w in itertools.product((1,0),repeat=2) if f(w) and g(w)])==1 for f,g in itertools.combinations([lambda w: w[0]==1, lambda w: w[1]==1, lambda w: w[0]==w[1]], 2)) and len([w for w in itertools.product((1,0),repeat=2) if w[0]==1 and w[1]==1 and w[0]==w[1]])==1'   # 2つずつの組も、3つとも起きるのも、4通りのうち1通り
   - Fraction(1,6)*Fraction(1,6)==Fraction(1,36)
+  - 'len([w for w in itertools.permutations(range(5),2) if max(w)<2])*10==len([w for w in itertools.permutations(range(5),2)]) and all(len([w for w in itertools.permutations(range(5),2) if w[k]<2])*5==2*len([w for w in itertools.permutations(range(5),2)]) for k in (0,1)) and Fraction(2,5)**2==Fraction(4,25)'   # 戻さずに2回：2回とも赤は 1/10、どちらの回も赤は 2/5
 - id: TERM-cond
   name: 条件付き確率
   en: conditional probability

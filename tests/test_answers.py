@@ -1318,10 +1318,13 @@ def o_ch16_trials(q, a):
 def o_ch16_rv1(q, a):
     n, x, y, z = _ints(q, r"客(\d+)人のうち、常連は(\d+)人、コーヒーを買った人は(\d+)人、常連でコーヒーを買った人は(\d+)人")
     om = _crowd(n, x, y, z)
-    c, both, px, py = _pr(om, lambda w: w[1], lambda w: w[0]), _pr(om, min), _pr(om, lambda w: w[0]), _pr(om, lambda w: w[1])
-    assert both != px * py
-    return [f"32＋40−24＝{sum(max(w) for w in om)}人", f"/80＝{num(_pr(om, max))}", f"24/32＝{num(c)}", f"24/40＝{num(_pr(om, lambda w: w[0], lambda w: w[1]))}", "(4) 独立ではない",
-            f"40/80＝{num(py)}だが、常連だと分かると{num(c)}に上がる", f"24/80＝{num(both)}と、32/80×40/80＝{num(px * py)}は等しくない"]
+    c = _pr(om, lambda w: w[1], lambda w: w[0])
+    k, w = _ints(q, r"くじは(\d+)本あり、当たりは(\d+)本")
+    draw = [(i < w, j < w) for i, j in itertools.permutations(range(k), 2)]   # 戻さずに2本を順に引く列を全部書き出す
+    two, some, none = _pr(draw, all), _pr(draw, any), _pr(draw, lambda v: not any(v))
+    assert some != 1 - F(k - w, k) ** 2
+    return [f"32＋40−24＝{sum(max(w) for w in om)}人", f"/80＝{num(_pr(om, max))}", f"24/32＝{num(c)}", f"24/40＝{num(_pr(om, lambda w: w[0], lambda w: w[1]))}", f"3/8×2/7＝{int(two * 56)}/56＝{_f(two)}",
+            f"5/8×4/7＝{int(none * 56)}/56", f"1−{int(none * 56)}/56＝{int(some * 56)}/56＝{_f(some)}", "1−(5/8)²とはできない"]
 
 
 def o_ch16_rv2(q, a):
