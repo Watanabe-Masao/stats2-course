@@ -55,8 +55,8 @@
 </div>
 
 <div id="m-table" class="mode">
- <p class="mut" style="margin:0">2つの見方で人数を数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。条件で割合が変わらなければ独立。</p>
- <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（人数）</div>
+ <p class="mut" style="margin:0">2つの見方で数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。A の記録も、A でない記録もあるとき、条件で割合が変わらなければ独立。</p>
+ <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（数）</div>
  <input type="range" id="xa" min="0" max="500" step="1" value="12" data-name="両方">
  <input type="range" id="xb" min="0" max="500" step="1" value="28" data-name="Aだけ">
  <input type="range" id="xc" min="0" max="500" step="1" value="6" data-name="Bだけ">
@@ -102,7 +102,7 @@ LK.register("dice",{name:"サイコロで A・B",
 
 // ---- 確率を面積で
 function rVals(){let a=+$("ra").value,b=+$("rb").value,ab=+$("rab").value;const lo=Math.max(0,a+b-100),hi=Math.min(a,b);ab=Math.min(hi,Math.max(lo,ab));
- const uni=a+b-ab;return {a,b,ab,lo,hi,union:uni,none:100-uni,aonly:a-ab,bonly:b-ab,one:a+b-2*ab,excl:ab===0?"はい":"いいえ",condBA:a?ab/a*100:NaN,condAB:b?ab/b*100:NaN,indep:Math.abs(ab*100-a*b)<1e-9?"はい":"いいえ"};}
+ const uni=a+b-ab;return {a,b,ab,lo,hi,union:uni,none:100-uni,aonly:a-ab,bonly:b-ab,one:a+b-2*ab,condBA:a?ab/a*100:NaN,condAB:b?ab/b*100:NaN,indep:Math.abs(ab*100-a*b)<1e-9?"はい":"いいえ"};}
 function rRender(){const R=rVals();if(+$("rab").value!==R.ab)LK.setRange("rab",R.ab);
  const x=v=>10+v/100*(W-20),H=96;
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="確率を面積で表した帯">`;
@@ -112,12 +112,12 @@ function rRender(){const R=rVals();if(+$("rab").value!==R.ab)LK.setRange("rab",R
  s+=`<line x1="${x(0)}" y1="56" x2="${x(R.a)}" y2="56" stroke="var(--acc)" stroke-width="3"/><text x="${x(0)}" y="70" font-size="11" fill="var(--fg)">A ${R.a}%</text>`;
  s+=`<line x1="${x(R.aonly)}" y1="78" x2="${x(R.aonly+R.b)}" y2="78" stroke="var(--acc2)" stroke-width="3"/><text x="${x(R.aonly)}" y="92" font-size="11" fill="var(--fg)">B ${R.b}%</text></svg>`;
  $("rplot").innerHTML=s+`<div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>Aだけ</span><span><i class="sw" style="background:repeating-linear-gradient(45deg,var(--acc) 0 3px,var(--acc2) 3px 6px)"></i>両方</span><span><i class="sw" style="background:var(--acc2)"></i>Bだけ</span></div>`;
- $("rsum").innerHTML=`<div>P(A∪B)＝${R.a}＋${R.b}−${R.ab}＝<b>${R.union}%</b>　どちらも起きない＝100−${R.union}＝<b>${R.none}%</b></div><div class="mut">P(A∩B) が取れる範囲は ${R.lo}〜${R.hi}%（両方の部分は A にも B にも入るので、どちらよりも大きくなれない。全体は100%を超えない）。${R.ab===0?"重なり0＝排反。":""}</div><div class="mut">P(B｜A)＝${R.ab}÷${R.a}＝${R.a?String(+(R.ab/R.a*100).toFixed(2))+"%":"—"}。P(A)×P(B)＝${String(+(R.a*R.b/100).toFixed(2))}%${R.indep==="はい"?"＝P(A∩B) なので独立。":"≠P(A∩B) なので独立ではない。"}</div>`;}
+ $("rsum").innerHTML=`<div>P(A∪B)＝${R.a}＋${R.b}−${R.ab}＝<b>${R.union}%</b>　どちらも起きない＝100−${R.union}＝<b>${R.none}%</b></div><div class="mut">P(A∩B) が取れる範囲は ${R.lo}〜${R.hi}%（両方の部分は A にも B にも入るので、どちらよりも大きくなれない。全体は100%を超えない）。${R.ab===0?"重なりの確率は0。":""}</div><div class="mut">P(B｜A)＝${R.ab}÷${R.a}＝${R.a?String(+(R.ab/R.a*100).toFixed(2))+"%":"—"}。P(A)×P(B)＝${String(+(R.a*R.b/100).toFixed(2))}%${R.indep==="はい"?"＝P(A∩B) なので独立。":"≠P(A∩B) なので独立ではない。"}</div>`;}
 LK.register("area",{name:"確率を面積で",
  init(){["ra","rb","rab"].forEach(id=>LK.stepper($(id),rRender));rRender();},
  apply(s){if(s.a!==undefined)LK.setRange("ra",s.a);if(s.b!==undefined)LK.setRange("rb",s.b);if(s.ab!==undefined)LK.setRange("rab",s.ab);rRender();},
  render:rRender,
- value(key){const R=rVals(),v=R[key];return key==="excl"||key==="indep"?{v,text:v}:{v,text:String(+(+v).toFixed(2))+"%"};}});
+ value(key){const R=rVals(),v=R[key];return key==="indep"?{v,text:v}:{v,text:p1(v)};}});
 
 // ---- 少なくとも1回
 function tVals(){let a=+$("ta").value,b=+$("tb").value;if(a>=b)a=b-1;const n=+$("tn").value,p=a/b,none=Math.pow(1-p,n);return {a,b,n,p,none,atleast:1-none,naive:n*p};}
@@ -158,17 +158,23 @@ LK.register("urn",{name:"袋から2回",
  value(key){const U=uVals(),v=U[key];return key==="indep"?{v,text:v}:{v,text:d3(v)};}});
 
 // ---- クロス集計表
+// 独立は、割合の比べでなく積（両方の人数×全体＝A の人数×B の人数）で決める。割合の比べだと、片方の行が0人のとき（割合が求められない）に逆の答えになる。
+// 0人の行があるときは、独立と、関係は分からないことの両方を言う。全体が0人なら、確率を考えられないので「—」（issue 1033・1035 の 29）
 let TN={A:"A",B:"B"};
 function xVals(){const a=+$("xa").value,b=+$("xb").value,c=+$("xc").value,d=+$("xd").value,N=a+b+c+d,pc=(x,y)=>y?x/y*100:NaN;
  const condBA=pc(a,a+b),condBnA=pc(c,c+d),pB=pc(a+c,N),condAB=pc(a,a+c),pA=pc(a+b,N);
- return {a,b,c,d,N,condBA,condBnA,pB,condAB,pA,indep:Math.abs(condBA-condBnA)<1e-9?"はい":"いいえ"};}
+ return {a,b,c,d,N,condBA,condBnA,pB,condAB,pA,indep:!N?"—":a*N===(a+b)*(a+c)?"はい":"いいえ"};}
 const p1=v=>isNaN(v)?"—":String(+v.toFixed(2))+"%";
 function xRender(){const X=xVals(),A=TN.A,B=TN.B;$("tnA").textContent=A;$("tnB").textContent=B;
  const H=126,bw=W-110,row=(y,lab,k1,k2,cond)=>{const t=k1+k2||1;return `<text x="4" y="${y+17}" font-size="11" fill="var(--fg)">${lab}</text><rect x="96" y="${y}" width="${bw*k1/t}" height="26" fill="var(--acc)" fill-opacity=".7"/><rect x="${96+bw*k1/t}" y="${y}" width="${bw*k2/t}" height="26" fill="var(--card)" stroke="var(--line)"/><text x="${96+4}" y="${y+17}" font-size="11" fill="var(--fg)" font-weight="700">${k1}/${k1+k2}＝${p1(cond)}</text>`;};
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="条件ごとの割合">`+row(6,A,X.a,X.b,X.condBA)+row(40,`${A}でない`,X.c,X.d,X.condBnA)+row(74,"全体",X.a+X.c,X.b+X.d,X.pB);
  s+=`<text x="96" y="${H-6}" font-size="10" fill="var(--mut)">色の部分＝${B}（各行を同じ長さにそろえた）</text></svg>`;
  $("xplot").innerHTML=s+`<table class="t" style="border-collapse:collapse;font-size:13px;margin:6px 0"><tr><th></th><th>${B}</th><th>${B}でない</th><th>計</th></tr><tr><td>${A}</td><td>${X.a}</td><td>${X.b}</td><td>${X.a+X.b}</td></tr><tr><td>${A}でない</td><td>${X.c}</td><td>${X.d}</td><td>${X.c+X.d}</td></tr><tr><td>計</td><td>${X.a+X.c}</td><td>${X.b+X.d}</td><td>${X.N}</td></tr></table>`;
- $("xsum").innerHTML=`<div>P(${B}｜${A})＝${X.a}÷${X.a+X.b}＝<b>${p1(X.condBA)}</b>　P(${B}｜${A}でない)＝${X.c}÷${X.c+X.d}＝<b>${p1(X.condBnA)}</b>　全体 P(${B})＝<b>${p1(X.pB)}</b></div><div>逆向き P(${A}｜${B})＝${X.a}÷${X.a+X.c}＝<b>${p1(X.condAB)}</b>（分母が「${B}」の人数に変わる）</div><div class="mut">${X.indep==="はい"?`条件で割合が変わらないので、${A} と ${B} は独立。`:`条件で割合が変わるので、${A} と ${B} は独立ではない（標本なら、偶然の差かどうかは検定で調べる）。`}</div>`;}
+ $("xsum").innerHTML=`<div>P(${B}｜${A})＝${X.a}÷${X.a+X.b}＝<b>${p1(X.condBA)}</b>　P(${B}｜${A}でない)＝${X.c}÷${X.c+X.d}＝<b>${p1(X.condBnA)}</b>　全体 P(${B})＝<b>${p1(X.pB)}</b></div><div>逆向き P(${A}｜${B})＝${X.a}÷${X.a+X.c}＝<b>${p1(X.condAB)}</b>（分母が「${B}」の数に変わる）</div><div class="mut">${xSay(X,A,B)}</div>`;}
+function xSay(X,A,B){if(!X.N)return "1つも選べないので、確率を考えられない。";
+ const no=X.a+X.b===0?[A,0]:X.c+X.d===0?[`${A}でない`,1]:null;
+ if(no)return `「${no[0]}」に当たる数が0なので、P(${B}｜${no[0]}) は求められない。この表の記録から1つを選ぶとき、${A} の確率は${no[1]}なので、${A} と ${B} は独立。「${no[0]}」に当たる記録がないので、${A} と ${B} に関係があるかは、この表からは分からない。`;
+ return X.indep==="はい"?`条件で割合が変わらないので、${A} と ${B} は独立。`:`条件で割合が変わるので、${A} と ${B} は独立ではない（標本なら、偶然の差かどうかは検定で調べる）。`;}
 LK.register("table",{name:"クロス集計",
  init(){["xa","xb","xc","xd"].forEach(id=>LK.stepper($(id),xRender));xRender();},
  apply(s){if(s.nameA)TN.A=s.nameA;if(s.nameB)TN.B=s.nameB;["a","b","c","d"].forEach(k=>{if(s[k]!==undefined)LK.setRange("x"+k,s[k]);});xRender();},
@@ -194,7 +200,7 @@ LK.register("bayes",{name:"ベイズ",
  init(){["bp","bs","bf"].forEach(id=>LK.stepper($(id),bRender));$("bt").onchange=bRender;bRender();},
  apply(s){if(s.name)BN.c=s.name;if(s.other)BN.nc=s.other;if(s.event)BN.e=s.event;if(s.prior!==undefined)LK.setRange("bp",s.prior);if(s.sens!==undefined)LK.setRange("bs",s.sens);if(s.fpr!==undefined)LK.setRange("bf",s.fpr);if(s.times!==undefined)$("bt").value=String(s.times);bRender();},
  render:bRender,
- value(key){const B=bVals(),v=B[key];return {v,text:n1(v)+(["tpn","fpn"].includes(key)?"個":"%")};}});
+ value(key){const B=bVals(),v=B[key];return {v,text:isNaN(v)?"—":n1(v)+(["tpn","fpn"].includes(key)?"個":"%")};}});
 
 LK.start("dice");
 window.__LAB__={LK,dVals,rVals,tVals,uVals,xVals,bVals};
