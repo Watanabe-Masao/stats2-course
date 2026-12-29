@@ -1011,9 +1011,10 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 if p.get("task"):
                     item["task"] = _plain_inline(c, p["task"])
                 # 動く図の形（知識ネットワークのラボへの参照と同じ play。kn-book 改訂6。#792）。画面は部品で描けるモードなら「触る」で開き、
-                # 描けなければ url の HTML のラボを開く
+                # 描けなければ url の HTML のラボを開く。目標（seek）のある版は、目標の線・試した点・「つまり」が HTML のラボにしかないので、
+                # play を渡さず HTML のラボを開く（第17章 17.4 が、部品の一般のラボで開いていた。issue 1036）
                 from network import play_of
-                play = play_of(lid, pre or None, p) if pre else None
+                play = play_of(lid, pre or None, p) if pre and "seek" not in (p.get("set") or {}) else None
                 if play:
                     item["play"] = play
                 out.append(item)
