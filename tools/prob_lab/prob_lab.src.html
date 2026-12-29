@@ -67,10 +67,10 @@
 <div id="m-table" class="mode">
  <p class="mut" style="margin:0">2つの見方で数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。A の記録も、A でない記録もあるとき、条件で割合が変わらなければ独立。</p>
  <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（数）</div>
- <input type="range" id="xa" min="0" max="500" step="1" value="12" data-name="両方">
- <input type="range" id="xb" min="0" max="500" step="1" value="28" data-name="Aだけ">
- <input type="range" id="xc" min="0" max="500" step="1" value="6" data-name="Bだけ">
- <input type="range" id="xd" min="0" max="500" step="1" value="54" data-name="どちらも×">
+ <input type="range" id="xa" min="0" max="1000" step="1" value="12" data-name="両方">
+ <input type="range" id="xb" min="0" max="1000" step="1" value="28" data-name="Aだけ">
+ <input type="range" id="xc" min="0" max="1000" step="1" value="6" data-name="Bだけ">
+ <input type="range" id="xd" min="0" max="1000" step="1" value="54" data-name="どちらも×">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="xplot"></div>
  <div class="card res key" id="xsum"></div>
@@ -246,17 +246,17 @@ function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,gist:s.gist,f
  ["bdesc","bwho","btimes","bplot","bsum"].forEach(i=>$(i).hidden=on);["bwho","btimes"].forEach(i=>$(i).style.display=on?"none":"");["bseek","bmore"].forEach(i=>$(i).hidden=!on);$("bmore").open=false;
  ["bs","bf"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("bp").min=on?1:0;$("bp").max=on?50:100;$("bp").step=on?1:.5;$("bp").closest(".lk-step").querySelector(".lk-name").textContent=on?"もとの不良率":"元の割合";}
 function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);if(!held)q.at.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
- const x0=8,L=W-16,w=L*post/100;
- let s=`<svg viewBox="0 0 ${W} 34" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は約${Math.round(post)}%"><rect x="${x0}" y="4" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="4" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/></svg>`;
+ const x0=8,L=W-16,w=L*post/100,ab="約"+(!ok&&Math.round(post)>=q.goal?post.toFixed(1):Math.round(post))+"%";   // 線のすぐ下は小数1桁（33%の89.9%を90%と見せない）
+ let s=`<svg viewBox="0 0 ${W} 34" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は${ab}"><rect x="${x0}" y="4" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="4" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/></svg>`;
  const H=150,l=40,R=W-14,X=k=>l+k*(R-l)/50,Y=k=>H-26-k/100*(H-40);
  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試したもとの不良率ごとの、引っかかった品が不良である割合"><line x1="${l}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${l}" y1="${Y(q.goal)}" x2="${R}" y2="${Y(q.goal)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${l-4}" y="${Y(q.goal)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${q.goal}%</text><text x="${l-4}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="var(--mut)">0%</text>`;
  [0,10,20,30,40,50].forEach(k=>{g+=`<text x="${X(k)+(k===50?8:0)}" y="${H-10}" font-size="11" text-anchor="${k===50?"end":"middle"}" fill="var(--mut)">${k}${k===50?"%":""}</text>`;});
  [...q.seen].forEach(k=>{const on=k===v;g+=`<circle class="bdot" cx="${X(k)}" cy="${Y(of(k))}" r="${on?6:3.5}" fill="var(--acc2)" fill-opacity="${on?1:.5}"/>`;});
  g+="</svg>";
  if(ok&&!held&&q.at.has(q.from))q.done=true;
- const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?`${q.goal}%に届いた。もとの不良率が${q.from}%のときは、どれくらいだった？`:v===q.from?`検品は不良品の${pr(B.se*100)}%を見つけるのに、引っかかった品の多くは良品だった。引っかかった品の${q.goal}%が不良になるのは、もとの不良率がいくつのときだろう。`:v<q.from?"もっと少なくなった。では、もとの不良率を上げると？":`もう少し上げると、${q.goal}%の線に届く？`;
- $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">約${!ok&&Math.round(post)>=q.goal?post.toFixed(1):Math.round(post)}%</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}<div class="say" id="bsay">${say}</div>`;
- $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、約${Math.round(post)}%。</div>`;}
+ const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?`${q.goal}%に届いた。もとの不良率が${q.from}%のときは、どれくらいだった？`:v===q.from?`検品は不良品の${pr(B.se*100)}%を見つけるのに、引っかかった品の多くは良品だった。もとの不良率を上げていくと？`:v<q.from?"もっと少なくなった。では、もとの不良率を上げると？":`上げていくと、${q.goal}%の線に届く？`;
+ $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}<div class="say" id="bsay">${say}</div>`;
+ $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
 function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
  const cols=40,rows=25,cw=7.6,ch=6.4,ox=(W-cols*cw)/2;const nC=Math.round(1000*B.p),nTP=Math.round(1000*B.p*B.se),nFP=Math.round(1000*(1-B.p)*B.fp);
  let s=`<svg viewBox="0 0 ${W} ${rows*ch+8}" width="${W}" role="img" aria-label="1000個の内訳">`;

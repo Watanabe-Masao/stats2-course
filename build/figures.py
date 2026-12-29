@@ -1586,7 +1586,7 @@ def caught(sp: dict) -> str:
         y += 22
         c.text(16, y, f"{name} {k}{sp['unit']}", 12.5, INK, weight="bold" if on else None)
         for i in range(k):
-            c.add(f'<rect x="{16 + i % 14 * s}" y="{y + 8 + i // 14 * s}" width="{s - 4}" height="{s - 4}" rx="3" fill="{BLUE if on else SURFACE}" fill-opacity="0.75" stroke="{BLUE if on else INK3}" stroke-width="0.8"/>')
+            c.add(f'<rect x="{16 + i % 14 * s}" y="{y + 8 + i // 14 * s}" width="{s - 4}" height="{s - 4}" rx="3" fill="{ORANGE if on else SURFACE}" fill-opacity="0.75" stroke="{ORANGE if on else INK3}" stroke-width="0.8"/>')
         y += 8 + -(-k // 14) * s
     return c.done(y + 8)
 
@@ -1805,12 +1805,12 @@ def count_tree(sp: dict) -> str:
     x0, y0, x1, x2 = 12, 130, 92, 176
     ys1 = [74, 190]
     for (lab, cnt, kids), y1 in zip(rows, ys1):
-        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="{GRID}" stroke-width="1.5"/>')
+        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="{INK3}" stroke-width="1.5"/>')
         c.text(x1 + 4, y1 - 4, lab, 12.5, INK, weight="bold")
         c.text(x1 + 4, y1 + 12, f"{num(cnt)}個", 12, INK)
         for (klab, kc, on), dy in zip(kids, (-26, 26)):
             y2 = y1 + dy
-            c.add(f'<line x1="{x1 + 46}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BLUE if on else GRID}" stroke-width="{3 if on else 1.5}"/>')
+            c.add(f'<line x1="{x1 + 46}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BLUE if on else INK3}" stroke-width="{3 if on else 1.5}"/>')
             c.text(x2 + 6, y2 + 4, f"{klab} {num(kc)}個", 12, INK, weight="bold" if on else "normal")
     tp, fpn = a * se, b * fp
     y = 232
