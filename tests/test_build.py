@@ -2479,6 +2479,20 @@ class TestBook(unittest.TestCase):
         pre = self.c.labs["LAB-scale"]["presets"]["ch05-unit"]
         self.assertEqual(lab["play"], play_of("LAB-scale", "ch05-unit", pre))
 
+    def test_goal_lab_opens_html(self):
+        """確かめる対象：目標（seek）のある章の版は、play を渡さない（画面は HTML のラボを開く。issue 1036）。
+        想定する故障：部品で描けるモードだと、画面が目標の線も「つまり」もない一般のラボを開く（第17章 17.4。ラボのファイルを直に開く確かめでは見つからなかった）。
+        見つけ方：章の本文で使う、目標のある版の全部の欄を作り、play がないことと、url がその版を指すことを見る"""
+        n = 0
+        for f in sorted((ROOT / "content/textbook").glob("CH-*/*.md")):
+            for lid, pre in re.findall(r"\{\{lab:(LAB-[a-z]+)@([a-z0-9-]+)\}\}", f.read_text(encoding="utf-8")):
+                if "seek" in (self.c.labs[lid]["presets"][pre].get("set") or {}):
+                    n += 1
+                    lab, = [b for b in self.book._blocks(self.c, {}, "{{lab:%s@%s}}" % (lid, pre)) if b["t"] == "lab"]
+                    self.assertNotIn("play", lab, f"{f.name}：{pre}")
+                    self.assertTrue(lab["url"].endswith("?p=" + pre), lab["url"])
+        self.assertGreater(n, 0)
+
     def setUp(self):
         import book
         self.book = book
@@ -3398,6 +3412,13 @@ class TestTypography(unittest.TestCase):
             self.assertEqual(self.T.fix_text(once), once, f)
             err, _ = self.T.lint(once, str(f))
             self.assertFalse([e for e in err if "T2" in e], f)
+
+    def test_subq_in_sentence_warns(self):
+        # 文の途中の小問の番号は、画面で1問ずつの行に分かれない（11.1 の問い。渡辺さん 2026-12-29）。前の問いを指す番号では知らせない
+        warn = lambda s: [w for w in self.T.lint(s, "t")[1] if "T5" in w]  # noqa: E731
+        self.assertEqual(len(warn("この表で、(1) 行の合計、(2) 列の合計を答えよ。")), 1)
+        self.assertEqual(len(warn("この数を、(a) 報告するときと、(b) 見込むときで比べよ。")), 1)
+        self.assertEqual(warn("(1) 行の合計はいくつか。(2) 前の月と比べて、(1) の値は大きいか。(3) (2) のうち、(1) と同じものはどれか。"), [])
 
     def test_lint_stops_and_passes(self):
         err, _ = self.T.lint("> 問い\n20 日の売上\n。（1） 答え", "t")

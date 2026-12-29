@@ -121,7 +121,7 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 {{fig:FIG-CH13-out}}
 
 ::: check 問（回帰直線を求める） {#q1}
-13.1の問の{{val:len(vis4)}}日（来店数xと売上y）で、(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、13.1の問の直線 ŷ＝1＋xのものと比べよ。
+13.1の問の{{val:len(vis4)}}日（来店数xと売上y）について答えよ。(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、13.1の問の直線 ŷ＝1＋xのものと比べよ。
 :::
 
 ::: toggle 答え

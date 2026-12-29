@@ -9,6 +9,7 @@
 - T3 全角の小問の番号（（1））：小問の番号は (1)
 知らせる（置き場所で判定するので、誤って掛かることがある）
 - T4 強調の太字：太字は「定義の囲みで定義される語・行頭の要点の1文・初めて出る語（文中の短い語）・計算した結果の値（答え・例題・本文の計算）」だけ
+- T5 文の途中の小問の番号（「…、(2) …」）：画面は行頭か「。」のあとの番号だけを1問ずつの行に分けるので、文の途中の番号は1つの段落に流れる。1問ずつ「。」で切る
 
 python3 build/typography.py --fix [章の id …]：T2・T3 を原稿で直す（機械で直せるものだけ）
 """
@@ -28,6 +29,7 @@ AN = r"0-9A-Za-z"
 # 守る所：式・部品・語のリンク・コード
 PROTECT = re.compile(r"\$\$.*?\$\$|\$[^$\n]+\$|\{\{[^{}]*\}\}|\[\[[^\]]*\]\]|`[^`]*`", re.S)
 SUBQ_FULL = re.compile(r"(?:(?<=^)|(?<=。))（([0-9]{1,2})）")   # 行頭か「。」のあとの（1）だけ（「とても不満（1）」のような値の書き添えは除く）
+SUBQ_MID = re.compile(r"、\((\d+|[a-h])\) (?![はのともが])")   # 「(1) の平均」「(1) と同じ」は前の問いを指すので除く
 
 
 def _segments(line: str):
@@ -122,6 +124,10 @@ def lint(md: str, where: str) -> tuple[list[str], list[str]]:
             shown = expand_text(line, w)
         except Exception:  # noqa: BLE001
             shown = line
+        m5 = SUBQ_MID.search(shown)
+        # 「(2) …、(b) …」のように、小問の中の小分けは見ない
+        if m5 and not (m5.group(1).isalpha() and re.match(r"\(\d+\) ", shown)):
+            warn.append(f"{w}：文の途中の小問の番号「{m5.group(0)[1:]}」（T5。画面で1問ずつの行に分かれない。前の問いを「。」で切る）")
         for b in re.finditer(r"\*\*([^*]+)\*\*", shown):
             s = b.group(1)
             head = shown[:b.start()].strip() in ("", "-", "・") or re.fullmatch(r"\d+\.", shown[:b.start()].strip() or "x")
