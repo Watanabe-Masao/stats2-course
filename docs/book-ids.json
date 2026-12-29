@@ -1,103 +1,141 @@
 {
- "CH-08": [
-  "s-1",
-  "s-2",
-  "s-3",
-  "s-4",
-  "s-5",
-  "s-choose",
-  "s-kinds",
-  "s-limits",
-  "s-loss",
-  "s-mean",
-  "s-median",
-  "s-mode",
-  "s-quantile",
-  "s-review",
-  "s-summary",
-  "s-wmean"
- ],
- "CH-09": [
-  "s-choose",
-  "s-cv",
-  "s-range",
-  "s-review",
-  "s-sd",
-  "s-unbiased",
-  "s-variance",
-  "s-why-spread"
- ],
- "CH-05": [
-  "s-choose",
-  "s-coding",
-  "s-data",
-  "s-qualquant",
-  "s-review",
-  "s-scale",
-  "s-unit"
- ],
- "CH-06": [
-  "s-base",
-  "s-chain",
-  "s-change",
-  "s-growth",
-  "s-index",
-  "s-point",
-  "s-review"
- ],
- "CH-07": [
-  "s-bins",
-  "s-choose",
-  "s-freq",
-  "s-hist",
-  "s-qual",
-  "s-review",
-  "s-shape",
-  "s-stem"
- ],
- "CH-01": [
-  "s-decide",
-  "s-describe",
-  "s-prob",
-  "s-review",
-  "s-word"
- ],
- "CH-10": [
-  "s-chisq",
-  "s-kurt",
-  "s-outlier",
-  "s-review",
-  "s-skew",
-  "s-z",
-  "s-zprop"
- ],
- "CH-02": [
-  "s-census",
-  "s-extend",
-  "s-parameter",
-  "s-review",
-  "s-whole-part"
- ],
- "CH-03": [
-  "s-confound",
-  "s-obs-exp",
-  "s-review",
-  "s-survey"
- ],
- "CH-04": [
-  "s-function",
-  "s-range",
-  "s-review",
-  "s-sigma",
-  "s-subscript",
-  "s-symbols",
-  "s-transform"
- ],
- "CH-11": [
-  "s-assoc",
-  "s-crosstab",
-  "s-layer",
-  "s-review",
-  "s-share"
- ]
+ "CH-08": {
+  "s-1": null,
+  "s-2": null,
+  "s-3": null,
+  "s-4": null,
+  "s-5": null,
+  "s-choose": "8.10",
+  "s-kinds": "8.7",
+  "s-limits": "8.9",
+  "s-loss": "8.8",
+  "s-mean": "8.2",
+  "s-median": "8.3",
+  "s-mode": "8.4",
+  "s-quantile": "8.5",
+  "s-review": "8.11",
+  "s-summary": "8.1",
+  "s-wmean": "8.6"
+ },
+ "CH-09": {
+  "s-choose": "9.7",
+  "s-cv": "9.6",
+  "s-range": "9.2",
+  "s-review": "9.8",
+  "s-sd": "9.4",
+  "s-unbiased": "9.5",
+  "s-variance": "9.3",
+  "s-why-spread": "9.1"
+ },
+ "CH-05": {
+  "s-choose": "5.6",
+  "s-coding": "5.5",
+  "s-data": "5.1",
+  "s-qualquant": "5.3",
+  "s-review": "5.7",
+  "s-scale": "5.2",
+  "s-unit": "5.4"
+ },
+ "CH-06": {
+  "s-base": "6.1",
+  "s-chain": "6.4",
+  "s-change": "6.2",
+  "s-growth": "6.5",
+  "s-index": "6.6",
+  "s-point": "6.3",
+  "s-review": "6.7"
+ },
+ "CH-07": {
+  "s-bins": "7.4",
+  "s-choose": "7.1",
+  "s-freq": "7.2",
+  "s-hist": "7.3",
+  "s-qual": "7.7",
+  "s-review": "7.8",
+  "s-shape": "7.5",
+  "s-stem": "7.6"
+ },
+ "CH-01": {
+  "s-decide": "1.4",
+  "s-describe": "1.2",
+  "s-prob": "1.3",
+  "s-review": "1.5",
+  "s-word": "1.1"
+ },
+ "CH-10": {
+  "s-chisq": "10.6",
+  "s-kurt": "10.5",
+  "s-outlier": "10.3",
+  "s-review": "10.7",
+  "s-skew": "10.4",
+  "s-z": "10.1",
+  "s-zprop": "10.2"
+ },
+ "CH-02": {
+  "s-census": "2.3",
+  "s-extend": "2.4",
+  "s-parameter": "2.2",
+  "s-review": "2.5",
+  "s-whole-part": "2.1"
+ },
+ "CH-03": {
+  "s-confound": "3.2",
+  "s-obs-exp": "3.1",
+  "s-review": "3.4",
+  "s-survey": "3.3"
+ },
+ "CH-04": {
+  "s-function": "4.4",
+  "s-range": "4.3",
+  "s-review": "4.7",
+  "s-sigma": "4.2",
+  "s-subscript": "4.1",
+  "s-symbols": "4.6",
+  "s-transform": "4.5"
+ },
+ "CH-11": {
+  "s-assoc": "11.3",
+  "s-crosstab": "11.1",
+  "s-layer": "11.4",
+  "s-review": "11.5",
+  "s-share": "11.2"
+ },
+ "CH-12": {
+  "s-corr": "12.3",
+  "s-cov": "12.2",
+  "s-layer": "12.5",
+  "s-partial": "12.7",
+  "s-read": "12.4",
+  "s-review": "12.8",
+  "s-scatter": "12.1",
+  "s-spurious": "12.6"
+ },
+ "CH-13": {
+  "s-coef": "13.3",
+  "s-extrap": "13.6",
+  "s-line": "13.1",
+  "s-ols": "13.2",
+  "s-r2": "13.4",
+  "s-residplot": "13.5",
+  "s-review": "13.8",
+  "s-transform": "13.7"
+ },
+ "CH-14": {
+  "s-acf": "14.5",
+  "s-growth": "14.6",
+  "s-line": "14.1",
+  "s-ma": "14.3",
+  "s-ma-read": "14.4",
+  "s-review": "14.7",
+  "s-trend": "14.2"
+ },
+ "CH-15": {
+  "s-choose": "15.5",
+  "s-comb": "15.4",
+  "s-cond": "15.6",
+  "s-oneway": "15.1",
+  "s-perm": "15.3",
+  "s-product": "15.2",
+  "s-review": "15.7"
+ }
 }
