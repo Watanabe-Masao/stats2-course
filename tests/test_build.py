@@ -2661,16 +2661,25 @@ class TestBook(unittest.TestCase):
 
     def test_section_ref_forms_stop(self):
         """指しの書き方の止め：手で書いた「第7章7.7」・ない節・読めない形・同じ章に章を付けた形。YAML の注記と、章だけの「第7章」は止めない"""
+        from unittest import mock
+
         import section_refs
+        section_refs.section_numbers()
         f, y = self.book.BOOK / "CH-08" / "s-mean.md", self.book.BOOK / "CH-08.yaml"
         for text, want in (("第7章7.7で見た。", "手で書いている"), ("第7章の 7.2・7.3", "手で書いている"), ("{{sec:CH-07#s-nai}}", "節がない"), ("{{sec:s-nai}}", "節がない"),
-                           ("{{sec:CH-08#s-1}}", "節がない"), ("{{sec:CH-07}}", "形が読めない"), ("{{sec:CH-08#s-mode}}", "同じ章の節")):
+                           ("{{sec:CH-08#s-1}}", "節がない"), ("{{sec:CH-07}}", "形が読めない"), ("{{sec:CH-08#s-mode}}", "同じ章の節"),
+                           ("{sec:s-mode}", "部品の形"), ("{{sec:s-mode}", "部品の形"), ("7章7.7", "手で書いている"), ("第7・8章7.7", "手で書いている"),
+                           ("第7章（7.7）", "手で書いている"), ("第7章の第7節", "手で書いている")):
             got = section_refs.errors({f: "はじめ\n" + text})
             self.assertEqual(len(got), 1, (text, got))
             self.assertIn(want, got[0])
             self.assertIn("s-mean.md:2：", got[0])
-        self.assertEqual(section_refs.errors({f: "{{sec:CH-07#s-qual}}・{{sec:CH-07#s-hist|no}}と{{sec:s-mode}}。第7章では7.5人。", y: "x: 1   # 第7章7.7"}), [])
+        self.assertEqual(section_refs.errors({f: "{{sec:CH-07#s-qual}}・{{sec:CH-07#s-hist|no}}と{{sec:s-mode}}。第7章では7.5人。第8章（3.5点の例）。", y: "x: 1   # 第7章7.7"}), [])
         self.assertEqual(section_refs.errors(), [])
+        with mock.patch.object(section_refs, "errors", lambda: ["指しの止め"]):   # build の道（book.errors）が、この止めを呼んでいる
+            self.assertIn("指しの止め", self.book.errors(self.c, self.lo))
+        with mock.patch.object(section_refs, "sources", lambda: [f]), mock.patch.object(Path, "read_text", lambda *a, **k: "くわしくは8.4。{{sec:s-mode}}。平均は8.45。"):
+            self.assertEqual(section_refs.notices(), ["content/textbook/CH-08/s-mean.md:1：8.4"])
         self.assertEqual(section_refs.open_refs("{{sec:CH-07#s-qual}}・{{sec:CH-07#s-hist|no}}と{{sec:s-mode}}", "CH-08"), "第7章7.7・7.3と8.4")
 
     def test_removed_id_is_not_reused(self):
