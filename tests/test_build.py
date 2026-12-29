@@ -3399,6 +3399,13 @@ class TestTypography(unittest.TestCase):
             err, _ = self.T.lint(once, str(f))
             self.assertFalse([e for e in err if "T2" in e], f)
 
+    def test_subq_in_sentence_warns(self):
+        # 文の途中の小問の番号は、画面で1問ずつの行に分かれない（11.1 の問い。渡辺さん 2026-12-29）。前の問いを指す番号では知らせない
+        warn = lambda s: [w for w in self.T.lint(s, "t")[1] if "T5" in w]  # noqa: E731
+        self.assertEqual(len(warn("この表で、(1) 行の合計、(2) 列の合計を答えよ。")), 1)
+        self.assertEqual(len(warn("この数を、(a) 報告するときと、(b) 見込むときで比べよ。")), 1)
+        self.assertEqual(warn("(1) 行の合計はいくつか。(2) 前の月と比べて、(1) の値は大きいか。(3) (2) のうち、(1) と同じものはどれか。"), [])
+
     def test_lint_stops_and_passes(self):
         err, _ = self.T.lint("> 問い\n20 日の売上\n。（1） 答え", "t")
         self.assertEqual(len(err), 3)
