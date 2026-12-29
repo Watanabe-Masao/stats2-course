@@ -1278,7 +1278,7 @@
   "s-base": {
    "事前確率→TERM-prior": 1,
    "事後確率→TERM-posterior": 1,
-   "割合→TERM-ratio": 16,
+   "割合→TERM-ratio": 17,
    "独立→TERM-indep": 1,
    "確率→TERM-prob": 12,
    "第16章→CH-16": 1,
@@ -1287,8 +1287,8 @@
   "s-again": {
    "事前確率→TERM-prior": 1,
    "事後確率→TERM-posterior": 1,
-   "割合→TERM-ratio": 5,
-   "独立→TERM-indep": 2,
+   "割合→TERM-ratio": 7,
+   "独立→TERM-indep": 4,
    "確率→TERM-prob": 12
   },
   "s-review": {
@@ -1297,7 +1297,7 @@
    "事後確率→TERM-posterior": 2,
    "全確率の公式→TERM-total-prob": 1,
    "分散→TERM-var": 1,
-   "割合→TERM-ratio": 14,
+   "割合→TERM-ratio": 16,
    "尤度→TERM-likelihood": 2,
    "平均→TERM-mean": 1,
    "期待値→TERM-expect": 1,
