@@ -1193,7 +1193,7 @@
   "s-or": {
    "事象→TERM-event": 3,
    "余事象→TERM-complement": 2,
-   "割合→TERM-ratio": 2,
+   "割合→TERM-ratio": 3,
    "排反→TERM-exclusive": 2,
    "確率→TERM-prob": 16
   },
