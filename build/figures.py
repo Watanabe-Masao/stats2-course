@@ -1516,7 +1516,11 @@ def dicegrid(sp: dict) -> str:
             c.add(f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{w - 2}" height="{h - 2}" rx="4" fill="{BLUE if on else SURFACE}" fill-opacity="{0.3 if on else 1}" stroke="{BLUE if on else INK3}" stroke-width="{2 if on else 1}"/>')
             c.text(x + w / 2, y + h / 2 + 4.5, str(a + b) if "sum" in sp else f"{a}・{b}", 12.5, INK if on else INK2, "middle", "bold" if on else None)
     y = top + 6 * h + 22
-    c.text(x0, y, f"色のマスは{k}、全部で{6 * 6}" + ("（マスの中の数は、目の和）" if "sum" in sp else ""), 12.5, INK)
+    # 和の注は長いので、左の「大きい」の位置から書く（字の幅が広い端末で右の端にかからないように）
+    if "sum" in sp:
+        c.text(12, y, f"色のマスは{k}、全部で{6 * 6}（マスの中の数は、目の和）", 12.5, INK)
+    else:
+        c.text(x0, y, f"色のマスは{k}、全部で{6 * 6}", 12.5, INK)
     return c.done(y + 12)
 
 
