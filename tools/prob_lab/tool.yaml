@@ -3,7 +3,7 @@ name: 確率ラボ
 slug: prob                       # 公開サイトでのフォルダ名（URL の一部。変えるとリンクが切れる）
 kind: simulator
 src: prob_lab.src.html           # 共通部品（tools/labkit）を差し込んで build/labs.py が out/labs/ に作る
-version: 3                       # 2：U11 用に「袋から2回」「クロス集計」、3：U12 用に「ベイズ」を足した
+version: 4                       # 2：U11 用に「袋から2回」「クロス集計」、3：U12 用に「ベイズ」、4：教科書 第16章につなぐ版（seek）を足した
 replaces_legacy: [union.html, cond.html, sim_bayes.html]    # 旧版 教科書10 の「重なりを動かす」を area、教科書11 の条件付き確率を table に含む
 modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values＝予測と照らし合わせられる値（build が検査する）
   - key: dice
@@ -19,12 +19,12 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
   - key: atleast
     name: 少なくとも1回
     purpose: 1回の確率 p＝分子/分母 を n 回くり返すとき、少なくとも1回＝1−(1−p)ⁿ。p×n との違い
-    set: [a, b, n]
+    set: [a, b, n, seek, gist]   # seek＝目標の%（教科書の版。回数だけを50回まで動かす）、gist＝つまり（10回と目標の両方を見たあとに出る）
     values: [atleast, none, naive]   # 小数
   - key: urn
     name: 袋から2回
     purpose: 赤玉・青玉の袋から2回引く樹形図。戻す・戻さないで2回目の確率が変わるか（独立か）
-    set: [r, b, rep]             # rep：なし（戻さない）／あり（戻す）
+    set: [r, b, rep, seek, gist] # rep：なし（戻さない）／あり（戻す）。seek＝1 は教科書の版（あとの人が損になる袋を探す）、gist＝つまり（3つ以上の袋を試したあとに出る）
     values: [cond, both, second, rr, rb, br, bb, indep]   # 小数。cond＝P(2回目赤｜1回目赤)、second＝条件なしの2回目赤
   - key: table
     name: クロス集計
@@ -158,6 +158,14 @@ presets:
     mode: bayes
     set: {prior: 1, sens: 90, fpr: 5, times: 1}
     task: 元の割合・検出率・偽陽性率を動かし、検出ありのうち本当に当てはまる割合を見る。
+  ch16-urn:   # 教科書 第16章 16.6。本文の袋（赤2・青3、戻さない）から始め、玉の数だけを動かす
+    mode: urn
+    set: {r: 2, b: 3, rep: なし, seek: 1, gist: "玉の数を変えても、あとの人が当たる確率は、先の人と同じだった。先の人が当たるとあとの人は不利に、外れると有利になり、ちょうど打ち消し合う。だから、結果を伏せて引くなら、くじの順番を取り合わなくてよい。先の人の結果が見えたあとなら、話は変わる。"}
+    task: 赤い玉が当たり。先の人が1個引き、戻さずに、あとの人が1個引く。先に引く方が得だと思う？
+  ch16-atleast:   # 教科書 第16章 16.8。本文のくじ（確率0.1）で、引く回数だけを動かす
+    mode: atleast
+    set: {a: 1, b: 10, n: 1, seek: 95, gist: "10回に1回当たるくじでも、10回では3人に1人くらいが、1回も当たらない。95%を超えるのは29回からで、50回引いても100%にはならない。だから、「10回引けば当たる」とは約束できない。"}
+    task: どの回も、当たる確率が10分の1のくじがある。10回引けば、ほとんどの人が1回は当たると思う？
 used_by: [U10, U11, U12]
 tests:
   - node tools/test_labs.js              # 全部の版：エラー・380px・ライト／ダーク・予測の前に結果が隠れる・予測の答え＝ラボの値・埋め込み

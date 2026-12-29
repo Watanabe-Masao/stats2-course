@@ -1492,6 +1492,82 @@ def ordergrid(sp: dict) -> str:
     return c.done(y - 6)
 
 
+def _dice_hit(sp: dict, a: int, b: int) -> bool:
+    """塗るマスか：any（どちらかの目がその数）か sum（目の和がその数）のどちらか1つだけを書く"""
+    return (sp["any"] in (a, b)) if "any" in sp else (a + b == sp["sum"])
+
+
+def dicegrid(sp: dict) -> str:
+    """さいころ2個の 6×6 のマス（第16章 16.1・16.3。issue 1035）。縦に大きい方、横に小さい方の目を取り、当てはまるマスを塗る。塗るマスは数えて決める。
+    sp：{any: 6} か {sum: 7}。sum のときは、マスに目の和を書く"""
+    c = Canvas()
+    x0, top, w, h = 64, 52, 46, 34
+    c.text(x0 + 3 * w, 18, "小さいさいころ", 12.5, INK2, "middle")
+    c.text(12, top - 8, "大きい", 12.5, INK2)
+    for b in range(1, 7):
+        c.text(x0 + (b - 0.5) * w, top - 8, str(b), 13, INK, "middle", "bold")
+    k = 0
+    for a in range(1, 7):
+        c.text(36, top + (a - 0.5) * h + 4.5, str(a), 13, INK, "middle", "bold")
+        for b in range(1, 7):
+            on = _dice_hit(sp, a, b)
+            k += on
+            x, y = x0 + (b - 1) * w, top + (a - 1) * h
+            c.add(f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{w - 2}" height="{h - 2}" rx="4" fill="{BLUE if on else SURFACE}" fill-opacity="{0.3 if on else 1}" stroke="{BLUE if on else INK3}" stroke-width="{2 if on else 1}"/>')
+            c.text(x + w / 2, y + h / 2 + 4.5, str(a + b) if "sum" in sp else f"{a}・{b}", 12.5, INK if on else INK2, "middle", "bold" if on else None)
+    y = top + 6 * h + 22
+    c.text(x0, y, f"色のマスは{k}、全部で{6 * 6}" + ("（マスの中の数は、目の和）" if "sum" in sp else ""), 12.5, INK)
+    return c.done(y + 12)
+
+
+def dicegrid_alt(sp: dict) -> str:
+    """さいころ2個のマスの図の読み上げの代わりの文"""
+    hit = [(a, b) for a in range(1, 7) for b in range(1, 7) if _dice_hit(sp, a, b)]
+    what = f"目の和が{sp['sum']}" if "sum" in sp else f"{sp['any']}が少なくとも1個"
+    return f"大きいさいころの目を縦、小さいさいころの目を横にとった、36マスの表。{what}のマスに色がある。大きい方・小さい方の順に、" + "、".join(f"{a}と{b}" for a, b in hit) + f"の{len(hit)}マス。"
+
+
+def crowd(sp: dict) -> str:
+    """人を1マスずつ並べた絵（第16章 16.4・16.5・16.7。issue 1035）。組を左右に分け、組の中で当てはまる人を下の行から塗る。
+    1つの列が10人なので、塗った段の高さが組の中の割合になる（段がそろえば独立）。sp：{hit: 買った客, panels: [{title, only: 組の名, groups: [{name, n, hit}]}]}。
+    only を書くと、その組だけを残し、ほかの組を薄くする（条件付き確率の分母）"""
+    c = Canvas()
+    rows, s, gap, y = 10, 14.5, 30, 8
+    for p in sp["panels"]:
+        if p.get("title"):
+            y += 16
+            c.text(16, y, p["title"], 13, INK, weight="bold")
+        y += 20
+        x = 16
+        for g in p["groups"]:
+            cols = g["n"] // rows
+            if g["n"] % rows or g["hit"] % cols:
+                raise ValueError(f"crowd：{g['name']} の人数が、10人ずつの列と、列にそろった段に分けられない")
+            up, off = g["hit"] // cols, "only" in p and p["only"] != g["name"]
+            c.text(x, y, f"{g['name']} {g['n']}人", 12.5, INK3 if off else INK)
+            for r in range(rows):
+                for k in range(cols):
+                    on = rows - r <= up
+                    fill = "none" if off else BLUE if on else SURFACE
+                    c.add(f'<rect x="{x + k * s:.1f}" y="{y + 8 + r * s:.1f}" width="{s - 2}" height="{s - 2}" rx="2" fill="{fill}" fill-opacity="0.75" stroke="{GRID if off else BLUE if on else INK3}" stroke-width="0.8"/>')
+            c.text(x, y + 8 + rows * s + 15, "分母から外れる" if off else f"{sp['hit']} {g['hit']}人", 12.5, INK3 if off else INK, weight=None if off else "bold")
+            x += cols * s + gap
+        y += 8 + rows * s + 24
+    c.add(f'<rect x="16" y="{y + 1}" width="{s - 2}" height="{s - 2}" rx="2" fill="{BLUE}" fill-opacity="0.75" stroke="{BLUE}" stroke-width="0.8"/>')
+    c.text(36, y + 12, f"{sp['hit']}（1マスが1人）", 12.5, INK2)
+    return c.done(y + 26)
+
+
+def crowd_alt(sp: dict) -> str:
+    """人を並べた絵の読み上げの代わりの文"""
+    out = []
+    for p in sp["panels"]:
+        t = f"{p['title']}：" if p.get("title") else ""
+        out.append(t + "、".join(f"{g['name']}{g['n']}人は、薄くして分母から外してある" if "only" in p and p["only"] != g["name"]
+                                 else f"{g['name']}{g['n']}人のうち{sp['hit']}が{g['hit']}人で、下から{g['hit'] * 10 // g['n']}段目まで色がある" for g in p["groups"]))
+    return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。"
+
+
 def ordergrid_alt(sp: dict) -> str:
     """マスの図の読み上げの代わりの文"""
     items = sp["items"]
@@ -1775,7 +1851,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2124,7 +2200,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:
