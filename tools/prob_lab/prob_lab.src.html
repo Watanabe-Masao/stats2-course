@@ -153,7 +153,7 @@ function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!held)q.at
  [...q.seen].forEach(k=>{const on=k===T.n;g+=`<circle class="tdot" cx="${X(k)}" cy="${Y(1-Math.pow(1-T.p,k))}" r="${on?6:3.5}" fill="var(--acc)" fill-opacity="${on?1:.5}"/>`;});
  g+="</svg>";
  const was=q.at.has(per);if(ok&&was)q.done=true;
- const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?(`${Math.round(q.goal*100)}%に届いた。では、${per}回のときは、どれくらいだろう。`):T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。${Math.round(q.goal*100)}%の線に届くのは、何回だろう。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${Math.round(q.goal*100)}%の線に届く？`;
+ const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?(`${Math.round(q.goal*100)}%に届いた。では、${per}回のときは、どれくらいだろう。`):T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。ほぼ確実と呼ぶのを${Math.round(q.goal*100)}%からと決めるなら、その線に届くのは何回だろう。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${Math.round(q.goal*100)}%の線に届く？`;
  $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は <b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 少なくとも1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
  $("tcalc").innerHTML=`<div class="mut">1回外れる確率は ${d3(1-T.p)}。どの回も互いに独立なら、${T.n}回とも外れる確率は ${d3(1-T.p)} を${T.n}回掛けて、約${p1(T.none)}。1から引くと、約${p1(T.atleast)}。</div>`;}
 function tRender(){const T=tVals();if(+$("ta").value!==T.a)LK.setRange("ta",T.a);if(tQ){tSeek(T);return;}

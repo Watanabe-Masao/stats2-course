@@ -1175,9 +1175,9 @@
    "事象→TERM-event": 14,
    "余事象→TERM-complement": 3,
    "割合→TERM-ratio": 1,
-   "排反→TERM-exclusive": 10,
+   "排反→TERM-exclusive": 11,
    "標本空間→TERM-sample-space": 7,
-   "確率→TERM-prob": 29,
+   "確率→TERM-prob": 30,
    "第22章→CH-22": 1
   },
   "s-count": {
@@ -1200,7 +1200,7 @@
   "s-cond": {
    "クロス集計表→TERM-crosstab": 1,
    "事象→TERM-event": 2,
-   "割合→TERM-ratio": 8,
+   "割合→TERM-ratio": 9,
    "条件付き確率→TERM-cond": 1,
    "確率→TERM-prob": 18,
    "第11章→CH-11": 3
@@ -1212,7 +1212,7 @@
    "排反→TERM-exclusive": 1,
    "条件付き確率→TERM-cond": 3,
    "樹形図→TERM-tree": 1,
-   "確率→TERM-prob": 31
+   "確率→TERM-prob": 30
   },
   "s-indep": {
    "事象→TERM-event": 5,
@@ -1231,15 +1231,15 @@
    "事象→TERM-event": 2,
    "余事象→TERM-complement": 1,
    "加法定理→TERM-addition": 1,
-   "独立→TERM-indep": 28,
-   "確率→TERM-prob": 45,
+   "独立→TERM-indep": 27,
+   "確率→TERM-prob": 52,
    "第28章→CH-28": 1
   },
   "s-review": {
    "ベイズの定理→TERM-bayes": 1,
    "事象→TERM-event": 2,
    "余事象→TERM-complement": 3,
-   "割合→TERM-ratio": 8,
+   "割合→TERM-ratio": 9,
    "排反→TERM-exclusive": 5,
    "標本空間→TERM-sample-space": 1,
    "独立→TERM-indep": 10,

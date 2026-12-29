@@ -1253,8 +1253,8 @@ def o_ch16_space(q, a):
 def o_ch16_prob(q, a):
     x, y = map(fr, re.search(r"1等([\d.]+)、2等([\d.]+)と決める", q).groups())
     rest = 1 - x - y
-    assert fr("0.7") + fr("0.6") == fr("1.3")
-    return [f"1−0.05−0.15＝{num(rest)}とする", f"0.05＋0.15＝{num(x + y)}", f"1−{num(rest)}としても同じ", "排反とは限らず、足した数は1を超えてよい"]
+    assert fr("0.7") + fr("0.6") == fr("1.3") > 1   # 排反なら、合わせた確率が1を超えてしまう
+    return [f"1−0.05−0.15＝{num(rest)}とする", f"0.05＋0.15＝{num(x + y)}", f"1−{num(rest)}としても同じ", "足した数は1を超えてよい", "2つは排反ではない"]
 
 
 def o_ch16_count(q, a):
