@@ -1162,5 +1162,89 @@
    "階乗→TERM-fact": 2,
    "順列→TERM-perm": 6
   }
+ },
+ "CH-16": {
+  "s-space": {
+   "事象→TERM-event": 12,
+   "余事象→TERM-complement": 6,
+   "標本空間→TERM-sample-space": 8,
+   "確率→TERM-prob": 3,
+   "第15章→CH-15": 1
+  },
+  "s-prob": {
+   "事象→TERM-event": 14,
+   "余事象→TERM-complement": 3,
+   "割合→TERM-ratio": 1,
+   "排反→TERM-exclusive": 11,
+   "標本空間→TERM-sample-space": 7,
+   "確率→TERM-prob": 30,
+   "第22章→CH-22": 1
+  },
+  "s-count": {
+   "事象→TERM-event": 2,
+   "余事象→TERM-complement": 1,
+   "割合→TERM-ratio": 6,
+   "排反→TERM-exclusive": 1,
+   "確率→TERM-prob": 34,
+   "第15章→CH-15": 1,
+   "第22章→CH-22": 1,
+   "組合せ→TERM-comb": 1
+  },
+  "s-or": {
+   "事象→TERM-event": 3,
+   "余事象→TERM-complement": 2,
+   "割合→TERM-ratio": 3,
+   "排反→TERM-exclusive": 2,
+   "確率→TERM-prob": 16
+  },
+  "s-cond": {
+   "クロス集計表→TERM-crosstab": 1,
+   "事象→TERM-event": 2,
+   "割合→TERM-ratio": 9,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 18,
+   "第11章→CH-11": 3
+  },
+  "s-mult": {
+   "乗法定理→TERM-multiplication": 1,
+   "事象→TERM-event": 2,
+   "割合→TERM-ratio": 7,
+   "排反→TERM-exclusive": 1,
+   "条件付き確率→TERM-cond": 3,
+   "樹形図→TERM-tree": 1,
+   "確率→TERM-prob": 30
+  },
+  "s-indep": {
+   "事象→TERM-event": 5,
+   "割合→TERM-ratio": 4,
+   "排反→TERM-exclusive": 6,
+   "擬相関→TERM-spurious": 1,
+   "条件付き確率→TERM-cond": 1,
+   "独立→TERM-indep": 25,
+   "確率→TERM-prob": 21,
+   "第11章→CH-11": 2,
+   "第12章→CH-12": 1,
+   "第31章→CH-31": 1,
+   "関連→TERM-assoc": 1
+  },
+  "s-trials": {
+   "事象→TERM-event": 2,
+   "余事象→TERM-complement": 1,
+   "加法定理→TERM-addition": 1,
+   "独立→TERM-indep": 27,
+   "確率→TERM-prob": 52,
+   "第28章→CH-28": 1
+  },
+  "s-review": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事象→TERM-event": 2,
+   "余事象→TERM-complement": 3,
+   "割合→TERM-ratio": 9,
+   "排反→TERM-exclusive": 5,
+   "標本空間→TERM-sample-space": 1,
+   "独立→TERM-indep": 10,
+   "確率→TERM-prob": 34,
+   "第17章→CH-17": 1
+  }
  }
 }

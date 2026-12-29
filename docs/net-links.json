@@ -1740,7 +1740,7 @@
    "確率→TERM-prob": 2
   },
   "principle": {
-   "事象→TERM-event": 2,
+   "事象→TERM-event": 3,
    "共分散→TERM-cov": 1,
    "分散→TERM-var": 2,
    "条件付き確率→TERM-cond": 1,
@@ -1748,7 +1748,7 @@
    "確率変数→TERM-rv": 1
   },
   "example": {
-   "確率→TERM-prob": 1
+   "確率→TERM-prob": 2
   },
   "counterexample": {
    "事象→TERM-event": 1,
@@ -1762,6 +1762,9 @@
   "misconceptions.1": {
    "排反→TERM-exclusive": 2,
    "確率→TERM-prob": 1
+  },
+  "misconceptions.2": {
+   "確率→TERM-prob": 4
   }
  },
  "stats2:TERM-indep-ctx": {
