@@ -55,8 +55,8 @@
 </div>
 
 <div id="m-table" class="mode">
- <p class="mut" style="margin:0">2つの見方で人数を数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。どちらの条件の人もいるとき、条件で割合が変わらなければ独立。</p>
- <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（人数）</div>
+ <p class="mut" style="margin:0">2つの見方で数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。どちらの条件にも当たる記録があるとき、条件で割合が変わらなければ独立。</p>
+ <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（数）</div>
  <input type="range" id="xa" min="0" max="500" step="1" value="12" data-name="両方">
  <input type="range" id="xb" min="0" max="500" step="1" value="28" data-name="Aだけ">
  <input type="range" id="xc" min="0" max="500" step="1" value="6" data-name="Bだけ">
@@ -170,10 +170,10 @@ function xRender(){const X=xVals(),A=TN.A,B=TN.B;$("tnA").textContent=A;$("tnB")
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="条件ごとの割合">`+row(6,A,X.a,X.b,X.condBA)+row(40,`${A}でない`,X.c,X.d,X.condBnA)+row(74,"全体",X.a+X.c,X.b+X.d,X.pB);
  s+=`<text x="96" y="${H-6}" font-size="10" fill="var(--mut)">色の部分＝${B}（各行を同じ長さにそろえた）</text></svg>`;
  $("xplot").innerHTML=s+`<table class="t" style="border-collapse:collapse;font-size:13px;margin:6px 0"><tr><th></th><th>${B}</th><th>${B}でない</th><th>計</th></tr><tr><td>${A}</td><td>${X.a}</td><td>${X.b}</td><td>${X.a+X.b}</td></tr><tr><td>${A}でない</td><td>${X.c}</td><td>${X.d}</td><td>${X.c+X.d}</td></tr><tr><td>計</td><td>${X.a+X.c}</td><td>${X.b+X.d}</td><td>${X.N}</td></tr></table>`;
- $("xsum").innerHTML=`<div>P(${B}｜${A})＝${X.a}÷${X.a+X.b}＝<b>${p1(X.condBA)}</b>　P(${B}｜${A}でない)＝${X.c}÷${X.c+X.d}＝<b>${p1(X.condBnA)}</b>　全体 P(${B})＝<b>${p1(X.pB)}</b></div><div>逆向き P(${A}｜${B})＝${X.a}÷${X.a+X.c}＝<b>${p1(X.condAB)}</b>（分母が「${B}」の人数に変わる）</div><div class="mut">${xSay(X,A,B)}</div>`;}
+ $("xsum").innerHTML=`<div>P(${B}｜${A})＝${X.a}÷${X.a+X.b}＝<b>${p1(X.condBA)}</b>　P(${B}｜${A}でない)＝${X.c}÷${X.c+X.d}＝<b>${p1(X.condBnA)}</b>　全体 P(${B})＝<b>${p1(X.pB)}</b></div><div>逆向き P(${A}｜${B})＝${X.a}÷${X.a+X.c}＝<b>${p1(X.condAB)}</b>（分母が「${B}」の数に変わる）</div><div class="mut">${xSay(X,A,B)}</div>`;}
 function xSay(X,A,B){if(!X.N)return "1つも選べないので、確率を考えられない。";
  const no=X.a+X.b===0?[A,0]:X.c+X.d===0?[`${A}でない`,1]:null;
- if(no)return `「${no[0]}」に当たる数が0なので、P(${B}｜${no[0]}) は求められない。この表から1つを選ぶとき、${A} の確率は${no[1]}なので、${A} と ${B} は独立。「${no[0]}」に当たる記録がないので、${A} と ${B} に関係があるかは、この表からは分からない。`;
+ if(no)return `「${no[0]}」に当たる数が0なので、P(${B}｜${no[0]}) は求められない。この表の記録から1つを選ぶとき、${A} の確率は${no[1]}なので、${A} と ${B} は独立。「${no[0]}」に当たる記録がないので、${A} と ${B} に関係があるかは、この表からは分からない。`;
  return X.indep==="はい"?`条件で割合が変わらないので、${A} と ${B} は独立。`:`条件で割合が変わるので、${A} と ${B} は独立ではない（標本なら、偶然の差かどうかは検定で調べる）。`;}
 LK.register("table",{name:"クロス集計",
  init(){["xa","xb","xc","xd"].forEach(id=>LK.stepper($(id),xRender));xRender();},
