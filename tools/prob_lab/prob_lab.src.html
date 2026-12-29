@@ -9,6 +9,7 @@
 .die .b{border-color:var(--acc2);background:color-mix(in srgb,var(--acc2) 22%,var(--card))}
 .die .ab{border-color:var(--fg);background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--acc) 35%,var(--card)) 0 6px,color-mix(in srgb,var(--acc2) 35%,var(--card)) 6px 12px)}
 .legend span{margin-right:10px;font-size:12px;white-space:nowrap}
+#useek .legend span{display:inline-block;white-space:normal}
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 #m-bayes .lk-step .lk-name{max-width:6.4em}
 .say{margin-top:8px;line-height:1.6}
@@ -135,10 +136,14 @@ function tVals(){let a=+$("ta").value,b=+$("tb").value;if(a>=b)a=b-1;const n=+$(
 // seek の版（教科書 第16章 16.8）：回数だけを動かし、「10回に1回」を10回引いたときと、目標（seek ％）に届く回数を自分で見つける。
 // つまり（gist）は、10回（1÷p 回）で指を止めて見て（通り過ぎただけは数えない）、目標にも届くまで言わない。1度言ったら、回数を戻しても残す。ほかの版の動きは変えない
 let tQ=null;
-function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek/100,gist:s.gist,seen:new Set(),at:new Set(),drag:false,done:false}:null;
+// 指がつまみに触れている間だけ true。値が変わったかでなく、指が離れたかで決める（元の値へ戻して離すと change が来ないため）。離れたら、今の値を「試した」に数え直す
+let held=false;
+function hold(on){const was=held;held=on;if(was&&!on){if(tQ)tRender();if(uQ)uRender();}}
+addEventListener("pointerdown",e=>hold(["tn","ur","ub"].includes(e.target.id)),true);["pointerup","pointercancel","change","blur"].forEach(k=>addEventListener(k,()=>hold(false)));
+function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek/100,gist:s.gist,seen:new Set(),at:new Set(),done:false}:null;
  ["tdesc","tplot","tsum"].forEach(i=>$(i).hidden=on);["tseek","tmore"].forEach(i=>$(i).hidden=!on);$("tmore").open=false;
  ["ta","tb"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("tn").max=on?50:10;$("tn").closest(".lk-step").querySelector(".lk-name").textContent=on?"引く回数":"回数 n";}
-function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!q.drag)q.at.add(T.n);const miss=Math.round(100*T.none),ok=T.atleast>=q.goal,p1=v=>(v*100).toFixed(1)+"%";
+function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!held)q.at.add(T.n);const miss=Math.round(100*T.none),ok=T.atleast>=q.goal,p1=v=>(v*100).toFixed(1)+"%";
  const cw=16.5,ox=(W-20*cw)/2;let s=`<svg viewBox="0 0 ${W} 88" width="${W}" role="img" aria-label="100人のうち、1回も当たらない見込みは約${miss}人">`;
  for(let i=0;i<100;i++){const x=ox+(i%20+.5)*cw,y=9+Math.floor(i/20)*17,out=i>=100-miss;s+=`<circle cx="${x}" cy="${y}" r="6" fill="${out?"var(--card)":"var(--acc)"}" fill-opacity="${out?1:.75}" stroke="var(${out?"--mut":"--acc"})" stroke-width="1.4"/>`;}
  s+="</svg>";
@@ -149,7 +154,7 @@ function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!q.drag)q.
  g+="</svg>";
  const was=q.at.has(per);if(ok&&was)q.done=true;
  const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?(`${Math.round(q.goal*100)}%に届いた。では、${per}回のときは、どれくらいだろう。`):T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。${Math.round(q.goal*100)}%の線に届くのは、何回だろう。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${Math.round(q.goal*100)}%の線に届く？`;
- $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は <b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
+ $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は <b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 少なくとも1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
  $("tcalc").innerHTML=`<div class="mut">1回外れる確率は ${d3(1-T.p)}。どの回も互いに独立なら、${T.n}回とも外れる確率は ${d3(1-T.p)} を${T.n}回掛けて、約${p1(T.none)}。1から引くと、約${p1(T.atleast)}。</div>`;}
 function tRender(){const T=tVals();if(+$("ta").value!==T.a)LK.setRange("ta",T.a);if(tQ){tSeek(T);return;}
  const H=150,X=k=>34+(k-0.5)*(W-44)/T.n,Y=v=>H-22-Math.min(v,1.2)/1.2*(H-36),bw=Math.min(26,(W-44)/T.n*0.6);
@@ -160,7 +165,7 @@ function tRender(){const T=tVals();if(+$("ta").value!==T.a)LK.setRange("ta",T.a)
  const bn=T.b-T.a,num=Math.pow(T.b,T.n)-Math.pow(bn,T.n),den=Math.pow(T.b,T.n);
  $("tsum").innerHTML=`<div>1回も起きない＝(${T.b-T.a}/${T.b})^${T.n}＝${frac(Math.pow(bn,T.n),den)}　→　少なくとも1回＝1−${frac(Math.pow(bn,T.n),den)}＝<b>${frac(num,den)}</b>（${eqs(T.atleast)}${d3(T.atleast)}）</div><div class="mut">${T.a}/${T.b}×${T.n}＝${d3(T.naive)} とすると、2回以上起きる場合を何度も数えてしまう${T.naive>1?"（1を超えて確率にならない）":""}。</div>`;}
 LK.register("atleast",MODES.atleast={name:"少なくとも1回",
- init(){$("tn").addEventListener("input",()=>{if(tQ)tQ.drag=true;});$("tn").addEventListener("change",()=>{if(tQ){tQ.drag=false;tRender();}});["ta","tb","tn"].forEach(id=>LK.stepper($(id),tRender));tRender();},
+ init(){["ta","tb","tn"].forEach(id=>LK.stepper($(id),tRender));tRender();},
  apply(s){tSetup(s);if(s.b!==undefined)LK.setRange("tb",s.b);if(s.a!==undefined)LK.setRange("ta",s.a);if(s.n!==undefined)LK.setRange("tn",s.n);tRender();},
  render:tRender,
  value(key){const T=tVals(),v=T[key];return {v,text:d3(v)};}});
@@ -174,10 +179,10 @@ function uVals(){const r=+$("ur").value,b=+$("ub").value,rep=$("urep").value==="
 // seek の版（教科書 第16章 16.6）：玉の数を変えて「あとの人が損になる袋」を探す。先の人・あとの人の確率を帯の長さで比べ、試した袋を残す。
 // つまり（gist）は、3つ以上の袋で、赤が少ない袋と、赤が青と同じか多い袋の両方を試すまで言わない。指で動かす途中に通り過ぎた袋は、試した袋に数えない（live＝まだ指を離していない袋）。樹形図は「計算の中身」に移す。ほかの版の動きは変えない
 let uQ=null;
-function uSetup(s){const on=s.seek!==undefined;uQ=on?{gist:s.gist,log:[],drag:false}:null;["udesc","upick"].forEach(i=>$(i).hidden=on);$("upick").style.display=on?"none":"";["useek","umore"].forEach(i=>$(i).hidden=!on);
+function uSetup(s){const on=s.seek!==undefined;uQ=on?{gist:s.gist,log:[]}:null;["udesc","upick"].forEach(i=>$(i).hidden=on);$("upick").style.display=on?"none":"";["useek","umore"].forEach(i=>$(i).hidden=!on);
  $("umore").open=false;if(on)$("umore").append($("utree"));else $("umore").before($("utree"));}
 function uSeek(U){const q=uQ,x0=8,L=W-16,F=U.fr,key=U.r+"-"+U.b;q.log=q.log.filter(v=>!v.live||v.key===key);
- let cur=q.log.find(v=>v.key===key);if(!cur)q.log.push(cur={key,r:U.r,b:U.b,live:true});if(!q.drag)cur.live=false;
+ let cur=q.log.find(v=>v.key===key);if(!cur)q.log.push(cur={key,r:U.r,b:U.b,live:true});if(!held)cur.live=false;
  const sec=[U.r*(U.r-1)+U.b*U.r,U.n*(U.n-1)],bar=(y,segs)=>{let x=x0,o=`<rect x="${x0}" y="${y}" width="${L}" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/>`;segs.forEach(([v,op])=>{if(v>0)o+=`<rect class="useg" x="${x}" y="${y}" width="${v*L}" height="24" rx="2" fill="var(--acc2)" fill-opacity="${op}" stroke="var(--card)"/>`;x+=v*L;});return o;};
  const X=x0+U.p1r*L,s=`<svg viewBox="0 0 ${W} 112" width="${W}" role="img" aria-label="先の人が当たる確率は${frac(U.r,U.n)}、あとの人が当たる確率は${frac(...sec)}"><text x="${x0}" y="14" font-size="13" fill="var(--fg)">先の人が当たる　<tspan font-weight="700">${frac(U.r,U.n)}</tspan></text>${bar(20,[[U.p1r,.8]])}<text x="${x0}" y="70" font-size="13" fill="var(--fg)">あとの人が当たる　<tspan font-weight="700">${frac(...sec)}</tspan></text>${bar(76,[[U.rr,.8],[U.br,.45]])}<path d="M${X} 20V54M${X} 74V104" stroke="var(--fg)" stroke-dasharray="3 3"/></svg>`;
  const kept=q.log.filter(v=>!v.live),few=kept.some(v=>v.r<v.b),many=kept.some(v=>v.r>=v.b),k=kept.length,done=k>=3&&few&&many;
@@ -197,7 +202,7 @@ function uRender(){const U=uVals(),F=U.fr,fs=a=>frac(a[0],a[1]),mul=(a,c)=>frac(
  $("uplot").innerHTML=s+"</svg>";
  $("usum").innerHTML=`<div>${s1}が赤のとき${a2}赤：<b>${fs(F.prr)}</b>　${two}とも赤＝${fs(F.p1r)}×${fs(F.prr)}＝<b>${mul(F.p1r,F.prr)}</b>（${eqs(U.rr)}${d3(U.rr)}）</div><div>条件なしで${s2}が赤＝赤→赤＋青→赤＝<b>${(()=>{const n1=F.p1r[0]*F.prr[0],d1=F.p1r[1]*F.prr[1],n2=F.p1b[0]*F.pbr[0],d2=F.p1b[1]*F.pbr[1];return frac(n1*d2+n2*d1,d1*d2);})()}</b>（${eqs(U.second)}${d3(U.second)}）</div><div class="mut">${U.rep?"戻すので袋の中身は変わらず、2回目の確率は1回目の結果によらない（独立）。":"戻さないので、"+s1+"が赤なら"+s2+"は "+fs(F.prr)+"、青なら "+fs(F.pbr)+" に変わる（独立ではない）。それでも条件なしの"+s2+"が赤の確率は"+s1+"と同じ "+fs(F.p1r)+"。"}</div>`;}
 LK.register("urn",MODES.urn={name:"袋から2回",
- init(){["ur","ub"].forEach(i=>{$(i).addEventListener("input",()=>{if(uQ)uQ.drag=true;});$(i).addEventListener("change",()=>{if(uQ){uQ.drag=false;uRender();}});});LK.stepper($("ur"),uRender);LK.stepper($("ub"),uRender);$("urep").onchange=uRender;uRender();},
+ init(){LK.stepper($("ur"),uRender);LK.stepper($("ub"),uRender);$("urep").onchange=uRender;uRender();},
  apply(s){uSetup(s);if(s.r!==undefined)LK.setRange("ur",s.r);if(s.b!==undefined)LK.setRange("ub",s.b);if(s.rep)$("urep").value=s.rep;uRender();},
  render:uRender,
  value(key){const U=uVals(),v=U[key];return key==="indep"?{v,text:v}:{v,text:d3(v)};}});

@@ -1747,7 +1747,7 @@
    "確率変数→TERM-rv": 1
   },
   "example": {
-   "確率→TERM-prob": 1
+   "確率→TERM-prob": 2
   },
   "counterexample": {
    "事象→TERM-event": 1,

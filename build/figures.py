@@ -1498,7 +1498,7 @@ def _dice_hit(sp: dict, a: int, b: int) -> bool:
 
 
 def dicegrid(sp: dict) -> str:
-    """さいころ2個の 6×6 のマス（第16章 16.1・16.3。issue 1035）。縦に大きい方、横に小さい方の目を取り、当てはまるマスを塗る。塗るマスは数えて決める。
+    """さいころ2個の 6×6 のマス（第16章 16.1・16.3。issue 1035）。縦に大きいさいころの目、横に小さいさいころの目を取り、当てはまるマスを塗る。塗るマスは数えて決める。
     sp：{any: 6} か {sum: 7}。sum のときは、マスに目の和を書く"""
     c = Canvas()
     x0, top, w, h = 64, 52, 46, 34
@@ -1524,7 +1524,7 @@ def dicegrid_alt(sp: dict) -> str:
     """さいころ2個のマスの図の読み上げの代わりの文"""
     hit = [(a, b) for a in range(1, 7) for b in range(1, 7) if _dice_hit(sp, a, b)]
     what = f"目の和が{sp['sum']}" if "sum" in sp else f"{sp['any']}が少なくとも1個"
-    return f"大きいさいころの目を縦、小さいさいころの目を横にとった、36マスの表。{what}のマスに色がある。大きい方・小さい方の順に、" + "、".join(f"{a}と{b}" for a, b in hit) + f"の{len(hit)}マス。"
+    return f"大きいさいころの目を縦、小さいさいころの目を横にとった、36マスの表。{what}のマスに色がある。大きいさいころの目・小さいさいころの目の順に、" + "、".join(f"{a}と{b}" for a, b in hit) + f"の{len(hit)}マス。"
 
 
 def crowd(sp: dict) -> str:
@@ -1689,21 +1689,23 @@ def sets(sp: dict) -> str:
 
 def tree(sp: dict) -> str:
     """袋から2回引く樹形図（#45 の U11 の概念図）。1回目の枝・2回目の枝に確率、道すじの先に両方の確率（乗法定理）。
-    sp：{red, blue, replace: false, highlight: [赤, 赤]}。戻さないと2回目の確率は1回目の結果で変わる（条件付き確率）"""
+    sp：{red, blue, replace: false, highlight: [赤, 赤]}（道が2本以上なら [[赤, 赤], [青, 赤]]）。people を書くと、1回目・2回目を1人目・2人目と呼び、細い枝も暗い画面で見える色にする（教科書 第16章）。戻さないと2回目の確率は1回目の結果で変わる（条件付き確率）"""
     from fractions import Fraction as F
     r, b = sp["red"], sp["blue"]
     rep = sp.get("replace", False)
-    hl = tuple(sp.get("highlight") or [])
-    n = r + b
+    hl = sp.get("highlight") or []
+    hl = [tuple(h) for h in hl] if hl and isinstance(hl[0], list) else [tuple(hl)]
+    n, who = r + b, sp.get("people")
+    first_, second_, thin = ("1人目", "2人目", INK3) if who else ("1回目", "2回目", GRID)
     c = Canvas()
-    c.text(12, 18, f"赤 {r} 個・青 {b} 個の袋から{'戻して' if rep else '戻さずに'}2回引く", 12.5, INK2)
+    c.text(12, 18, f"赤 {r} 個・青 {b} 個の袋から{'戻して' if rep else '戻さずに'}{'2人が順に' if who else '2回'}引く", 12.5, INK2)
     x0, y0, x1, x2 = 12, 140, 92, 168
     first = [("赤", F(r, n)), ("青", F(b, n))]
     ys1 = {"赤": 80, "青": 200}
     row = 0
     for c1, p1 in first:
-        on1 = hl[:1] == (c1,)
-        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{ys1[c1]}" stroke="{BLUE if on1 else GRID}" stroke-width="{3 if on1 else 1.5}"/>')
+        on1 = any(h[:1] == (c1,) for h in hl)
+        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{ys1[c1]}" stroke="{BLUE if on1 else thin}" stroke-width="{3 if on1 else 1.5}"/>')
         c.text((x0 + x1) / 2 - 8, (y0 + ys1[c1]) / 2 - 6, f"{r if c1 == '赤' else b}/{n}", 12, INK)
         c.text(x1 + 6, ys1[c1] + 4, c1, 13, INK, weight="bold")
         rr, bb = (r, b) if rep else ((r - 1, b) if c1 == "赤" else (r, b - 1))
@@ -1711,8 +1713,8 @@ def tree(sp: dict) -> str:
         for c2, k2 in (("赤", rr), ("青", bb)):
             p2 = F(k2, m)
             y2 = ys1[c1] + (-30 if c2 == "赤" else 30)
-            on2 = hl == (c1, c2)
-            c.add(f'<line x1="{x1 + 22}" y1="{ys1[c1]}" x2="{x2}" y2="{y2}" stroke="{BLUE if on2 else GRID}" stroke-width="{3 if on2 else 1.5}"/>')
+            on2 = (c1, c2) in hl
+            c.add(f'<line x1="{x1 + 22}" y1="{ys1[c1]}" x2="{x2}" y2="{y2}" stroke="{BLUE if on2 else thin}" stroke-width="{3 if on2 else 1.5}"/>')
             c.text((x1 + 22 + x2) / 2 - 4, (ys1[c1] + y2) / 2 - 5, f"{k2}/{m}", 11.5, INK2)
             both = p1 * p2
             c.text(x2 + 6, y2 - 3, f"{c1}→{c2}", 11.5, INK, weight="bold" if on2 else "normal")
@@ -1720,8 +1722,22 @@ def tree(sp: dict) -> str:
                 c.text(x2 + 6, y2 + 12, f"{r if c1 == '赤' else b}/{n}×{k2}/{m}＝{both.numerator}/{both.denominator}", 11.5, INK, weight="bold" if on2 else "normal")
             row += 1
     y = 262
-    c.text(12, y, "2回目の枝の確率は、1回目の結果で変わる（条件付き確率）" if not rep else "戻すので、2回目の枝の確率は1回目の結果によらない（独立）", 12, INK2)
+    c.text(12, y, f"{second_}の枝の確率は、{first_}の結果で変わる（条件付き確率）" if not rep else "戻すので、2回目の枝の確率は1回目の結果によらない（独立）", 12, INK2)
     return c.done(y + 14)
+
+
+def tree_alt(sp: dict) -> str | None:
+    """袋の樹形図の読み上げの代わりの文（people の図だけ。ほかは説明を読む）：道ごとに枝の数と、太い道を言う"""
+    if not sp.get("people"):
+        return None
+    r, b = sp["red"], sp["blue"]
+    n, out = r + b, []
+    for c1, k1 in (("赤", r), ("青", b)):
+        for c2 in ("赤", "青"):
+            k2 = (r if c2 == "赤" else b) - (c1 == c2 and not sp.get("replace"))
+            m = n - (not sp.get("replace"))
+            out.append(f"{c1}→{c2}は{k1}/{n}×{k2}/{m}")
+    return f"樹形図。赤{r}個・青{b}個の袋から、1人目、2人目の順に枝が分かれる。" + "、".join(out) + "。太い線は、" + "と".join("→".join(h) for h in sp["highlight"]) + "の道。"
 
 
 def count_tree(sp: dict) -> str:
@@ -1859,7 +1875,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:

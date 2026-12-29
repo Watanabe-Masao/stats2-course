@@ -28,8 +28,8 @@ figures:
     caption: 会員だと分かったあとに残る50人。会員でない150人は、分母から外れる
     spec: {type: crowd, hit: 買った客, panels: [{only: 会員, groups: [{name: 会員, n: 50, hit: 30}, {name: 会員でない客, n: 150, hit: 30}]}]}
   - id: FIG-CH16-tree
-    caption: 赤2個・青3個の袋から、戻さずに2個を続けて取り出す。枝の確率を掛けると、その道の確率になる
-    spec: {type: tree, red: 2, blue: 3, replace: false, highlight: [赤, 赤]}
+    caption: 赤2個・青3個の袋から、戻さずに2個を続けて取り出す。枝の確率を掛けると、その道の確率になる。太い線が、2人目が赤になる2本の道
+    spec: {type: tree, red: 2, blue: 3, replace: false, people: true, highlight: [[赤, 赤], [青, 赤]]}
   - id: FIG-CH16-indep
     caption: 会員と会員でない客で、買った客の段の高さが違う店と、そろう店
     spec:
