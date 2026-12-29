@@ -1287,7 +1287,7 @@
   "s-again": {
    "事前確率→TERM-prior": 1,
    "事後確率→TERM-posterior": 1,
-   "割合→TERM-ratio": 5,
+   "割合→TERM-ratio": 6,
    "独立→TERM-indep": 2,
    "確率→TERM-prob": 11
   },
