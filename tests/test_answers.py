@@ -26,6 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 
 import datasets  # noqa: E402
+import section_refs  # noqa: E402
 from model import parse_blocks, walk  # noqa: E402
 
 BOOK = ROOT / "content" / "textbook"
@@ -35,7 +36,7 @@ def pairs():
     """(問いの印, 問いの書き出し, 答えの書き出し, 答えの原本, 題つきの問いの原本)。印は「CH-08/s-review#問2（計算）」"""
     out = []
     for f in sorted(BOOK.glob("CH-*/*.md")):
-        raw = f.read_text(encoding="utf-8")
+        raw = section_refs.read_text(f)   # {{sec:…}} を番号に開いて読む
         blocks, _ = parse_blocks(raw, str(f))
         top = [b for b in blocks if not (b.kind == "line" and not b.text.strip())]
         for j, b in enumerate(top):

@@ -12,7 +12,7 @@
 中央値で下半分と上半分に分け（個数が奇数なら、中央値そのものはどちらにも入れない）、下半分の中央値をQ₁、上半分の中央値をQ₃ とする。
 :::
 
-奇数個の例：8.1の店Aの7日{{list:sorted(shopA)}}では、中央値は4番目の{{val:median(shopA)}}。それを外した下半分{{list:sorted(shopA)[:len(shopA)//2]}}の中央値がQ₁＝{{val:median(sorted(shopA)[:len(shopA)//2])}}、上半分{{list:sorted(shopA)[len(shopA)//2 + 1:]}}の中央値がQ₃＝{{val:median(sorted(shopA)[len(shopA)//2 + 1:])}}である。
+奇数個の例：{{sec:s-summary}}の店Aの7日{{list:sorted(shopA)}}では、中央値は4番目の{{val:median(shopA)}}。それを外した下半分{{list:sorted(shopA)[:len(shopA)//2]}}の中央値がQ₁＝{{val:median(sorted(shopA)[:len(shopA)//2])}}、上半分{{list:sorted(shopA)[len(shopA)//2 + 1:]}}の中央値がQ₃＝{{val:median(sorted(shopA)[len(shopA)//2 + 1:])}}である。
 
 ::: example 例題
 客{{val:len(buy10)}}人の購入額{{data:buy10}}（千円）の四分位数を求めよ。
@@ -69,7 +69,7 @@ print(round(np.percentile(buy, 90), 2))
 
 分位点は「下からどのくらいの位置か」を言う数なので、目的がはっきりした言い方に向く。「配達の9割は○分以内に届いた」の○分は0.9分位点の考え方である。ただし、補間（上のp分位点の決め方）で求めた値は観測された値の間をとるので、その値以下の実績が9割以上あるとは限らない。
 
-「実績の少なくとも9割が収まる」と言いたいなら、累積相対度数が初めて0.9以上になる観測値（その値以下に9割以上が入る、いちばん小さい観測値）をとる決め方を使う。並べた値なら、n×0.9番目（割り切れなければ、それより大きい最小の整数番目。15人なら13.5なので14番目）の値である。補間で求めた値を使うときは、その値以下の人数を数えて、9割に届くかを確かめる。度数分布表なら、この決め方でのp分位点は累積相対度数が初めてp以上になる階級の中にある（第7章7.2）。購入額の例では、補間の0.9分位点は1＋{{val:len(buy10) - 1}}×0.9＝{{val:1 + (len(buy10) - 1) * 0.9}}番目で{{val:statistics.quantiles(buy10, n=10, method="inclusive")[8]}}千円、この決め方では{{val:math.ceil(0.9 * len(buy10))}}番目で累積相対度数がちょうど0.9に届くので{{val:sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1]}}千円になる。どちらの値以下にも{{val:sum(1 for x in buy10 if x <= sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1])}}人が入るが、{{val:statistics.quantiles(buy10, n=10, method="inclusive")[8]}}千円はだれの購入額でもない。「9割の客は○千円以下だった」と観測された値で言えるのは後者である。pによっては、補間の値以下がpに届かない。0.95分位点なら、位置は1＋{{val:len(buy10) - 1}}×0.95＝{{val:1 + (len(buy10) - 1) * 0.95}}番目で{{val:statistics.quantiles(buy10, n=20, method="inclusive")[18]}}千円だが、その値以下は{{val:sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method="inclusive")[18])}}人で、割合は{{val:sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method="inclusive")[18]) / len(buy10)}}で、0.95に届かない。なお、これは手元の実績の言い方で、これから先も9割が収まることまでは約束しない。
+「実績の少なくとも9割が収まる」と言いたいなら、累積相対度数が初めて0.9以上になる観測値（その値以下に9割以上が入る、いちばん小さい観測値）をとる決め方を使う。並べた値なら、n×0.9番目（割り切れなければ、それより大きい最小の整数番目。15人なら13.5なので14番目）の値である。補間で求めた値を使うときは、その値以下の人数を数えて、9割に届くかを確かめる。度数分布表なら、この決め方でのp分位点は累積相対度数が初めてp以上になる階級の中にある（{{sec:CH-07#s-freq}}）。購入額の例では、補間の0.9分位点は1＋{{val:len(buy10) - 1}}×0.9＝{{val:1 + (len(buy10) - 1) * 0.9}}番目で{{val:statistics.quantiles(buy10, n=10, method="inclusive")[8]}}千円、この決め方では{{val:math.ceil(0.9 * len(buy10))}}番目で累積相対度数がちょうど0.9に届くので{{val:sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1]}}千円になる。どちらの値以下にも{{val:sum(1 for x in buy10 if x <= sorted(buy10)[math.ceil(0.9 * len(buy10)) - 1])}}人が入るが、{{val:statistics.quantiles(buy10, n=10, method="inclusive")[8]}}千円はだれの購入額でもない。「9割の客は○千円以下だった」と観測された値で言えるのは後者である。pによっては、補間の値以下がpに届かない。0.95分位点なら、位置は1＋{{val:len(buy10) - 1}}×0.95＝{{val:1 + (len(buy10) - 1) * 0.95}}番目で{{val:statistics.quantiles(buy10, n=20, method="inclusive")[18]}}千円だが、その値以下は{{val:sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method="inclusive")[18])}}人で、割合は{{val:sum(1 for x in buy10 if x <= statistics.quantiles(buy10, n=20, method="inclusive")[18]) / len(buy10)}}で、0.95に届かない。なお、これは手元の実績の言い方で、これから先も9割が収まることまでは約束しない。
 
 この節には決め方が3つ出てきた。同じ「下から4分の3の位置」でも、決め方で値が違う。
 
@@ -79,7 +79,7 @@ print(round(np.percentile(buy, 90), 2))
 | 1＋p(n−1) 番目の補間 | 四分位数以外のp分位点（表計算ソフトのQUARTILE.INCが返す「四分位数」も、R・numpyもこれ） | 0.75分位点＝{{val:statistics.quantiles(buy10, n=4, method="inclusive")[2]}} |
 | 累積相対度数が初めてp以上になる観測値 | 実績の「少なくともpが収まる」 | {{val:sorted(buy10)[math.ceil(0.75 * len(buy10)) - 1]}} |
 
-3行目がこの例でQ₃ と同じ値になったのはたまたまで、決め方は別である。3行目の決め方でp＝0.5とすると、偶数個では真ん中2つの小さい方になり、中央値（真ん中2つの平均）とは違うことがある（8.8の範囲外（参考）の囲み）。この本では、Q₃ と0.75分位点は決め方が違うので、一致しないことがある。問いが「四分位数」なら1行目、「p分位点」なら2行目で求め、人に伝えるときは決め方を添える。
+3行目がこの例でQ₃ と同じ値になったのはたまたまで、決め方は別である。3行目の決め方でp＝0.5とすると、偶数個では真ん中2つの小さい方になり、中央値（真ん中2つの平均）とは違うことがある（{{sec:s-loss}}の範囲外（参考）の囲み）。この本では、Q₃ と0.75分位点は決め方が違うので、一致しないことがある。問いが「四分位数」なら1行目、「p分位点」なら2行目で求め、人に伝えるときは決め方を添える。
 
 表計算ソフトのQUARTILE.EXC関数は、両端を含まないさらに別の決め方（p(n＋1) 番目の補間）を使う。購入額では0.75×{{val:len(buy10) + 1}}＝{{val:0.75 * (len(buy10) + 1)}}番目を補間するので{{val:statistics.quantiles(buy10, n=4)[2]}}千円になり、表のどの値とも違う。関数の名前だけでなく、INCかEXCかも添える。
 

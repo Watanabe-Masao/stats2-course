@@ -139,10 +139,11 @@ def main(argv: list[str]) -> int:
     book_errors += range_table.errors(set(course.terms))
     if book_errors:
         return fail("教科書（content/textbook/）", book_errors)
+    import section_refs
     import typography   # 組版の決まり（#762。正本は docs/production/03 の 4.1）。T1〜T3 は止め、T4（強調の太字）は知らせる
     ty_err, ty_warn = [], []
     for f in typography.chapter_files():
-        e, w = typography.lint(f.read_text(encoding="utf-8"), str(f.relative_to(typography.ROOT)))
+        e, w = typography.lint(section_refs.read_text(f), str(f.relative_to(typography.ROOT)))
         ty_err += e
         ty_warn += w
     ty_err += typography.chapter_yaml_lint()[0]   # 章の YAML の文にも（issue 851）

@@ -13,8 +13,8 @@ requires:
   - {concept: TERM-sample, by: CH-02}
   - {concept: TERM-population, by: CH-02}
   - {concept: TERM-ratio, by: CH-06}
-  - {concept: TERM-mean, supplement: s-freq, why: 階級値で平均を近似する所と、描き方で変わらない数として一言で使う（くわしくは第8章8.2）}
-  - {concept: TERM-median, supplement: s-freq, why: 「並べた真ん中の値」として、累積相対度数の0.5の位置で一言で使う（くわしくは第8章8.3）}
+  - {concept: TERM-mean, supplement: s-freq, why: '階級値で平均を近似する所と、描き方で変わらない数として一言で使う（くわしくは{{sec:CH-08#s-mean}}）'}
+  - {concept: TERM-median, supplement: s-freq, why: '「並べた真ん中の値」として、累積相対度数の0.5の位置で一言で使う（くわしくは{{sec:CH-08#s-median}}）'}
 sections:
   - {id: s-choose, number: "7.1", title: 何を知りたいかで図を選ぶ, lead: 形・比べる・内訳・変化・関係}
   - {id: s-freq, number: "7.2", title: 度数分布表, lead: 値をまとめると何が見え、何が消えるか, teaches: [TERM-class, TERM-freqtable, TERM-relfreq, TERM-cumfreq, TERM-cumrelfreq, TERM-cumgraph, TERM-classmark]}

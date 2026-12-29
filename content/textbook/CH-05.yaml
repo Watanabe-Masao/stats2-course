@@ -8,7 +8,7 @@ goal: 表のデータを見て、各変数を質的変数・量的変数（離�
 link_as: {標準偏差: TERM-data-sd, 中央の段階: TERM-median}   # 中央の段階：順序尺度のデータの中央値（第5章の文脈の言い方。#726）
 requires:
   - {concept: TERM-mean, supplement: s-data, why: 「値を全部足して個数で割った値」と一言で言う（意味と性質は第8章。作る順と読む順を分ける。⑥ の4）}
-  - {concept: TERM-median, supplement: s-qualquant, why: 「並べた真ん中の値」と一言で言う（くわしくは第8章8.3）}
+  - {concept: TERM-median, supplement: s-qualquant, why: '「並べた真ん中の値」と一言で言う（くわしくは{{sec:CH-08#s-median}}）'}
   - {concept: TERM-ratio, supplement: s-qualquant, why: 「全体に対する割合」を度数のまとめ方として一言で使う（くわしくは第6章）}
 sections:
   - {id: s-data, number: "5.1", title: データの表と変数, lead: 1行が個体、1列が変数, teaches: [TERM-variable, TERM-individual]}

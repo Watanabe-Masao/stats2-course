@@ -33,6 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 
 import data_claims  # noqa: E402
+import section_refs  # noqa: E402
 from datasets import data_env, datasets  # noqa: E402
 from model import CHECK_ENV, _guard  # noqa: E402
 
@@ -104,14 +105,14 @@ def stops(ch: str, changes: dict) -> list[str]:
     import datasets as D
     with mock.patch.object(D, "datasets", lambda: ds):   # (2) 本文の {{say:式|文}}（章の checks を移した。issue 846 の A2）
         from datasets import resolve
-        parts = [(p.name, p.read_text(encoding="utf-8")) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
-        parts.append((f"{ch}.yaml", yaml.safe_load((ROOT / "content" / "textbook" / f"{ch}.yaml").read_text(encoding="utf-8"))))
+        parts = [(p.name, section_refs.read_text(p)) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
+        parts.append((f"{ch}.yaml", yaml.safe_load(section_refs.read_text(ROOT / "content" / "textbook" / f"{ch}.yaml"))))
         for name, body in parts:
             try:
                 D.expand_text(body, name) if isinstance(body, str) else resolve(body, name)
             except Exception as ex:  # noqa: BLE001（書き出せない＝build が止まる）
                 why.append(f"{ch} の文：{type(ex).__name__} {str(ex)[:80]}")
-    texts = [(f"{ch} {p.stem}", "本文", p.read_text(encoding="utf-8")) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
+    texts = [(f"{ch} {p.stem}", "本文", section_refs.read_text(p)) for p in sorted((ROOT / "content" / "textbook" / ch).glob("*.md"))]
     why += data_claims.errors(texts=texts, ds=ds)   # (3) data_claims の3つの形
     return why
 
@@ -130,7 +131,7 @@ def rendered(ch: str, section: str, changes: dict) -> str:
 
     ds = _changed(changes)
     with mock.patch.object(D, "datasets", lambda: ds):
-        return D.expand_text((ROOT / "content" / "textbook" / ch / f"{section}.md").read_text(encoding="utf-8"))
+        return D.expand_text(section_refs.read_text(ROOT / "content" / "textbook" / ch / f"{section}.md"))
 
 
 # 直った組を止めるはずの条件（止まった理由にこの文が入っていること）。外の試験の点検（2026-12-13）：前は「理由が空でない」だけを見たので、

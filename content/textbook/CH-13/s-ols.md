@@ -1,8 +1,8 @@
 直線 ŷ＝12＋xの残差は、順に{{list:[y - 12 - x for x, y in zip(tmp5, ice5)]}}だった。残差が全体として小さい直線ほど、点によく合っている。では、「全体として小さい」をどう測るか。
 
-**足すだけでは測れない。** この残差の和は{{val:sum(y - 12 - x for x, y in zip(tmp5, ice5))}}になる。だからといって、ずれがないわけではない。正のずれと負のずれが打ち消し合っただけである。気温を見ずに、どの日も平均の{{val:mean(ice5)}}個と見込んでも、残差（この場合は偏差）の和はやはり0になる（第8章8.2）。
+**足すだけでは測れない。** この残差の和は{{val:sum(y - 12 - x for x, y in zip(tmp5, ice5))}}になる。だからといって、ずれがないわけではない。正のずれと負のずれが打ち消し合っただけである。気温を見ずに、どの日も平均の{{val:mean(ice5)}}個と見込んでも、残差（この場合は偏差）の和はやはり0になる（{{sec:CH-08#s-mean}}）。
 
-そこで第8章8.8と同じように、2乗してから足す。ŷ＝12＋xでは、{{list:[(y - 12 - x) ** 2 for x, y in zip(tmp5, ice5)]}}を足して{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}になる。この数がいちばん小さくなる直線を選ぶ。
+そこで{{sec:CH-08#s-loss}}と同じように、2乗してから足す。ŷ＝12＋xでは、{{list:[(y - 12 - x) ** 2 for x, y in zip(tmp5, ice5)]}}を足して{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}になる。この数がいちばん小さくなる直線を選ぶ。
 
 ::: def 最小二乗法
 直線の式 ŷ＝a＋bxの係数aとbを、残差の2乗の和がいちばん小さくなるように決める方法を**最小二乗法**という。xの値が全部同じでなければ、aとbは1組に決まる。
@@ -23,7 +23,7 @@ a=\bar{y}-b\bar{x}
 $$
 
 ::: read 式を読む
-傾きbの分子は、第12章12.2で共分散を求めたときの「偏差の積の和」、分母は、xの偏差の2乗の和である。分子と分母をどちらもnで割れば、b＝（共分散）÷（xの分散）とも書ける。符号は共分散と同じになる。
+傾きbの分子は、{{sec:CH-12#s-cov}}で共分散を求めたときの「偏差の積の和」、分母は、xの偏差の2乗の和である。分子と分母をどちらもnで割れば、b＝（共分散）÷（xの分散）とも書ける。符号は共分散と同じになる。
 
 切片aの式を ȳ＝a＋b x̄と書き直すと、x＝x̄ のときの予測値がȳ になる、と読める。回帰直線は必ず、平均の点(x̄, ȳ)を通る。
 :::
@@ -31,7 +31,7 @@ $$
 ::: example 例題
 {{val:len(tmp5)}}日間の気温（x）とアイス（y）の回帰直線を求めよ。
 
-平均は、気温が{{val:mean(tmp5)}}℃、アイスが{{val:mean(ice5)}}個。偏差の積の和は{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5))}}（第12章12.2）、気温の偏差の2乗の和は{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}である。
+平均は、気温が{{val:mean(tmp5)}}℃、アイスが{{val:mean(ice5)}}個。偏差の積の和は{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5))}}（{{sec:CH-12#s-cov}}）、気温の偏差の2乗の和は{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}である。
 
 b＝{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5))}}÷{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}＝{{val:statistics.linear_regression(tmp5, ice5).slope}}
 
@@ -57,12 +57,12 @@ a＝{{val:mean(ice5)}}−{{val:statistics.linear_regression(tmp5, ice5).slope}}�
 
 **点を通るかどうかでは選ばない。** 12＋xは火曜の点をぴったり通るが、回帰直線は、この{{val:len(tmp5)}}日のどの点も通らない。それでよい。選ぶ基準は、通る点の数ではなく、残差の2乗の和だからである。見当をつけたいのは、まだ記録のない日なので、どれか1日にぴったり合うことより、{{val:len(tmp5)}}日全体に合うことを優先する。
 
-**回帰直線の残差の和は0になる。** 上の表の右の列を足すと、ちょうど0になる。切片のある直線を最小二乗法で求めれば、どのデータでもそうなる。さらに、xと残差を組ごとに掛けて足した和も0になる。残った残差には、xにつれて直線的に増える分も減る分も残っていない、ということである。第12章12.7で「残り」と呼んだのも、回帰直線の残差である。
+**回帰直線の残差の和は0になる。** 上の表の右の列を足すと、ちょうど0になる。切片のある直線を最小二乗法で求めれば、どのデータでもそうなる。さらに、xと残差を組ごとに掛けて足した和も0になる。残った残差には、xにつれて直線的に増える分も減る分も残っていない、ということである。{{sec:CH-12#s-partial}}で「残り」と呼んだのも、回帰直線の残差である。
 
 **ほかの引き方では、そうなるとは限らない。** ŷ＝12＋xの残差は、和は{{val:sum(y - 12 - x for x, y in zip(tmp5, ice5))}}だが、気温と掛けて足すと{{val:sum(x * (y - 12 - x) for x, y in zip(tmp5, ice5))}}になる。原点を通すと決めた直線（切片なし）を最小二乗法で引くと、逆に、xと掛けた和は0でも、残差の和は0とは限らない。
 
 ::: deep なぜこの式で最小になるか
-傾きbを、まずどれか1つの値に止めておく。残差は (yᵢ−b xᵢ)−aと書けるので、aを選ぶことは、yᵢ−b xᵢ という値の並びから、2乗の和がいちばん小さくなる1つの数を選ぶことと同じである。第8章8.8で見たとおり、それは平均で、a＝ȳ−b x̄ になる。
+傾きbを、まずどれか1つの値に止めておく。残差は (yᵢ−b xᵢ)−aと書けるので、aを選ぶことは、yᵢ−b xᵢ という値の並びから、2乗の和がいちばん小さくなる1つの数を選ぶことと同じである。{{sec:CH-08#s-loss}}で見たとおり、それは平均で、a＝ȳ−b x̄ になる。
 
 このaを入れると、残差は (yᵢ−ȳ)−b(xᵢ−x̄) になる。2乗して足すと、
 
@@ -106,7 +106,7 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 **1本に決まらないとき、決まっても当てにならないとき。**
 
 - **xの値が全部同じ**：3日とも{{val:mean(tmp5)}}℃で、アイスが{{val:mean(ice5) - 2}}, {{val:mean(ice5)}}, {{val:mean(ice5) + 2}}個だったとする。平均の点({{val:mean(tmp5)}}, {{val:mean(ice5)}})を通る直線なら、傾きがいくつでも残差は同じで、2乗の和も同じ{{val:2 ** 2 + 2 ** 2}}になる。直線は1本に決まらない。1組しかないときも同じである。{{val:mean(tmp5)}}℃の日の予測値だけは、どの直線でも平均の{{val:mean(ice5)}}個になる。
-- **組が2つだけ**：xが違えば、2点を結ぶ直線が回帰直線になり、残差はどちらも0になる。2点ならいつもそうなるので（第12章12.3）、「よく当たる」証拠にはならない。
+- **組が2つだけ**：xが違えば、2点を結ぶ直線が回帰直線になり、残差はどちらも0になる。2点ならいつもそうなるので（{{sec:CH-12#s-corr}}）、「よく当たる」証拠にはならない。
 - **yの値が全部同じ**：xが違えば直線は決まり、傾きは0、切片はそのyの値になる。
 
 ::: caution 外れた1点が直線を動かすことがある
@@ -115,13 +115,13 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 - **xの平均ちょうど（{{val:mean(tmp5)}}℃）で{{val:far_mid}}個売れた日を加える**：傾きは{{val:statistics.linear_regression(tmp5 + [24], ice5 + [far_mid]).slope}}のままで、切片だけが{{val:statistics.linear_regression(tmp5, ice5).intercept}}から{{val:statistics.linear_regression(tmp5 + [24], ice5 + [far_mid]).intercept}}に上がる。直線が平行に持ち上がる。
 - **xの端の遠く（{{val:hot_t}}℃）で{{val:hot_i}}個だった日を加える**：傾きは{{val:statistics.linear_regression(tmp5, ice5).slope}}から−{{val:-statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope}}になる。暑すぎて客が減った1日のために、「暑いほど売れる」がほとんど消える（下の図）。
 
-しかも、直線がその点に引き寄せられるので、その点の残差がいちばん大きいとは限らない。{{val:hot_t}}℃の日の残差は−{{val:round(-(hot_i - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * hot_t), 6)}}個だが、金曜の残差は{{val:round(ice5[4] - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * tmp5[4], 6)}}個で、こちらの方が大きい。残差の大きさだけで外れた点を探さず、散布図を見る。見つけたときの扱いは、第12章12.4と同じである。残すなら、その点を含めた直線と、除いた直線を並べて示す。
+しかも、直線がその点に引き寄せられるので、その点の残差がいちばん大きいとは限らない。{{val:hot_t}}℃の日の残差は−{{val:round(-(hot_i - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * hot_t), 6)}}個だが、金曜の残差は{{val:round(ice5[4] - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).intercept - statistics.linear_regression(tmp5 + [hot_t], ice5 + [hot_i]).slope * tmp5[4], 6)}}個で、こちらの方が大きい。残差の大きさだけで外れた点を探さず、散布図を見る。見つけたときの扱いは、{{sec:CH-12#s-read}}と同じである。残すなら、その点を含めた直線と、除いた直線を並べて示す。
 :::
 
 {{fig:FIG-CH13-out}}
 
 ::: check 問（回帰直線を求める） {#q1}
-13.1の問の{{val:len(vis4)}}日（来店数xと売上y）について答えよ。(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、13.1の問の直線 ŷ＝1＋xのものと比べよ。
+{{sec:s-line}}の問の{{val:len(vis4)}}日（来店数xと売上y）について答えよ。(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、{{sec:s-line}}の問の直線 ŷ＝1＋xのものと比べよ。
 :::
 
 ::: toggle 答え
