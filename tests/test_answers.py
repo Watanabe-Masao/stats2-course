@@ -1214,6 +1214,144 @@ def o_ch15_rv4(q, a):
     return [f"そのような選び方は{two}通り", f"₇C₃−₅C₃＝{al}−{none}＝{al - none}通り", f"2×₅C₂＋1×₅C₁＝{one}＋{two}＝{one + two}通り", f"{wrong}から、2回目に数えた{two}通りを引いても"]
 
 
+# ---- 第16章（確率）：人・玉・目の1つずつを書き出し、当てはまる物を数えて割る（公式は使わない） ----
+def _crowd(n, x, y, both):
+    """n 人の記録（x の人・y の人・両方の人数）から、1人ずつの (x か, y か) の列を作る"""
+    v = [(1, 1)] * both + [(1, 0)] * (x - both) + [(0, 1)] * (y - both)
+    assert both <= min(x, y) and len(v) <= n
+    return v + [(0, 0)] * (n - len(v))
+
+
+def _pr(omega, ev, given=lambda w: True):
+    """どの結果も同じ確率のとき：given の中で ev に当てはまる割合"""
+    in_ = [w for w in omega if given(w)]
+    return F(sum(1 for w in in_ if ev(w)), len(in_))
+
+
+def _rep(p, n, ev):
+    """当たる確率 p を n 回、互いに独立にくり返したとき、当たりの列が ev に合う確率（当たり・外れの列を全部書き出して足す）"""
+    tot = F(0)
+    for v in itertools.product((1, 0), repeat=n):
+        if ev(v):
+            w = F(1)
+            for x in v:
+                w *= p if x else 1 - p
+            tot += w
+    return tot
+
+
+def _f(v):
+    return f"{v.numerator}/{v.denominator}"
+
+
+def o_ch16_space(q, a):
+    assert "硬貨を2枚" in q and "区別し" in q
+    om = list(itertools.product("表裏", repeat=2))
+    return ["、".join(f"（{x}, {y}）" for x, y in om) + f"の{len(om)}つ", f"（裏, 裏）以外の{sum('表' in w for w in om)}つ", f"「少なくとも1枚は裏」。{sum(w != ('表', '表') for w in om)}つある"]
+
+
+def o_ch16_prob(q, a):
+    x, y = map(fr, re.search(r"1等([\d.]+)、2等([\d.]+)と決める", q).groups())
+    rest = 1 - x - y
+    assert fr("0.7") + fr("0.6") == fr("1.3") > 1   # 排反なら、合わせた確率が1を超えてしまう
+    return [f"1−0.05−0.15＝{num(rest)}とする", f"0.05＋0.15＝{num(x + y)}", f"1−{num(rest)}としても同じ", "足した数は1を超えてよい", "2つは排反ではない"]
+
+
+def o_ch16_count(q, a):
+    om = list(itertools.product(range(1, 7), repeat=2))
+    k = {s: sum(sum(w) == s for w in om) for s in (10, 11, 12)}
+    red, blue = _ints(q, r"赤い玉(\d+)個と青い玉(\d+)個")
+    g = list(itertools.combinations([1] * red + [0] * blue, 2))
+    c = {r: sum(sum(w) == r for w in g) for r in (2, 1, 0)}
+    n, b = _ints(q, r"先月の客(\d+)人のうち、弁当を買った人は(\d+)人")
+    assert F(b, n) == fr("0.3")
+    return [f"和が10は{k[10]}通り、11は{k[11]}通り、12は{k[12]}通りで、合わせて{sum(k.values())}通り", f"{sum(k.values())}/{len(om)}＝{_f(_pr(om, lambda w: sum(w) >= 10))}",
+            f"₅C₂＝{len(g)}通り、2個とも赤は{c[2]}通りなので、{c[2]}/{len(g)}", f"{len(g)}通りのうち、順に{c[2]}・{c[1]}・{c[0]}通り", f"{b}/{n}＝{num(F(b, n))}"]
+
+
+def o_ch16_or(q, a):
+    n, x, y, z = _ints(q, r"答えた(\d+)人のうち、動画を見た人は(\d+)人、チラシを見た人は(\d+)人、両方を見た人は(\d+)人")
+    om = _crowd(n, x, y, z)
+    un = sum(max(w) for w in om)
+    span = [sum(max(w) for w in _crowd(n, x, y, k)) for k in range(0, min(x, y) + 1) if x + y - k <= n]
+    return [f"45＋35−20＝{un}人なので、{num(_pr(om, max))}", f"100−{un}＝{n - un}人なので、{num(_pr(om, lambda w: not max(w)))}", f"{un}−20＝{sum(w[0] != w[1] for w in om)}人なので、{num(_pr(om, lambda w: w[0] != w[1]))}",
+            f"{num(F(min(span), n))}以上{num(F(max(span), n))}以下である"]
+
+
+def o_ch16_cond(q, a):
+    n, x, y, z = _ints(q, r"客(\d+)人のうち、傘を持っていた人は(\d+)人、弁当を買った人は(\d+)人、傘を持っていて弁当も買った人は(\d+)人")
+    om = _crowd(n, x, y, z)
+    p1, p3 = _pr(om, lambda w: w[1], lambda w: w[0]), _pr(om, lambda w: w[1], lambda w: not w[0])
+    no, nob = sum(not w[0] for w in om), sum(w == (0, 1) for w in om)
+    assert p1 + p3 != 1
+    return [f"18/40＝{num(p1)}", f"18/30＝{num(_pr(om, lambda w: w[0], lambda w: w[1]))}", f"120−40＝{no}人", f"30−18＝{nob}人なので、{nob}/{no}＝{num(p3)}", "(4) 正しくない"]
+
+
+def o_ch16_mult(q, a):
+    n, w = _ints(q, r"(\d+)本のくじに、当たりが(\d+)本")
+    om = list(itertools.permutations([1] * w + [0] * (n - w), 2))
+    both, late, second = _pr(om, lambda v: v == (1, 1)), _pr(om, lambda v: v == (0, 1)), _pr(om, lambda v: v[1])
+    assert second == _pr(om, lambda v: v[0]) == both + late
+    return [f"3/10×2/9＝{int(both * 90)}/90＝{_f(both)}", f"7/10×3/9＝{int(late * 90)}/90＝{_f(late)}", f"{int(second * 90)}/90＝{_f(second)}。Aが当たる確率と同じ", f"当たりが{w - 1}本なので、{_f(_pr(om, lambda v: v[1], lambda v: v[0]))}"]
+
+
+def o_ch16_indep(q, a):
+    n, x, y, z = _ints(q, r"来店客(\d+)人のうち、男性は(\d+)人、弁当を買った人は(\d+)人、男性で弁当を買った人は(\d+)人")
+    om = _crowd(n, x, y, z)
+    pz, px, py = _pr(om, min), _pr(om, lambda w: w[0]), _pr(om, lambda w: w[1])
+    lo, hi, d = (lambda v: v <= 3), (lambda v: v >= 5), range(1, 7)
+    assert pz == px * py and not any(lo(v) and hi(v) for v in d) and _pr(d, lo) * _pr(d, hi) > 0
+    ten = [(i < 5, j < 4) for i in range(10) for j in range(10)]   # 0.5 と 0.4 の独立な組：10×10 のマス
+    return [f"12/100＝{num(pz)}", f"0.4×0.3＝{num(px * py)}で等しいので、独立である", f"12/40＝{num(_pr(om, lambda w: w[1], lambda w: w[0]))}で、全体の{num(py)}と同じ", "排反である。どちらの確率も0でないので、独立ではない",
+            f"0.5×0.4＝{num(_pr(ten, all))}", f"0.5＋0.4−{num(_pr(ten, all))}＝{num(_pr(ten, any))}", "(4) 言えない"]
+
+
+def o_ch16_trials(q, a):
+    p, n = re.search(r"故障する確率が([\d.]+)の機械がある。各日の故障が互いに独立なら、(\d+)日", q).groups()
+    none = _rep(fr(p), int(n), lambda v: not any(v))
+    p4, n4 = re.search(r"当たる確率が([\d.]+)のくじを、互いに独立に(\d)回", q).groups()
+    miss = _rep(fr(p4), int(n4), lambda v: not any(v))
+    assert int(n) * fr(p) == fr("0.35") and 1 - none < int(n) * fr(p)
+    return [f"0.95⁷＝約{float(none):.3f}", f"1−0.95⁷＝約{float(1 - none):.2f}", "0.05×7＝0.35", f"0.8³＝{num(miss)}", f"1−{num(miss)}＝{num(_rep(fr(p4), int(n4), any))}"]
+
+
+def o_ch16_rv1(q, a):
+    n, x, y, z = _ints(q, r"客(\d+)人のうち、常連は(\d+)人、コーヒーを買った人は(\d+)人、常連でコーヒーを買った人は(\d+)人")
+    om = _crowd(n, x, y, z)
+    c = _pr(om, lambda w: w[1], lambda w: w[0])
+    k, w = _ints(q, r"くじは(\d+)本あり、当たりは(\d+)本")
+    draw = [(i < w, j < w) for i, j in itertools.permutations(range(k), 2)]   # 戻さずに2本を順に引く列を全部書き出す
+    two, some, none = _pr(draw, all), _pr(draw, any), _pr(draw, lambda v: not any(v))
+    assert some != 1 - F(k - w, k) ** 2
+    return [f"32＋40−24＝{sum(max(w) for w in om)}人", f"/80＝{num(_pr(om, max))}", f"24/32＝{num(c)}", f"24/40＝{num(_pr(om, lambda w: w[0], lambda w: w[1]))}", f"3/8×2/7＝{int(two * 56)}/56＝{_f(two)}",
+            f"5/8×4/7＝{int(none * 56)}/56", f"1−{int(none * 56)}/56＝{int(some * 56)}/56＝{_f(some)}", "1−(5/8)²とはできない"]
+
+
+def o_ch16_rv2(q, a):
+    s = fr("0.6") + fr("0.7")
+    assert "P(A)＝0.6、P(B)＝0.7" in q and s > 1
+    return [f"0.6＋0.7＝{num(s)}", "次も1/6である"]
+
+
+def o_ch16_rv3(q, a):
+    n, x, y = _ints(q, r"来店客(\d+)人のうち、会員が(\d+)人、買った客が(\d+)人")
+    can = [z for z in range(0, min(x, y) + 1) if x + y - z <= n]
+    ind = [z for z in can if _pr(_crowd(n, x, y, z), min) == F(x, n) * F(y, n)]
+    z, = _ints(a, r"たとえば(\d+)人にする")
+    om = _crowd(n, x, y, z)
+    p, r = _pr(om, lambda w: w[1], lambda w: w[0]), _pr(om, lambda w: w[1], lambda w: not w[0])
+    assert len(ind) == 1 and p > r
+    return [f"0.4×0.5＝{num(F(x, n) * F(y, n))}なので、{ind[0]}人", f"{ind[0]}/40＝{num(F(ind[0], x))}で、全体の割合と同じ", f"{z}/40＝{num(p)}", f"{z}/50＝{num(_pr(om, lambda w: w[0], lambda w: w[1]))}",
+            f"{y - z}/{n - x}＝約{float(r):.2f}で、会員の方が高い", f"{min(can)}人以上{max(can)}人以下"]
+
+
+def o_ch16_rv4(q, a):
+    assert "商品の1割に傷" in q and "5個入りの袋" in q
+    none = _rep(F(1, 10), 5, lambda v: not any(v))
+    hit = 1 - none
+    return [f"0.9⁵＝約{float(none):.3f}", f"1−0.9⁵＝約{float(hit):.2f}", f"10袋のうち{round(10 * hit)}袋くらい", f"ちょうど{round(10 * hit)}袋とは限らない"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1276,6 +1414,18 @@ ORACLES = {
     "CH-15/s-review#問2（条件を確かめる）": o_ch15_rv2,
     "CH-15/s-review#問3（場面を作る）": o_ch15_rv3,
     "CH-15/s-review#問4（説明を直す）": o_ch15_rv4,
+    "CH-16/s-space#問（結果を書き出す）": o_ch16_space,
+    "CH-16/s-prob#問（決まりを確かめる）": o_ch16_prob,
+    "CH-16/s-count#問（数えて割る）": o_ch16_count,
+    "CH-16/s-or#問（重なりを引く）": o_ch16_or,
+    "CH-16/s-cond#問（分かったうえでの確率）": o_ch16_cond,
+    "CH-16/s-mult#問（続けて起こる）": o_ch16_mult,
+    "CH-16/s-indep#問（独立を確かめる）": o_ch16_indep,
+    "CH-16/s-trials#問（くり返す）": o_ch16_trials,
+    "CH-16/s-review#問1（求める）": o_ch16_rv1,
+    "CH-16/s-review#問2（条件を確かめる）": o_ch16_rv2,
+    "CH-16/s-review#問3（場面を作る）": o_ch16_rv3,
+    "CH-16/s-review#問4（説明を直す）": o_ch16_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,

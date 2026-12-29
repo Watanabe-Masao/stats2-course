@@ -1,6 +1,50 @@
 id: CH-16
 title: 確率と条件付き確率
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 事象と確率を、起こり方の数え方（第15章）と割合で言え、「AまたはB」「少なくとも1回」を重なりを二重に数えずに求められる。「〇〇だと分かったうえで」の確率を分母が変わることから求め、続けて起こる確率を掛け継げ、独立と排反の違いを言える。
-question: ある出来事が起こる確率は、分かっていることでどう変わるか
+version: 1
+# 制作票は issue 1035（章制作システム v1.0、軽くした工程の試し）。塊の親は issue 1033（BLK-C）。骨格：1035 の最初のコメント（第4版）。端の表は docs/production/edges/BLK-C-15-18/CH-16.md。
+# 独立試行は本文の語（概念に足さず、〈独立〉から言う）。
+# 扱わない：3つの事象の加法定理の式（言葉で1文だけ）・ド・モルガンの名前・条件付き独立の名前・連続量の1点の確率（第20章）・期待値（第18章）・ベイズの定理（第17章）。
+# 例の数は、人数・本数を問いに手で書き、計算した結果は {{val:…}} で出す。来店客200人（会員50・買った客60・会員で買った客30）を 16.3〜16.7・16.9 で通して使う。
+goal: 起こりうることを漏れなく書き出し、数えて割ってよいのはどんなときかを言える。「または」「分かったうえで」「続けて」「少なくとも1回」の確率を、何を分母にし、何を前提にしているかを言って求められる。排反と独立の違いを言え、会員のうち買った割合と、買った客のうち会員の割合を取り違えない。
+question: 何が分かっているときに、何の確率を言えるか
+requires:
+  - {concept: TERM-ratio, by: CH-06}           # 16.3：記録の割合を使う
+  - {concept: TERM-product-rule, by: CH-15}   # 16.1：起こりうる結果を数える
+  - {concept: TERM-tree, by: CH-15}            # 16.6：枝に確率を書く
+  - {concept: TERM-comb, by: CH-15}           # 16.3：割れた箱
+  - {concept: TERM-crosstab, by: CH-11}       # 16.5：クロス集計表の1つの行だけを見る
+practice: U11
+figures:
+  - id: FIG-CH16-dice
+    caption: 大きいさいころと小さいさいころの目の組。色のマスが「6が少なくとも1個」
+    spec: {type: dicegrid, any: 6}
+  - id: FIG-CH16-sum
+    caption: 2個のさいころの目の和。色のマスが、和が7になる組
+    spec: {type: dicegrid, sum: 7}
+  - id: FIG-CH16-or
+    caption: 来店客200人を1人1マスで並べ、買った客を塗ったもの。太い線の中が「会員または買った客」で、会員で買った客は、左の色のマスになる
+    spec: {type: crowd, hit: 買った客, union: 会員または買った客, panels: [{groups: [{name: 会員, n: 50, hit: 30}, {name: 会員でない客, n: 150, hit: 30}]}]}
+  - id: FIG-CH16-cond
+    caption: 会員だと分かったあとに残る50人。会員でない150人は、分母から外れる
+    spec: {type: crowd, hit: 買った客, panels: [{only: 会員, groups: [{name: 会員, n: 50, hit: 30}, {name: 会員でない客, n: 150, hit: 30}]}]}
+  - id: FIG-CH16-tree
+    caption: 赤2個・青3個の袋から、戻さずに2個を続けて取り出す。枝の確率を掛けると、その道の確率になる。太い線が、2人目が赤になる2本の道
+    spec: {type: tree, red: 2, blue: 3, replace: false, people: true, highlight: [[赤, 赤], [青, 赤]]}
+  - id: FIG-CH16-indep
+    caption: 会員と会員でない客で、買った客の段の高さが違う店と、そろう店
+    spec:
+      type: crowd
+      hit: 買った客
+      panels:
+        - {title: 会員の方がよく買う店, groups: [{name: 会員, n: 50, hit: 30}, {name: 会員でない客, n: 150, hit: 30}]}
+        - {title: どちらも同じ割合で買う店, groups: [{name: 会員, n: 50, hit: 30}, {name: 会員でない客, n: 150, hit: 90}]}
+sections:
+  - {id: s-space, number: "16.1", title: 起こりうることを全部書く, lead: 試行・標本空間・事象, teaches: [TERM-sample-space, TERM-event, TERM-complement]}
+  - {id: s-prob, number: "16.2", title: 確率とは何か, lead: 3つの決まりと余事象, teaches: [TERM-exclusive, TERM-prob]}
+  - {id: s-count, number: "16.3", title: 数えて割る・記録を使う, lead: どの結果も同じ確率か}
+  - {id: s-or, number: "16.4", title: AまたはBの確率, lead: 重なりを1回引く, teaches: [TERM-addition]}
+  - {id: s-cond, number: "16.5", title: 分かったうえでの確率, lead: 分母を、分かった側に替える, teaches: [TERM-cond]}
+  - {id: s-mult, number: "16.6", title: 続けて起こる確率, lead: 枝を掛け、道を足す, teaches: [TERM-multiplication]}
+  - {id: s-indep, number: "16.7", title: 知っても変わらないとき, lead: 独立と、排反との違い, teaches: [TERM-indep]}
+  - {id: s-trials, number: "16.8", title: くり返したときの確率, lead: 少なくとも1回は、1から引く}
+  - {id: s-review, number: "16.9", title: まとめと理解の確認, lead: 式を選ぶ・条件を確かめる・作る・直す}
