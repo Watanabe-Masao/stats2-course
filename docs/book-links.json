@@ -1537,8 +1537,8 @@
    "ベイズの定理→TERM-bayes": 1,
    "事前確率→TERM-prior": 9,
    "事後確率→TERM-posterior": 8,
-   "割合→TERM-ratio": 5,
-   "尤度→TERM-likelihood": 13,
+   "割合→TERM-ratio": 6,
+   "尤度→TERM-likelihood": 12,
    "条件付き確率→TERM-cond": 1,
    "確率→TERM-prob": 27,
    "第28章→CH-28": 1
