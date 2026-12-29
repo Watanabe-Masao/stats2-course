@@ -77,15 +77,17 @@
 </div>
 
 <div id="m-bayes" class="mode">
- <p class="mut" style="margin:0">1000個（人）で数える。元の割合・見つかる確率・誤って引っかかる確率から、引っかかったもののうち本当に当てはまる割合（事後確率）を出す。</p>
- <div class="row ctl mut" style="font-size:13px">原因＝<b id="bn1" style="color:var(--fg)">不良</b>　結果＝<b id="bnE" style="color:var(--fg)">検出</b></div>
+ <p class="mut" id="bdesc" style="margin:0">1000個（人）で数える。元の割合・見つかる確率・誤って引っかかる確率から、引っかかったもののうち本当に当てはまる割合（事後確率）を出す。</p>
+ <div class="row ctl mut" id="bwho" style="font-size:13px">原因＝<b id="bn1" style="color:var(--fg)">不良</b>　結果＝<b id="bnE" style="color:var(--fg)">検出</b></div>
  <input type="range" id="bp" min="0" max="100" step="0.5" value="2" data-name="元の割合" data-unit="%">
  <input type="range" id="bs" min="0" max="100" step="0.5" value="90" data-name="該当→結果" data-unit="%">
  <input type="range" id="bf" min="0" max="100" step="0.5" value="5" data-name="非該当→結果" data-unit="%">
- <div class="row ctl"><label>同じ検査を <select id="bt" data-key="times"><option value="1">1回</option><option value="2">2回（どちらも結果あり）</option></select></label></div>
+ <div class="row ctl" id="btimes"><label>同じ検査を <select id="bt" data-key="times"><option value="1">1回</option><option value="2">2回（どちらも結果あり）</option></select></label></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="bplot"></div>
  <div class="card res key" id="bsum"></div>
+ <div class="card" id="bseek" hidden></div>
+ <details class="card" id="bmore" hidden><summary>計算の中身</summary><div id="bcalc"></div></details>
 </div>
 
 <script>
@@ -138,8 +140,8 @@ function tVals(){let a=+$("ta").value,b=+$("tb").value;if(a>=b)a=b-1;const n=+$(
 let tQ=null;
 // 指がつまみに触れている間だけ true。値が変わったかでなく、指が離れたかで決める（元の値へ戻して離すと change が来ないため）。離れたら、今の値を「試した」に数え直す
 let held=false;
-function hold(on){const was=held;held=on;if(was&&!on){if(tQ)tRender();if(uQ)uRender();}}
-addEventListener("pointerdown",e=>hold(["tn","ur","ub"].includes(e.target.id)),true);["pointerup","pointercancel","change","blur"].forEach(k=>addEventListener(k,()=>hold(false)));
+function hold(on){const was=held;held=on;if(was&&!on){if(tQ)tRender();if(uQ)uRender();if(bQ)bRender();}}
+addEventListener("pointerdown",e=>hold(["tn","ur","ub","bp"].includes(e.target.id)),true);["pointerup","pointercancel","change","blur"].forEach(k=>addEventListener(k,()=>hold(false)));
 function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek/100,gist:s.gist,seen:new Set(),at:new Set(),done:false}:null;
  ["tdesc","tplot","tsum"].forEach(i=>$(i).hidden=on);["tseek","tmore"].forEach(i=>$(i).hidden=!on);$("tmore").open=false;
  ["ta","tb"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("tn").max=on?50:10;$("tn").closest(".lk-step").querySelector(".lk-name").textContent=on?"引く回数":"回数 n";}
@@ -225,9 +227,11 @@ function xSay(X,A,B){if(!X.N)return "1つも選べないので、確率を考え
  const no=X.a+X.b===0?[A,0]:X.c+X.d===0?[`${A}でない`,1]:null;
  if(no)return `「${no[0]}」に当たる数が0なので、P(${B}｜${no[0]}) は求められない。この表の記録から1つを選ぶとき、${A} の確率は${no[1]}なので、${A} と ${B} は独立。「${no[0]}」に当たる記録がないので、${A} と ${B} に関係があるかは、この表からは分からない。`;
  return X.indep==="はい"?`条件で割合が変わらないので、${A} と ${B} は独立。`:`条件で割合が変わるので、${A} と ${B} は独立ではない（標本なら、偶然の差かどうかは検定で調べる）。`;}
+// つまみの上限はふだん500（指で合わせやすい）。500を超える数を入れる版だけ1000にする（1000個で数えた表。上限より大きい数は、黙って上限に切られる）
+const xMax=m=>["xa","xb","xc","xd"].forEach(i=>{$(i).max=m;});
 LK.register("table",{name:"クロス集計",
  init(){["xa","xb","xc","xd"].forEach(id=>LK.stepper($(id),xRender));xRender();},
- apply(s){if(s.nameA)TN.A=s.nameA;if(s.nameB)TN.B=s.nameB;["a","b","c","d"].forEach(k=>{if(s[k]!==undefined)LK.setRange("x"+k,s[k]);});xRender();},
+ apply(s){if(s.nameA)TN.A=s.nameA;if(s.nameB)TN.B=s.nameB;xMax(["a","b","c","d"].some(k=>s[k]>500)?1000:500);["a","b","c","d"].forEach(k=>{if(s[k]!==undefined)LK.setRange("x"+k,s[k]);});xRender();},
  render:xRender,
  value(key){const X=xVals(),v=X[key];return key==="indep"?{v,text:v}:{v,text:p1(v)};}});
 
@@ -237,7 +241,25 @@ function bVals(){const p=+$("bp").value/100,se=+$("bs").value/100,fp=+$("bf").va
  const tp=1000*p*s2,fpos=1000*(1-p)*f2,tot=tp+fpos,fnn=1000*p*(1-se),tn=1000*(1-p)*(1-fp);
  return {p,se,fp,t,tp,fpos,total:(p*se+(1-p)*fp)*100,post:tot?tp/tot*100:NaN,postNeg:(fnn+tn)?fnn/(fnn+tn)*100:NaN,tpn:tp,fpn:fpos};}
 const n1=v=>String(+v.toFixed(2));
-function bRender(){const B=bVals();$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
+// seek の版（教科書 第17章 17.4）：もとの不良率だけを動かし、引っかかった品の seek ％が不良になる所を自分で見つける。検品の成績（見つける割合・誤って引っかける割合）は動かさない。
+// つまり（gist）は、初めのもとの不良率で指を止めて見て、目標にも届くまで言わない（通り過ぎただけは数えない）。1度言ったら、戻しても残す。ほかの版の動きは変えない
+let bQ=null;
+function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,gist:s.gist,from:+s.prior,seen:new Set(),at:new Set(),done:false}:null;
+ ["bdesc","bwho","btimes","bplot","bsum"].forEach(i=>$(i).hidden=on);["bwho","btimes"].forEach(i=>$(i).style.display=on?"none":"");["bseek","bmore"].forEach(i=>$(i).hidden=!on);$("bmore").open=false;
+ ["bs","bf"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("bp").min=on?1:0;$("bp").max=on?50:100;$("bp").step=on?1:.5;$("bp").closest(".lk-step").querySelector(".lk-name").textContent=on?"もとの不良率":"元の割合";}
+function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);if(!held)q.at.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
+ const x0=8,L=W-16,w=L*post/100,ab="約"+(!ok&&Math.round(post)>=q.goal?post.toFixed(1):Math.round(post))+"%";   // 線のすぐ下は小数1桁（33%の89.9%を90%と見せない）
+ let s=`<svg viewBox="0 0 ${W} 34" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は${ab}"><rect x="${x0}" y="4" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="4" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/></svg>`;
+ const H=150,l=40,R=W-14,X=k=>l+k*(R-l)/50,Y=k=>H-26-k/100*(H-40);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試したもとの不良率ごとの、引っかかった品が不良である割合"><line x1="${l}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${l}" y1="${Y(q.goal)}" x2="${R}" y2="${Y(q.goal)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${l-4}" y="${Y(q.goal)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${q.goal}%</text><text x="${l-4}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="var(--mut)">0%</text>`;
+ [0,10,20,30,40,50].forEach(k=>{g+=`<text x="${X(k)+(k===50?8:0)}" y="${H-10}" font-size="11" text-anchor="${k===50?"end":"middle"}" fill="var(--mut)">${k}${k===50?"%":""}</text>`;});
+ [...q.seen].forEach(k=>{const on=k===v;g+=`<circle class="bdot" cx="${X(k)}" cy="${Y(of(k))}" r="${on?6:3.5}" fill="var(--acc2)" fill-opacity="${on?1:.5}"/>`;});
+ g+="</svg>";
+ if(ok&&!held&&q.at.has(q.from))q.done=true;
+ const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?`${q.goal}%に届いた。もとの不良率が${q.from}%のときは、どれくらいだった？`:v===q.from?`検品は不良品の${pr(B.se*100)}%を見つけるのに、引っかかった品の多くは良品だった。もとの不良率を上げていくと？`:v<q.from?"もっと少なくなった。では、もとの不良率を上げると？":`上げていくと、${q.goal}%の線に届く？`;
+ $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}<div class="say" id="bsay">${say}</div>`;
+ $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
+function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
  const cols=40,rows=25,cw=7.6,ch=6.4,ox=(W-cols*cw)/2;const nC=Math.round(1000*B.p),nTP=Math.round(1000*B.p*B.se),nFP=Math.round(1000*(1-B.p)*B.fp);
  let s=`<svg viewBox="0 0 ${W} ${rows*ch+8}" width="${W}" role="img" aria-label="1000個の内訳">`;
  for(let i=0;i<1000;i++){const x=ox+(i%cols)*cw,y=4+Math.floor(i/cols)*ch;let f="var(--card)",o=1;
@@ -245,10 +267,10 @@ function bRender(){const B=bVals();$("bn1").textContent=BN.c;$("bnE").textConten
   s+=`<rect x="${x}" y="${y}" width="${cw-1.4}" height="${ch-1.4}" rx="1" fill="${f}" fill-opacity="${o}"${f==="var(--card)"?' stroke="var(--line)" stroke-width=".4"':""}/>`;}
  $("bplot").innerHTML=s+`</svg><div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>${BN.c}・${BN.e}あり</span><span><i class="sw" style="background:var(--acc2);opacity:.3"></i>${BN.c}・${BN.e}なし</span><span><i class="sw" style="background:var(--acc)"></i>${BN.nc}・${BN.e}あり</span>${B.t===2?"<span>（図は1回の検査の数）</span>":""}</div>`;
  const t2=B.t===2?"（2回とも）":"";
- $("bsum").innerHTML=`<div>1000個のうち ${BN.c} ${n1(1000*B.p)}個 → ${BN.e}あり${t2} ${n1(B.tpn)}個。${BN.nc} ${n1(1000*(1-B.p))}個 → ${BN.e}あり${t2} ${n1(B.fpn)}個。</div><div>${BN.e}あり${t2}の ${n1(B.tpn+B.fpn)}個のうち${BN.c}＝${n1(B.tpn)}÷${n1(B.tpn+B.fpn)}＝<b>${isNaN(B.post)?"—":n1(B.post)+"%"}</b>（事後確率）</div><div class="mut">${B.t===2?"1回の検査では、":""}${BN.e}ありの割合（全確率）＝${n1(B.p*100)}%×${n1(B.se*100)}%＋${n1((1-B.p)*100)}%×${n1(B.fp*100)}%＝${n1(B.total)}%。${isNaN(B.postNeg)?`${BN.e}なしのものは0個なので、その中の${BN.c}の割合は求められない。`:`${BN.e}なしのもののうち${BN.c}は ${n1(B.postNeg)}%。`}</div>`;}
-LK.register("bayes",{name:"ベイズ",
+ $("bsum").innerHTML=`<div>1000個のうち ${BN.c} ${n1(1000*B.p)}個 → ${BN.e}あり${t2} ${n1(B.tpn)}個。${BN.nc} ${n1(1000*(1-B.p))}個 → ${BN.e}あり${t2} ${n1(B.fpn)}個。</div><div>${BN.e}あり${t2}の ${n1(B.tpn+B.fpn)}個のうち${BN.c}＝${n1(B.tpn)}÷${n1(B.tpn+B.fpn)}＝<b>${isNaN(B.post)?"—":n1(B.post)+"%"}</b>（事後確率）</div>${B.t===2?`<div class="mut">（2回目も同じ割合で、${BN.c}どうし・${BN.nc}どうしで見て、2回の結果が独立とみなせば）</div>`:""}<div class="mut">${B.t===2?"1回の検査では、":""}${BN.e}ありの割合（全確率）＝${n1(B.p*100)}%×${n1(B.se*100)}%＋${n1((1-B.p)*100)}%×${n1(B.fp*100)}%＝${n1(B.total)}%。${isNaN(B.postNeg)?`${BN.e}なしのものは0個なので、その中の${BN.c}の割合は求められない。`:`${BN.e}なしのもののうち${BN.c}は ${n1(B.postNeg)}%。`}</div>`;}
+LK.register("bayes",MODES.bayes={name:"ベイズ",
  init(){["bp","bs","bf"].forEach(id=>LK.stepper($(id),bRender));$("bt").onchange=bRender;bRender();},
- apply(s){if(s.name)BN.c=s.name;if(s.other)BN.nc=s.other;if(s.event)BN.e=s.event;if(s.prior!==undefined)LK.setRange("bp",s.prior);if(s.sens!==undefined)LK.setRange("bs",s.sens);if(s.fpr!==undefined)LK.setRange("bf",s.fpr);if(s.times!==undefined)$("bt").value=String(s.times);bRender();},
+ apply(s){bSetup(s);if(s.table1000)xMax(1000);if(s.name)BN.c=s.name;if(s.other)BN.nc=s.other;if(s.event)BN.e=s.event;if(s.prior!==undefined)LK.setRange("bp",s.prior);if(s.sens!==undefined)LK.setRange("bs",s.sens);if(s.fpr!==undefined)LK.setRange("bf",s.fpr);if(s.times!==undefined)$("bt").value=String(s.times);bRender();},
  render:bRender,
  value(key){const B=bVals(),v=B[key];return {v,text:isNaN(v)?"—":n1(v)+(["tpn","fpn"].includes(key)?"個":"%")};}});
 

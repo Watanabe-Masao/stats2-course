@@ -2710,7 +2710,7 @@
   },
   "principle": {
    "事前確率→TERM-prior": 2,
-   "尤度→TERM-likelihood": 1,
+   "尤度→TERM-likelihood": 3,
    "独立→TERM-indep": 1
   },
   "counterexample": {

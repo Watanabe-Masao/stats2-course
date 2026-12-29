@@ -1352,6 +1352,93 @@ def o_ch16_rv4(q, a):
     return [f"0.9⁵＝約{float(none):.3f}", f"1−0.9⁵＝約{float(hit):.2f}", f"10袋のうち{round(10 * hit)}袋くらい", f"ちょうど{round(10 * hit)}袋とは限らない"]
 
 
+def _sort(p, se, fp, n=100000):
+    """第17章：n 個を（原因か, 結果が出たか）の組で全部並べる。割合を個数に直してから数える（本文の式と別の道）"""
+    h = p * n
+    hit, bad = h * se, (n - h) * fp
+    assert all(v.denominator == 1 for v in (h, hit, bad))
+    h, hit, bad = int(h), int(hit), int(bad)
+    return [(1, 1)] * hit + [(1, 0)] * (h - hit) + [(0, 1)] * bad + [(0, 0)] * (n - h - bad)
+
+
+def _seen(om, flag=1):
+    """結果が flag だった物のうち、原因に当たる割合"""
+    return _pr(om, lambda w: w[0], lambda w: w[1] == flag)
+
+
+def _pct(q, pat):
+    return [F(v) / 100 for v in re.search(pat, q).groups()]
+
+
+def o_ch17_cases(q, a):
+    p, r, x, y = _pct(q, r"弁当は、(\d+)%を工場Pから、(\d+)%を工場Qから仕入れている。ふたのゆるい弁当は、Pの(\d+)%、Qの(\d+)%")
+    assert p + r == 1
+    om, half = _sort(p, x, y), _sort(F(1, 2), x, y)
+    assert _pr(half, lambda w: w[1]) == (x + y) / 2 != _pr(om, lambda w: w[1])
+    return [f"{num(p)}×{num(x)}＋{num(r)}×{num(y)}＝{num(_pr(om, all))}＋{num(_pr(om, lambda w: w == (0, 1)))}＝{num(_pr(om, lambda w: w[1]))}", "同じ数だけ仕入れているとみなしている", f"0.5×0.02＋0.5×0.05＝{num(_pr(half, lambda w: w[1]))}"]
+
+
+def o_ch17_reverse(q, a):
+    p, x, y = _pct(q, r"メールの(\d+)%は、迷惑メールである。自動の振り分けは、迷惑メールの(\d+)%と、ふつうのメールの(\d+)%")
+    om = _sort(p, x, y, 1000)
+    k = {w: om.count(w) for w in set(om)}
+    box = k[1, 1] + k[0, 1]
+    return [f"迷惑メール{k[1, 1] + k[1, 0]}通のうち{k[1, 1]}通、ふつうのメール{k[0, 1] + k[0, 0]}通のうち{k[0, 1]}通で、合わせて{box}通", f"{k[1, 1]}/{box}＝約{float(_seen(om)):.2f}",
+            f"箱に入らない迷惑メールは{k[1, 0]}通、箱に入らないメールは{1000 - box}通なので、{k[1, 0]}/{1000 - box}＝約{float(_seen(om, 0)):.3f}", "95%は、迷惑メールを分母にした割合"]
+
+
+def o_ch17_names(q, a):
+    p, r, x, y = _pct(q, r"製品の(\d+)%を機械Xが、(\d+)%を機械Yが作る。傷があるのは、Xの製品の(\d+)%、Yの製品の(\d+)%")
+    om = _sort(p, x, y, 1000)
+    i, j = om.count((1, 1)), om.count((0, 1))
+    assert p + r == 1 and x < y and _seen(om) > F(1, 2)
+    return ["1000個あたりの見込み", f"事前確率は{num(p)}、尤度は{num(x)}", f"Xの傷は{i}個、Yの傷は{j}個なので、{i}/{i + j}＝約{float(_seen(om)):.2f}", f"{j}/{i + j}＝約{float(1 - _seen(om)):.2f}で、Xより低い", "(4) 正しくない"]
+
+
+def o_ch17_base(q, a):
+    x, y = _pct(q, r"利用の(\d+)%と、本人の利用の(\d+)%に、警告")
+    lo, hi, half = (_sort(F(k, 100), x, y) for k in (1, 30, 50))
+    assert "利用の1%が" in q and "30%が本人でない" in q and f"約{float(_seen(half)) * 100:.0f}%は本人でない" in q and 1 - _seen(lo) > F(9, 10)
+    bay = lambda k: f"{num(k)}×{num(x)}÷({num(k)}×{num(x)}＋{num(1 - k)}×{num(y)})＝"
+    return [f"{bay(F(1, 100))}{num(_pr(lo, all))}÷{num(_pr(lo, lambda w: w[1]))}＝約{float(_seen(lo)):.3f}", f"{bay(F(3, 10))}{num(_pr(hi, all))}÷{num(_pr(hi, lambda w: w[1]))}＝約{float(_seen(hi)):.2f}", "「もとの割合を50%と置けば」", "9割以上は本人のもの"]
+
+
+def o_ch17_again(q, a):
+    p, x, y = _pct(q, r"品の(\d+)%が不良で、不良品の(\d+)%と、良品の(\d+)%が引っかかる")
+    om = _sort(p, x, y, 1000)
+    i, j = om.count((1, 1)), om.count((0, 1))
+    # 2回目：1回目に引っかかった物だけを残し、その中で割合どおりに引っかけて数える
+    i2, j2 = i * x, j * y
+    # 照らし：2回の結果の組を先に全部並べて、2回とも引っかかった物から数える
+    both = {h: (p if h else 1 - p) * (x if h else y) ** 2 for h in (1, 0)}
+    assert F(i2, i2 + j2) == both[1] / sum(both.values())
+    return ["1000個あたり", f"不良品{om.count((1, 1)) + om.count((1, 0))}個のうち{i}個、良品900個のうち{j}個が引っかかる。{i}/{i + j}＝約{float(_seen(om)):.2f}", f"80×0.8＝{num(i2)}個、良品は90×0.1＝{num(j2)}個", f"{num(i2)}/{num(i2 + j2)}＝約{float(i2 / (i2 + j2)):.2f}", f"不良品80−64＝{num(i - i2)}個、良品90−9＝{num(j - j2)}個なので、{num(i - i2)}/{num(i + j - i2 - j2)}＝約{float((i - i2) / (i + j - i2 - j2)):.2f}", "(4) 使ってよいとは言えない", "使ってよいとは言えない"]
+
+
+def o_ch17_rv1(q, a):
+    p, x, y = _pct(q, r"箱の(\d+)%は、中身が足りない。重さを量る機械は、中身の足りない箱の(\d+)%と、足りている箱の(\d+)%")
+    om = _sort(p, x, y)
+    t = _pr(om, lambda w: w[1])
+    return [f"{num(p)}×{num(x)}＋{num(1 - p)}×{num(y)}＝{num(_pr(om, all))}＋{num(_pr(om, lambda w: w == (0, 1)))}＝{num(t)}で、{num(t * 100)}%", f"0.04÷0.135＝約{float(_seen(om)):.2f}", f"0.05×0.2＝{num(_pr(om, lambda w: w == (1, 0)))}", f"1−0.135＝{num(1 - t)}なので、0.01÷0.865＝約{float(_seen(om, 0)):.3f}"]
+
+
+def o_ch17_rv3(q, a):
+    x, y = _pct(q, r"不良品の(\d+)%と、良品の(\d+)%が引っかかる")
+    k, = _ints(a, r"\(1\) たとえば(\d+)%")
+    m, = _ints(a, r"\(2\) たとえば(\d+)%")
+    one, two = _sort(F(k, 100), x, y), _sort(F(2, 100), x, F(m, 100))
+    assert _seen(one) > F(1, 2) and _seen(two) > F(1, 2) and _seen(_sort(F(2, 100), x, y)) < F(1, 2)
+    return [f"たとえば{k}%。{num(F(k, 100))}×{num(x)}＝", f"{num(1 - F(k, 100))}×{num(y)}＝{num(_pr(one, lambda w: w == (0, 1)))}", f"たとえば{m}%。0.02×{num(x)}＝", f"0.98×{num(F(m, 100))}＝{num(_pr(two, lambda w: w == (0, 1)))}"] + [
+        f"{num(_pr(o, all))}÷{num(_pr(o, lambda w: w[1]))}＝約{float(_seen(o)):.2f}" for o in (one, two)]
+
+
+def o_ch17_rv4(q, a):
+    p, x, y = _pct(q, r"商品の(\d+)%には、異物が入っている。検査は、異物の入った商品の(\d+)%と、入っていない商品の(\d+)%")
+    om = _sort(p, x, y)
+    assert round(1 / _seen(om)) == 5
+    return [f"{num(p)}×{num(x)}÷({num(p)}×{num(x)}＋{num(1 - p)}×{num(y)})＝{num(_pr(om, all))}÷{num(_pr(om, lambda w: w[1]))}＝約{float(_seen(om)):.2f}", "数えてよいとは言えない", f"異物入りは{round(1 / _seen(om))}個に1個くらい"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1426,6 +1513,14 @@ ORACLES = {
     "CH-16/s-review#問2（条件を確かめる）": o_ch16_rv2,
     "CH-16/s-review#問3（場面を作る）": o_ch16_rv3,
     "CH-16/s-review#問4（説明を直す）": o_ch16_rv4,
+    "CH-17/s-cases#問（場合に分けて足す）": o_ch17_cases,
+    "CH-17/s-reverse#問（逆向きにたどる）": o_ch17_reverse,
+    "CH-17/s-names#問（3つの確率を見分ける）": o_ch17_names,
+    "CH-17/s-base#問（もとの割合を変える）": o_ch17_base,
+    "CH-17/s-again#問（もう1度調べる）": o_ch17_again,
+    "CH-17/s-review#問1（求める）": o_ch17_rv1,
+    "CH-17/s-review#問3（場面を作る）": o_ch17_rv3,
+    "CH-17/s-review#問4（説明を直す）": o_ch17_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
@@ -1487,6 +1582,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
     "CH-09/s-review#問1（知識）": "「2つの値」の数え方で、計算した数ではない",
     "CH-09/s-review#問4（説明）": "「2乗する」の言葉の中の数で、計算した数ではない",
     "CH-10/s-review#問1（知識）": "「3乗」の言葉の中の数で、計算した数ではない（R10A-04 の直し）",
+    "CH-17/s-review#問2（条件を確かめる）": "この章の検品の設定（90%と5%）を指すだけで、計算はない",
 }
 
 
@@ -1522,6 +1618,7 @@ EXEMPT_NUMBERS: dict[str, set[str]] = {
     "CH-09/s-review#問1（知識）": {"2"},
     "CH-09/s-review#問4（説明）": {"2"},
     "CH-10/s-review#問1（知識）": {"3"},
+    "CH-17/s-review#問2（条件を確かめる）": {"90"},   # 5 は問いの番号「(5)」にもあるので、答えだけの数にならない
 }
 
 

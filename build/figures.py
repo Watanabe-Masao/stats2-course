@@ -1576,6 +1576,55 @@ def crowd_alt(sp: dict) -> str:
     return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。" + un
 
 
+def caught(sp: dict) -> str:
+    """1個を1マスで並べ、2つの組に塗り分けた絵（第17章 17.2。issue 1036）。引っかかった品だけを並べ、分母が何かを見せる。
+    sp：{title, unit, hit, miss, n（hit の数）, m（miss の数）}。1行に14マス。色だけに頼らず、組の境で行を替え、組ごとに名前と数を書く"""
+    c = Canvas()
+    s, y = 22, 20
+    c.text(16, y, f"{sp['title']} {sp['n'] + sp['m']}{sp['unit']}", 13, INK, weight="bold")
+    for name, k, on in ((sp["hit"], sp["n"], True), (sp["miss"], sp["m"], False)):
+        y += 22
+        c.text(16, y, f"{name} {k}{sp['unit']}", 12.5, INK, weight="bold" if on else None)
+        for i in range(k):
+            c.add(f'<rect x="{16 + i % 14 * s}" y="{y + 8 + i // 14 * s}" width="{s - 4}" height="{s - 4}" rx="3" fill="{ORANGE if on else SURFACE}" fill-opacity="0.75" stroke="{ORANGE if on else INK3}" stroke-width="0.8"/>')
+        y += 8 + -(-k // 14) * s
+    return c.done(y + 8)
+
+
+def caught_alt(sp: dict) -> str:
+    """並べた絵の読み上げの代わりの文"""
+    return f"{sp['title']}{sp['n'] + sp['m']}{sp['unit']}を1マスずつ並べた絵。{sp['hit']}が{sp['n']}マス、{sp['miss']}が{sp['m']}マス。"
+
+
+def _post(p: float, se: float, fp: float) -> float:
+    return p * se / (p * se + (1 - p) * fp)
+
+
+def posterior(sp: dict) -> str:
+    """もとの割合（横）と、結果を見たあとの確率（縦）の曲線（第17章 17.4。issue 1036）。at の点に値を書く。sp：{sens, fpr, at: [0.02, …], x, y}"""
+    c = Canvas()
+    l, r, top, base = 46, W - 20, 40, 226
+    X = lambda p: l + p * (r - l)            # noqa: E731
+    Y = lambda v: base - v * (base - top)    # noqa: E731
+    c.text(8, 18, f"縦：{sp['y']}", 12.5, INK2)
+    for k in range(0, 101, 25):
+        c.line(l, Y(k / 100), r, Y(k / 100), INK2 if k == 0 else GRID, 1)
+        c.text(l - 6, Y(k / 100) + 4, f"{k}%", 11.5, INK2, "end")
+        c.text(X(k / 100), base + 17, f"{k}%", 11.5, INK2, "middle")
+    c.poly([(X(i / 200), Y(_post(i / 200, sp["sens"], sp["fpr"]))) for i in range(201)], BLUE, 2.5)
+    for p in sp["at"]:
+        v = _post(p, sp["sens"], sp["fpr"])
+        c.circle(X(p), Y(v), 4.5, BLUE)
+        c.text(X(p) + 9, Y(v) + 15, f"{_num(round(p * 100, 1))}%なら約{round(v * 100)}%", 12, INK)
+    c.text((l + r) / 2, base + 36, f"横：{sp['x']}", 12.5, INK2, "middle")
+    return c.done(base + 46)
+
+
+def posterior_alt(sp: dict) -> str:
+    """曲線の読み上げの代わりの文"""
+    return f"横が{sp['x']}、縦が{sp['y']}の曲線。初めに急に上がり、あとはゆるやかに100%へ近づく。" + "、".join(f"{_num(round(p * 100, 1))}%なら約{round(_post(p, sp['sens'], sp['fpr']) * 100)}%" for p in sp["at"]) + "。"
+
+
 def ordergrid_alt(sp: dict) -> str:
     """マスの図の読み上げの代わりの文"""
     items = sp["items"]
@@ -1743,7 +1792,8 @@ def tree_alt(sp: dict) -> str | None:
 def count_tree(sp: dict) -> str:
     """1000 個で数える樹形図（#45 の U12 の概念図）。1段目に原因（該当・非該当）の個数、2段目に結果の個数。
     結果ありの2本を太くし、下に全確率と事後確率の行。sp：{n: 1000, prior: 0.02, sens: 0.9, fpr: 0.05, name, other, event}"""
-    n, p, se, fp = sp.get("n", 1000), sp["prior"], sp["sens"], sp["fpr"]
+    n, se, fp = sp.get("n", 1000), sp["sens"], sp["fpr"]
+    p = sp["cause"] / n if "cause" in sp else sp["prior"]   # cause：原因に当たる個数（割合が割り切れないとき）
     nm, ot, ev = sp.get("name", "不良"), sp.get("other", "良品"), sp.get("event", "検出")
     hit, miss = sp.get("hit", f"{ev}あり"), sp.get("miss", f"{ev}なし")   # 2回の検査なら「2回とも検出あり」と「それ以外」
     num = lambda v: f"{round(v, 2):g}"  # noqa: E731
@@ -1755,12 +1805,12 @@ def count_tree(sp: dict) -> str:
     x0, y0, x1, x2 = 12, 130, 92, 176
     ys1 = [74, 190]
     for (lab, cnt, kids), y1 in zip(rows, ys1):
-        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="{GRID}" stroke-width="1.5"/>')
+        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y1}" stroke="{INK3}" stroke-width="1.5"/>')
         c.text(x1 + 4, y1 - 4, lab, 12.5, INK, weight="bold")
         c.text(x1 + 4, y1 + 12, f"{num(cnt)}個", 12, INK)
         for (klab, kc, on), dy in zip(kids, (-26, 26)):
             y2 = y1 + dy
-            c.add(f'<line x1="{x1 + 46}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BLUE if on else GRID}" stroke-width="{3 if on else 1.5}"/>')
+            c.add(f'<line x1="{x1 + 46}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{BLUE if on else INK3}" stroke-width="{3 if on else 1.5}"/>')
             c.text(x2 + 6, y2 + 4, f"{klab} {num(kc)}個", 12, INK, weight="bold" if on else "normal")
     tp, fpn = a * se, b * fp
     y = 232
@@ -1770,6 +1820,17 @@ def count_tree(sp: dict) -> str:
         y += 20
         c.text(12, y, f"{hit}のうち{nm}＝{num(tp)}÷{num(tp + fpn)}≒{num(tp / (tp + fpn) * 100)}%（事後確率）", 13, INK, weight="bold")
     return c.done(y + 14)
+
+
+def count_tree_alt(sp: dict) -> str:
+    """数える樹形図の読み上げの代わりの文（枝の個数を言う）"""
+    n = sp.get("n", 1000)
+    p = sp["cause"] / n if "cause" in sp else sp["prior"]
+    num = lambda v: f"{round(v, 2):g}"  # noqa: E731
+    ev = sp.get("event", "検出")
+    hit, miss = sp.get("hit", f"{ev}あり"), sp.get("miss", f"{ev}なし")
+    return f"{num(n)}個を分ける樹形図。" + "".join(f"{nm}{num(k)}個は、{hit}{num(k * r)}個と、{miss}{num(k * (1 - r))}個に分かれる。"
+                                          for nm, k, r in ((sp.get("name", "不良"), n * p, sp["sens"]), (sp.get("other", "良品"), n * (1 - p), sp["fpr"])))
 
 
 def joint(sp: dict) -> str:
@@ -1875,7 +1936,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "count_tree": count_tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2224,7 +2285,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "caught": caught, "posterior": posterior, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:
