@@ -20,6 +20,9 @@ BOOK = ROOT / "content" / "textbook"
 SEC = re.compile(r"\{\{sec:(?:(CH-\d+)#)?([a-z0-9-]+)(\|no)?\}\}")
 # 章の番号の付いた指し。「第7章7.2・7.3」「第7章7.2〜7.4」の続きも読む
 CH_NO = re.compile(r"第(\d+)章の?\s?(\d+\.\d+(?:\s?[・、〜～と]\s?\d+\.\d+)*)|第(\d+)章の?(\d+)節")
+# 手で書いた指しの止めが読む形。CH_NO のほかに「7章7.7」「第7・8章7.7」「第7章の第7節」と、括弧の中が同じ章の番号の「第7章（7.7）」も拾う
+# （「第8章（3.5点の例）」は値なので拾わない）
+HAND = re.compile(CH_NO.pattern + r"|\d+章(?:\s?の)?\s?(?:\d+\.\d+|第?\d+節)|(?P<c>\d+)章\s?[（(](?P=c)\.\d+")
 
 _cache: dict[str, str] | None = None
 
@@ -80,7 +83,7 @@ def _plain(f: Path, line: str) -> str:
 
 def errors(files: dict[Path, str] | None = None) -> list[str]:
     """原稿の指しの書き方：行き先のない {{sec:…}} と、章の番号を手で書いた「第7章7.7」を止める。
-    同じ章の「7.7」は値の 7.7 と見分けられないので、ここでは止めない（書き出しで印が付くと docs/book-links.json の台帳で気づく）。
+    同じ章の「7.7」は値の 7.7 と見分けられないので、止めずに notices で知らせる。
     files は試験で1か所だけ替えて読ませるための入口"""
     nums = section_numbers()
     err = []
@@ -97,9 +100,22 @@ def errors(files: dict[Path, str] | None = None) -> list[str]:
                     err.append(f"{where}：{m.group(0)} の節がない（章の YAML の sections の id で書く。消した節は、文に合う今の節を選んで書き直す）")
                 elif k.group(1) == own and not k.group(3):
                     err.append(f"{where}：{m.group(0)} は同じ章の節（章を付けずに {{{{sec:{k.group(2)}}}}} と書く）")
-            for m in CH_NO.finditer(line):
+            if "sec:" in re.sub(r"\{\{sec:[^}]*\}\}", "", line):   # 波括弧を1つ落とすと部品と読めず、字のまま読む人に出る
+                err.append(f"{where}：「sec:」が部品の形になっていない（波括弧は2つずつ。{{{{sec:s-qual}}}}）")
+            for m in HAND.finditer(line):
                 err.append(f"{where}：「{m.group(0)}」と節の番号を手で書いている（節を足すと別の節を指す。{{{{sec:CH-xx#節の id}}}} で書く）")
     return err
+
+
+def notices() -> list[str]:
+    """同じ章の節の番号と同じ数を、手で書いた所。値の 7.7 と見分けられないので、止めずに知らせる"""
+    from book import number_places
+    nums = section_numbers()
+    out = []
+    for f in sources():
+        mine = {v for k, v in nums.items() if k.startswith(f"{own_chapter(f)}#")}
+        out += [f"{at}：{no}" for no, ats in number_places({f: f.read_text(encoding="utf-8")}).items() if no in mine for at in ats]
+    return out
 
 
 def places(target: str) -> list[tuple[str, str]]:

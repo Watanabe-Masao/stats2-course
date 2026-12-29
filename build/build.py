@@ -225,6 +225,8 @@ def main(argv: list[str]) -> int:
             print(f"  教科書：意図して結ばない太字の語 {len(miss['skip'])}：{'・'.join(miss['skip'])}（shared.yaml の book_link_skip・book_link_compounds）")
         for line in book.silent_counts(course, book.load_book()):   # 止めが黙って飛ばす所の数（issue 868）
             print(f"  教科書の止めの外：{line}")
+        for line in section_refs.notices():   # issue 1082
+            print(f"  ⚠️ 教科書：同じ章の節の番号と同じ数を手で書いている（節を指すなら {{{{sec:節の id}}}}、値ならそのまま）：{line}")
     filled = sum(1 for x in net["concepts"] if x["status"] == "filled")
     print(f"知識ネットワーク：{write_network(net)}（概念 {filled}・まだ説明のない概念 {len(net['concepts']) - filled}・関係 {len(net['relations'])}・導出 {len(net['derivations'])}）")
     if legacy_lines:
