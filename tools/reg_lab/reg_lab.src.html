@@ -35,9 +35,9 @@
 <div id="m-line" class="mode">
  <p class="mut" style="margin:0" id="ldesc">自分で直線を引く。<span id="lwhat">傾きと切片</span>を動かして、残差の2乗の合計（残差平方和。正方形の面積の合計）を小さくしていく。いちばん小さくできるのが最小二乗の直線（点線）。</p>
  <div class="ctl pic" id="lbox"></div>
+ <div class="row ctl" id="lpinrow"><button type="button" class="sub" id="lpin">平均の点を通して回す</button></div>
  <input type="range" id="lm" min="-5" max="5" step="0.1" value="0.5" data-name="傾き">
  <input type="range" id="lc" min="-20" max="20" step="0.1" value="4" data-name="切片">
- <div class="row ctl" id="lpinrow"><button type="button" class="sub" id="lpin">平均の点を通して回す</button></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="card res key" id="lsum"></div>
  <details id="lmore" class="card" hidden><summary>くわしく（式・線の高さ）</summary><div id="leq"></div><div class="row"><button type="button" class="sub" id="lfree">線の高さも動かす</button></div></details>

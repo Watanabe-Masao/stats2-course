@@ -6,6 +6,7 @@
 .bar{height:14px;border-radius:3px;background:var(--acc);display:inline-block;vertical-align:middle}
 .bar.b{background:var(--acc2)}
 .chip{display:inline-block;border:1px solid var(--line);border-radius:12px;padding:1px 8px;margin:2px;font-size:13px;background:var(--card)}
+.qnow{min-height:3.2em}   /* 質問が1行でも2行でも、押すボタンの高さは同じ */
 .qbtns{display:flex;gap:8px;margin-top:6px}
 .qbtns button{flex:1}
 </style></head><body>
@@ -16,8 +17,8 @@
 <div id="m-judge" class="mode">
  <p class="mut" style="margin:0">データを1つ出す。4つの質問に上から答え、「はい」になった所で止める。</p>
  <div class="card"><div class="mut">このデータの尺度は？</div><div class="big" id="jitem"></div></div>
- <div class="card" id="jq"></div>
  <div class="row"><button class="act" id="jnext">次のデータ</button><span class="mut" id="jscore"></span></div>
+ <div class="card" id="jq"></div>
 </div>
 
 <div id="m-unit" class="mode">
@@ -101,13 +102,13 @@ function shuffle(a){return R.shuffle(a);}
 function jNext(){if(jQueue.length){jOrder=[jQueue.shift()];jPos=0;}
  else if(jPos<0||jPos>=jOrder.length-1){jOrder=shuffle([...ITEMS.keys()]);jPos=0;}else jPos++;jStep=0;jDone=false;jRender();}
 function jRender(){const it=ITEMS[jOrder[jPos]];$("jitem").textContent=it[0];
- let h="";for(let k=0;k<jStep;k++)h+=`<div class="mut">質問${k+1}：${QS[k]} → いいえ</div>`;
- if(!jDone){h+=`<div><b>質問${jStep+1}：${QS[jStep]}</b></div><div class="qbtns"><button class="act" id="jy">はい</button><button class="sub" id="jn"${jStep===3?" disabled":""}>いいえ</button></div>`;}
+ let h="",past="";for(let k=0;k<jStep;k++)past+=`<div class="mut">質問${k+1}：${QS[k]} → いいえ</div>`;   // 答えた質問は、押すボタンの下に積む（続けて押すボタンが下がらない）
+ if(!jDone){h+=`<div class="qnow"><b>質問${jStep+1}：${QS[jStep]}</b></div><div class="qbtns"><button class="act" id="jy">はい</button><button class="sub" id="jn"${jStep===3?" disabled":""}>いいえ</button></div>`;}
  else{const pick=jStep,ans=it[1],ok=pick===ans;
   h+=`<div>質問${pick+1}：${QS[pick]} → はい</div><div class="big">あなたの判定：${SCALES[pick]}尺度</div>`+
    (ok?`<div class="ok">◯ 正しい</div>`:`<div class="ng">✕ 正しくは ${SCALES[ans]}尺度</div><div><b>どこで取り違えたか：</b>${FEED[ans][pick]}</div>`)+
    `<div style="margin-top:4px">${it[2]}</div><div class="mut">${SCALES[ans]}尺度で意味のある計算：${CALC[ans]}</div>`;}
- $("jq").innerHTML=h;$("jscore").textContent=(jTotal?`${jTotal}問中 ${jRight}問 正解`:"")+(jSet&&jTotal<jSet?`（指定の${jSet}件のうち ${Math.min(jTotal+1,jSet)}件目）`:"");
+ $("jq").innerHTML=h+past;$("jscore").textContent=(jTotal?`${jTotal}問中 ${jRight}問 正解`:"")+(jSet&&jTotal<jSet?`（指定の${jSet}件のうち ${Math.min(jTotal+1,jSet)}件目）`:"");
  if(!jDone){$("jy").onclick=()=>{jDone=true;jTotal++;if(jStep===ITEMS[jOrder[jPos]][1])jRight++;jRender();};
   $("jn").onclick=()=>{if(jStep<3){jStep++;jRender();}};}}
 LK.register("judge",{name:"尺度を判定",

@@ -56,11 +56,11 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;ba
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line-strong)}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
-.lk-step{display:grid;grid-template-columns:auto 40px minmax(60px,1fr) 40px auto;gap:6px;align-items:center;flex-wrap:nowrap}
+.lk-step{display:grid;grid-template-columns:auto 44px minmax(60px,1fr) 44px auto;gap:6px;align-items:center;flex-wrap:nowrap}
 .lk-step .lk-name{min-width:0;font-size:13px;line-height:1.25;max-width:4.5em}
-.lk-step button{width:40px;height:40px}
 .lk-step input[type=range]{min-width:0;width:100%;height:40px}
 .lk-step .lk-val{min-width:3.4em;font-size:14px;font-variant-numeric:tabular-nums}   /* 動かしている数だけ等幅（数が変わっても横にずれない。文中の数は詰めたまま） */
+.lk-num{display:inline-block;text-align:right}   /* 幅は labkit.js が、端の値の桁からとる */
 .lk-fixed{font-size:14px}
 .lk-why{margin-top:4px;font-size:14px}
 .lk-live{margin-top:6px;padding:4px 8px;border-radius:8px;background:var(--bg);font-size:14px}
