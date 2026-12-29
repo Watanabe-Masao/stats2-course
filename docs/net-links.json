@@ -648,7 +648,8 @@
    "確率→TERM-prob": 3
   },
   "example": {
-   "確率→TERM-prob": 2
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3
   }
  },
  "stats2:TERM-cond": {

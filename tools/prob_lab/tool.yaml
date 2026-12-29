@@ -15,7 +15,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
     name: 確率を面積で
     purpose: P(A)・P(B)・P(A∩B) から、Aだけ・両方・Bだけ・どちらでもない を帯の長さで見る
     set: [a, b, ab]              # すべて %
-    values: [union, none, aonly, bonly, one, lo, hi, excl, condBA, condAB, indep]   # %。lo・hi＝P(A∩B) が取れる範囲。condBA＝P(B｜A)、condAB＝P(A｜B)、indep：はい／いいえ
+    values: [union, none, aonly, bonly, one, lo, hi, condBA, condAB, indep]   # %。lo・hi＝P(A∩B) が取れる範囲。condBA＝P(B｜A)、condAB＝P(A｜B)、indep：はい／いいえ
   - key: atleast
     name: 少なくとも1回
     purpose: 1回の確率 p＝分子/分母 を n 回くり返すとき、少なくとも1回＝1−(1−p)ⁿ。p×n との違い
@@ -80,7 +80,7 @@ presets:
     task: 雨の日の客40人のうち12人、晴れの日の客60人のうち6人が傘を買った。晴れの日の客が傘を買う割合は何%か。
     predict: {type: number, key: condBnA, label: "P(傘｜晴れ)", unit: "%"}
     expect: 10
-    why: 晴れの日の客60人が分母で、6÷60＝10%。雨の日は 12÷40＝30%。条件で割合が変わるので、天気と傘の購入は独立ではない。
+    why: 晴れの日の客60人が分母で、6÷60＝10%。雨の日は 12÷40＝30%。条件で割合が変わるので、この記録から1人を選ぶとき、天気と傘の購入は独立ではない。
   s3-cond:
     mode: table
     modes: [table, urn, area]
