@@ -1576,6 +1576,55 @@ def crowd_alt(sp: dict) -> str:
     return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。" + un
 
 
+def caught(sp: dict) -> str:
+    """1個を1マスで並べ、2つの組に塗り分けた絵（第17章 17.2。issue 1036）。引っかかった品だけを並べ、分母が何かを見せる。
+    sp：{title, unit, hit, miss, n（hit の数）, m（miss の数）}。1行に14マス。色だけに頼らず、組の境で行を替え、組ごとに名前と数を書く"""
+    c = Canvas()
+    s, y = 22, 20
+    c.text(16, y, f"{sp['title']} {sp['n'] + sp['m']}{sp['unit']}", 13, INK, weight="bold")
+    for name, k, on in ((sp["hit"], sp["n"], True), (sp["miss"], sp["m"], False)):
+        y += 22
+        c.text(16, y, f"{name} {k}{sp['unit']}", 12.5, INK, weight="bold" if on else None)
+        for i in range(k):
+            c.add(f'<rect x="{16 + i % 14 * s}" y="{y + 8 + i // 14 * s}" width="{s - 4}" height="{s - 4}" rx="3" fill="{BLUE if on else SURFACE}" fill-opacity="0.75" stroke="{BLUE if on else INK3}" stroke-width="0.8"/>')
+        y += 8 + -(-k // 14) * s
+    return c.done(y + 8)
+
+
+def caught_alt(sp: dict) -> str:
+    """並べた絵の読み上げの代わりの文"""
+    return f"{sp['title']}{sp['n'] + sp['m']}{sp['unit']}を1マスずつ並べた絵。{sp['hit']}が{sp['n']}マス、{sp['miss']}が{sp['m']}マス。"
+
+
+def _post(p: float, se: float, fp: float) -> float:
+    return p * se / (p * se + (1 - p) * fp)
+
+
+def posterior(sp: dict) -> str:
+    """もとの割合（横）と、結果を見たあとの確率（縦）の曲線（第17章 17.4。issue 1036）。at の点に値を書く。sp：{sens, fpr, at: [0.02, …], x, y}"""
+    c = Canvas()
+    l, r, top, base = 46, W - 20, 40, 226
+    X = lambda p: l + p * (r - l)            # noqa: E731
+    Y = lambda v: base - v * (base - top)    # noqa: E731
+    c.text(8, 18, f"縦：{sp['y']}", 12.5, INK2)
+    for k in range(0, 101, 25):
+        c.line(l, Y(k / 100), r, Y(k / 100), INK2 if k == 0 else GRID, 1)
+        c.text(l - 6, Y(k / 100) + 4, f"{k}%", 11.5, INK2, "end")
+        c.text(X(k / 100), base + 17, f"{k}%", 11.5, INK2, "middle")
+    c.poly([(X(i / 200), Y(_post(i / 200, sp["sens"], sp["fpr"]))) for i in range(201)], BLUE, 2.5)
+    for p in sp["at"]:
+        v = _post(p, sp["sens"], sp["fpr"])
+        c.circle(X(p), Y(v), 4.5, BLUE)
+        c.text(X(p) + 9, Y(v) + 15, f"{_num(round(p * 100, 1))}%なら約{round(v * 100)}%", 12, INK)
+    c.text((l + r) / 2, base + 36, f"横：{sp['x']}", 12.5, INK2, "middle")
+    return c.done(base + 46)
+
+
+def posterior_alt(sp: dict) -> str:
+    """曲線の読み上げの代わりの文"""
+    return f"横が{sp['x']}、縦が{sp['y']}の曲線。初めに急に上がり、あとはゆるやかに100%へ近づく。" + "、".join(f"{_num(round(p * 100, 1))}%なら約{round(_post(p, sp['sens'], sp['fpr']) * 100)}%" for p in sp["at"]) + "。"
+
+
 def ordergrid_alt(sp: dict) -> str:
     """マスの図の読み上げの代わりの文"""
     items = sp["items"]
@@ -1875,7 +1924,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2224,7 +2273,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "caught": caught, "posterior": posterior, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:

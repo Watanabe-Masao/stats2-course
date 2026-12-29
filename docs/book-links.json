@@ -1246,5 +1246,64 @@
    "確率→TERM-prob": 34,
    "第17章→CH-17": 1
   }
+ },
+ "CH-17": {
+  "s-cases": {
+   "割合→TERM-ratio": 12,
+   "平均→TERM-mean": 4,
+   "確率→TERM-prob": 16,
+   "第16章→CH-16": 1,
+   "第8章→CH-08": 1
+  },
+  "s-reverse": {
+   "ベイズの定理→TERM-bayes": 1,
+   "乗法定理→TERM-multiplication": 1,
+   "事象→TERM-event": 1,
+   "全確率の公式→TERM-total-prob": 1,
+   "割合→TERM-ratio": 13,
+   "条件付き確率→TERM-cond": 2,
+   "確率→TERM-prob": 14,
+   "第16章→CH-16": 2
+  },
+  "s-names": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事前確率→TERM-prior": 9,
+   "事後確率→TERM-posterior": 7,
+   "割合→TERM-ratio": 5,
+   "尤度→TERM-likelihood": 13,
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 18
+  },
+  "s-base": {
+   "事前確率→TERM-prior": 1,
+   "事後確率→TERM-posterior": 1,
+   "割合→TERM-ratio": 14,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 12,
+   "第16章→CH-16": 1,
+   "第25章→CH-25": 1
+  },
+  "s-again": {
+   "事前確率→TERM-prior": 1,
+   "事後確率→TERM-posterior": 1,
+   "割合→TERM-ratio": 4,
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 12
+  },
+  "s-review": {
+   "ベイズの定理→TERM-bayes": 1,
+   "事前確率→TERM-prior": 2,
+   "事後確率→TERM-posterior": 2,
+   "全確率の公式→TERM-total-prob": 1,
+   "分散→TERM-var": 1,
+   "割合→TERM-ratio": 14,
+   "尤度→TERM-likelihood": 2,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 1,
+   "独立→TERM-indep": 4,
+   "確率→TERM-prob": 15,
+   "確率変数→TERM-rv": 1,
+   "第18章→CH-18": 1
+  }
  }
 }

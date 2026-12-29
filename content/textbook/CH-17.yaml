@@ -1,6 +1,34 @@
 id: CH-17
 title: ベイズの定理
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
+version: 1
+# 制作票は issue 1036（章制作システム v1.0、軽くした工程の試し）。塊の親は issue 1033（BLK-C）。骨格：1036 の最初のコメント（第3版）。端の表は docs/production/edges/BLK-C-15-18/CH-17.md。
+# 扱わない：母数の事前分布・ベイズ推定（この本では扱わない）・オッズと尤度比・感度などの検査の呼び名・3つ以上の原因の一般の式（言葉で「原因ごとに足す」と言う）。
+# 例の数は、割合・個数を問いに手で書き、計算した結果は {{val:…}} で出す。検品（不良率2%・不良品の90%・良品の5%）を 17.1〜17.6 で通して使う。
 goal: 全確率で分母を作り、結果から原因を逆にたどる確率を求められ、元の割合（事前確率）が結果を大きく変えることを説明できる。検品で引っかかった品が本当に不良である確率を、検査の精度だけで判断しない。
 question: 結果が分かったとき、原因の確率はどう変わるか
+requires:
+  - {concept: TERM-ratio, by: CH-06}            # 17.1：全体のうちの割合
+  - {concept: TERM-prob, by: CH-16}             # 17.1
+  - {concept: TERM-mean, by: CH-08}             # 17.1：場合の起こりやすさで重みを付けた平均（8.6）
+  - {concept: TERM-cond, by: CH-16}             # 17.1・17.2：分かったうえでの確率
+  - {concept: TERM-multiplication, by: CH-16}   # 17.1：場合の確率に掛ける
+  - {concept: TERM-exclusive, by: CH-16}        # 17.1：場合どうしが重ならないので足す
+  - {concept: TERM-indep, by: CH-16}            # 17.4・17.5
+practice: U12
+figures:
+  - id: FIG-CH17-count
+    caption: 1000個あたりの見込みで数えた樹形図。太い線が、検品で引っかかる2本の道
+    spec: {type: count_tree, n: 1000, prior: 0.02, sens: 0.9, fpr: 0.05, name: 不良品, other: 良品, event: 引っかかる, hit: 引っかかる, miss: 通る, lines: false}
+  - id: FIG-CH17-caught
+    caption: 検品で引っかかった67個。色のマスが不良品、白いマスが良品
+    spec: {type: caught, title: 引っかかった品, unit: 個, hit: 不良品, miss: 良品, n: 18, m: 49}
+  - id: FIG-CH17-base
+    caption: もとの不良率と、引っかかった品が不良である確率。検品は、不良品の90%と、良品の5%を引っかける
+    spec: {type: posterior, sens: 0.9, fpr: 0.05, at: [0.02, 0.1, 0.2, 0.5], x: もとの不良率, y: 引っかかった品が不良である確率}
+sections:
+  - {id: s-cases, number: "17.1", title: 場合に分けて足す, lead: 全体の割合は、混ざり方で決まる, teaches: [TERM-total-prob]}
+  - {id: s-reverse, number: "17.2", title: 結果から原因へたどる, lead: 引っかかった品は、本当に不良か, teaches: [TERM-bayes]}
+  - {id: s-names, number: "17.3", title: 見る前・起きやすさ・見たあと, lead: 3つの確率を見分ける, teaches: [TERM-prior, TERM-likelihood, TERM-posterior]}
+  - {id: s-base, number: "17.4", title: もとの割合で答えが動く, lead: 同じ検査なのに、答えが違う}
+  - {id: s-again, number: "17.5", title: もう1度調べる, lead: 1回目の答えを、次の出発点にする}
+  - {id: s-review, number: "17.6", title: まとめと理解の確認, lead: 言えることと、決めることを分ける}

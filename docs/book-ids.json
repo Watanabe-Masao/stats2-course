@@ -148,5 +148,13 @@
   "s-review": "16.9",
   "s-space": "16.1",
   "s-trials": "16.8"
+ },
+ "CH-17": {
+  "s-again": "17.5",
+  "s-base": "17.4",
+  "s-cases": "17.1",
+  "s-names": "17.3",
+  "s-reverse": "17.2",
+  "s-review": "17.6"
  }
 }
