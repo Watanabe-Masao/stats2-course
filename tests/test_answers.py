@@ -1412,7 +1412,7 @@ def o_ch17_again(q, a):
     # 照らし：2回の結果の組を先に全部並べて、2回とも引っかかった物から数える
     both = {h: (p if h else 1 - p) * (x if h else y) ** 2 for h in (1, 0)}
     assert F(i2, i2 + j2) == both[1] / sum(both.values())
-    return ["1000個あたり", f"不良品{om.count((1, 1)) + om.count((1, 0))}個のうち{i}個、良品900個のうち{j}個が引っかかる。{i}/{i + j}＝約{float(_seen(om)):.2f}", f"80×0.8＝{num(i2)}個、良品は90×0.1＝{num(j2)}個", f"{num(i2)}/{num(i2 + j2)}＝約{float(i2 / (i2 + j2)):.2f}", "(3) 使えない", "使ってよいとは言えない"]
+    return ["1000個あたり", f"不良品{om.count((1, 1)) + om.count((1, 0))}個のうち{i}個、良品900個のうち{j}個が引っかかる。{i}/{i + j}＝約{float(_seen(om)):.2f}", f"80×0.8＝{num(i2)}個、良品は90×0.1＝{num(j2)}個", f"{num(i2)}/{num(i2 + j2)}＝約{float(i2 / (i2 + j2)):.2f}", f"不良品80−64＝{num(i - i2)}個、良品90−9＝{num(j - j2)}個なので、{num(i - i2)}/{num(i + j - i2 - j2)}＝約{float((i - i2) / (i + j - i2 - j2)):.2f}", "(4) 使えない", "使ってよいとは言えない"]
 
 
 def o_ch17_rv1(q, a):

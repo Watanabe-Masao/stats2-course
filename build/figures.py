@@ -1792,7 +1792,8 @@ def tree_alt(sp: dict) -> str | None:
 def count_tree(sp: dict) -> str:
     """1000 個で数える樹形図（#45 の U12 の概念図）。1段目に原因（該当・非該当）の個数、2段目に結果の個数。
     結果ありの2本を太くし、下に全確率と事後確率の行。sp：{n: 1000, prior: 0.02, sens: 0.9, fpr: 0.05, name, other, event}"""
-    n, p, se, fp = sp.get("n", 1000), sp["prior"], sp["sens"], sp["fpr"]
+    n, se, fp = sp.get("n", 1000), sp["sens"], sp["fpr"]
+    p = sp["cause"] / n if "cause" in sp else sp["prior"]   # cause：原因に当たる個数（割合が割り切れないとき）
     nm, ot, ev = sp.get("name", "不良"), sp.get("other", "良品"), sp.get("event", "検出")
     hit, miss = sp.get("hit", f"{ev}あり"), sp.get("miss", f"{ev}なし")   # 2回の検査なら「2回とも検出あり」と「それ以外」
     num = lambda v: f"{round(v, 2):g}"  # noqa: E731
@@ -1819,6 +1820,17 @@ def count_tree(sp: dict) -> str:
         y += 20
         c.text(12, y, f"{hit}のうち{nm}＝{num(tp)}÷{num(tp + fpn)}≒{num(tp / (tp + fpn) * 100)}%（事後確率）", 13, INK, weight="bold")
     return c.done(y + 14)
+
+
+def count_tree_alt(sp: dict) -> str:
+    """数える樹形図の読み上げの代わりの文（枝の個数を言う）"""
+    n = sp.get("n", 1000)
+    p = sp["cause"] / n if "cause" in sp else sp["prior"]
+    num = lambda v: f"{round(v, 2):g}"  # noqa: E731
+    ev = sp.get("event", "検出")
+    hit, miss = sp.get("hit", f"{ev}あり"), sp.get("miss", f"{ev}なし")
+    return f"{num(n)}個を分ける樹形図。" + "".join(f"{nm}{num(k)}個は、{hit}{num(k * r)}個と、{miss}{num(k * (1 - r))}個に分かれる。"
+                                          for nm, k, r in ((sp.get("name", "不良"), n * p, sp["sens"]), (sp.get("other", "良品"), n * (1 - p), sp["fpr"])))
 
 
 def joint(sp: dict) -> str:
@@ -1924,7 +1936,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "count_tree": count_tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "caught": caught_alt, "posterior": posterior_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
