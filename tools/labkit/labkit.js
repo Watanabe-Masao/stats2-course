@@ -58,11 +58,11 @@ const LK=(()=>{
   const name=document.createElement("span");name.className="lk-name";name.textContent=input.dataset.name||"";
   const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label",(input.dataset.name||"")+"を下げる");
   const plus=document.createElement("button");plus.type="button";plus.textContent="＋";plus.setAttribute("aria-label",(input.dataset.name||"")+"を上げる");
-  const val=document.createElement("span"),num=document.createElement("span");val.className="lk-val";num.className="lk-num";val.append(num,input.dataset.unit||"");
+  const val=document.createElement("span"),num=document.createElement("span"),unit=document.createElement("span");val.className="lk-val";num.className="lk-num";val.append(num,unit);
   input.parentNode.insertBefore(wrap,input);wrap.append(name,minus,input,plus,val);
   const step=()=>+input.step||1,dec=()=>Math.max(0,(String(input.step).split(".")[1]||"").length);
   // 数の幅は、端の値の長い方を初めからとる（桁が増えても帯が縮まず、＋が横へ逃げない。issue 1075）。端の値があとで変わっても、狭くはしない
-  let ch=0;const upd=()=>{num.textContent=(+input.value).toFixed(dec());
+  let ch=0;const upd=()=>{num.textContent=(+input.value).toFixed(dec());unit.textContent=input.dataset.unit||"";   // 単位は版の設定や種類の切り替えで変わるので、毎回書く
    const c=Math.max(...[input.min,input.max].map(v=>(+v).toFixed(dec()).length));if(c>ch){ch=c;num.style.minWidth=c+"ch";}};
   const bump=d=>{const v=Math.min(+input.max,Math.max(+input.min,+input.value+d*step()));input.value=v.toFixed(dec());upd();onchange&&onchange();};
   minus.onclick=()=>bump(-1);plus.onclick=()=>bump(1);

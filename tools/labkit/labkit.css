@@ -6,12 +6,12 @@
 body{margin:0;padding:12px 14px 20px;font:15px/1.6 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--bg);color:var(--fg);-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
 h1{font-size:16px;margin:0 0 8px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap;margin:8px 0 10px}
-.tabs button{flex:1 1 30%;min-height:40px;padding:6px 4px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;font-size:13px;cursor:pointer}
+.tabs button{flex:1 1 30%;min-height:44px;padding:6px 4px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;font-size:13px;cursor:pointer}
 .tabs button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .tabs button:disabled{opacity:.4}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0}
 label{font-size:14px;display:flex;align-items:center;gap:6px}
-select{font-size:15px;min-height:40px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+select{font-size:15px;min-height:44px;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0}
 .mut{color:var(--mut);font-size:13px}
 .big{font-size:18px;font-weight:700}
@@ -51,21 +51,21 @@ svg{max-width:100%;height:auto;display:block}
 /* スマホの操作感：タップで拡大しない・ダブルタップの遅れをなくす・スライダーのつまみを大きく */
 button,a,input,select,label{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 select{font-size:16px}
-input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:40px;margin:0;padding:0}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:44px;margin:0;padding:0}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-12px;border-radius:50%;background:var(--accent);border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line-strong)}
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
 input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--accent);border:3px solid var(--bg)}
 .lk-step{display:grid;grid-template-columns:auto 44px minmax(60px,1fr) 44px auto;gap:6px;align-items:center;flex-wrap:nowrap}
 .lk-step .lk-name{min-width:0;font-size:13px;line-height:1.25;max-width:4.5em}
-.lk-step input[type=range]{min-width:0;width:100%;height:40px}
+.lk-step input[type=range]{min-width:0;width:100%;height:44px}
 .lk-step .lk-val{min-width:3.4em;font-size:14px;font-variant-numeric:tabular-nums}   /* 動かしている数だけ等幅（数が変わっても横にずれない。文中の数は詰めたまま） */
 .lk-num{display:inline-block;text-align:right}   /* 幅は labkit.js が、端の値の桁からとる */
 .lk-fixed{font-size:14px}
 .lk-why{margin-top:4px;font-size:14px}
 .lk-live{margin-top:6px;padding:4px 8px;border-radius:8px;background:var(--bg);font-size:14px}
 .lk-bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 0}
-.lk-link{display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:14px;text-decoration:none;cursor:pointer}
+.lk-link{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--accent);font-size:14px;text-decoration:none;cursor:pointer}
 /* Notion の埋め込み（高さ約320px）：要点と操作だけ */
 body.lk-embed{padding:8px 12px 10px}
 .lk-embed h1{display:none}
@@ -99,7 +99,7 @@ body.lk-embed.lk-locked.lk-pred .mode .res.key{display:none}
 .lk-tctl button{min-height:44px;padding:6px 4px;font-size:15px}
 .lk-tsub{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .lk-tlist{margin:6px 0 0;padding-left:1.4em;font-size:14px}
-.lk-tlist button{background:none;border:none;color:var(--fg);text-align:left;padding:6px 0;font:inherit;cursor:pointer;min-height:40px}
+.lk-tlist button{background:none;border:none;color:var(--fg);text-align:left;padding:6px 0;font:inherit;cursor:pointer;min-height:44px}
 .lk-tlist li.on button{color:var(--accent)}
 .lk-tfree{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
 .lk-touring:not(.lk-free) .mode .ctl,.lk-touring:not(.lk-free) .mode>p.mut{display:none}
@@ -114,7 +114,7 @@ body.lk-embed.lk-locked.lk-pred .mode .res.key{display:none}
 .lk-tno{display:none;font-weight:700;color:var(--mut)}
 .lk-embed .lk-tour .lk-tt{display:none}
 .lk-embed .lk-tno{display:inline}
-.lk-embed .lk-tctl button{min-height:40px}
+.lk-embed .lk-tctl button{min-height:44px}
 .lk-embed.lk-touring #lk-tour~*,.lk-embed.lk-touring .lk-long{display:none}
 .lk-embed.lk-touring [data-tour-anchor]>.legend,.lk-embed.lk-touring [data-tour-anchor]>.lk-tline{display:inline-block;margin:0 4px 0 0;vertical-align:middle;font-size:12px}
 .lk-embed.lk-touring [data-tour-anchor]>.legend span{margin-right:4px;font-size:12px}
