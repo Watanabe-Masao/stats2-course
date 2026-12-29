@@ -1278,7 +1278,7 @@
   "s-base": {
    "事前確率→TERM-prior": 1,
    "事後確率→TERM-posterior": 1,
-   "割合→TERM-ratio": 15,
+   "割合→TERM-ratio": 16,
    "独立→TERM-indep": 1,
    "確率→TERM-prob": 12,
    "第16章→CH-16": 1,
