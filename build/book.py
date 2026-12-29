@@ -5,13 +5,14 @@
 
 止めるもの
 - 節の印（id）が s-英小文字・数字でない・重なる。公開した印（docs/book-ids.json）が消えた（章の moved で送れば通る。R-01）
+- 台帳にある節の番号が変わった（前の番号を手で書いた所が、別の節を指す。止めて、書いた所を一覧で出す。renumbered）
 - 製本 ⑥ の 4：章が教える概念の前提知識を、前の章で教えず、この章で補ってもいない。章の中で前提知識をあとの節で教えている。
   同じ章で補う（supplement）概念を、補う節より前の節で使っている（R-02）
 - 公開の審査（status: published）では、まだ公開していない前の章に前提を頼れない。下書きは予定の章（planned）でよい（R-02）
 - 章の checks を書く（使わない。言い切る文は {{say:式|文}} で式と一緒に書き、式が偽なら止まる。issue 846）
 - 単元の道と同じ止め（issue 851。試験の照らし表の順1）：節の原稿の枠の誤り（閉じ忘れ・未知の枠・入れ子）、本文の部品
   （{{term:}}・{{book:}}・{{lab:…@版}}・{{fig:}} など）の行き先、問い（::: check）のすぐ後ろに答え（::: toggle）がない、
-  公開した章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
+  章の節が台帳にない、節の number が章の番号と並びの順でない、表が3列を超える、practice の単元がない
 - 「中央値は{{val:…}}」の式が、文の言う統計量と違う（build/stat_words.py。issue 855）
 - 例のデータから決まる数（最大・最小・データの名前の個数）を手で書く（data_label_errors。issue 846 の A3。例外は shared.yaml の data_label_ok）
 - 「第8章8.8」「（9.6）」の節がない・「推定の章で」「後の章（相関）」の話題を受ける単元・語がない（ref_errors。試験の照らし表の K12）
@@ -30,7 +31,8 @@
 
 書き出し：out/site/book/<course>.json（型は knowledge-net の schema/kn-book-v1.json）。
 本文は節ごとの部品（md・note・box・fig・lab・problem・code）の並び。code は ```excel・```r・```python の塊（build/bookcode.py が動かして結果と照らす）。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。
-節の印を固定する：python3 build/book.py --lock-ids
+節の印と番号を台帳に固定する：python3 build/book.py --lock-ids（すでにある節の番号が変わるときは、書き直さずに一覧を出して止まる）
+番号を変えたとき、一覧の所を直したあとで台帳の番号を書き直す：python3 build/book.py --accept-renumber
 """
 from __future__ import annotations
 
@@ -77,7 +79,7 @@ def _sections_of(src: str) -> list[tuple[str, str]]:
 
 SEC_ID = re.compile(r"^s-[a-z0-9]+(?:-[a-z0-9]+)*$")
 QIDS = ROOT / "docs" / "book-qids.json"   # 公開した章の問いの印（節ごと）。消した問いの印は残し、使い回さない（issue 868 の S2-01）
-IDS = ROOT / "docs" / "book-ids.json"   # 公開した節の印（URL の bs）。消えたら止める（R-01。#719）
+IDS = ROOT / "docs" / "book-ids.json"   # 節の印（URL の bs）→ 節の番号（消えて moved で送る印は null）。印が消えた・番号が変わったら止める（R-01。#719）
 
 
 def _source(c: Course, ch: dict, sec: dict) -> tuple[str, str] | None:
@@ -659,8 +661,8 @@ def text_errors(c: Course, book: dict) -> list[str]:
             err.append(f"{where}：sections が番号の順に並んでいない（並びの順が読む順）")
         for i, sec in enumerate(ch.get("sections") or []):
             sid = sec.get("id", "")
-            if ch.get("status") == "published" and locked and sid not in locked.get(cid, []):
-                err.append(f"{where}：公開した章の節 {sid} が台帳 docs/book-ids.json にない（python3 build/book.py --lock-ids で載せる。R-01）")
+            if locked and not locked.get(cid, {}).get(sid):   # 見本（draft）の章も公開サイトで開けるので、印と番号を固定する
+                err.append(f"{where}：節 {sid} が台帳 docs/book-ids.json にない（python3 build/book.py --lock-ids で載せる。R-01）")
             if sec.get("from"):
                 continue   # 単元の原稿の節は、単元の検査が見る
             f = BOOK / cid / f"{sid}.md"
@@ -790,15 +792,79 @@ def _id_errors(book: dict) -> list[str]:
         for sid in locked.get(ch["id"], []):
             if sid not in now and moved.get(sid) not in now:
                 err.append(f"教科書 {ch['id']}：公開した節の印 {sid} がない（URL の bs が切れる）。章の moved に {sid}: 新しい印 を書く（R-01）")
+    changed = renumbered(book, locked)
+    if changed:
+        err.append("教科書：" + "\n  ".join(renumber_lines(changed, number_places())))
     return err
 
 
-def lock_ids() -> None:
+def renumbered(book: dict, locked: dict) -> list[tuple[str, str, str, str]]:
+    """台帳と番号が違う節：[（章, 節の印, 前の番号, 今の番号。消えて moved で送った節は「なし（→ 送り先）」）]。
+    「第7章7.7」は番号で書くので、節を足す・並べ替える・消すと、前の番号が別の節を指す。その番号の節はあるので ref_errors は通る。
+    章の番号そのものが変わるときは見ない（章の印が番号そのもの）"""
+    out = []
+    for ch in book["chapters"]:
+        now = {s.get("id"): str(s.get("number")) for s in ch.get("sections") or []}
+        moved = ch.get("moved") or {}
+        for sid, old in (locked.get(ch["id"]) or {}).items():
+            if old and sid in now and now[sid] != old:
+                out.append((ch["id"], sid, old, now[sid]))
+            elif old and sid not in now and moved.get(sid) in now:
+                out.append((ch["id"], sid, old, f"なし（→ {moved[sid]} {now[moved[sid]]}）"))
+    return out
+
+
+# 番号だけの指しの読み方（同じ章の中の「7.2」）。値（7.5人・約7.5）を外す。「答えは5.7で」のような指しも拾うので、_SECNUM より広い
+_OWN_NO = re.compile(r"(?<![\d.章＝=≒÷×+\-−＋約])\d+\.[1-9]\d?(?![\d.⁰¹²³⁴⁵⁶⁷⁸⁹＝=≒÷×＋])(?!\s?" + r"(?:万円|千円|円|人|日|点|個|本|件|回|kg|g|cm|分|秒|倍|割|%|％|℃|℉|K|ポイント|番|年|歳|時間|m|度)" + ")")
+# 章の番号の付いた指し。「第7章7.2・7.3」「第7章7.2〜7.4」の続きも読む
+_CH_NO = re.compile(r"第(\d+)章の?\s?(\d+\.\d+(?:\s?[・、〜～と]\s?\d+\.\d+)*)|第(\d+)章の?(\d+)節")
+
+
+def number_places() -> dict[str, list[str]]:
+    """節の番号を手で書いた所：{番号: [「道:行」…]}。番号を変えたときに直す所の一覧に使う。
+    教科書の原稿と章の YAML は番号だけの指しも、ほかの原本（語・単元・問題・ラボの設定など）は「第N章N.M」の形だけを読む。
+    値がたまたま同じ数の所も混ざる（どれを直すかは読んで決める）。YAML の注記と、節の番号の定義は数えない"""
+    out: dict[str, list[str]] = {}
+    files = [f for d in ("content", "tools") for f in sorted((ROOT / d).rglob("*")) if f.suffix in (".md", ".yaml") and "node_modules" not in f.parts]
+    for f in files:
+        own = next((p for p in f.relative_to(ROOT).parts if f.is_relative_to(BOOK) and re.match(r"CH-\d+", p)), None)
+        own = str(int(own[3:5])) if own else None
+        raw = re.sub(r"\{\{(?!say:).*?\}\}|\$\$.*?\$\$|\$[^$\n]+\$", lambda m: "\n" * m.group(0).count("\n") or " ", f.read_text(encoding="utf-8"), flags=re.S)
+        for i, line in enumerate(raw.splitlines(), 1):
+            if f.suffix == ".yaml":
+                line = re.sub(r"(^|\s)#\s.*$|\bnumber:\s*\"?[\d.]+\"?", "", line)
+            got = set()
+            for m in _CH_NO.finditer(line):
+                got |= set(re.findall(r"\d+\.\d+", m.group(2))) if m.group(2) else {f"{m.group(3)}.{m.group(4)}"}
+            if own:
+                got |= {m.group(0) for m in _OWN_NO.finditer(line) if m.group(0).split(".")[0] == own}
+                got |= {_secnum(m)[1] for m in _SECNUM.finditer(line)}
+            for no in got:
+                out.setdefault(no, []).append(f"{f.relative_to(ROOT)}:{i}")
+    return out
+
+
+def renumber_lines(changed: list[tuple[str, str, str, str]], places: dict[str, list[str]]) -> list[str]:
+    out = ["台帳にある節の番号が変わった。前の番号を書いた所が別の節を指していないかを読んで直し、そのあと "
+           "python3 build/book.py --accept-renumber で台帳の番号を書き直す（直し始めると、直した所もこの一覧に混ざる。初めの一覧を残しておく）"]
+    for cid, sid, old, new in changed:
+        at = places.get(old, [])
+        out.append(f"{cid} {sid}：{old} → {new}。{old} と書いた行 {len(at)}" + (f"：{'・'.join(at)}" if at else ""))
+    return out
+
+
+def lock_ids(accept: bool = False) -> list[str]:
+    """台帳を書き直す。すでにある節の番号が変わるときは、accept（--accept-renumber）でなければ書かずに、直す所の一覧を返す。
+    同じ命令で番号も書き直すと、番号が変わった知らせごと消えて、古い番号が残ったまま通る"""
     book = load_book() or {"chapters": []}
     now = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
+    changed = renumbered(book, now)
+    if changed and not accept:
+        return renumber_lines(changed, number_places())
     for ch in book["chapters"]:
         if ch.get("status") != "planned":
-            now[ch["id"]] = sorted(set(now.get(ch["id"], [])) | {s["id"] for s in ch.get("sections") or []})
+            secs = {s["id"]: str(s["number"]) for s in ch.get("sections") or []}
+            now[ch["id"]] = {sid: secs.get(sid) for sid in sorted(set(now.get(ch["id"], {})) | set(secs))}
     IDS.write_text(json.dumps(now, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     q = json.loads(QIDS.read_text(encoding="utf-8")) if QIDS.exists() else {}
     for ch in book["chapters"]:
@@ -812,6 +878,7 @@ def lock_ids() -> None:
             if got:
                 q.setdefault(ch["id"], {})[sec["id"]] = sorted(set(q.get(ch["id"], {}).get(sec["id"], [])) | set(got), key=lambda x: int(x[1:]))
     QIDS.write_text(json.dumps(q, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return []
 
 
 def _plain_inline(c: Course, text: str) -> str:
@@ -1025,6 +1092,9 @@ if __name__ == "__main__":
         for r in bad + [r for r in rows if r not in bad]:
             print(f"{r['状態']}\t{r['章']}\t{r['概念']} ← {r['前提']}（{r['教える章']}）")
         sys.exit(0)
-    if "--lock-ids" in sys.argv:
-        lock_ids()
-        print(f"節の印を固定した：{IDS.relative_to(ROOT)}")
+    if "--lock-ids" in sys.argv or "--accept-renumber" in sys.argv:
+        stop = lock_ids(accept="--accept-renumber" in sys.argv)
+        if stop:
+            print("❌ " + "\n  ".join(stop))
+            sys.exit(1)
+        print(f"節の印と番号を固定した：{IDS.relative_to(ROOT)}")
