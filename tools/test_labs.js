@@ -72,8 +72,8 @@ const ROOT=path.resolve(__dirname,'..');
   for(const m of modes){if(modes.length>1)await p.click(`#tabs button[data-m="${m}"]`);
    for(const btn of await p.$$(`#m-${m} button.act, #m-${m} .lk-step button`)){if(await btn.isVisible()&&await btn.isEnabled())await btn.click();}
    if(await sw()>380)bad(`${tag}/${m}: 横にはみ出し`);
-   // 見えているつまみの右の値：数と単位が、いまの設定（版や種類で変わる data-unit）と同じ。単位を作ったときのまま固定して「10分」が「10時間」と出た（issue 1075）
-   for(const x of await p.$$eval(`#m-${m} .lk-step`,ws=>ws.filter(w=>w.offsetParent!==null).map(w=>{const e=w.querySelector('input'),t=w.querySelector('.lk-val').textContent,u=e.dataset.unit||'';
+   // つまみの右の値：数と単位が、いまの設定（版や種類で変わる data-unit）と同じ。単位を作ったときのまま固定して「10分」が「10時間」と出た（issue 1075）
+   for(const x of await p.$$eval(`#m-${m} .lk-step`,ws=>ws.map(w=>{const e=w.querySelector('input'),t=w.querySelector('.lk-val').textContent,u=e.dataset.unit||'';
      return t.endsWith(u)&&t.slice(0,t.length-u.length)!==''&&Number(t.slice(0,t.length-u.length))===Number(e.value)?null:`${e.id}「${t}」は ${e.value}${u} のはず`}).filter(Boolean)))bad(`${tag}/${m}: つまみの値 ${x}`);}
   // 解説付き再生（tour）：段・frame ごとにラボの値と静止図の数（build が計算）が一致／再生は今の段だけ／自由操作から戻る
   if(v.cfg.tour&&scheme==='light'){const TE=v.tour_expect;

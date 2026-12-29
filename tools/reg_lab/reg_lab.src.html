@@ -166,7 +166,7 @@ const unitOf=t=>(/（(.+)）/.exec(t||"")||["",""])[1];   // 軸の名前「気�
 function pSetup(s){lPiv=s.pivot?{xlab:s.xlab,ylab:s.ylab,ux:unitOf(s.xlab),uy:unitOf(s.ylab),gist:s.gist,free:false}:null;const w=$("lc").parentNode,on=!!lPiv,nm=on?"高さ":"切片";
  $("lbox").classList.toggle("stick",on);$("lmore").hidden=!on;$("lmore").open=false;$("ldesc").hidden=$("lpinrow").hidden=on;w.hidden=false;lPin=!on&&!!s.pin;
  w.querySelector(".lk-name").textContent=nm;w.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",nm+(i?"を上げる":"を下げる")));$("lc").step=on?.5:.1;
- const yb=on?reg(parse(s.data)).ybar:0;[["lm",on?[0,2]:[-5,5]],["lc",on?[yb-6,yb+6]:[-20,20]]].forEach(([id,[lo,hi]])=>{$(id).min=lo;$(id).max=hi;});}
+ const yb=on?reg(parse(s.data)).ybar:0;[["lm",on?[0,2]:[-5,5]],["lc",on?[yb-6,yb+6]:[-20,20]]].forEach(([id,[lo,hi]])=>{const e=$(id);e.min=lo;e.max=hi;e._lkUpd&&e._lkUpd();});}
 reg_("line",{name:"自分で引く",
  init(){["lm","lc"].forEach(id=>LK.stepper($(id),()=>{if(lPiv)lPiv.moved=true;lRender();}));
   $("lpin").onclick=()=>{const c=lVals().c;lPin=!lPin;if(!lPin)LK.setRange("lc",c);lRender();};
