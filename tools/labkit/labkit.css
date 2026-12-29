@@ -106,7 +106,7 @@ body.lk-embed.lk-locked.lk-pred .mode .res.key{display:none}
 .lk-hl{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
 .lk-embed.lk-touring .mode .det{display:none}
 .lk-embed.lk-touring:not(.lk-free) .mode .res.key:not([data-tour-anchor]):not([data-tour-show]){display:none}
-.lk-embed .lk-tour{padding:6px 10px;margin:4px 0}
+.lk-embed .lk-tour{padding:4px 10px;margin:4px 0}
 .lk-embed .lk-say{font-size:14px;margin:0 0 4px}
 .lk-embed .lk-tsub{margin-top:4px}
 .lk-embed .lk-tsub .lk-link{min-height:36px;padding:4px 10px;font-size:13px}
