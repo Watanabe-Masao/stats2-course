@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+import shutil
 import sys
 import tempfile
 import unittest
@@ -2541,6 +2542,70 @@ class TestBook(unittest.TestCase):
         bad = {"chapters": [{"sections": [{"blocks": [{"t": "md", "md": "10人中6}}人"}]}]}]}
         self.assertTrue(self.book.leftover_errors(bad))
 
+    def _insert_ch7(self, d):
+        """第7章の 7.2 のあとに節を1つ足し、あとの番号を1つずつ送る"""
+        secs = next(x for x in d["chapters"] if x["id"] == "CH-07")["sections"]
+        secs.insert(2, {"id": "s-newsec", "title": "x"})
+        for k, s in enumerate(secs, 1):
+            s["number"] = f"7.{k}"
+
+    def test_renumber_stops_and_lists_places(self):
+        """確かめる対象：台帳にある節の番号が変わったら止まり、前の番号を書いた所が一覧に出る（issue 1066）。
+        想定する故障：途中に節を足すと「第7章7.7」が別の節を指すのに、7.7 の節はあるので ref_errors は通る（2026-12-29 の試しで51か所が素通り）。
+        見つけ方：節を足した章で errors を呼び、番号の変化と、ほかの章・同じ章・章の外の3つの指しが一覧にあるかを、原本を直に読んだ行と照らす。
+        既存との違い：test_section_id_permanence は印が消えたことだけを見る"""
+        errs = [e for e in self._with(self._insert_ch7) if "番号が変わった" in e]
+        self.assertEqual(len(errs), 1, errs)
+        line = {sid: next(x for x in errs[0].splitlines() if f" {sid}：" in x) for sid in ("s-hist", "s-qual")}
+        self.assertIn("7.3 → 7.4", line["s-hist"])
+        self.assertNotIn("s-freq：", errs[0])   # 足した所より前の節は変わらない
+
+        def at(rel, word):
+            return [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if word in x]
+        for rel, word in (("content/textbook/CH-11/s-share.md", "第7章7.7"), ("content/textbook/CH-07/s-choose.md", "7.7")):
+            want = at(rel, word)
+            self.assertTrue(want, f"見本の指しがない：{rel} の {word}")
+            for w in want:
+                self.assertRegex(line["s-qual"], re.escape(w) + r"(?:・|$)")
+
+    def test_number_places_reads_answer_form(self):
+        """一覧は「答えは5.7で」の形も拾う（_OWN_NO。前が「は」の数は _SECNUM が値として読むので、広い読み方を外すとここだけが漏れる。issue 1066）"""
+        rel = "content/textbook/CH-05/s-data.md"
+        want = [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if "は5.7" in x]
+        self.assertTrue(want, "見本の指し（「は5.7」）がない")
+        self.assertLessEqual(set(want), set(self.book.number_places().get("5.7", [])))
+
+    def test_lock_ids_does_not_swallow_renumber(self):
+        """確かめる対象：--lock-ids は、すでにある節の番号が変わるときは台帳を書き直さない。--accept-renumber で書き直すと止めが消える（issue 1066）。
+        想定する故障：節を足すと build が --lock-ids を促す。その命令で番号も書き直すと、番号が変わった知らせごと消え、古い番号が残ったまま通る。
+        見つけ方：台帳の写しに対して2つの命令を順に走らせ、書かれたか・止めが残るかを見る"""
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        for name in ("IDS", "QIDS"):
+            old = getattr(self.book, name)
+            self.addCleanup(setattr, self.book, name, old)
+            shutil.copy(old, tmp / old.name)
+            setattr(self.book, name, tmp / old.name)
+        before = self.book.IDS.read_text(encoding="utf-8")
+        self._with(self._insert_ch7)
+        self.assertTrue(self.book.lock_ids())
+        self.assertEqual(self.book.IDS.read_text(encoding="utf-8"), before)
+        self.assertFalse(self.book.lock_ids(accept=True))
+        errs = self.book._id_errors(self.book.load_book())
+        self.assertEqual(errs, [])
+
+    def test_removed_section_number_stops(self):
+        """消した節を moved で送っても、消した節の番号と、詰まったあとの番号が一覧に出る（印は通るので、番号の側で止まる。issue 1066）"""
+        def drop(d):
+            ch = next(x for x in d["chapters"] if x["id"] == "CH-07")
+            ch["sections"] = [x for x in ch["sections"] if x["id"] != "s-stem"]
+            ch["moved"] = {"s-stem": "s-hist"}
+            for k, s in enumerate(ch["sections"], 1):
+                s["number"] = f"7.{k}"
+        e = "\n".join(x for x in self._with(drop) if "番号が変わった" in x)
+        self.assertIn("s-stem：7.6 → なし（→ s-hist 7.3）", e)
+        self.assertIn("s-qual：7.7 → 7.6", e)
+
     # R-01：公開した節の印が消えたら止まり、moved で送れば通る
     def test_section_id_permanence(self):
         def drop(d):
@@ -2629,7 +2694,9 @@ class TestBookCommonStops(unittest.TestCase):
             ("予定の節と番号が重なる", lambda d: self._ch(d).setdefault("planned_sections", []).append({"id": "s-later", "number": "9.1", "title": "x"}), None, "9.1 から1つずつの並びでない"),
             ("sections の並びが番号の順でない", lambda d: self._ch(d)["sections"].reverse(), None, "sections が番号の順に並んでいない"),
             ("practice の単元", lambda d: self._ch(d).update(practice="U99"), None, "practice の単元 U99"),
-            ("公開した章の節が台帳にない", lambda d: self._ch(d, "CH-08")["sections"].append({"id": "s-new", "number": f"8.{len(self._ch(d, 'CH-08')['sections']) + 1}", "title": "x"}), None, "台帳 docs/book-ids.json にない"),
+            ("章の節が台帳にない", lambda d: self._ch(d, "CH-08")["sections"].append({"id": "s-new", "number": f"8.{len(self._ch(d, 'CH-08')['sections']) + 1}", "title": "x"}), None, "台帳 docs/book-ids.json にない"),
+            # 見本（draft）の章も公開サイトで開ける（issue 1066）。前は公開した章だけを見て、第12〜15章の印を替えても通った
+            ("見本の章の節が台帳にない", lambda d: (self._ch(d, "CH-08").update(status="draft"), self._ch(d, "CH-08")["sections"].append({"id": "s-new", "number": f"8.{len(self._ch(d, 'CH-08')['sections']) + 1}", "title": "x"})), None, "台帳 docs/book-ids.json にない"),
             # 止めだけだった所（照らし表の L1）
             ("章の id の重なり", lambda d: d["chapters"].append(copy.deepcopy(self._ch(d))), None, "章の id が重なる"),
             ("節の id の重なり", lambda d: self._ch(d)["sections"].append(copy.deepcopy(self._ch(d)["sections"][0])), None, "節の id が重なる"),
