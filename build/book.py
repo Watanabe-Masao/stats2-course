@@ -1093,8 +1093,11 @@ if __name__ == "__main__":
             print(f"{r['状態']}\t{r['章']}\t{r['概念']} ← {r['前提']}（{r['教える章']}）")
         sys.exit(0)
     if "--lock-ids" in sys.argv or "--accept-renumber" in sys.argv:
+        changed = renumbered(load_book() or {"chapters": []}, json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {})
         stop = lock_ids(accept="--accept-renumber" in sys.argv)
         if stop:
             print("❌ " + "\n  ".join(stop))
             sys.exit(1)
+        for cid, sid, old, new in changed:
+            print(f"番号を書き直した：{cid} {sid} {old} → {new}")
         print(f"節の印と番号を固定した：{IDS.relative_to(ROOT)}")

@@ -2568,6 +2568,13 @@ class TestBook(unittest.TestCase):
             for w in want:
                 self.assertRegex(line["s-qual"], re.escape(w) + r"(?:・|$)")
 
+    def test_number_places_reads_answer_form(self):
+        """一覧は「答えは5.7で」の形も拾う（_OWN_NO。前が「は」の数は _SECNUM が値として読むので、広い読み方を外すとここだけが漏れる。issue 1066）"""
+        rel = "content/textbook/CH-05/s-data.md"
+        want = [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if "は5.7" in x]
+        self.assertTrue(want, "見本の指し（「は5.7」）がない")
+        self.assertLessEqual(set(want), set(self.book.number_places().get("5.7", [])))
+
     def test_lock_ids_does_not_swallow_renumber(self):
         """確かめる対象：--lock-ids は、すでにある節の番号が変わるときは台帳を書き直さない。--accept-renumber で書き直すと止めが消える（issue 1066）。
         想定する故障：節を足すと build が --lock-ids を促す。その命令で番号も書き直すと、番号が変わった知らせごと消え、古い番号が残ったまま通る。
