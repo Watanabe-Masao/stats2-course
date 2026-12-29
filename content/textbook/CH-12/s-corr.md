@@ -1,4 +1,4 @@
-共分散が単位で変わるのは、偏差をもとの単位のまま掛けるからである。第10章では、偏差をデータの標準偏差で割ると、単位が消えて「標準偏差いくつ分か」になった（z得点。10.1）。同じことを共分散にもする。
+共分散が単位で変わるのは、偏差をもとの単位のまま掛けるからである。第10章では、偏差をデータの標準偏差で割ると、単位が消えて「標準偏差いくつ分か」になった（z得点。{{sec:CH-10#s-z|no}}）。同じことを共分散にもする。
 
 ::: def 相関係数
 データの共分散を、xのデータの標準偏差とyのデータの標準偏差の積で割った値を**相関係数**といい、rと書く。2つの量的変数の直線的な関係の強さと向きを、−1から1までの単位のない数で表す。xかyの値が全部同じときは、その標準偏差が0になる。0では割れないので、相関係数は求められない。
@@ -9,29 +9,29 @@ r=\frac{s_{xy}}{\sqrt{v_x}\,\sqrt{v_y}}
 $$
 
 ::: read 式を読む
-分子はデータの共分散、分母の $\sqrt{v_x}$ と $\sqrt{v_y}$ は、xとyそれぞれのデータの標準偏差である（第9章9.4）。分子の単位は「xの単位×yの単位」、分母の単位も同じなので、割ると消える。符号は分子の共分散で決まる。
+分子はデータの共分散、分母の $\sqrt{v_x}$ と $\sqrt{v_y}$ は、xとyそれぞれのデータの標準偏差である（{{sec:CH-09#s-sd}}）。分子の単位は「xの単位×yの単位」、分母の単位も同じなので、割ると消える。符号は分子の共分散で決まる。
 :::
 
 ::: example 例題
 {{val:len(tmp5)}}日間の気温とアイスの相関係数を求めよ。
 
-共分散は{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)}}（12.2）。偏差の2乗の和は、気温が{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}、アイスが{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}で、{{val:len(tmp5)}}で割ると{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}と{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}}になる。データの標準偏差は、気温が√{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}≒{{val:statistics.pstdev(tmp5)|.2f}}℃、アイスが√{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}}≒{{val:statistics.pstdev(ice5)|.2f}}個である。
+共分散は{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)}}（{{sec:s-cov}}）。偏差の2乗の和は、気温が{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}、アイスが{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}}で、{{val:len(tmp5)}}で割ると{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}と{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}}になる。データの標準偏差は、気温が√{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}≒{{val:statistics.pstdev(tmp5)|.2f}}℃、アイスが√{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}}≒{{val:statistics.pstdev(ice5)|.2f}}個である。
 
 r＝{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)}}÷(√{{val:sum((x - mean(tmp5)) ** 2 for x in tmp5) / len(tmp5)}}×√{{val:sum((x - mean(ice5)) ** 2 for x in ice5) / len(ice5)}})≒**{{val:statistics.correlation(tmp5, ice5)|.2f}}**
 
-1に近い正の値である。この{{val:len(tmp5)}}日は、12.1の図でも、点が右上がりの1本の直線の近くに並んでいた（値だけでは、並び方は決まらない。12.4）。
+1に近い正の値である。この{{val:len(tmp5)}}日は、{{sec:s-scatter}}の図でも、点が右上がりの1本の直線の近くに並んでいた（値だけでは、並び方は決まらない。{{sec:s-read}}）。
 :::
 
 この章では、割り切れない相関係数を小数第2位に丸めて書く。
 
-**「相関がある」という言い方。** 手元のデータで、相関係数が0でないとき「相関がある」、0のとき「相関がない」という。求められないときは、どちらとも言わない。この決め方では、0.02でも「相関がある」になる。だから、言うときは値と組の数を添える。「相関がない」は、「関係がない」という意味ではない（12.4）。
+**「相関がある」という言い方。** 手元のデータで、相関係数が0でないとき「相関がある」、0のとき「相関がない」という。求められないときは、どちらとも言わない。この決め方では、0.02でも「相関がある」になる。だから、言うときは値と組の数を添える。「相関がない」は、「関係がない」という意味ではない（{{sec:s-read}}）。
 
 共分散も2つの標準偏差も、どれもnで割っているので、nは分子と分母で消える。偏差の積の和と、偏差の2乗の和だけからも、{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5))}}÷√({{val:sum((x - mean(tmp5)) ** 2 for x in tmp5)}}×{{val:sum((x - mean(ice5)) ** 2 for x in ice5)}})≒{{val:statistics.correlation(tmp5, ice5)|.2f}}と求められる。このため、共分散と標準偏差をどちらもn−1で割っても、相関係数は同じ値になる。片方だけをn−1で割って混ぜると、相関係数が0のとき以外は違う値になり、1を超えることもある。
 
 **z得点の積の平均と同じ。** 先にxとyをそれぞれz得点に直し、組ごとに掛けて平均しても、相関係数と同じ値になる。共分散の偏差を、掛ける前に標準偏差で割っておくか、平均したあとで割るかの違いだけだからである。相関係数は、「xのずれが標準偏差いくつ分か」と「yのずれが標準偏差いくつ分か」を組ごとに掛けて、平均した数だと読める。
 
 ::: deep なぜ−1から1までなのか
-xのz得点を $z_x$、yのz得点を $z_y$ と書く。z得点の2乗の平均はどちらも1で（第10章10.2）、$z_xz_y$ の平均はrである。
+xのz得点を $z_x$、yのz得点を $z_y$ と書く。z得点の2乗の平均はどちらも1で（{{sec:CH-10#s-zprop}}）、$z_xz_y$ の平均はrである。
 
 2つのz得点の差の2乗 $(z_x-z_y)^2$ を開くと、$z_x^2-2z_xz_y+z_y^2$ になる。組ごとに求めて平均すると、1−2r＋1＝2(1−r) になる。2乗の平均は負にならないので、2(1−r)≧0、つまりr≦1である。差の代わりに和の2乗 $(z_x+z_y)^2$ で同じことをすると、2(1＋r)≧0、つまりr≧−1になる。
 
@@ -74,7 +74,7 @@ print(round(np.corrcoef(t, ice)[0, 1], 2))
 ```
 :::
 
-使える組の条件は、散布図・共分散と同じである（12.1）。xとyを入れ替えても、値は変わらない。
+使える組の条件は、散布図・共分散と同じである（{{sec:s-scatter}}）。xとyを入れ替えても、値は変わらない。
 
 ::: caution 相関係数の値を言う前に
 - **「求められない」と「0」は違う。** 毎日ちょうど同じ数だけ売れたときや、組が1つだけのときは、割る数が0になり、求められない。点が全部、水平か垂直の1本の線に乗るときがこれに当たる。0は、求められたうえで0だったときの値である。
@@ -82,7 +82,7 @@ print(round(np.corrcoef(t, ice)[0, 1], 2))
 - **直線の傾きの大きさは表さない。** 1℃高い日に2個多くても20個多くても、点が1本の直線に乗っていれば、相関係数はどちらも1である。何個多いと見込むかは第13章で扱う。
 :::
 
-**変数が3つ以上あるとき。** 2つずつの相関係数を、縦と横に変数を並べた表にまとめる。これを**相関行列**という。たとえば、5つの店の広告費・売上・売場面積（もとの値は12.7の表にある）では、上からも左からも広告費・売上・売場面積の順に並べて、次のようになる。
+**変数が3つ以上あるとき。** 2つずつの相関係数を、縦と横に変数を並べた表にまとめる。これを**相関行列**という。たとえば、5つの店の広告費・売上・売場面積（もとの値は{{sec:s-partial}}の表にある）では、上からも左からも広告費・売上・売場面積の順に並べて、次のようになる。
 
 $$
 \begin{pmatrix}1&{{val:statistics.correlation(ad5, sale5)|.2f}}&{{val:statistics.correlation(ad5, area5)|.2f}}\\{{val:statistics.correlation(ad5, sale5)|.2f}}&1&{{val:statistics.correlation(sale5, area5)|.2f}}\\{{val:statistics.correlation(ad5, area5)|.2f}}&{{val:statistics.correlation(sale5, area5)|.2f}}&1\end{pmatrix}
@@ -93,7 +93,7 @@ $$
 また、xとy、yとzの相関係数がどちらも正でも、xとzの相関係数が正とは限らない。たとえば、xが{{list:tri_x}}、yが{{list:tri_y}}、zが{{list:tri_z}}の{{val:len(tri_x)}}組では、順に{{val:statistics.correlation(tri_x, tri_y)|.2f}}と{{val:statistics.correlation(tri_y, tri_z)|.2f}}だが、xとzは{{val:statistics.correlation(tri_x, tri_z)|.2f}}になる。2つずつ、別々に見る。
 
 ::: check 問（相関係数を求める） {#q1}
-12.2の問の{{val:len(vis4)}}日（来店数と売上）では、データの共分散が{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4)) / len(vis4)}}、データの標準偏差は来店数が√{{val:sum((x - mean(vis4)) ** 2 for x in vis4) / len(vis4)}}、売上が√{{val:sum((x - mean(sal4)) ** 2 for x in sal4) / len(sal4)}}だった。(1) 相関係数を求めよ。(2) 売上を千円で書き直すと、相関係数はいくつになるか。(3) ある店では、{{val:len(vis4)}}日とも売上が同じだった。来店数と売上の相関係数はいくつか。
+{{sec:s-cov}}の問の{{val:len(vis4)}}日（来店数と売上）では、データの共分散が{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4)) / len(vis4)}}、データの標準偏差は来店数が√{{val:sum((x - mean(vis4)) ** 2 for x in vis4) / len(vis4)}}、売上が√{{val:sum((x - mean(sal4)) ** 2 for x in sal4) / len(sal4)}}だった。(1) 相関係数を求めよ。(2) 売上を千円で書き直すと、相関係数はいくつになるか。(3) ある店では、{{val:len(vis4)}}日とも売上が同じだった。来店数と売上の相関係数はいくつか。
 :::
 
 ::: toggle 答え

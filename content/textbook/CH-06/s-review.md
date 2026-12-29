@@ -10,7 +10,7 @@
 以下の問いで理解を確かめる。答えは書いてから開く。
 
 ::: check 問1（入口の問い） {#q1}
-6.1の報告「1週目{{val:straw3[0]}}パック、2週目{{val:straw3[1]}}パック、3週目{{val:straw3[2]}}パック。2週目に{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増えて、3週目に{{val:-(straw3[2] - straw3[1]) / straw3[1] * 100}}%減ったので、2週間で{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 100}}%増えた。毎週平均{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 50}}%ずつ伸びている」を、正しく言い直せ。
+{{sec:s-base}}の報告「1週目{{val:straw3[0]}}パック、2週目{{val:straw3[1]}}パック、3週目{{val:straw3[2]}}パック。2週目に{{val:(straw3[1] - straw3[0]) / straw3[0] * 100}}%増えて、3週目に{{val:-(straw3[2] - straw3[1]) / straw3[1] * 100}}%減ったので、2週間で{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 100}}%増えた。毎週平均{{val:((straw3[1] - straw3[0]) / straw3[0] + (straw3[2] - straw3[1]) / straw3[1]) * 50}}%ずつ伸びている」を、正しく言い直せ。
 :::
 
 ::: toggle 答えの例

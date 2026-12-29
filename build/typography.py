@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import section_refs  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 BOOK = ROOT / "content" / "textbook"
@@ -191,7 +192,7 @@ def chapter_yaml_lint(chs: list[str] | None = None) -> tuple[list[str], list[str
     for f in sorted(ROOT.glob("content/textbook/CH-*.yaml")):
         if chs and f.stem not in chs:
             continue
-        for w, text in yaml_strings(yaml.safe_load(f.read_text(encoding="utf-8")), str(f.relative_to(ROOT))):
+        for w, text in yaml_strings(yaml.safe_load(section_refs.read_text(f)), str(f.relative_to(ROOT))):
             e, _ = lint(text, w)   # T4（太字）は文の書き方の知らせなので、YAML では見ない
             err += e
     return err, warn
@@ -215,7 +216,7 @@ def main(argv: list[str]) -> int:
         return 0
     E = W = 0
     for f in chapter_files(argv or None):
-        e, w = lint(f.read_text(encoding="utf-8"), str(f.relative_to(ROOT)))
+        e, w = lint(section_refs.read_text(f), str(f.relative_to(ROOT)))
         for x in e:
             print("❌", x)
         for x in w:

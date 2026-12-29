@@ -24,6 +24,8 @@ from pathlib import Path
 
 import yaml
 
+import section_refs
+
 ROOT = Path(__file__).resolve().parent.parent
 TOKEN = re.compile(r"\{\{(val|list|data):([^{}|]+?)(?:\|([^{}]+))?\}\}")
 NEQ = re.compile(r"一致しない|違う|ずれる|異なる|食い違")
@@ -106,7 +108,7 @@ def _texts() -> list[tuple[str, str, str]]:
     """（場所, 欄, 文）。教科書の章の原稿は節ごと（段落をまたいで比べる文がある）、概念は欄ごと"""
     out = []
     for f in sorted((ROOT / "content" / "textbook").glob("CH-*/*.md")):
-        out.append((f"{f.parent.name} {f.stem}", "本文", f.read_text(encoding="utf-8")))
+        out.append((f"{f.parent.name} {f.stem}", "本文", section_refs.read_text(f)))
     with open(ROOT / "content" / "terms.yaml", encoding="utf-8") as fh:
         for t in yaml.safe_load(fh) or []:
             for k in TERM_FIELDS:

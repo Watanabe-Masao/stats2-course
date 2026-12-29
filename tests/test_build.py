@@ -2587,30 +2587,105 @@ class TestBook(unittest.TestCase):
             s["number"] = f"7.{k}"
 
     def test_renumber_stops_and_lists_places(self):
-        """確かめる対象：台帳にある節の番号が変わったら止まり、前の番号を書いた所が一覧に出る（issue 1066）。
-        想定する故障：途中に節を足すと「第7章7.7」が別の節を指すのに、7.7 の節はあるので ref_errors は通る（2026-12-29 の試しで51か所が素通り）。
-        見つけ方：節を足した章で errors を呼び、番号の変化と、ほかの章・同じ章・章の外の3つの指しが一覧にあるかを、原本を直に読んだ行と照らす。
+        """確かめる対象：台帳にある節の番号が変わったら止まり、番号を手で書いた残り（章の外の「第7章7.5」）が一覧に出る（issue 1066）。
+        想定する故障：章の外（語・単元・ラボの設定・データの名前）は番号を手で書くので、節を足すと別の節を指すのに、番号の節はあるので通る。
+        見つけ方：節を足した章で errors を呼び、番号の変化と、章の外の指しが一覧にあるかを、原本を直に読んだ行と照らす。
         既存との違い：test_section_id_permanence は印が消えたことだけを見る"""
         errs = [e for e in self._with(self._insert_ch7) if "番号が変わった" in e]
         self.assertEqual(len(errs), 1, errs)
-        line = {sid: next(x for x in errs[0].splitlines() if f" {sid}：" in x) for sid in ("s-hist", "s-qual")}
+        line = {sid: next(x for x in errs[0].splitlines() if f" {sid}：" in x) for sid in ("s-hist", "s-shape")}
         self.assertIn("7.3 → 7.4", line["s-hist"])
         self.assertNotIn("s-freq：", errs[0])   # 足した所より前の節は変わらない
-
-        def at(rel, word):
-            return [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if word in x]
-        for rel, word in (("content/textbook/CH-11/s-share.md", "第7章7.7"), ("content/textbook/CH-07/s-choose.md", "7.7")):
-            want = at(rel, word)
-            self.assertTrue(want, f"見本の指しがない：{rel} の {word}")
-            for w in want:
-                self.assertRegex(line["s-qual"], re.escape(w) + r"(?:・|$)")
+        rel = "content/datasets.yaml"
+        want = [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if "第7章7.5" in x.replace("第7章 ", "第7章")]
+        self.assertTrue(want, "見本の指し（第7章 7.5）がない")
+        for w in want:
+            self.assertRegex(line["s-shape"], re.escape(w) + r"(?:・|$)")
 
     def test_number_places_reads_answer_form(self):
-        """一覧は「答えは5.7で」の形も拾う（_OWN_NO。前が「は」の数は _SECNUM が値として読むので、広い読み方を外すとここだけが漏れる。issue 1066）"""
-        rel = "content/textbook/CH-05/s-data.md"
-        want = [f"{rel}:{i}" for i, x in enumerate((ROOT / rel).read_text(encoding="utf-8").splitlines(), 1) if "は5.7" in x]
-        self.assertTrue(want, "見本の指し（「は5.7」）がない")
-        self.assertLessEqual(set(want), set(self.book.number_places().get("5.7", [])))
+        """一覧は、部品にしていない同じ章の「答えは5.7で」も拾う（_OWN_NO。前が「は」の数は _SECNUM が値として読むので、広い読み方を外すと
+        ここだけが漏れる）。{{sec:…}} で書いた指しは番号が自動で付くので拾わない（issue 1066）"""
+        f = self.book.BOOK / "CH-05" / "s-data.md"
+        got = self.book.number_places({f: "答えは5.7で見る。\n{{sec:s-review}}と{{sec:CH-07#s-qual}}で見る。\n"})
+        self.assertEqual(got, {"5.7": ["content/textbook/CH-05/s-data.md:1"]})
+
+    def _renumber_refs(self, change):
+        """節の番号の表だけを替える（原稿は替えない）"""
+        import section_refs
+        nums = dict(section_refs.section_numbers())
+        change(nums)
+        from unittest import mock
+        p = mock.patch.object(section_refs, "section_numbers", lambda: nums)
+        p.start()
+        self.addCleanup(p.stop)
+        return nums
+
+    def test_section_refs_follow_ids(self):
+        """確かめる対象：第7章の途中に節を足して番号がずれても、教科書の指しが全部、前と同じ節を指す（issue 1066）。
+        想定する故障：番号を手で書いた指しが残る・開く所が章を取り違える（2026-12-29 の試しでは、番号の手書きで51か所が別の節を指した）。
+        見つけ方：書き出しの字から番号を読み、番号の表を逆に引いて節の印に戻す。足す前と後の印の並びを比べる（部品の書き方は読まない）。
+        既存との違い：test_renumber_stops_and_lists_places は、手書きの残りを止めて知らせるだけ"""
+        import section_refs
+
+        def targets(nums):
+            back = {(k[:5], v): k for k, v in nums.items()}
+            out = []
+            for f in sorted(self.book.BOOK.glob("CH-*/*.md")):
+                cid = f.parent.name
+                own = {v for k, v in nums.items() if k[:5] == cid}
+                text = self.book.mark_own_sections(self.book.read_section(f), cid, own)
+                for m in re.finditer(r"第(\d+)章(\d+\.\d+)|\[\[book:(CH-\d+)\|(\d+\.\d+)\]\]", text):
+                    key = (f"CH-{int(m.group(1)):02d}", m.group(2)) if m.group(1) else (m.group(3), m.group(4))
+                    out.append((str(f), back.get(key, f"行き先なし {key}")))
+            return out
+        before = targets(section_refs.section_numbers())
+        self.assertGreater(sum(1 for _, t in before if t.startswith("CH-07#")), 60)   # 読めていることを確かめる
+
+        def insert(nums):
+            for k, v in list(nums.items()):
+                if k.startswith("CH-07#") and int(v.split(".")[1]) > 2:
+                    nums[k] = f"7.{int(v.split('.')[1]) + 1}"
+            nums["CH-07#s-newsec"] = "7.3"
+        self.assertEqual(targets(self._renumber_refs(insert)), before)
+
+    def test_reference_stops_read_opened_text(self):
+        """確かめる対象：番号の指しの止め（ref_errors）が、{{sec:…}} を開いた字を読んでいる。
+        想定する故障：読む入口が部品のまま渡すと、番号が1つもないので、止めが何も読まずに通る（2026-12-29 の写しで起きた）。
+        見つけ方：表の中の1つの節（8.2）をない番号に替えると、その節を指す所の全部で止まるかを、原稿の部品の行の数と比べる"""
+        import section_refs
+        want = {f.stem if f.suffix == ".md" else "YAML" for f in section_refs.sources() if f.suffix == ".md" and "{{sec:CH-08#s-mean}}" in f.read_text(encoding="utf-8")}
+        self.assertGreater(len(want), 5)
+        self._renumber_refs(lambda n: n.update({"CH-08#s-mean": "8.99"}))
+        errs = [e for e in self.book.ref_errors(self.c, self.orig()) if "8.99" in e]
+        self.assertLessEqual(want, {e.split("：")[0].split()[-1] for e in errs}, errs[:3])
+
+    def test_section_ref_forms_stop(self):
+        """指しの書き方の止め：手で書いた「第7章7.7」・ない節・読めない形・同じ章に章を付けた形。YAML の注記と、章だけの「第7章」は止めない"""
+        import section_refs
+        f, y = self.book.BOOK / "CH-08" / "s-mean.md", self.book.BOOK / "CH-08.yaml"
+        for text, want in (("第7章7.7で見た。", "手で書いている"), ("第7章の 7.2・7.3", "手で書いている"), ("{{sec:CH-07#s-nai}}", "節がない"), ("{{sec:s-nai}}", "節がない"),
+                           ("{{sec:CH-08#s-1}}", "節がない"), ("{{sec:CH-07}}", "形が読めない"), ("{{sec:CH-08#s-mode}}", "同じ章の節")):
+            got = section_refs.errors({f: "はじめ\n" + text})
+            self.assertEqual(len(got), 1, (text, got))
+            self.assertIn(want, got[0])
+            self.assertIn("s-mean.md:2：", got[0])
+        self.assertEqual(section_refs.errors({f: "{{sec:CH-07#s-qual}}・{{sec:CH-07#s-hist|no}}と{{sec:s-mode}}。第7章では7.5人。", y: "x: 1   # 第7章7.7"}), [])
+        self.assertEqual(section_refs.errors(), [])
+        self.assertEqual(section_refs.open_refs("{{sec:CH-07#s-qual}}・{{sec:CH-07#s-hist|no}}と{{sec:s-mode}}", "CH-08"), "第7章7.7・7.3と8.4")
+
+    def test_removed_id_is_not_reused(self):
+        """確かめる対象：前に消した節の印（台帳で null。第8章の s-1）を、新しい節に付け直すと止まる。--lock-ids でも通せない。
+        想定する故障：昔の URL（bs=s-1）が別の話の節へ着く。前は --lock-ids が null を新しい番号で上書きし、そのまま通った（2026-12-30 の写し）"""
+        def reuse(d):
+            ch = self._ch8(d)
+            ch["moved"].pop("s-1")
+            ch["sections"].append({"id": "s-1", "title": "x", "number": f"8.{len(ch['sections']) + 1}"})
+        self.assertTrue(any("s-1 は、前に消した節の印" in e for e in self._with(reuse)))
+        before = self.book.IDS.read_text(encoding="utf-8")
+        self.addCleanup(self.book.IDS.write_text, before, encoding="utf-8")
+        for accept in (False, True):
+            self.assertTrue(any("前に消した節の印" in e for e in self.book.lock_ids(accept=accept)))
+            self.assertEqual(self.book.IDS.read_text(encoding="utf-8"), before)
 
     def test_lock_ids_does_not_swallow_renumber(self):
         """確かめる対象：--lock-ids は、すでにある節の番号が変わるときは台帳を書き直さない。--accept-renumber で書き直すと止めが消える（issue 1066）。

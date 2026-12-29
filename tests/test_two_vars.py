@@ -22,6 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "build"))
 
 import datasets  # noqa: E402
+import section_refs  # noqa: E402
 from model import load_yaml  # noqa: E402
 
 BOOK = ROOT / "content" / "textbook"
@@ -42,7 +43,7 @@ def expand(sec: str, **data) -> str:
         ch, name = sec.split("/")              # この節の文が頼る条件だけ（同じデータを使う、ほかの章の条件は見ない）
         bad = [e for e in datasets.assumption_errors() if ch in e.rsplit("頼る文：", 1)[-1] and name in e.rsplit("頼る文：", 1)[-1]]
         assert not bad, bad
-        return datasets.expand_text((BOOK / f"{sec}.md").read_text(encoding="utf-8"), "test")
+        return datasets.expand_text(section_refs.read_text(BOOK / f"{sec}.md"), "test")
     finally:
         datasets.PATH = old
         datasets.datasets.cache_clear()

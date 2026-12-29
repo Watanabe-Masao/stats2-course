@@ -5,7 +5,9 @@
 
 止めるもの
 - 節の印（id）が s-英小文字・数字でない・重なる。公開した印（docs/book-ids.json）が消えた（章の moved で送れば通る。R-01）
-- 台帳にある節の番号が変わった（前の番号を手で書いた所が、別の節を指す。止めて、書いた所を一覧で出す。renumbered）
+- 台帳にある節の番号が変わった（章の外で番号を手で書いた所が、別の節を指す。止めて、書いた所を一覧で出す。renumbered）
+- 章の指しの「第7章7.7」を手で書いた（節の ID で {{sec:CH-07#s-qual}} と書く）・{{sec:…}} の行き先がない（build/section_refs.py）
+- 前に消した節の印（台帳で null）を、別の節に付け直した（_reused）
 - 製本 ⑥ の 4：章が教える概念の前提知識を、前の章で教えず、この章で補ってもいない。章の中で前提知識をあとの節で教えている。
   同じ章で補う（supplement）概念を、補う節より前の節で使っている（R-02）
 - 公開の審査（status: published）では、まだ公開していない前の章に前提を頼れない。下書きは予定の章（planned）でよい（R-02）
@@ -43,6 +45,8 @@ from pathlib import Path
 
 import yaml
 
+import section_refs
+from section_refs import open_tree
 from model import ROOT, TOKEN, Course, load_yaml, parse_blocks
 
 BOOK = ROOT / "content" / "textbook"
@@ -57,7 +61,7 @@ def load_book() -> dict | None:
     for c in idx.get("chapters") or []:
         ch = dict(c)
         if c.get("file"):
-            ch.update(load_yaml(BOOK / c["file"]))
+            ch.update(open_tree(load_yaml(BOOK / c["file"]), c["id"]))   # {{sec:…}} を番号の字に開く
         chapters.append(ch)
     return {**idx, "chapters": chapters}
 
@@ -213,6 +217,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 if p in at and at[p] > i:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
     err += _id_errors(book)
+    err += section_refs.errors()
     err += text_errors(c, book)
     err += data_label_errors(book)   # 例のデータから決まる数を手で書かない（issue 846 の A3）
     err += ref_errors(c, book)   # 節の番号・予告の行き先（試験の照らし表の K12）
@@ -646,8 +651,9 @@ def ref_errors(c: Course, book: dict) -> list[str]:
 
 
 def read_section(f: Path) -> str | None:
-    """節の原稿の生の文（試験で1か所だけ替えて読ませるための入口）"""
-    return f.read_text(encoding="utf-8") if f.exists() else None
+    """節の原稿・章の YAML の生の文（試験で1か所だけ替えて読ませるための入口）。節の指し {{sec:…}} だけは番号の字に開いて渡す：
+    開かずに渡すと、番号の指しを見る止め（ref_errors・order_notices など）が何も読まずに通る"""
+    return section_refs.read_text(f) if f.exists() else None
 
 
 def text_errors(c: Course, book: dict) -> list[str]:
@@ -808,6 +814,7 @@ def _id_errors(book: dict) -> list[str]:
                 err.append(f"教科書 {ch['id']}：moved の {old} の行き先 {new} が節にない")
             if old in now:
                 err.append(f"教科書 {ch['id']}：moved の移行元 {old} は今ある節の印（その節の URL が別の節へ送られる）")
+        err += _reused(ch["id"], now, locked)
         for sid in locked.get(ch["id"], []):
             if sid not in now and moved.get(sid) not in now:
                 err.append(f"教科書 {ch['id']}：公開した節の印 {sid} がない（URL の bs が切れる）。章の moved に {sid}: 新しい印 を書く（R-01）")
@@ -817,9 +824,15 @@ def _id_errors(book: dict) -> list[str]:
     return err
 
 
+def _reused(cid: str, now: set, locked: dict) -> list[str]:
+    """消した節の印（台帳の番号が null）を、別の節に付け直していないか。昔の URL が別の話の節へ着く"""
+    return [f"教科書 {cid}：節の印 {sid} は、前に消した節の印（台帳で null）。別の印にする（昔の URL が別の節へ着く）"
+            for sid, no in (locked.get(cid) or {}).items() if no is None and sid in now]
+
+
 def renumbered(book: dict, locked: dict) -> list[tuple[str, str, str, str]]:
     """台帳と番号が違う節：[（章, 節の印, 前の番号, 今の番号。消えて moved で送った節は「なし（→ 送り先）」）]。
-    「第7章7.7」は番号で書くので、節を足す・並べ替える・消すと、前の番号が別の節を指す。その番号の節はあるので ref_errors は通る。
+    教科書の指しは {{sec:…}} なので付いてくるが、語・単元・ラボの設定などの「第7章7.7」は番号で書くので、前の番号が別の節を指す。
     章の番号そのものが変わるときは見ない（章の印が番号そのもの）"""
     out = []
     for ch in book["chapters"]:
@@ -836,19 +849,21 @@ def renumbered(book: dict, locked: dict) -> list[tuple[str, str, str, str]]:
 # 番号だけの指しの読み方（同じ章の中の「7.2」）。押せる印を付ける所（mark_own_sections）と、番号を変えたときの一覧（number_places）が同じ読み方を使う。値（7.5人・約7.5）を外す。「答えは5.7で」のような指しも拾うので、_SECNUM より広い
 _OWN_NO = re.compile(r"(?<![\d.章＝=≒÷×+\-−＋約])\d+\.[1-9]\d?(?![\d.⁰¹²³⁴⁵⁶⁷⁸⁹＝=≒÷×＋])(?!\s?" + r"(?:万円|千円|円|人|日|点|個|本|件|回|kg|g|cm|分|秒|倍|割|%|％|℃|℉|K|ポイント|番|年|歳|時間|m|度)" + ")")
 # 章の番号の付いた指し。「第7章7.2・7.3」「第7章7.2〜7.4」の続きも読む
-_CH_NO = re.compile(r"第(\d+)章の?\s?(\d+\.\d+(?:\s?[・、〜～と]\s?\d+\.\d+)*)|第(\d+)章の?(\d+)節")
+_CH_NO = section_refs.CH_NO
 
 
-def number_places() -> dict[str, list[str]]:
+def number_places(files: dict[Path, str] | None = None) -> dict[str, list[str]]:
     """節の番号を手で書いた所：{番号: [「道:行」…]}。番号を変えたときに直す所の一覧に使う。
     教科書の原稿と章の YAML は番号だけの指しも、ほかの原本（語・単元・問題・ラボの設定など）は「第N章N.M」の形だけを読む。
-    値がたまたま同じ数の所も混ざる（どれを直すかは読んで決める）。YAML の注記と、節の番号の定義は数えない"""
+    {{sec:…}} で書いた指しは番号が自動で付くので入らない。教科書では、部品にしていない同じ章の「7.2」だけが残る。
+    値がたまたま同じ数の所も混ざる（どれを直すかは読んで決める）。YAML の注記と、節の番号の定義は数えない。files は試験の入口"""
     out: dict[str, list[str]] = {}
-    files = [f for d in ("content", "tools") for f in sorted((ROOT / d).rglob("*")) if f.suffix in (".md", ".yaml") and "node_modules" not in f.parts]
-    for f in files:
+    files = files or {f: f.read_text(encoding="utf-8") for d in ("content", "tools") for f in sorted((ROOT / d).rglob("*"))
+                      if f.suffix in (".md", ".yaml") and "node_modules" not in f.parts}
+    for f, text in files.items():
         own = next((p for p in f.relative_to(ROOT).parts if f.is_relative_to(BOOK) and re.match(r"CH-\d+", p)), None)
         own = str(int(own[3:5])) if own else None
-        raw = re.sub(r"\{\{(?!say:).*?\}\}|\$\$.*?\$\$|\$[^$\n]+\$", lambda m: "\n" * m.group(0).count("\n") or " ", f.read_text(encoding="utf-8"), flags=re.S)
+        raw = re.sub(r"\{\{(?!say:).*?\}\}|\$\$.*?\$\$|\$[^$\n]+\$", lambda m: "\n" * m.group(0).count("\n") or " ", text, flags=re.S)
         for i, line in enumerate(raw.splitlines(), 1):
             if f.suffix == ".yaml":
                 line = re.sub(r"(^|\s)#\s.*$|\bnumber:\s*\"?[\d.]+\"?", "", line)
@@ -864,7 +879,7 @@ def number_places() -> dict[str, list[str]]:
 
 
 def renumber_lines(changed: list[tuple[str, str, str, str]], places: dict[str, list[str]]) -> list[str]:
-    out = ["台帳にある節の番号が変わった。前の番号を書いた所が別の節を指していないかを読んで直し、そのあと "
+    out = ["台帳にある節の番号が変わった。{{sec:…}} で書いた指しは自動で付いてくる。番号を手で書いた残り（下の一覧）が別の節を指していないかを読んで直し、そのあと "
            "python3 build/book.py --accept-renumber で台帳の番号を書き直す（直し始めると、直した所もこの一覧に混ざる。初めの一覧を残しておく）"]
     for cid, sid, old, new in changed:
         at = places.get(old, [])
@@ -877,6 +892,9 @@ def lock_ids(accept: bool = False) -> list[str]:
     同じ命令で番号も書き直すと、番号が変わった知らせごと消えて、古い番号が残ったまま通る"""
     book = load_book() or {"chapters": []}
     now = json.loads(IDS.read_text(encoding="utf-8")) if IDS.exists() else {}
+    reused = [e for ch in book["chapters"] for e in _reused(ch["id"], {s.get("id") for s in ch.get("sections") or []}, now)]
+    if reused:   # ここで書くと null が新しい番号で上書きされ、消した印だったことが分からなくなる
+        return reused
     changed = renumbered(book, now)
     if changed and not accept:
         return renumber_lines(changed, number_places())

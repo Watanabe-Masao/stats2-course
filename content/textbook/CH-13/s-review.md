@@ -1,11 +1,11 @@
 ::: summary まとめ
-1. 見込みたい方を目的変数（縦）、手がかりを説明変数（横）に置く。残差は、観測した値から予測値を引いた、縦のずれ（13.1）。
-2. 最小二乗法は、残差の2乗の和がいちばん小さい直線を選ぶ。傾きは「偏差の積の和÷xの偏差の2乗の和」で、直線は平均の点を通る。xの値が全部同じなら1本に決まらない。xの端の遠くの1点が、直線を大きく動かしうる（13.2）。
-3. 傾きは「xが1大きいところで、yを平均していくつ大きいと見込むか」。「xを増やすとyが増える」とは言わない。単位で変わるので、関係の強さも表さない。yからxを見込むなら、引き直す（13.3）。
-4. 切片のある最小二乗の直線では、yの変動が、直線の分と残差の分に分かれる。決定係数R² は、直線で表せた分の割合で、単回帰では相関係数の2乗と同じ（13.4）。
-5. R² が高くても、曲がりが残ることがある。残差プロットで、曲がり・広がり・かたまりを見る。見えないことは、直線が正しい証拠ではない（13.5）。
-6. 当てはめに使ったxの範囲の外の予測は外挿で、データからは保証されない。使った範囲を添える（13.6）。
-7. xが1大きいごとに同じ倍率で変わる（増える・減る）データは、yの対数をとると直線に乗る。対数は正の数だけにある。傾きの読み方が変わり、対数をとる前と後のR² は比べない（13.7）。
+1. 見込みたい方を目的変数（縦）、手がかりを説明変数（横）に置く。残差は、観測した値から予測値を引いた、縦のずれ（{{sec:s-line}}）。
+2. 最小二乗法は、残差の2乗の和がいちばん小さい直線を選ぶ。傾きは「偏差の積の和÷xの偏差の2乗の和」で、直線は平均の点を通る。xの値が全部同じなら1本に決まらない。xの端の遠くの1点が、直線を大きく動かしうる（{{sec:s-ols}}）。
+3. 傾きは「xが1大きいところで、yを平均していくつ大きいと見込むか」。「xを増やすとyが増える」とは言わない。単位で変わるので、関係の強さも表さない。yからxを見込むなら、引き直す（{{sec:s-coef}}）。
+4. 切片のある最小二乗の直線では、yの変動が、直線の分と残差の分に分かれる。決定係数R² は、直線で表せた分の割合で、単回帰では相関係数の2乗と同じ（{{sec:s-r2}}）。
+5. R² が高くても、曲がりが残ることがある。残差プロットで、曲がり・広がり・かたまりを見る。見えないことは、直線が正しい証拠ではない（{{sec:s-residplot}}）。
+6. 当てはめに使ったxの範囲の外の予測は外挿で、データからは保証されない。使った範囲を添える（{{sec:s-extrap}}）。
+7. xが1大きいごとに同じ倍率で変わる（増える・減る）データは、yの対数をとると直線に乗る。対数は正の数だけにある。傾きの読み方が変わり、対数をとる前と後のR² は比べない（{{sec:s-transform}}）。
 :::
 
 以下の問いで理解を確かめる。答えは書いてから開く。
@@ -21,7 +21,7 @@
 
 {{fig:FIG-CH13-rv}}
 
-この{{val:len(wk5)}}部屋では、真ん中が高く、両端が低い。ただし、家賃の下がり方は{{list:[a - b for a, b in zip(rent5, rent5[1:])]}}（万円）で、値下げの例（13.5）のように毎回そろって変わってはいない。歩く時間ごとに1部屋ずつでもあるので、ほかの部屋でも曲がるかは、この{{val:len(wk5)}}部屋では決められない。(3) 残差の2乗の和は{{val:sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)}}、yの偏差の2乗の和は{{val:sum((x - mean(rent5)) ** 2 for x in rent5)}}。1−{{val:sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)}}÷{{val:sum((x - mean(rent5)) ** 2 for x in rent5)}}＝{{val:1 - (sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)) / sum((x - mean(rent5)) ** 2 for x in rent5)}}。(4) {{val:statistics.linear_regression(wk5, rent5).intercept}}−{{val:-statistics.linear_regression(wk5, rent5).slope}}×7＝{{val:statistics.linear_regression(wk5, rent5).intercept + statistics.linear_regression(wk5, rent5).slope * 7}}万円。
+この{{val:len(wk5)}}部屋では、真ん中が高く、両端が低い。ただし、家賃の下がり方は{{list:[a - b for a, b in zip(rent5, rent5[1:])]}}（万円）で、値下げの例（{{sec:s-residplot}}）のように毎回そろって変わってはいない。歩く時間ごとに1部屋ずつでもあるので、ほかの部屋でも曲がるかは、この{{val:len(wk5)}}部屋では決められない。(3) 残差の2乗の和は{{val:sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)}}、yの偏差の2乗の和は{{val:sum((x - mean(rent5)) ** 2 for x in rent5)}}。1−{{val:sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)}}÷{{val:sum((x - mean(rent5)) ** 2 for x in rent5)}}＝{{val:1 - (sum((x - mean(rent5)) ** 2 for x in rent5) - sum((x - mean(wk5)) * (y - mean(rent5)) for x, y in zip(wk5, rent5)) ** 2 / sum((x - mean(wk5)) ** 2 for x in wk5)) / sum((x - mean(rent5)) ** 2 for x in rent5)}}。(4) {{val:statistics.linear_regression(wk5, rent5).intercept}}−{{val:-statistics.linear_regression(wk5, rent5).slope}}×7＝{{val:statistics.linear_regression(wk5, rent5).intercept + statistics.linear_regression(wk5, rent5).slope * 7}}万円。
 :::
 
 ::: check 問2（言えること・言えないこと） {#q2}

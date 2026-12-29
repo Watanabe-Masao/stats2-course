@@ -1,6 +1,6 @@
 気温とアイスの回帰直線 ŷ＝{{val:statistics.linear_regression(tmp5, ice5).intercept}}＋{{val:statistics.linear_regression(tmp5, ice5).slope}}xで、{{val:hot_t}}℃の猛暑日を見込むと、{{val:statistics.linear_regression(tmp5, ice5).intercept}}＋{{val:statistics.linear_regression(tmp5, ice5).slope}}×{{val:hot_t}}＝{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * hot_t}}個になる。50個仕入れておけば安心だろうか。
 
-13.2で加えてみた{{val:hot_t}}℃の日に売れたのは、{{val:hot_i}}個だった。この日は、暑さで店に来る人が減っていた。もとの{{val:len(tmp5)}}日の気温は{{val:min(tmp5)}}〜{{val:max(tmp5)}}℃で、それより暑い日に何が起きるかは、{{val:len(tmp5)}}日の記録のどこにも入っていなかった。
+{{sec:s-ols}}で加えてみた{{val:hot_t}}℃の日に売れたのは、{{val:hot_i}}個だった。この日は、暑さで店に来る人が減っていた。もとの{{val:len(tmp5)}}日の気温は{{val:min(tmp5)}}〜{{val:max(tmp5)}}℃で、それより暑い日に何が起きるかは、{{val:len(tmp5)}}日の記録のどこにも入っていなかった。
 
 {{fig:FIG-CH13-extrap}}
 
@@ -17,7 +17,7 @@
 | 23℃ | 外挿ではない | 使った気温の範囲と日数 |
 | ちょうど{{val:max(tmp5)}}℃ | 外挿ではない（範囲の端） | 端の近くは、点が片側にしかない |
 | {{val:max(tmp5) + 1}}℃ | 外挿である | 近くても、保証がないことは同じ |
-| 0℃（切片） | 外挿である | 直線の位置を決める数で、見込みとしては読まない（13.3） |
+| 0℃（切片） | 外挿である | 直線の位置を決める数で、見込みとしては読まない（{{sec:s-coef}}） |
 | 来年の23℃の日、別の店の23℃の日 | 気温の値だけを見れば、外挿ではない | 同じ関係が続くか、その店でも同じかは、別の見立てが要る |
 
 どうしても範囲の外を見込むときは、使ったxの範囲を書き、「この先も同じ直線が続くと仮定すると」と前提を言う。
@@ -29,7 +29,7 @@
 :::
 
 ::: check 問（どこまで使えるか） {#q1}
-13.5の値下げの例では、値下げの幅が{{val:min(cut_x)}}〜{{val:max(cut_x)}}（十円）で、ŷ＝{{val:statistics.linear_regression(cut_x, cut_y).intercept}}＋{{val:statistics.linear_regression(cut_x, cut_y).slope}}xだった。(1) 80円の値下げで、販売数はいくつと見込む式になるか。(2) その見込みを使ってよいか。理由を2つ言え。
+{{sec:s-residplot}}の値下げの例では、値下げの幅が{{val:min(cut_x)}}〜{{val:max(cut_x)}}（十円）で、ŷ＝{{val:statistics.linear_regression(cut_x, cut_y).intercept}}＋{{val:statistics.linear_regression(cut_x, cut_y).slope}}xだった。(1) 80円の値下げで、販売数はいくつと見込む式になるか。(2) その見込みを使ってよいか。理由を2つ言え。
 :::
 
 ::: toggle 答えの例
