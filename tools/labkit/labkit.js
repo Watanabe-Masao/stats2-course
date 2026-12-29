@@ -30,6 +30,12 @@ const LK=(()=>{
  const RM=()=>{try{return matchMedia("(prefers-reduced-motion: reduce)").matches;}catch(e){return false;}};
  function flash(el){if(!el||RM()||!el.animate)return;const cs=getComputedStyle(document.documentElement);el.animate([{backgroundColor:cs.getPropertyValue("--flash").trim()||"transparent"},{backgroundColor:"transparent"}],{duration:parseFloat(cs.getPropertyValue("--dur-flash"))||700,easing:"ease-out"});}
  let sw=null;function haptic(){if(!/iP(hone|ad|od)/.test(navigator.userAgent))return;if(!sw){sw=document.createElement("label");sw.setAttribute("aria-hidden","true");sw.style.display="none";const i=document.createElement("input");i.type="checkbox";i.setAttribute("switch","");sw.appendChild(i);document.body.appendChild(sw);}sw.click();}
+ // 値を変えて下の出力が短くなっても、ページは今見えている下の端より短くしない。下へ送って動かしている人の画面が、縮んだ分だけ引き戻されない（issue 1075）。
+ // 余った分は下の空きになり、自分で上へ送ると一緒に減って、先頭で消える
+ const page=()=>document.scrollingElement||document.documentElement;
+ function keep(max){const y=page().scrollTop;document.body.style.minHeight=y>0?Math.min(y+window.innerHeight,max)+"px":"";}
+ ["pointerdown","input","change","click"].forEach(ev=>document.addEventListener(ev,()=>keep(page().scrollHeight),true));
+ window.addEventListener("scroll",()=>{const h=parseFloat(document.body.style.minHeight);if(h)keep(h);},{passive:true});
  document.addEventListener("touchstart",()=>{},{passive:true});   // iPhone の Safari で :active（押した返事）を出す
  const EMBED=(()=>{try{return window.self!==window.top;}catch(e){return true;}})()||/[?&]embed=1/.test(location.search);
  // 知識ネットワークの中（host=kn）では、↗ のリンクを別の画面に出さず、親の画面に全面で開いてもらう（閉じれば元の画面に戻れる）
@@ -52,10 +58,12 @@ const LK=(()=>{
   const name=document.createElement("span");name.className="lk-name";name.textContent=input.dataset.name||"";
   const minus=document.createElement("button");minus.type="button";minus.textContent="−";minus.setAttribute("aria-label",(input.dataset.name||"")+"を下げる");
   const plus=document.createElement("button");plus.type="button";plus.textContent="＋";plus.setAttribute("aria-label",(input.dataset.name||"")+"を上げる");
-  const val=document.createElement("span");val.className="lk-val";
+  const val=document.createElement("span"),num=document.createElement("span"),unit=document.createElement("span");val.className="lk-val";num.className="lk-num";val.append(num,unit);
   input.parentNode.insertBefore(wrap,input);wrap.append(name,minus,input,plus,val);
   const step=()=>+input.step||1,dec=()=>Math.max(0,(String(input.step).split(".")[1]||"").length);
-  const upd=()=>{val.textContent=(+input.value).toFixed(dec())+(input.dataset.unit||"");};
+  // 数の幅は、端の値の長い方を初めからとる（桁が増えても帯が縮まず、＋が横へ逃げない。issue 1075）。端の値があとで変わっても、狭くはしない
+  let ch=0;const upd=()=>{num.textContent=(+input.value).toFixed(dec());unit.textContent=input.dataset.unit||"";   // 単位は版の設定や種類の切り替えで変わるので、毎回書く
+   const c=Math.max(...[input.min,input.max].map(v=>(+v).toFixed(dec()).length));if(c>ch){ch=c;num.style.minWidth=c+"ch";}};
   const bump=d=>{const v=Math.min(+input.max,Math.max(+input.min,+input.value+d*step()));input.value=v.toFixed(dec());upd();onchange&&onchange();};
   minus.onclick=()=>bump(-1);plus.onclick=()=>bump(1);
   input.addEventListener("input",()=>{upd();onchange&&onchange();});
@@ -92,9 +100,11 @@ const LK=(()=>{
   go.onclick=()=>reveal(guess);$("lk-skip").onclick=()=>reveal(null);}
  function lock(on){locked=on;document.body.classList.toggle("lk-locked",on);
   document.querySelectorAll("#tabs button").forEach(b=>b.disabled=on&&b.dataset.m!==cur);}
- // 結果のあと：動かすと予測の値がその場で変わる
- function live(){const el=$("lk-live");if(!el||!revealed||!moved)return;el.hidden=false;const p=cfg.predict,r=modes[cur].value(p.key);
-  el.innerHTML=`動かすと変わる → ${esc(p.label||"結果")}：<b>${esc(r.text)}</b>`;}
+ // 結果のあと：動かすと予測の値がその場で変わる。行は結果と一緒に出し、数は2行目に置く（初めて動かしたときに行が割り込んだり、数の長さで折り返したりして、
+ // 下のつまみが動かない。issue 1075）。動かす部品が見えない版では、動かすまで出さない
+ const movable=()=>[...document.querySelectorAll(`#m-${cur} input,#m-${cur} select,#m-${cur} button`)].some(e=>e.offsetParent!==null&&!e.disabled);
+ function live(){const el=$("lk-live");if(!el||!revealed||!(moved||movable()))return;el.hidden=false;const p=cfg.predict,r=modes[cur].value(p.key);
+  el.innerHTML=`動かすと変わる → ${esc(p.label||"結果")}：<div><b>${esc(r.text)}</b></div>`;}
  function reveal(guess){const p=cfg.predict;lock(false);revealed=true;if(modes[cur].render)modes[cur].render();
   const r=modes[cur].value(p.key);last=r;let h="";
   if(STEPS)hist.push({label:STEPS[si].label||`${si+1}`,guess:guess===null?"—":(p.type==="number"?fmtNum(guess)+(p.unit||""):String(guess)),result:r.text+(p.type==="number"?(p.unit||""):"")});

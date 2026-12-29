@@ -4,7 +4,7 @@
 <style>
 /*@LABKIT_CSS@*/
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;cursor:pointer}
+.seg button{min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:14px;cursor:pointer}
 .seg button.on{border-color:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
 .num{font-variant-numeric:tabular-nums}
 .hi td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
@@ -19,8 +19,8 @@
   <label>階級の幅 <select id="hw" data-key="w"><option value="1">1</option><option value="5">5</option><option value="10" selected>10</option><option value="20">20</option></select></label></div>
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="hplot"></div>
- <div class="card res det"><table id="htab"></table></div>
  <div class="card res key" id="hsum"></div>
+ <div class="card res det"><table id="htab"></table></div>
 </div>
 
 <div id="m-box" class="mode">
