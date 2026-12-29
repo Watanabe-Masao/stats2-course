@@ -1492,6 +1492,90 @@ def ordergrid(sp: dict) -> str:
     return c.done(y - 6)
 
 
+def _dice_hit(sp: dict, a: int, b: int) -> bool:
+    """塗るマスか：any（どちらかの目がその数）か sum（目の和がその数）のどちらか1つだけを書く"""
+    return (sp["any"] in (a, b)) if "any" in sp else (a + b == sp["sum"])
+
+
+def dicegrid(sp: dict) -> str:
+    """さいころ2個の 6×6 のマス（第16章 16.1・16.3。issue 1035）。縦に大きいさいころの目、横に小さいさいころの目を取り、当てはまるマスを塗る。塗るマスは数えて決める。
+    sp：{any: 6} か {sum: 7}。sum のときは、マスに目の和を書く"""
+    c = Canvas()
+    x0, top, w, h = 64, 52, 46, 34
+    c.text(x0 + 3 * w, 18, "小さいさいころ", 12.5, INK2, "middle")
+    c.text(12, top - 8, "大きい", 12.5, INK2)
+    for b in range(1, 7):
+        c.text(x0 + (b - 0.5) * w, top - 8, str(b), 13, INK, "middle", "bold")
+    k = 0
+    for a in range(1, 7):
+        c.text(36, top + (a - 0.5) * h + 4.5, str(a), 13, INK, "middle", "bold")
+        for b in range(1, 7):
+            on = _dice_hit(sp, a, b)
+            k += on
+            x, y = x0 + (b - 1) * w, top + (a - 1) * h
+            c.add(f'<rect x="{x + 1:.1f}" y="{y + 1:.1f}" width="{w - 2}" height="{h - 2}" rx="4" fill="{BLUE if on else SURFACE}" fill-opacity="{0.3 if on else 1}" stroke="{BLUE if on else INK3}" stroke-width="{2 if on else 1}"/>')
+            c.text(x + w / 2, y + h / 2 + 4.5, str(a + b) if "sum" in sp else f"{a}・{b}", 12.5, INK if on else INK2, "middle", "bold" if on else None)
+    y = top + 6 * h + 22
+    c.text(x0, y, f"色のマスは{k}、全部で{6 * 6}" + ("（マスの中の数は、目の和）" if "sum" in sp else ""), 12.5, INK)
+    return c.done(y + 12)
+
+
+def dicegrid_alt(sp: dict) -> str:
+    """さいころ2個のマスの図の読み上げの代わりの文"""
+    hit = [(a, b) for a in range(1, 7) for b in range(1, 7) if _dice_hit(sp, a, b)]
+    what = f"目の和が{sp['sum']}" if "sum" in sp else f"{sp['any']}が少なくとも1個"
+    return f"大きいさいころの目を縦、小さいさいころの目を横にとった、36マスの表。{what}のマスに色がある。大きいさいころの目・小さいさいころの目の順に、" + "、".join(f"{a}と{b}" for a, b in hit) + f"の{len(hit)}マス。"
+
+
+def crowd(sp: dict) -> str:
+    """人を1マスずつ並べた絵（第16章 16.4・16.5・16.7。issue 1035）。組を左右に分け、組の中で当てはまる人を下の行から塗る。
+    1つの列が10人なので、塗った段の高さが組の中の割合になる（段がそろえば独立）。sp：{hit: 買った客, panels: [{title, only: 組の名, groups: [{name, n, hit}]}]}。
+    only を書くと、その組だけを残し、ほかの組を薄くする（条件付き確率の分母）。union（名前）を書くと、左の組の全部と、ほかの組の塗ったマスを太い線で囲む（または）"""
+    c = Canvas()
+    rows, s, gap, y = 10, 14.5, 30, 8
+    for p in sp["panels"]:
+        if p.get("title"):
+            y += 16
+            c.text(16, y, p["title"], 13, INK, weight="bold")
+        y += 20
+        x = 16
+        for g in p["groups"]:
+            cols = g["n"] // rows
+            if g["n"] % rows or g["hit"] % cols:
+                raise ValueError(f"crowd：{g['name']} の人数が、10人ずつの列と、列にそろった段に分けられない")
+            up, off = g["hit"] // cols, "only" in p and p["only"] != g["name"]
+            c.text(x, y, f"{g['name']} {g['n']}人", 12.5, INK3 if off else INK)
+            for r in range(rows):
+                for k in range(cols):
+                    on = rows - r <= up
+                    fill = "none" if off else BLUE if on else SURFACE
+                    c.add(f'<rect x="{x + k * s:.1f}" y="{y + 8 + r * s:.1f}" width="{s - 2}" height="{s - 2}" rx="2" fill="{fill}" fill-opacity="0.75" stroke="{GRID if off else BLUE if on else INK3}" stroke-width="0.8"/>')
+            if sp.get("union"):   # 色だけに頼らず、重なりを1回だけ数えた範囲を線で示す
+                h = rows if g is p["groups"][0] else up
+                c.add(f'<rect x="{x - 3:.1f}" y="{y + 5 + (rows - h) * s:.1f}" width="{cols * s + 4:.1f}" height="{h * s + 4:.1f}" rx="4" fill="none" stroke="{INK}" stroke-width="2.4"/>')
+            c.text(x, y + 8 + rows * s + 15, "分母から外れる" if off else f"{sp['hit']} {g['hit']}人", 12.5, INK3 if off else INK, weight=None if off else "bold")
+            x += cols * s + gap
+        y += 8 + rows * s + 24
+    c.add(f'<rect x="16" y="{y + 1}" width="{s - 2}" height="{s - 2}" rx="2" fill="{BLUE}" fill-opacity="0.75" stroke="{BLUE}" stroke-width="0.8"/>')
+    c.text(36, y + 12, f"{sp['hit']}（1マスが1人）", 12.5, INK2)
+    if sp.get("union"):
+        y += 20
+        c.add(f'<rect x="16" y="{y + 1}" width="{s - 2}" height="{s - 2}" rx="3" fill="none" stroke="{INK}" stroke-width="2.4"/>')
+        c.text(36, y + 12, f"太い線の中が、{sp['union']}", 12.5, INK2)
+    return c.done(y + 26)
+
+
+def crowd_alt(sp: dict) -> str:
+    """人を並べた絵の読み上げの代わりの文"""
+    out = []
+    for p in sp["panels"]:
+        t = f"{p['title']}：" if p.get("title") else ""
+        out.append(t + "、".join(f"{g['name']}{g['n']}人は、薄くして分母から外してある" if "only" in p and p["only"] != g["name"]
+                                 else f"{g['name']}{g['n']}人のうち{sp['hit']}が{g['hit']}人で、下から{g['hit'] * 10 // g['n']}段目まで色がある" for g in p["groups"]))
+    un = f"太い線で、{sp['union']}に当たるマスを囲んである。" if sp.get("union") else ""
+    return "1マスを1人として、10段に並べた絵。" + "。".join(out) + "。" + un
+
+
 def ordergrid_alt(sp: dict) -> str:
     """マスの図の読み上げの代わりの文"""
     items = sp["items"]
@@ -1605,39 +1689,55 @@ def sets(sp: dict) -> str:
 
 def tree(sp: dict) -> str:
     """袋から2回引く樹形図（#45 の U11 の概念図）。1回目の枝・2回目の枝に確率、道すじの先に両方の確率（乗法定理）。
-    sp：{red, blue, replace: false, highlight: [赤, 赤]}。戻さないと2回目の確率は1回目の結果で変わる（条件付き確率）"""
+    sp：{red, blue, replace: false, highlight: [赤, 赤]}（道が2本以上なら [[赤, 赤], [青, 赤]]）。people を書くと、1回目・2回目を1人目・2人目と呼び、細い枝も暗い画面で見える色にする（教科書 第16章）。戻さないと2回目の確率は1回目の結果で変わる（条件付き確率）"""
     from fractions import Fraction as F
     r, b = sp["red"], sp["blue"]
     rep = sp.get("replace", False)
-    hl = tuple(sp.get("highlight") or [])
-    n = r + b
+    hl = sp.get("highlight") or []
+    hl = [tuple(h) for h in hl] if hl and isinstance(hl[0], list) else [tuple(hl)]
+    n, who = r + b, sp.get("people")
+    first_, second_, thin = ("1人目", "2人目", INK3) if who else ("1回目", "2回目", GRID)
     c = Canvas()
-    c.text(12, 18, f"赤 {r} 個・青 {b} 個の袋から{'戻して' if rep else '戻さずに'}2回引く", 12.5, INK2)
+    c.text(12, 18, f"赤 {r} 個・青 {b} 個の袋から{'戻して' if rep else '戻さずに'}{'2人が順に' if who else '2回'}引く", 12.5, INK2)
     x0, y0, x1, x2 = 12, 140, 92, 168
     first = [("赤", F(r, n)), ("青", F(b, n))]
     ys1 = {"赤": 80, "青": 200}
     row = 0
     for c1, p1 in first:
-        on1 = hl[:1] == (c1,)
-        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{ys1[c1]}" stroke="{BLUE if on1 else GRID}" stroke-width="{3 if on1 else 1.5}"/>')
-        c.text((x0 + x1) / 2 - 8, (y0 + ys1[c1]) / 2 - 6, f"{r if c1 == '赤' else b}/{n}", 12, INK)
+        on1 = any(h[:1] == (c1,) for h in hl)
+        c.add(f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{ys1[c1]}" stroke="{BLUE if on1 else thin}" stroke-width="{3 if on1 else 1.5}"/>')
+        c.text((x0 + x1) / 2 - 8 + (0 if not who else -12 if c1 == "赤" else 8), (y0 + ys1[c1]) / 2 - 6 - (2 if who else 0), f"{r if c1 == '赤' else b}/{n}", 12, INK)
         c.text(x1 + 6, ys1[c1] + 4, c1, 13, INK, weight="bold")
         rr, bb = (r, b) if rep else ((r - 1, b) if c1 == "赤" else (r, b - 1))
         m = rr + bb
         for c2, k2 in (("赤", rr), ("青", bb)):
             p2 = F(k2, m)
             y2 = ys1[c1] + (-30 if c2 == "赤" else 30)
-            on2 = hl == (c1, c2)
-            c.add(f'<line x1="{x1 + 22}" y1="{ys1[c1]}" x2="{x2}" y2="{y2}" stroke="{BLUE if on2 else GRID}" stroke-width="{3 if on2 else 1.5}"/>')
-            c.text((x1 + 22 + x2) / 2 - 4, (ys1[c1] + y2) / 2 - 5, f"{k2}/{m}", 11.5, INK2)
+            on2 = (c1, c2) in hl
+            c.add(f'<line x1="{x1 + 22}" y1="{ys1[c1]}" x2="{x2}" y2="{y2}" stroke="{BLUE if on2 else thin}" stroke-width="{3 if on2 else 1.5}"/>')
+            c.text((x1 + 22 + x2) / 2 - 4 + (0 if not who else -10 if c2 == "赤" else 6), (ys1[c1] + y2) / 2 - 5 - (2 if who else 0), f"{k2}/{m}", 11.5, INK2)
             both = p1 * p2
             c.text(x2 + 6, y2 - 3, f"{c1}→{c2}", 11.5, INK, weight="bold" if on2 else "normal")
             if sp.get("products") != "highlight" or on2:   # products: highlight なら、掛けた確率は太くした道すじだけ（問題の答えを先に見せない）
                 c.text(x2 + 6, y2 + 12, f"{r if c1 == '赤' else b}/{n}×{k2}/{m}＝{both.numerator}/{both.denominator}", 11.5, INK, weight="bold" if on2 else "normal")
             row += 1
     y = 262
-    c.text(12, y, "2回目の枝の確率は、1回目の結果で変わる（条件付き確率）" if not rep else "戻すので、2回目の枝の確率は1回目の結果によらない（独立）", 12, INK2)
+    c.text(12, y, f"{second_}の枝の確率は、{first_}の結果で変わる（条件付き確率）" if not rep else "戻すので、2回目の枝の確率は1回目の結果によらない（独立）", 12, INK2)
     return c.done(y + 14)
+
+
+def tree_alt(sp: dict) -> str | None:
+    """袋の樹形図の読み上げの代わりの文（people の図だけ。ほかは説明を読む）：道ごとに枝の数と、太い道を言う"""
+    if not sp.get("people"):
+        return None
+    r, b = sp["red"], sp["blue"]
+    n, out = r + b, []
+    for c1, k1 in (("赤", r), ("青", b)):
+        for c2 in ("赤", "青"):
+            k2 = (r if c2 == "赤" else b) - (c1 == c2 and not sp.get("replace"))
+            m = n - (not sp.get("replace"))
+            out.append(f"{c1}→{c2}は{k1}/{n}×{k2}/{m}")
+    return f"樹形図。赤{r}個・青{b}個の袋から、1人目、2人目の順に枝が分かれる。" + "、".join(out) + "。太い線は、" + "と".join("→".join(h) for h in sp["highlight"]) + "の道。"
 
 
 def count_tree(sp: dict) -> str:
@@ -1775,7 +1875,7 @@ def scatter_alt(sp: dict) -> str | None:
             + _num(float(sum((a - mx) * (b - my) for a, b in pts) / len(pts))) + "。")
 
 
-ALT = {"scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
+ALT = {"tree": tree_alt, "scatter": scatter_alt, "crosstab": crosstab_alt, "bars": bars_alt, "bands": bands_alt, "dots": dots_alt, "listing": listing_alt, "ordergrid": ordergrid_alt, "dicegrid": dicegrid_alt, "crowd": crowd_alt, "arrange": arrange_alt}   # 図の中の数が説明（caption）にない型だけ。ほかの型は説明を読み上げる
 
 
 def fig_alt(spec: dict) -> str | None:
@@ -2124,7 +2224,7 @@ def means_semicircle(sp: dict) -> str:
     return c.done(y + 6)
 
 TYPES = {"crosstab": crosstab, "dots": dots, "means_semicircle": means_semicircle, "sqsplit": sqsplit, "bands": bands, "popsample": popsample, "frame": frame, "targets": targets, "intervals": intervals, "ci_bar": ci_bar, "ladder": ladder, "bars": bars, "pie": pie, "pairs": pairs, "product": product,
-         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
+         "centers": centers, "zscale": zscale, "scatter": scatter, "grid": grid, "capture": capture, "fpc": fpc, "hist": hist, "boxplot": boxplot, "line": line, "dev": dev, "dist": dist, "paths": paths, "joint": joint, "arrange": arrange, "ordergrid": ordergrid, "dicegrid": dicegrid, "crowd": crowd, "listing": listing, "sets": sets, "tree": tree, "count_tree": count_tree}
 
 
 def specs(course: Course) -> dict[str, dict]:

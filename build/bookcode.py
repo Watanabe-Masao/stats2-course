@@ -337,12 +337,14 @@ SHAPES = {
               "ROUND(SLOPE(A, A), N)", "ROUND(RSQ(A, A), N)",   # 第13章 13.2・13.4
               "ROUND(F(A) - N, N)",
               "FACT(N)", "PERMUT(N, N)", "COMBIN(N, N)", "N ** N",   # 第15章 15.4
+              "ROUND(N - (N - N) ** N, N)",   # 第16章 16.8（少なくとも1回）
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
           "F((X - F(X)) * (X - F(X)))", "round(cor(X, X), N)",   # 第12章 12.2・12.3
           "round(cov(X, X) / F(X), N)", "round(cor(X, X) ** N, N)",   # 第13章 13.2・13.4
           "choose(N, N)", "choose(N, N) * factorial(N)", "factorial(N)", "N ** N",   # 第15章 15.4
+          "round(N - (N - N) ** N, N)",   # 第16章 16.8（少なくとも1回）
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",
