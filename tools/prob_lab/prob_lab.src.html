@@ -67,10 +67,10 @@
 <div id="m-table" class="mode">
  <p class="mut" style="margin:0">2つの見方で数えた表（クロス集計）。「〇〇の中で」の〇〇が分母。A の記録も、A でない記録もあるとき、条件で割合が変わらなければ独立。</p>
  <div class="row ctl mut" style="font-size:13px">A＝<b id="tnA" style="color:var(--fg)">A</b>　B＝<b id="tnB" style="color:var(--fg)">B</b>（数）</div>
- <input type="range" id="xa" min="0" max="1000" step="1" value="12" data-name="両方">
- <input type="range" id="xb" min="0" max="1000" step="1" value="28" data-name="Aだけ">
- <input type="range" id="xc" min="0" max="1000" step="1" value="6" data-name="Bだけ">
- <input type="range" id="xd" min="0" max="1000" step="1" value="54" data-name="どちらも×">
+ <input type="range" id="xa" min="0" max="500" step="1" value="12" data-name="両方">
+ <input type="range" id="xb" min="0" max="500" step="1" value="28" data-name="Aだけ">
+ <input type="range" id="xc" min="0" max="500" step="1" value="6" data-name="Bだけ">
+ <input type="range" id="xd" min="0" max="500" step="1" value="54" data-name="どちらも×">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="xplot"></div>
  <div class="card res key" id="xsum"></div>
@@ -227,9 +227,11 @@ function xSay(X,A,B){if(!X.N)return "1つも選べないので、確率を考え
  const no=X.a+X.b===0?[A,0]:X.c+X.d===0?[`${A}でない`,1]:null;
  if(no)return `「${no[0]}」に当たる数が0なので、P(${B}｜${no[0]}) は求められない。この表の記録から1つを選ぶとき、${A} の確率は${no[1]}なので、${A} と ${B} は独立。「${no[0]}」に当たる記録がないので、${A} と ${B} に関係があるかは、この表からは分からない。`;
  return X.indep==="はい"?`条件で割合が変わらないので、${A} と ${B} は独立。`:`条件で割合が変わるので、${A} と ${B} は独立ではない（標本なら、偶然の差かどうかは検定で調べる）。`;}
+// つまみの上限はふだん500（指で合わせやすい）。500を超える数を入れる版だけ1000にする（1000個で数えた表。上限より大きい数は、黙って上限に切られる）
+const xMax=m=>["xa","xb","xc","xd"].forEach(i=>{$(i).max=m;});
 LK.register("table",{name:"クロス集計",
  init(){["xa","xb","xc","xd"].forEach(id=>LK.stepper($(id),xRender));xRender();},
- apply(s){if(s.nameA)TN.A=s.nameA;if(s.nameB)TN.B=s.nameB;["a","b","c","d"].forEach(k=>{if(s[k]!==undefined)LK.setRange("x"+k,s[k]);});xRender();},
+ apply(s){if(s.nameA)TN.A=s.nameA;if(s.nameB)TN.B=s.nameB;xMax(["a","b","c","d"].some(k=>s[k]>500)?1000:500);["a","b","c","d"].forEach(k=>{if(s[k]!==undefined)LK.setRange("x"+k,s[k]);});xRender();},
  render:xRender,
  value(key){const X=xVals(),v=X[key];return key==="indep"?{v,text:v}:{v,text:p1(v)};}});
 
@@ -268,7 +270,7 @@ function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=
  $("bsum").innerHTML=`<div>1000個のうち ${BN.c} ${n1(1000*B.p)}個 → ${BN.e}あり${t2} ${n1(B.tpn)}個。${BN.nc} ${n1(1000*(1-B.p))}個 → ${BN.e}あり${t2} ${n1(B.fpn)}個。</div><div>${BN.e}あり${t2}の ${n1(B.tpn+B.fpn)}個のうち${BN.c}＝${n1(B.tpn)}÷${n1(B.tpn+B.fpn)}＝<b>${isNaN(B.post)?"—":n1(B.post)+"%"}</b>（事後確率）</div><div class="mut">${B.t===2?"1回の検査では、":""}${BN.e}ありの割合（全確率）＝${n1(B.p*100)}%×${n1(B.se*100)}%＋${n1((1-B.p)*100)}%×${n1(B.fp*100)}%＝${n1(B.total)}%。${isNaN(B.postNeg)?`${BN.e}なしのものは0個なので、その中の${BN.c}の割合は求められない。`:`${BN.e}なしのもののうち${BN.c}は ${n1(B.postNeg)}%。`}</div>`;}
 LK.register("bayes",MODES.bayes={name:"ベイズ",
  init(){["bp","bs","bf"].forEach(id=>LK.stepper($(id),bRender));$("bt").onchange=bRender;bRender();},
- apply(s){bSetup(s);if(s.name)BN.c=s.name;if(s.other)BN.nc=s.other;if(s.event)BN.e=s.event;if(s.prior!==undefined)LK.setRange("bp",s.prior);if(s.sens!==undefined)LK.setRange("bs",s.sens);if(s.fpr!==undefined)LK.setRange("bf",s.fpr);if(s.times!==undefined)$("bt").value=String(s.times);bRender();},
+ apply(s){bSetup(s);if(s.table1000)xMax(1000);if(s.name)BN.c=s.name;if(s.other)BN.nc=s.other;if(s.event)BN.e=s.event;if(s.prior!==undefined)LK.setRange("bp",s.prior);if(s.sens!==undefined)LK.setRange("bs",s.sens);if(s.fpr!==undefined)LK.setRange("bf",s.fpr);if(s.times!==undefined)$("bt").value=String(s.times);bRender();},
  render:bRender,
  value(key){const B=bVals(),v=B[key];return {v,text:isNaN(v)?"—":n1(v)+(["tpn","fpn"].includes(key)?"個":"%")};}});
 

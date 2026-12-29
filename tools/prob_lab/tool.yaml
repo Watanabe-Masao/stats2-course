@@ -34,7 +34,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
   - key: bayes
     name: ベイズ
     purpose: 1000で数える。元の割合（事前）・該当→結果・非該当→結果から、全確率と事後確率。同じ検査を2回くり返したときの更新
-    set: [prior, sens, fpr, times, name, other, event, seek, gist]   # seek・gist は教科書の版（もとの不良率だけを動かす。第17章 17.4）。 prior・sens・fpr は %。times：1／2
+    set: [prior, sens, fpr, times, name, other, event, seek, gist, table1000]   # table1000＝クロス集計のつまみの上限を1000にする。seek・gist は教科書の版（もとの不良率だけを動かす。第17章 17.4）。 prior・sens・fpr は %。times：1／2
     values: [total, post, postNeg, tpn, fpn]   # total＝結果が出る割合（全確率）、post＝事後確率、postNeg＝結果なしのときの該当率（すべて %）
 data: スライダーと選択欄で値を決める（データの読み込みなし）
 presets:
@@ -110,6 +110,7 @@ presets:
   s3-bayes:
     mode: bayes
     modes: [bayes, table]
+    set: {table1000: true}   # 1000個で数えた内訳を「クロス集計」に入れる（931 など。つまみの上限を1000に）
     task: 解いてから、「ベイズ」で3つの割合を問題に合わせ、1000で数えた内訳と事後確率を確かめる。「クロス集計」で同じ数を表にし、P(原因｜結果) と P(結果｜原因) の分母の違いを見る。
   s4-bayes:
     mode: bayes

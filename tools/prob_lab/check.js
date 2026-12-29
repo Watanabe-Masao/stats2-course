@@ -33,6 +33,8 @@ const {chromium}=require('playwright');const path=require('path');
  // クロス集計の版：想定する故障＝つまみの上限より大きい数を渡すと、黙って上限に切られる（Q-U12-012 の良品931が500になり、合計が569になった。答えは931を使わないので「予測どおり」のままで、test_labs では見つからない）
  await p.goto('file://'+path.resolve(__dirname,'../../out/labs/LAB-prob__Q-U12-012.html'));
  c.x=await p.evaluate(()=>['xa','xb','xc','xd'].map(i=>document.getElementById(i).value).join());
+ // 500を超えない版まで上限が1000になると、指で合わせにくくなる（動かす役の W1）
+ c.xm=[];for(const v of ['','__s3-bayes','__s1-table']){await p.goto('file://'+path.resolve(__dirname,`../../out/labs/LAB-prob${v}.html`));c.xm.push(await p.evaluate(()=>document.getElementById('xd').max));}
  // 教科書の版（第17章 17.4）：想定する故障＝初めのもとの不良率を見ずに・90%に届く前に「つまり」を言う、線をまたぐ所がずれる（33%と34%）、通り過ぎただけで届いたと数える、元の版のつまみ・画面まで変わる。
  // 棒の長さは、10万個を割合どおりに数えて照らす（ラボの式と別の計算）
  await p.goto('file://'+path.resolve(__dirname,'../../out/labs/LAB-prob.html'));
@@ -42,7 +44,7 @@ const {chromium}=require('playwright');const path=require('path');
   go(33);const near=['bseek','bcalc'].every(i=>$(i).innerHTML.includes('約89.9%')&&!$(i).innerHTML.includes('約90%'));
   L.apply('bayes',{prior:.5,sens:90,fpr:5});return [t.join(),first,same,near,$('bp').value,$('bp').max,$('bseek').hidden,$('bplot').hidden,$('btimes').style.display,$('bs').closest('.lk-step').style.display].join('|');});
  await p.setViewportSize({width:320,height:700});c.over=[];for(const v of ['ch16-urn','ch16-atleast','ch17-base']){await p.goto('file://'+path.resolve(__dirname,`../../out/labs/LAB-prob__${v}.html`));c.over.push(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));}
- r.c=c;const cok=c.x==='18,2,49,931'&&c.b==='false,false,false,true,true|true|true|true|0.5|100|true|false||'&&c.u.join()==='false,false,false,true,2,false'&&c.same&&c.uo==='true,true,false,false'&&c.t.join()==='false,false,false,true,false,true,true,false'&&c.m10&&c.back.join('|')==='true,true,true|true,true,true'&&c.over.every(x=>x<=0)&&c.to==='10,true,false,';
+ r.c=c;const cok=c.x==='18,2,49,931'&&c.xm.join()==='500,1000,500'&&c.b==='false,false,false,true,true|true|true|true|0.5|100|true|false||'&&c.u.join()==='false,false,false,true,2,false'&&c.same&&c.uo==='true,true,false,false'&&c.t.join()==='false,false,false,true,false,true,true,false'&&c.m10&&c.back.join('|')==='true,true,true|true,true,true'&&c.over.every(x=>x<=0)&&c.to==='10,true,false,';
  console.log(JSON.stringify(r));
  const n=(a,b,e=1e-9)=>Math.abs(a-b)<e;
  const ok=zok&&cok&&n(r.d1,2/3)&&n(r.d2,2/3)&&r.d3==='はい'&&r.r1[0]===70&&r.r1[1]===30&&r.r2[0]===60&&r.r2[1]===40&&r.r3===30&&n(r.t2,11/36)&&n(r.t3,91/216)&&n(r.t10,1-0.9**10)&&n(r.t10n,1)&&n(r.u1[0],1/4)&&n(r.u1[1],1/10)&&n(r.u1[2],2/5)&&n(r.u1[3],3/10)&&n(r.u2[0],4/25)&&r.u2[1]==='はい'&&n(r.u3,3/10)&&n(r.u4,0.2)&&n(r.u5,1/15)&&n(r.x1[0],30)&&n(r.x1[1],10)&&n(r.x2[0],40)&&n(r.x2[1],30)&&n(r.x2[2],34)&&r.x2[3]==='いいえ'&&n(r.x3,24/52*100)&&n(r.b1[0],18/67*100)&&n(r.b1[1],6.7)&&n(r.b1[2],2/933*100)&&n(r.b1[3],18)&&n(r.b1[4],49)&&n(r.b2,18/27.8*100)&&n(r.b3[0],1.8)&&n(r.b3[1],200/3)&&n(r.b4[0],16.2/18.65*100)&&n(r.b4[1],16.2)&&n(r.b4[2],2.45)&&n(r.b5,200/3);
