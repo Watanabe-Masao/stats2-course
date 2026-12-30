@@ -104,7 +104,7 @@
           "type": "object",
           "description": "体験学習（ハンズオン。予想する → 動かす → つまり）。画面の部品（math-lab の hands）が描く。文はここだけに持ち、教科書の節と中心の概念のページの両方から同じものを開く。改訂11。stats2-course の issue 1085",
           "additionalProperties": false,
-          "required": ["t", "id", "title", "concept", "scene", "set", "task", "ask", "options", "steps", "read", "answer", "gist"],
+          "required": ["t", "id", "title", "concept", "scene", "set", "form", "task", "steps", "read", "gist", "check"],
           "properties": {
             "t": { "const": "hands" },
             "id": { "type": "string", "pattern": "^HANDS-[a-z0-9-]+$" },
@@ -113,7 +113,8 @@
             "scene": { "type": "string", "description": "場面の部品の名前。画面が知らない名前なら、欄を出さない" },
             "set": { "type": "object", "description": "場面に渡す値（データ・はじめの値・つまみの範囲）" },
             "task": { "type": "string", "description": "場面と、知りたいこと" },
-            "ask": { "type": "string", "description": "予想の問い" },
+            "form": { "enum": ["予想して確かめる", "動かして気づく", "並べて比べる", "作って理解する", "判断して使う"], "description": "学び方の形" },
+            "ask": { "type": "string", "description": "予想の問い（予想を置く体験だけ。options・answer と一緒に置く）" },
             "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string" } },
             "steps": {
               "type": "array",
@@ -142,7 +143,15 @@
             },
             "read": { "type": "string", "description": "図の下に出す数（{名前}。**…** は今の値）" },
             "answer": { "type": "string", "description": "予想の答え" },
-            "gist": { "type": "string", "description": "つまり：触って、何が分かったか" }
+            "gist": { "type": "string", "description": "つまり：触って、何が分かったか" },
+            "check": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["ask", "answer"],
+              "description": "説明できるか：別のデータの問いと、答えの例（手順が済んだこととは分ける。判定・記録はしない）",
+              "properties": { "ask": { "type": "string" }, "answer": { "type": "string" } }
+            },
+            "wait": { "type": "boolean", "description": "予想するまで、数と図の答えを伏せる" }
           }
         },
         {

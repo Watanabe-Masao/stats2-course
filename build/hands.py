@@ -11,7 +11,9 @@ from functools import lru_cache
 from model import ROOT, load_yaml
 
 PATH = ROOT / "content" / "hands.yaml"
-NEED = ("aha", "title", "concept", "scene", "set", "task", "ask", "options", "steps", "read", "answer", "gist")
+NEED = ("aha", "title", "concept", "form", "scene", "set", "task", "steps", "read", "gist", "check")
+GUESS = ("ask", "options", "correct", "answer")  # 予想（任意。4つ一緒に置く）
+FORMS = ("予想して確かめる", "動かして気づく", "並べて比べる", "作って理解する", "判断して使う")
 REF = re.compile(r"\{\{hands:([^}]+)\}\}")
 
 
@@ -35,12 +37,14 @@ def _expand(x, where: str):
 
 
 def block(hid: str) -> dict:
-    """教科書の部品（kn-book 改訂11）。概念の教材名は書き出し（book.export）が付ける。aha は作る側のメモなので出さない（画面の原則 14）"""
+    """教科書の部品（kn-book 改訂11）。概念の教材名は書き出し（book.export）が付ける。aha・correct は作る側のメモなので出さない（画面の原則 14）"""
     h = hands().get(hid)
     if h is None:
         raise ValueError(f"体験学習 {hid} が content/hands.yaml にない")
     steps = [{**s, "when": [list(w) for w in s["when"]]} for s in h["steps"]]
-    out = _expand({k: h[k] for k in NEED if k not in ("aha", "steps", "concept")}, hid)
+    out = _expand({k: h[k] for k in NEED + GUESS if k in h and k not in ("aha", "correct", "steps", "concept")}, hid)
+    if h.get("wait"):
+        out["wait"] = True
     # when の「=」は比べ方で、式の印ではないので、展開しない
     out["steps"] = [{"do": _expand(s["do"], hid), "when": s["when"], "rec": s["rec"]} for s in steps]
     return {"t": "hands", "id": hid, "concept": h["concept"], **out}
@@ -60,9 +64,18 @@ def errors(terms: dict, bodies: list[tuple[str, str]]) -> list[str]:
         if lack:
             err.append(f"体験学習 {hid}：{'・'.join(lack)} がない")
             continue
-        extra = sorted(set(h) - set(NEED))
+        extra = sorted(set(h) - set(NEED) - set(GUESS) - {"wait"})
         if extra:
             err.append(f"体験学習 {hid}：知らない項目 {'・'.join(extra)}")
+        if h["form"] not in FORMS:
+            err.append(f"体験学習 {hid}：form の「{h['form']}」は {'・'.join(FORMS)} のどれでもない")
+        guess = [k for k in GUESS if k in h]
+        if guess and len(guess) < len(GUESS) or h["form"] == FORMS[0] and not guess:
+            err.append(f"体験学習 {hid}：予想は {'・'.join(GUESS)} の4つを一緒に置く（「{FORMS[0]}」では必ず）")
+        elif guess and h["correct"] not in h["options"]:
+            err.append(f"体験学習 {hid}：correct の「{h['correct']}」が options にない（正解の選び肢がない問いになる）")
+        if set(h["check"]) != {"ask", "answer"}:
+            err.append(f"体験学習 {hid}：check は ask と answer の2つ")
         if h["concept"] not in terms:
             err.append(f"体験学習 {hid}：concept の {h['concept']} が用語にない")
         n = len(at.get(hid, []))

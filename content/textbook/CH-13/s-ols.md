@@ -120,7 +120,7 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 
 {{fig:FIG-CH13-out}}
 
-つまり、27℃の日に何個用意するかを見込むときは、どれか1日にぴったり合う線ではなく、{{val:len(tmp5)}}日全体からのずれが小さい線で読む。ŷ＝12＋xなら{{val:12 + 27}}個、回帰直線なら{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個になる。これは見込みで、そのとおりに売れる約束ではない。この{{val:len(tmp5)}}日でも、回帰直線と実際の数は、いちばん離れた日で{{val:round(max(abs(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x) for x, y in zip(tmp5, ice5)), 6)}}個ずれていた。用意する数は、このずれも見て決める。
+つまり、気温から用意する数を見込むときは、回帰直線に気温を入れて読み、そのうえでずれを見込む。27℃の日なら、{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個である。これは見込みで、そのとおりに売れる約束ではない。この{{val:len(tmp5)}}日でも、回帰直線と実際の数は、いちばん離れた日で{{val:round(max(abs(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x) for x, y in zip(tmp5, ice5)), 6)}}個ずれていた。しかも、これは直線を決めるのに使った日のずれで、新しい日は、もっと大きくずれることがある。だから、用意する数は、見込みの数だけでは決めない。
 
 ::: check 問（回帰直線を求める） {#q1}
 {{sec:s-line}}の問の{{val:len(vis4)}}日（来店数xと売上y）について答えよ。(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、{{sec:s-line}}の問の直線 ŷ＝1＋xのものと比べよ。

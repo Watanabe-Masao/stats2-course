@@ -28,5 +28,7 @@ npx playwright test --project=chromium $(for s in $SPECS; do printf 'tests/e2e/%
 # 教科書の生成物がない・原本の章（予定でない）が欠けているときは、飛ばさずに止める（外の試験の点検 2026-12-13 の A12：前は JSON がないと
 # この段を黙って飛ばし、候補の試験は生成物の章から期待を作るので、1章欠けても通った）
 python3 "$ROOT/build/book_complete.py" "$ROOT/out/site/book/stats2.json"
+# 体験学習（content/hands.yaml）：場面の数の名前と、手順を最後まで進めるか（issue 1085）
+BOOK_JSON="$ROOT/out/site/book/stats2.json" npx vitest run tests/unit/hands-data.test.ts
 BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project=chromium tests/e2e/book-candidate.spec.ts
 echo "✅ 画面のテスト OK"

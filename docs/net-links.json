@@ -2361,6 +2361,9 @@
   }
  },
  "stats2:TERM-ols": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
   "short": {
    "残差→TERM-resid": 1
   },
