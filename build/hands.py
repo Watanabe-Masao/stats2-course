@@ -46,7 +46,7 @@ def block(hid: str) -> dict:
     if h.get("wait"):
         out["wait"] = True
     # when の「=」は比べ方で、式の印ではないので、展開しない
-    out["steps"] = [{"do": _expand(s["do"], hid), "when": s["when"], "rec": s["rec"]} for s in steps]
+    out["steps"] = [{"do": _expand(s["do"], hid), "when": s["when"], "rec": s["rec"], **({"decide": s["decide"]} if s.get("decide") else {})} for s in steps]
     return {"t": "hands", "id": hid, **out}
 
 

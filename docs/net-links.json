@@ -172,6 +172,9 @@
   }
  },
  "stats2:TERM-band": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
   "definition": {
    "割合→TERM-ratio": 1
   },
@@ -319,6 +322,9 @@
   }
  },
  "stats2:TERM-boxplot": {
+  "gist": {
+   "四分位数→TERM-quartile": 1
+  },
   "short": {
    "中央値→TERM-median": 1,
    "四分位数→TERM-quartile": 2
@@ -393,7 +399,8 @@
  "stats2:TERM-center": {
   "gist": {
    "中央値→TERM-median": 1,
-   "算術平均→TERM-mean": 1
+   "平均→TERM-mean": 1,
+   "最頻値→TERM-mode": 1
   },
   "short": {
    "中央値→TERM-median": 1,
@@ -543,7 +550,7 @@
  "stats2:TERM-classmark": {
   "gist": {
    "平均→TERM-mean": 1,
-   "度数分布表→TERM-freqtable": 1,
+   "階級→TERM-class": 3,
    "階級の幅→TERM-class": 1
   },
   "short": {
@@ -833,7 +840,7 @@
  },
  "stats2:TERM-cumfreq": {
   "gist": {
-   "度数→TERM-freq": 1
+   "階級→TERM-class": 3
   },
   "short": {
    "度数→TERM-freq": 1,
@@ -859,9 +866,7 @@
  },
  "stats2:TERM-cumgraph": {
   "gist": {
-   "割合→TERM-ratio": 2,
-   "累積度数→TERM-cumfreq": 1,
-   "累積相対度数→TERM-cumrelfreq": 1
+   "階級→TERM-class": 2
   },
   "short": {
    "累積度数→TERM-cumfreq": 1,
@@ -884,7 +889,8 @@
  },
  "stats2:TERM-cumrelfreq": {
   "gist": {
-   "割合→TERM-ratio": 1
+   "割合→TERM-ratio": 1,
+   "階級→TERM-class": 1
   },
   "short": {
    "割合→TERM-ratio": 1,
@@ -908,8 +914,8 @@
  },
  "stats2:TERM-cv": {
   "gist": {
-   "平均→TERM-mean": 3,
-   "標準偏差→TERM-sd": 2
+   "平均→TERM-mean": 5,
+   "標準偏差→TERM-sd": 1
   },
   "short": {
    "平均→TERM-mean": 3,
@@ -974,8 +980,8 @@
  },
  "stats2:TERM-data-sd": {
   "gist": {
-   "分散→TERM-var": 1,
-   "平均→TERM-mean": 1
+   "データの分散→TERM-data-var": 1,
+   "平均→TERM-mean": 2
   },
   "short": {
    "データの分散→TERM-data-var": 1
@@ -1457,9 +1463,6 @@
   }
  },
  "stats2:TERM-freq": {
-  "gist": {
-   "階級→TERM-class": 3
-  },
   "short": {
    "階級→TERM-class": 1
   },
@@ -1483,8 +1486,9 @@
  },
  "stats2:TERM-freqdens": {
   "gist": {
-   "度数→TERM-freq": 1,
-   "階級→TERM-class": 1
+   "度数→TERM-freq": 2,
+   "階級→TERM-class": 2,
+   "階級の幅→TERM-class": 1
   },
   "short": {
    "度数→TERM-freq": 1,
@@ -1510,6 +1514,10 @@
   }
  },
  "stats2:TERM-freqtable": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "階級→TERM-class": 2
+  },
   "short": {
    "度数→TERM-freq": 1,
    "階級→TERM-class": 1
@@ -1567,7 +1575,8 @@
  },
  "stats2:TERM-geomean": {
   "gist": {
-   "平均→TERM-mean": 2
+   "倍率→TERM-growth": 1,
+   "算術平均→TERM-mean": 2
   },
   "short": {
    "倍率→TERM-growth": 1,
@@ -1828,6 +1837,9 @@
   }
  },
  "stats2:TERM-individual": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
   "definition": {
    "クロス集計表→TERM-crosstab": 1,
    "変数→TERM-variable": 1,
@@ -2032,7 +2044,7 @@
  },
  "stats2:TERM-median": {
   "gist": {
-   "平均→TERM-mean": 2
+   "平均→TERM-mean": 1
   },
   "short": {
    "平均→TERM-mean": 1
@@ -2057,7 +2069,7 @@
  },
  "stats2:TERM-mode": {
   "gist": {
-   "平均→TERM-mean": 1
+   "階級→TERM-class": 2
   },
   "short": {
    "度数→TERM-freq": 2,
@@ -2395,6 +2407,9 @@
   }
  },
  "stats2:TERM-outlier": {
+  "gist": {
+   "四分位範囲→TERM-iqr": 1
+  },
   "short": {
    "四分位範囲→TERM-iqr": 1,
    "箱ひげ図→TERM-boxplot": 1
@@ -2547,6 +2562,9 @@
   }
  },
  "stats2:TERM-pie": {
+  "gist": {
+   "割合→TERM-ratio": 2
+  },
   "short": {
    "割合→TERM-ratio": 1
   },
@@ -2572,6 +2590,11 @@
   }
  },
  "stats2:TERM-point": {
+  "gist": {
+   "割合→TERM-ratio": 4,
+   "増減率→TERM-growth": 2,
+   "百分率→TERM-ratio": 1
+  },
   "short": {
    "割合→TERM-ratio": 1
   },
@@ -2831,6 +2854,10 @@
   }
  },
  "stats2:TERM-qual": {
+  "gist": {
+   "個体→TERM-individual": 2,
+   "割合→TERM-ratio": 1
+  },
   "short": {
    "変数→TERM-variable": 1,
    "平均→TERM-mean": 1
@@ -2863,6 +2890,10 @@
   }
  },
  "stats2:TERM-quant": {
+  "gist": {
+   "変数→TERM-variable": 1,
+   "平均→TERM-mean": 2
+  },
   "short": {
    "変数→TERM-variable": 1,
    "平均→TERM-mean": 1
@@ -2889,6 +2920,10 @@
   }
  },
  "stats2:TERM-quantile": {
+  "gist": {
+   "割合→TERM-ratio": 1,
+   "累積相対度数→TERM-cumrelfreq": 1
+  },
   "short": {
    "割合→TERM-ratio": 1
   },
@@ -2998,6 +3033,9 @@
   }
  },
  "stats2:TERM-ratio": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
   "principle": {
    "平均→TERM-mean": 1
   },
@@ -3054,6 +3092,9 @@
   }
  },
  "stats2:TERM-relfreq": {
+  "gist": {
+   "割合→TERM-ratio": 1
+  },
   "short": {
    "割合→TERM-ratio": 1,
    "度数→TERM-freq": 1
@@ -3329,6 +3370,9 @@
   }
  },
  "stats2:TERM-scale": {
+  "gist": {
+   "変数→TERM-variable": 1
+  },
   "definition": {
    "変数→TERM-variable": 1
   },
@@ -3660,7 +3704,8 @@
  },
  "stats2:TERM-stem": {
   "gist": {
-   "ヒストグラム→TERM-hist": 2
+   "度数→TERM-freq": 1,
+   "度数分布表→TERM-freqtable": 1
   },
   "definition": {
    "ヒストグラム→TERM-hist": 1
@@ -3956,9 +4001,11 @@
   "gist": {
    "偏差→TERM-dev": 1,
    "平均→TERM-mean": 2,
-   "標本→TERM-sample": 1,
-   "母分散→TERM-pop-var": 1,
-   "母集団→TERM-population": 1
+   "標本→TERM-sample": 2,
+   "標本平均→TERM-sample-mean": 1,
+   "母分散→TERM-pop-var": 3,
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "short": {
    "偏差→TERM-dev": 1,
@@ -4077,7 +4124,7 @@
  },
  "stats2:TERM-variable": {
   "gist": {
-   "平均→TERM-mean": 1
+   "個体→TERM-individual": 1
   },
   "short": {
    "個体→TERM-individual": 1

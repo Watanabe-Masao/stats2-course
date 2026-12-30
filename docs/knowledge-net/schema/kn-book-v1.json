@@ -140,7 +140,8 @@
                       "maxItems": 3
                     }
                   },
-                  "rec": { "type": "string", "description": "済んだときに残す、分かった数（{名前} に場面の数が入る）" }
+                  "rec": { "type": "string", "description": "済んだときに残す、分かった数（{名前} に場面の数が入る）" },
+                  "decide": { "type": "string", "minLength": 1, "description": "学ぶ人が自分で決める手順のボタンの字（判断して使う）。押したときの値を残す。正しい値はない" }
                 }
               }
             },
