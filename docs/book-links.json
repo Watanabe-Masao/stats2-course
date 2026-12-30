@@ -43,9 +43,9 @@
    "2.4→CH-02": 1,
    "個体→TERM-individual": 1,
    "割合→TERM-ratio": 2,
-   "平均→TERM-mean": 18,
+   "平均→TERM-mean": 22,
    "標本→TERM-sample": 11,
-   "母数→TERM-parameter": 15,
+   "母数→TERM-parameter": 16,
    "母集団→TERM-population": 16,
    "第1章→CH-01": 1,
    "第21章→CH-21": 2,
@@ -206,7 +206,7 @@
    "個体→TERM-individual": 3,
    "変数→TERM-variable": 6,
    "尺度→TERM-scale": 1,
-   "平均→TERM-mean": 2,
+   "平均→TERM-mean": 3,
    "第8章→CH-08": 1
   },
   "s-scale": {
@@ -229,11 +229,11 @@
    "ヒストグラム→TERM-hist": 1,
    "中央値→TERM-median": 1,
    "個体→TERM-individual": 2,
-   "割合→TERM-ratio": 1,
+   "割合→TERM-ratio": 2,
    "名義尺度→TERM-scale": 2,
    "変数→TERM-variable": 3,
    "尺度→TERM-scale": 3,
-   "平均→TERM-mean": 1,
+   "平均→TERM-mean": 3,
    "度数→TERM-freq": 2,
    "比例尺度→TERM-scale": 1,
    "第7章→CH-07": 1,
@@ -252,10 +252,10 @@
    "中央の段階→TERM-median": 3,
    "中央値→TERM-median": 1,
    "倍率→TERM-growth": 1,
-   "割合→TERM-ratio": 3,
+   "割合→TERM-ratio": 4,
    "名義尺度→TERM-scale": 2,
    "尺度→TERM-scale": 5,
-   "平均→TERM-mean": 16,
+   "平均→TERM-mean": 18,
    "度数→TERM-freq": 2,
    "標準偏差→TERM-data-sd": 1,
    "比例尺度→TERM-scale": 2,
@@ -336,9 +336,9 @@
   "s-change": {
    "6.1→CH-06": 2,
    "6.4→CH-06": 1,
-   "倍率→TERM-growth": 10,
+   "倍率→TERM-growth": 11,
    "割合→TERM-ratio": 1,
-   "増減率→TERM-growth": 8
+   "増減率→TERM-growth": 9
   },
   "s-point": {
    "6.2→CH-06": 1,
@@ -358,7 +358,7 @@
    "6.4→CH-06": 1,
    "倍率→TERM-growth": 19,
    "増減率→TERM-growth": 13,
-   "平均→TERM-mean": 8,
+   "平均→TERM-mean": 10,
    "幾何平均→TERM-geomean": 6,
    "第8章→CH-08": 1,
    "算術平均→TERM-mean": 15
@@ -370,7 +370,7 @@
    "倍率→TERM-growth": 2,
    "割合→TERM-ratio": 2,
    "平均→TERM-mean": 2,
-   "指数→TERM-index": 30,
+   "指数→TERM-index": 32,
    "第8章→CH-08": 1
   },
   "s-review": {

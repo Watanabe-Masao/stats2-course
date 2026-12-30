@@ -40,6 +40,10 @@ $$
 
 が出る。両辺をnで割ると、左辺は「各値と平均の差の2乗の平均」、右辺は「2乗の平均から平均の2乗を引いた数」で、{{sec:CH-09#s-variance}}の2つの形が同じ値になることが分かる。{{data:sales3}}で確かめると、左辺は ({{val:sales3[0]}}−{{val:mean(sales3)}})²＋({{val:sales3[1]}}−{{val:mean(sales3)}})²＋({{val:sales3[2]}}−{{val:mean(sales3)}})²＝{{val:sum((x - mean(sales3)) ** 2 for x in sales3)}}、右辺は{{val:sum(x * x for x in sales3)}}−{{val:len(sales3)}}×{{val:mean(sales3)}}²＝{{val:sum(x * x for x in sales3)}}−{{val:len(sales3) * mean(sales3) ** 2}}＝{{val:sum(x * x for x in sales3) - len(sales3) * mean(sales3) ** 2}}で、同じになる。
 
+::: gist 覚える式は1つでよい {TERM-eqtransform}
+「売上金額＝単価×販売数」を1つ覚えておけば、目標の売上に要る販売数も、要る単価も、変形して出せる。3つの式を別々に覚えると、割る向きを取り違えても気づきにくい。出した答えは、もとの式に入れて、売上金額に戻るかで確かめる。
+:::
+
 ::: caution 変形・展開で崩しやすい所
 - **0で割らない。** n＝Σxᵢ÷x̄ はx̄ が0のとき使えない。割る文字が0になりうるときは、0の場合を別に考える。
 - **両辺の全体に同じことをする。** 3x＋6＝21の両辺を3で割るとき、左辺は (3x＋6)÷3＝x＋2で、x＋6ではない。片側の一部の項だけを割ると、等式が崩れる。

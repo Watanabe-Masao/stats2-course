@@ -1,7 +1,8 @@
 {
  "stats2:TERM-acf": {
   "gist": {
-   "平均→TERM-mean": 1
+   "平均→TERM-mean": 2,
+   "相関係数→TERM-corr": 1
   },
   "short": {
    "平均→TERM-mean": 1
@@ -2847,7 +2848,7 @@
  },
  "stats2:TERM-prob": {
   "gist": {
-   "事象→TERM-event": 2,
+   "事象→TERM-event": 3,
    "割合→TERM-ratio": 1
   },
   "short": {
