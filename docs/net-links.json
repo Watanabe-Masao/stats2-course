@@ -3646,7 +3646,10 @@
  },
  "stats2:TERM-statistic": {
   "gist": {
-   "平均→TERM-mean": 3
+   "個体→TERM-individual": 1,
+   "標本→TERM-sample": 3,
+   "母数→TERM-parameter": 2,
+   "母集団→TERM-population": 2
   },
   "short": {
    "不偏分散→TERM-unbvar": 1,
