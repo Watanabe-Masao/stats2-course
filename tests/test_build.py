@@ -2474,19 +2474,20 @@ class TestBook(unittest.TestCase):
         想定する故障：欄に play を書き忘れる・別の版の play を書く（画面は play がないと HTML のラボを開くので、見た目では気づけない）。
         見つけ方：本文の欄の印1つから欄を作り、network.play_of が同じ版から作る形と比べる"""
         from network import play_of
-        out = self.book._blocks(self.c, {}, "{{lab:LAB-scale@ch05-unit}}")
+        out = self.book._blocks(self.c, {}, "{{lab:LAB-scale@s5-likert}}")   # 章の版は全部ハンズオン（hands）で play を渡さないので、hands のない版で見る
         lab = [b for b in out if b["t"] == "lab"][0]
-        pre = self.c.labs["LAB-scale"]["presets"]["ch05-unit"]
-        self.assertEqual(lab["play"], play_of("LAB-scale", "ch05-unit", pre))
+        pre = self.c.labs["LAB-scale"]["presets"]["s5-likert"]
+        self.assertEqual(lab["play"], play_of("LAB-scale", "s5-likert", pre))
 
     def test_goal_lab_opens_html(self):
-        """確かめる対象：目標（seek）か「つまり」（gist）のある章の版は、play を渡さない（画面は HTML のラボを開く。issue 1036）。
+        """確かめる対象：目標（seek）・「つまり」（gist）・ハンズオン（hands）のある章の版は、play を渡さない（画面は HTML のラボを開く。issue 1036）。
         想定する故障：部品で描けるモードだと、画面が目標の線も「つまり」もない一般のラボを開く（第17章 17.4。ラボのファイルを直に開く確かめでは見つからなかった）。
-        見つけ方：章の本文で使う、目標か「つまり」のある版の全部の欄を作り、play がないことと、url がその版を指すことを見る"""
+        見つけ方：章の本文で使う、目標・「つまり」・ハンズオンのある版の全部の欄を作り、play がないことと、url がその版を指すことを見る"""
         n = 0
         for f in sorted((ROOT / "content/textbook").glob("CH-*/*.md")):
             for lid, pre in re.findall(r"\{\{lab:(LAB-[a-z]+)@([a-z0-9-]+)\}\}", f.read_text(encoding="utf-8")):
-                if {"seek", "gist"} & set(self.c.labs[lid]["presets"][pre].get("set") or {}):
+                p = self.c.labs[lid]["presets"][pre]
+                if {"seek", "gist"} & set(p.get("set") or {}) or p.get("hands"):
                     n += 1
                     lab, = [b for b in self.book._blocks(self.c, {}, "{{lab:%s@%s}}" % (lid, pre)) if b["t"] == "lab"]
                     self.assertNotIn("play", lab, f"{f.name}：{pre}")
