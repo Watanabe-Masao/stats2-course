@@ -35,16 +35,20 @@ const {chromium}=require('playwright');const path=require('path');
  c.x=await p.evaluate(()=>['xa','xb','xc','xd'].map(i=>document.getElementById(i).value).join());
  // 500を超えない版まで上限が1000になると、指で合わせにくくなる（動かす役の W1）
  c.xm=[];for(const v of ['','__s3-bayes','__s1-table']){await p.goto('file://'+path.resolve(__dirname,`../../out/labs/LAB-prob${v}.html`));c.xm.push(await p.evaluate(()=>document.getElementById('xd').max));}
- // 教科書の版（第17章 17.4）：想定する故障＝初めのもとの不良率を見ずに・90%に届く前に「つまり」を言う、線をまたぐ所がずれる（33%と34%）、通り過ぎただけで届いたと数える、元の版のつまみ・画面まで変わる。
- // 棒の長さは、10万個を割合どおりに数えて照らす（ラボの式と別の計算）
+ // 教科書の版（第17章 17.4。ハンズオン）：想定する故障＝手順が済む前に「つまり」を言う、線をまたぐ所がずれる（33%と34%）、指で通り過ぎただけで届いたと数える、届く前に「戻した」と数える、
+ // 手順が済むたびにつまみの位置が動く、先に動かした人の予想を聞き直す、元の版のつまみ・画面まで変わる。棒の長さは、10万個を割合どおりに数えて照らす（ラボの式と別の計算）
+ await p.setViewportSize({width:360,height:640});c.b=[];
+ for(const pick of [true,false]){await p.goto('file://'+path.resolve(__dirname,'../../out/labs/LAB-prob__ch17-base.html'));
+  c.b.push(await p.evaluate(pick=>{const $=i=>document.getElementById(i),go=(v,drag)=>{const ev=(t,C=Event)=>$('bp').dispatchEvent(new C(t,{bubbles:true}));if(drag)ev('pointerdown',PointerEvent);$('bp').value=v;ev('input');if(!drag)ev('pointerup',PointerEvent);};
+   const n=()=>document.querySelectorAll('#lk-hands li.done').length,top=()=>Math.round($('bp').getBoundingClientRect().top+scrollY),t=[n()],y=[top()],first=$('bseek').textContent.includes('約27%'),opt=document.querySelectorAll('.lk-hopt button');
+   const at=(v,d)=>{go(v,d);t.push(n());y.push(top());};if(pick)opt[1].click();at(3);at(33);const near=['bseek','bcalc'].every(i=>$(i).innerHTML.includes('約89.9%')&&!$(i).innerHTML.includes('約90%'));
+   at(34,1);at(34);const early=$('lk-end').textContent.includes('検品の成績は同じ');if(!pick)opt[1].click();at(3);at(2,1);at(2);
+   let same=true;for(let k=1;k<=50;k++){go(k);const h=k*1000*90/100,m=(100000-k*1000)*5/100,w=+document.querySelectorAll('#bseek svg rect')[1].getAttribute('width');same=same&&Math.abs(w/324-h/(h+m))<1e-9;}
+   const e=$('lk-end').textContent;return [t.join(),new Set(y).size,first,near,early,e.includes('検品の成績は同じ'),e.includes('予想は15%'),e.includes('34%から'),same].join('|');},pick));}
  await p.goto('file://'+path.resolve(__dirname,'../../out/labs/LAB-prob.html'));
- c.b=await p.evaluate(()=>{const L=window.__LAB__,$=i=>document.getElementById(i),go=(v,drag)=>{const ev=(t,C=Event)=>$('bp').dispatchEvent(new C(t,{bubbles:true}));if(drag)ev('pointerdown',PointerEvent);$('bp').value=v;ev('input');if(!drag)ev('pointerup',PointerEvent);},g=()=>$('bsay').textContent.includes('GIST');
-  L.LK.show('bayes');const S={prior:2,sens:90,fpr:5,times:1,seek:90,gist:'GIST'};L.apply('bayes',S);const t=[g()],first=$('bseek').textContent.includes('約27%');go(33);t.push(g());go(34,1);t.push(g());go(34);t.push(g());go(2);t.push(g());
-  let same=true;for(let k=1;k<=50;k++){go(k);const h=k*1000*90/100,m=(100000-k*1000)*5/100,w=+document.querySelectorAll('#bseek svg rect')[1].getAttribute('width');same=same&&Math.abs(w/324-h/(h+m))<1e-9;}
-  go(33);const near=['bseek','bcalc'].every(i=>$(i).innerHTML.includes('約89.9%')&&!$(i).innerHTML.includes('約90%'));
-  L.apply('bayes',{prior:.5,sens:90,fpr:5});return [t.join(),first,same,near,$('bp').value,$('bp').max,$('bseek').hidden,$('bplot').hidden,$('btimes').style.display,$('bs').closest('.lk-step').style.display].join('|');});
+ c.bo=await p.evaluate(()=>{const L=window.__LAB__,$=i=>document.getElementById(i);L.LK.show('bayes');L.apply('bayes',{prior:2,sens:90,fpr:5,seek:90});L.apply('bayes',{prior:.5,sens:90,fpr:5});return [$('bp').value,$('bp').max,$('bseek').hidden,$('bplot').hidden,$('btimes').style.display,$('bs').closest('.lk-step').style.display,!!$('lk-hands')].join('|');});
  await p.setViewportSize({width:320,height:700});c.over=[];for(const v of ['ch16-urn','ch16-atleast','ch17-base']){await p.goto('file://'+path.resolve(__dirname,`../../out/labs/LAB-prob__${v}.html`));c.over.push(await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth));}
- r.c=c;const cok=c.x==='18,2,49,931'&&c.xm.join()==='500,1000,500'&&c.b==='false,false,false,true,true|true|true|true|0.5|100|true|false||'&&c.u.join()==='false,false,false,true,2,false'&&c.same&&c.uo==='true,true,false,false'&&c.t.join()==='false,false,false,true,false,true,true,false'&&c.m10&&c.back.join('|')==='true,true,true|true,true,true'&&c.over.every(x=>x<=0)&&c.to==='10,true,false,';
+ r.c=c;const cok=c.x==='18,2,49,931'&&c.xm.join()==='500,1000,500'&&c.b[0]==='0,1,1,1,2,2,2,3|1|true|true|false|true|true|true|true'&&c.b[1]==='0,0,0,0,2,2,2,3|1|true|true|false|true|false|true|true'&&c.bo==='0.5|100|true|false|||false'&&c.u.join()==='false,false,false,true,2,false'&&c.same&&c.uo==='true,true,false,false'&&c.t.join()==='false,false,false,true,false,true,true,false'&&c.m10&&c.back.join('|')==='true,true,true|true,true,true'&&c.over.every(x=>x<=0)&&c.to==='10,true,false,';
  console.log(JSON.stringify(r));
  const n=(a,b,e=1e-9)=>Math.abs(a-b)<e;
  const ok=zok&&cok&&n(r.d1,2/3)&&n(r.d2,2/3)&&r.d3==='はい'&&r.r1[0]===70&&r.r1[1]===30&&r.r2[0]===60&&r.r2[1]===40&&r.r3===30&&n(r.t2,11/36)&&n(r.t3,91/216)&&n(r.t10,1-0.9**10)&&n(r.t10n,1)&&n(r.u1[0],1/4)&&n(r.u1[1],1/10)&&n(r.u1[2],2/5)&&n(r.u1[3],3/10)&&n(r.u2[0],4/25)&&r.u2[1]==='はい'&&n(r.u3,3/10)&&n(r.u4,0.2)&&n(r.u5,1/15)&&n(r.x1[0],30)&&n(r.x1[1],10)&&n(r.x2[0],40)&&n(r.x2[1],30)&&n(r.x2[2],34)&&r.x2[3]==='いいえ'&&n(r.x3,24/52*100)&&n(r.b1[0],18/67*100)&&n(r.b1[1],6.7)&&n(r.b1[2],2/933*100)&&n(r.b1[3],18)&&n(r.b1[4],49)&&n(r.b2,18/27.8*100)&&n(r.b3[0],1.8)&&n(r.b3[1],200/3)&&n(r.b4[0],16.2/18.65*100)&&n(r.b4[1],16.2)&&n(r.b4[2],2.45)&&n(r.b5,200/3);

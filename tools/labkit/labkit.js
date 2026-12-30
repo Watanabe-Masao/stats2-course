@@ -13,6 +13,9 @@
             段の状態＝前の段の終わり＋set、frames を順に重ねる（値は補間しない）。text の **…** を強調し、
             focus と同じ data-focus を持つ要素を囲む。前へ／再生／次へ。再生は今の段だけ動かして止まる（自動で次へ進めない）。
             「自分で動かす」で解説を止め、「解説に戻る」で値・説明・強調をその段（止めた frame）に戻す。
+     hands  ハンズオン：{ask, options:[…], steps:[手順の文, …], gist}。予想（1番）→ 動かす手順 → つまり、を番号で初めから画面に出す。
+            手順が済んだかはラボが決め、LK.handsDone(番号, 分かった数) で知らせる。「つまり」の場所は初めから見え、全部済むと文が出る。
+            済んでも行の高さは変えない（下のつまみが動かない。issue 1075）
    予測のある版では、set で決めた選択欄（data-key の select）を文字に置き換え、問題と関係のない選択をさせない。
    Notion の埋め込み（iframe。高さ約320pxで変えられない）では「小さい表示」にする：
      見出し・説明文を省き、予測の前は課題カードだけ、結果のあとは要点と操作だけを出す。
@@ -184,11 +187,30 @@ const LK=(()=>{
   order.forEach(k=>modes[k].init&&modes[k].init());
   if(cfg.set&&modes[m].apply)modes[m].apply(cfg.set);
   if(STEPS&&STEPS[0].set&&modes[m].apply)modes[m].apply(STEPS[0].set);
-  show(m);if(TOUR){tourStart();return;}fixPicks();taskCard();if(cfg.predict)lock(true);
-  if(!cfg.predict){const t=$("lk-task");if(t&&EMBED)t.after($("lk-bar"));bar();}else $("lk-bar").hidden=true;
+  show(m);handsStart();if(TOUR){tourStart();return;}fixPicks();taskCard();if(cfg.predict)lock(true);
+  if(!cfg.predict){const t=$("lk-task");if(t&&EMBED&&!HANDS)t.after($("lk-bar"));bar();}else $("lk-bar").hidden=true;
   ["input","change","click"].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest(".mode"))moved=true;setTimeout(live,0);}));}
+ // ハンズオン：予想 → 動かす → 見比べる → つまり。気づく条件を画面に書かずに「つまり」だけを隠すと、出し方の分からない仕掛けになる（渡辺さん 2026-12-30）
+ const HANDS=cfg.hands||null;let H=null;
+ function handsStart(){if(!HANDS)return;const n=HANDS.steps.length+1;H={pick:null,rec:Array(n).fill(null),answer:""};
+  const row=(i,t,x)=>`<li data-i="${i}"><span class="lk-hno">${i+1}</span><div class="lk-ht">${esc(t)}${x||""}</div><span class="lk-hrec"></span></li>`;
+  const box=document.createElement("div");box.id="lk-hands";box.className="lk-hands";
+  box.innerHTML=`<ol>${row(0,HANDS.ask,`<div class="lk-hopt">${HANDS.options.map(o=>`<button type="button" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`)}${HANDS.steps.map((t,i)=>row(i+1,t)).join("")}</ol><button type="button" class="lk-hgo" id="lk-hgo" disabled></button>`;
+  $("tabs").before(box);
+  const end=document.createElement("div");end.id="lk-end";end.className="card lk-end";const m=$("m-"+cur);m.insertBefore(end,m.querySelector("details.card:not([hidden])"));
+  box.querySelectorAll(".lk-hopt button").forEach(b=>b.onclick=()=>{if(H.rec.slice(1).some(r=>r!==null))return;H.pick=b.textContent;H.rec[0]="";handsDraw();});
+  $("lk-hgo").onclick=()=>end.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"});handsDraw();}
+ function handsDraw(){const left=H.rec.filter(r=>r===null).length,now=H.rec.indexOf(null),moved=H.rec.slice(1).some(r=>r!==null);
+  document.querySelectorAll("#lk-hands li").forEach((li,i)=>{const done=H.rec[i]!==null;li.className=done?"done":i===now?"lk-hnow":"";li.toggleAttribute("aria-current",i===now);
+   li.querySelector(".lk-hno").textContent=done?"✓":i+1;li.querySelector(".lk-hrec").textContent=H.rec[i]||"";});
+  document.querySelectorAll("#lk-hands .lk-hopt button").forEach(b=>{const on=b.textContent===H.pick;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=moved&&!on;});
+  const go=$("lk-hgo"),end=$("lk-end");go.disabled=!!left;go.textContent=left?`つまり　あと${left}つで、いちばん下に出る`:"つまりが出た　読む ▼";
+  if(left)end.innerHTML=`<b>つまり</b>　<span class="mut">あと${left}つの手順が済むと、ここに出る。</span>`;
+  else if(!end.classList.contains("on")){end.classList.add("on");end.innerHTML=`<b>つまり</b>${H.answer?`<div class="lk-hans">${H.pick?`予想は${esc(H.pick)}。`:""}${esc(H.answer)}</div>`:""}<div>${esc(HANDS.gist)}</div>`;flash(go);haptic();}}
+ // i＝手順の番号（予想が1）。rec＝その手順で分かった数。answer＝予想と並べる答え。先に動かした人の予想は、とばしたことにする（あとから選ばせない）
+ function handsDone(i,rec,answer){if(!H||H.rec[i-1]!==null)return;H.rec[i-1]=rec;if(answer)H.answer=answer;if(H.rec[0]===null)H.rec[0]="とばした";handsDraw();}
  // 乱数（issue 144 の P6）：ラボの中に乱数を書かない。math-lab の種つき乱数（同じ種なら同じ結果）。r() は 0〜1、r.normal()・r.shuffle(a)・r.sample(a,k)・r.int(lo,hi)
  const rng=seed=>{const R=MLRandom.createRandom(seed);const f=()=>R.next();f.seed=R.seed;f.int=(lo,hi)=>R.int(lo,hi);f.normal=()=>MLRandom.normal(R);f.shuffle=a=>MLRandom.shuffle(R,a);f.sample=(a,k)=>MLRandom.sampleWithout(R,a,k);return f;};
- return {cfg,$,esc,rng,get step(){return si;},register,show,start,stepper,setRange,formula,fmtNum,fixed,approx,embed:EMBED,focus:FOCUS,get last(){return last;},get locked(){return locked;},value:k=>modes[cur].value(k),get mode(){return cur;},
+ return {cfg,$,esc,rng,get step(){return si;},register,show,start,stepper,setRange,formula,fmtNum,fixed,approx,handsDone,embed:EMBED,focus:FOCUS,get last(){return last;},get locked(){return locked;},value:k=>modes[cur].value(k),get mode(){return cur;},
   tour:TOUR?{go:tGo,frame:tFrame,play:tPlay,free:tFree,back:tBack,get state(){return {i:T.i,f:T.f,free:T.free,playing:!!T.timer};}}:null};
 })();

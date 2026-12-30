@@ -156,7 +156,7 @@ function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!held)q.at
  g+="</svg>";
  const was=q.at.has(per);if(ok&&was)q.done=true;
  const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?(`${Math.round(q.goal*100)}%に届いた。では、${per}回のときは、どれくらいだろう。`):T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。ほぼ確実と呼ぶのを${Math.round(q.goal*100)}%からと決めるなら、その線に届くのは何回だろう。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${Math.round(q.goal*100)}%の線に届く？`;
- $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は <b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 少なくとも1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
+ $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は<br><b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 少なくとも1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
  $("tcalc").innerHTML=`<div class="mut">1回外れる確率は ${d3(1-T.p)}。どの回も互いに独立なら、${T.n}回とも外れる確率は ${d3(1-T.p)} を${T.n}回掛けて、約${p1(T.none)}。1から引くと、約${p1(T.atleast)}。</div>`;}
 function tRender(){const T=tVals();if(+$("ta").value!==T.a)LK.setRange("ta",T.a);if(tQ){tSeek(T);return;}
  const H=150,X=k=>34+(k-0.5)*(W-44)/T.n,Y=v=>H-22-Math.min(v,1.2)/1.2*(H-36),bw=Math.min(26,(W-44)/T.n*0.6);
@@ -242,22 +242,23 @@ function bVals(){const p=+$("bp").value/100,se=+$("bs").value/100,fp=+$("bf").va
  return {p,se,fp,t,tp,fpos,total:(p*se+(1-p)*fp)*100,post:tot?tp/tot*100:NaN,postNeg:(fnn+tn)?fnn/(fnn+tn)*100:NaN,tpn:tp,fpn:fpos};}
 const n1=v=>String(+v.toFixed(2));
 // seek の版（教科書 第17章 17.4）：もとの不良率だけを動かし、引っかかった品の seek ％が不良になる所を自分で見つける。検品の成績（見つける割合・誤って引っかける割合）は動かさない。
-// つまり（gist）は、初めのもとの不良率で指を止めて見て、目標にも届くまで言わない（通り過ぎただけは数えない）。1度言ったら、戻しても残す。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝目標に届く、3＝初めの不良率まで戻す。指を離した所だけ数える。ほかの版の動きは変えない
 let bQ=null;
-function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,gist:s.gist,from:+s.prior,seen:new Set(),at:new Set(),done:false}:null;
+function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,from:+s.prior,seen:new Set(),hit:false}:null;
  ["bdesc","bwho","btimes","bplot","bsum"].forEach(i=>$(i).hidden=on);["bwho","btimes"].forEach(i=>$(i).style.display=on?"none":"");["bseek","bmore"].forEach(i=>$(i).hidden=!on);$("bmore").open=false;
- ["bs","bf"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("bp").min=on?1:0;$("bp").max=on?50:100;$("bp").step=on?1:.5;$("bp").closest(".lk-step").querySelector(".lk-name").textContent=on?"もとの不良率":"元の割合";}
-function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);if(!held)q.at.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
+ ["bs","bf"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("bp").min=on?1:0;$("bp").max=on?50:100;$("bp").step=on?1:.5;const nm=on?"もとの不良率":"元の割合",st=$("bp").closest(".lk-step");st.querySelector(".lk-name").textContent=nm;st.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",nm+(i?"を上げる":"を下げる")));}
+function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
  const x0=8,L=W-16,w=L*post/100,ab="約"+(!ok&&Math.round(post)>=q.goal?post.toFixed(1):Math.round(post))+"%";   // 線のすぐ下は小数1桁（33%の89.9%を90%と見せない）
- let s=`<svg viewBox="0 0 ${W} 34" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は${ab}"><rect x="${x0}" y="4" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="4" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/></svg>`;
+ let s=`<svg viewBox="0 0 ${W} 50" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は${ab}"><rect x="${x0}" y="18" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="18" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/><line x1="${x0+L*q.goal/100}" y1="16" x2="${x0+L*q.goal/100}" y2="48" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x0+L*q.goal/100}" y="11" font-size="11" text-anchor="middle" fill="var(--fg)">${q.goal}%</text></svg>`;
  const H=150,l=40,R=W-14,X=k=>l+k*(R-l)/50,Y=k=>H-26-k/100*(H-40);
  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試したもとの不良率ごとの、引っかかった品が不良である割合"><line x1="${l}" y1="${Y(0)}" x2="${R}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${l}" y1="${Y(q.goal)}" x2="${R}" y2="${Y(q.goal)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${l-4}" y="${Y(q.goal)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${q.goal}%</text><text x="${l-4}" y="${Y(0)+4}" font-size="11" text-anchor="end" fill="var(--mut)">0%</text>`;
  [0,10,20,30,40,50].forEach(k=>{g+=`<text x="${X(k)+(k===50?8:0)}" y="${H-10}" font-size="11" text-anchor="${k===50?"end":"middle"}" fill="var(--mut)">${k}${k===50?"%":""}</text>`;});
  [...q.seen].forEach(k=>{const on=k===v;g+=`<circle class="bdot" cx="${X(k)}" cy="${Y(of(k))}" r="${on?6:3.5}" fill="var(--acc2)" fill-opacity="${on?1:.5}"/>`;});
  g+="</svg>";
- if(ok&&!held&&q.at.has(q.from))q.done=true;
- const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?`${q.goal}%に届いた。もとの不良率が${q.from}%のときは、どれくらいだった？`:v===q.from?`検品は不良品の${pr(B.se*100)}%を見つけるのに、引っかかった品の多くは良品だった。もとの不良率を上げていくと？`:v<q.from?"もっと少なくなった。では、もとの不良率を上げると？":`上げていくと、${q.goal}%の線に届く？`;
- $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}<div class="say" id="bsay">${say}</div>`;
+ if(!held){const rec=`${v}%で\n${ab}`;
+  if(ok){q.hit=true;let k=1;while(of(k)<q.goal)k++;LK.handsDone(2,rec,`${q.goal}%の線をこえるのは、もとの不良率が${k}%から。`);}
+  else if(q.hit&&v===q.from)LK.handsDone(3,rec);}
+ $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
  $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
 function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
  const cols=40,rows=25,cw=7.6,ch=6.4,ox=(W-cols*cw)/2;const nC=Math.round(1000*B.p),nTP=Math.round(1000*B.p*B.se),nFP=Math.round(1000*(1-B.p)*B.fp);

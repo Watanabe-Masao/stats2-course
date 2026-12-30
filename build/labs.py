@@ -27,7 +27,7 @@ from tour import with_gist
 import tokens
 
 OUT = ROOT / "out" / "labs"
-CFG_KEYS = ("mode", "modes", "set", "unlock", "task", "predict", "why", "steps", "law", "tour")
+CFG_KEYS = ("mode", "modes", "set", "unlock", "task", "predict", "why", "steps", "law", "tour", "hands")
 STEP_KEYS = ("label", "task", "set", "predict", "why")
 
 

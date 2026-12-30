@@ -1029,10 +1029,10 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 if p.get("task"):
                     item["task"] = _plain_inline(c, p["task"])
                 # 動く図の形（知識ネットワークのラボへの参照と同じ play。kn-book 改訂6。#792）。画面は部品で描けるモードなら「触る」で開き、
-                # 描けなければ url の HTML のラボを開く。目標（seek）か「つまり」（gist）のある版は、それが HTML のラボにしかないので、
+                # 描けなければ url の HTML のラボを開く。目標（seek）・「つまり」（gist）・ハンズオン（hands）のある版は、それが HTML のラボにしかないので、
                 # play を渡さず HTML のラボを開く（第17章 17.4 が、部品の一般のラボで開いていた。issue 1036）
                 from network import play_of
-                play = play_of(lid, pre or None, p) if pre and not {"seek", "gist"} & set(p.get("set") or {}) else None
+                play = play_of(lid, pre or None, p) if pre and not {"seek", "gist"} & set(p.get("set") or {}) and not p.get("hands") else None
                 if play:
                     item["play"] = play
                 out.append(item)
