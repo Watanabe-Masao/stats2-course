@@ -141,6 +141,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     ids = [ch["id"] for ch in book["chapters"]]
     if len(set(ids)) != len(ids):
         err.append("教科書：章の id が重なる")
+    all_bodies: list[tuple[str, str]] = []   # 体験学習の指し先を、章をまたいで数える
     pos = {cid: i for i, cid in enumerate(ids)}
     prereq: dict[str, set[str]] = {}
     for e in learning_order:
@@ -173,6 +174,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 bodies.append("")
             else:
                 bodies.append(src[1])
+                all_bodies.append((f"{where} {sec.get('id')}", src[1]))
         sidx = {sid: i for i, sid in enumerate(sids)}
         before = book["chapters"][:pos[ch["id"]]]
         taught_before = {t for other in before if (_published(other) or not pub) for t in _teaches(other)}
@@ -216,6 +218,8 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
             for p in sorted(prereq.get(t, set())):
                 if p in at and at[p] > i:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
+    import hands
+    err += hands.errors(c.terms, all_bodies)
     err += _id_errors(book)
     err += section_refs.errors()
     err += text_errors(c, book)
@@ -1036,12 +1040,25 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 if play:
                     item["play"] = play
                 out.append(item)
+            elif m and m.group(1) == "hands":   # 体験学習（content/hands.yaml。kn-book 改訂11。issue 1085）
+                flush()
+                from hands import block
+                out.append(block(m.group(2)))
             else:
                 buf.append(_plain_inline(c, b.text))
     if fence is not None:
         raise ValueError(f"コードの塊（```{fence[0]}）が閉じていない")
     flush()
     return out
+
+
+def _with_course(blocks: list[dict], course: str) -> list[dict]:
+    """体験学習の中心の概念に教材名を付ける（箱の中も）"""
+    for b in blocks:
+        if b["t"] == "hands":
+            b["concept"] = f"{course}:{b['concept']}"
+        _with_course(b.get("blocks") or [], course)
+    return blocks
 
 
 def _blocks_inner(c: Course, t: dict, inner) -> list[dict]:
@@ -1066,7 +1083,7 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
             for sec in ch.get("sections") or []:
                 head, body = _source(c, ch, sec, mark=True)
                 title = sec.get("title") or re.sub(r"^\S+｜", "", _plain_inline(c, head)).strip()
-                item_s = {"id": sec["id"], "title": title, "blocks": _blocks(c, t, body)}
+                item_s = {"id": sec["id"], "title": title, "blocks": _with_course(_blocks(c, t, body), cid)}
                 if sec.get("number"):   # 原本は number（YAML の no は真偽になる）、書き出しは no
                     item_s["no"] = str(sec["number"])
                 for k in ("lead", "from"):

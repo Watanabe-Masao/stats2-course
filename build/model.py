@@ -444,7 +444,7 @@ def _check_token(c: Course, where: str, kind: str, arg):
         from book import section_title
         if section_title(arg) is None:
             return [f"{where}: 教科書の節 {arg} がない（content/textbook/ の章と節の id）"]
-    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref", "book",
+    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref", "book", "hands",
                     "stages_table", "powers_list"}:
         return [f"{where}: 未知の部品 {{{{{kind}}}}}"]
     return []

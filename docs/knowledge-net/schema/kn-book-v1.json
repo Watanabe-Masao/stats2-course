@@ -3,7 +3,7 @@
   "$id": "https://watanabe-masao.github.io/knowledge-net/schema/kn-book-v1.json",
   "title": "教科書（読む入口）の型 kn-book",
   "description": "教材が公開する教科書の章と節。芯（kn-schema）とは別の改訂番号（stats2-course の issue 717。渡辺さん 2026-12-05：教科書は読んで筋道をつかむ入口）。本文は節ごとの部品の並び。md は画面が読む小さな markdown（段落・**太字**・箇条書き・表・$…$・$$…$$）。",
-  "x-revision": 10,
+  "x-revision": 11,
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "course", "id", "title", "chapters"],
@@ -98,6 +98,51 @@
             "url": { "type": "string" },
             "task": { "type": "string" },
             "play": { "type": "object", "description": "動く図で描く形（知識ネットワークのラボへの参照の play と同じ。画面は部品で描けるモードなら触るで開き、描けなければ url を開く。改訂6。stats2-course の issue 792）" }
+          }
+        },
+        {
+          "type": "object",
+          "description": "体験学習（ハンズオン。予想する → 動かす → つまり）。画面の部品（math-lab の hands）が描く。文はここだけに持ち、教科書の節と中心の概念のページの両方から同じものを開く。改訂11。stats2-course の issue 1085",
+          "additionalProperties": false,
+          "required": ["t", "id", "title", "concept", "scene", "set", "task", "ask", "options", "steps", "read", "answer", "gist"],
+          "properties": {
+            "t": { "const": "hands" },
+            "id": { "type": "string", "pattern": "^HANDS-[a-z0-9-]+$" },
+            "title": { "type": "string" },
+            "concept": { "type": "string", "pattern": "^[a-z0-9-]+:TERM-", "description": "確かめる中心の概念（教材名:概念の id）" },
+            "scene": { "type": "string", "description": "場面の部品の名前。画面が知らない名前なら、欄を出さない" },
+            "set": { "type": "object", "description": "場面に渡す値（データ・はじめの値・つまみの範囲）" },
+            "task": { "type": "string", "description": "場面と、知りたいこと" },
+            "ask": { "type": "string", "description": "予想の問い" },
+            "options": { "type": "array", "minItems": 2, "maxItems": 4, "items": { "type": "string" } },
+            "steps": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 3,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["do", "when", "rec"],
+                "properties": {
+                  "do": { "type": "string" },
+                  "when": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "済んだとみなす条件（場面の数の名前・比べ方・値）。全部を満たした所で指を離すと済む",
+                    "items": {
+                      "type": "array",
+                      "prefixItems": [{ "type": "string" }, { "enum": ["=", "<", "<=", ">", ">="] }, { "type": ["string", "number"] }],
+                      "minItems": 3,
+                      "maxItems": 3
+                    }
+                  },
+                  "rec": { "type": "string", "description": "済んだときに残す、分かった数（{名前} に場面の数が入る）" }
+                }
+              }
+            },
+            "read": { "type": "string", "description": "図の下に出す数（{名前}。**…** は今の値）" },
+            "answer": { "type": "string", "description": "予想の答え" },
+            "gist": { "type": "string", "description": "つまり：触って、何が分かったか" }
           }
         },
         {

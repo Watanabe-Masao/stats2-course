@@ -99,6 +99,8 @@ def chapter_text(ch: dict, used: set[str], figs: list[str], ans_figs: list[str])
                 out.append(f"\n［図 {b['id']}（{where}/{b['id']}.svg）］{_md(b.get('caption', ''), used)}{alt}\n")
             elif t == "code":
                 out.append(f"\n```{b.get('lang', '')}\n{b.get('code', '')}\n```\n")
+            elif t == "hands":
+                out.append(f"\n［体験学習（任意）：{b['title']}。{b['task']}予想「{b['ask']}」手順「{'」「'.join(s['do'] for s in b['steps'])}」つまり「{b['answer']}{b['gist']}」］\n")
             elif t == "lab":
                 out.append(f"\n［動く図（任意）：{b.get('name', '')}］\n")
     for s in ch.get("sections") or []:
