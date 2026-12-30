@@ -44,8 +44,16 @@ presets:
     why: 残差は −1.5, 0, −1.5, 0, 0.5。傾きと切片を動かして小さくしていくと、最小二乗の1.9 より小さくはならない。
   ch13-line:   # 教科書 第13章 13.2（例題の前）。本文の5日と、本文の線 12＋x から始める。線を平均の点に留めて、傾きだけを動かす（pivot）
     mode: line
-    set: {data: "{{val:tmp5[0]}},{{val:ice5[0]}} {{val:tmp5[1]}},{{val:ice5[1]}} {{val:tmp5[2]}},{{val:ice5[2]}} {{val:tmp5[3]}},{{val:ice5[3]}} {{val:tmp5[4]}},{{val:ice5[4]}}", m: 1, pivot: 1, xlab: "気温（℃）", ylab: "アイス（個）", gist: "この5日にいちばん合う線は、どの日の点も通らなかった。それでよい。選ぶ基準は、通る点の数ではなく、5日全体のずれ（2乗の和）の小ささだからである。記録にない27℃の日の見当は、はじめの線なら{{val:12 + 27}}個、この線なら{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個になる。"}
-    task: 明日の気温から、アイスが何個売れるか見当をつける線がほしい。5日の点に、いちばん合う線はどれだろう。その線は、いくつの点をぴったり通ると思う？
+    set: {data: "{{val:tmp5[0]}},{{val:ice5[0]}} {{val:tmp5[1]}},{{val:ice5[1]}} {{val:tmp5[2]}},{{val:ice5[2]}} {{val:tmp5[3]}},{{val:ice5[3]}} {{val:tmp5[4]}},{{val:ice5[4]}}", m: 1, pivot: 1, xlab: "気温（℃）", ylab: "アイス（個）"}
+    task: 気温からアイスの売れる数を見込む線がほしい。5日の点に、いちばん合う線を探す。
+    hands:   # 気づき：いちばん合う線は、通る点の数でなく、全体のずれの小ささで決まる。1つの点も通らないことがある
+      place: inline
+      ask: いちばん合う線は、点をいくつ通る？
+      options: [なし, 1つ, 3つ, 5つ]
+      steps:
+        - 傾きを＋で上げる。合計が減って、また増えるまで
+        - 合計がいちばん小さくなる傾きへ戻す
+      gist: "この5日にいちばん合う線は、どの日の点も通らなかった。それでよい。選ぶ基準は、通る点の数ではなく、5日全体のずれ（2乗の和）の小ささだからである。記録にない27℃の日の見当は、はじめの線なら{{val:12 + 27}}個、この線なら{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個になる。"
   s3-free:
     mode: fit
     modes: [fit, line, resid, dir]

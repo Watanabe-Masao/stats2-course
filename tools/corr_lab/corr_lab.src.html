@@ -133,13 +133,15 @@ const DEF="1,3 2,5 3,4 4,6 5,7";
 let sOrig=parse(DEF),sP=sOrig.map(p=>p.slice()),sD=domain(sP);
 function sVals(){const S=stats(sP);return {...S,sign:!isFinite(S.r)?"—":S.r>1e-9?"正":S.r<-1e-9?"負":"0",data:sP.map(p=>p.join(",")).join(" ")};}
 // one の版（教科書 第12章 12.2）：1つの点の y だけを、つまみで動かす。最初の画面は、問い・図・つまみ・共分散（n で割る。はじめ→いま）だけにし、
-// 積の表は「くわしく」に畳む。つまり（gist）は、自分で共分散を負にするまで言わない。ほかの版の動きは変えない
+// 積の表は「くわしく」に畳む。手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝共分散が負になる。ほかの版の動きは変えない
 let sOne=null;const sg=v=>f(v,2).replace("-","−");
-function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name],h:215});
+const covAt=y=>stats(sP.map((p,i)=>i===sOne.one?[p[0],y]:p)).covn;   // 1つの点の y が、この値だったときの共分散
+function oRender(){const q=sOne,S=sVals();scatter($("sbox"),sP,sD,{label:"散布図と偏差の長方形",xlab:q.xlab,ylab:q.ylab,tag:[q.one,q.name],h:185});
  if(q.first===undefined)q.first=S.covn;const v=S.covn,z=Math.abs(v)<1e-9;const neg=!z&&v<0;if(neg)q.neg=true;
- $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?`<b>つまり</b>　${esc(q.gist)}`:z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":`つまみを左へ動かして、${esc(q.name)}の${esc(q.what)}を減らしてみよう。`}</div>`;
+ $("snow").innerHTML=`<div>共分散　はじめ ${f(q.first,2)} → いま <b class="now">${sg(v)}</b></div><div id="ssay">${neg?"負になった。ほかの4日は動かしていない。":z?"ちょうど0。もう1回減らすと？":q.neg?"正に戻った。":v<q.first-1e-9?"小さくなった。まだ正。もっと減らすと？":`動かすのは${esc(q.name)}の${esc(q.what)}だけ。ほかの${S.n-1}日はそのまま。`}</div>`;
+ if(neg&&!LK.held){const y=sP[q.one][1];let k=q.max;while(k>+$("sv").min&&covAt(k)>=-1e-9)k--;LK.handsDone(2,`${y}${q.unit}で\n${sg(v)}`,`負になるのは、${q.name}が${q.max}${q.unit}から${k}${q.unit}まで減ったとき。`);}
  $("seq").innerHTML=`<table><tr><th>${esc(q.xlab)}の偏差</th><th>${esc(q.ylab)}の偏差</th><th>積</th></tr>${sP.map(([x,y])=>`<tr><td>${sg(x-S.xbar)}</td><td>${sg(y-S.ybar)}</td><td>${sg((x-S.xbar)*(y-S.ybar))}</td></tr>`).join("")}</table><div>積の和 ${sg(S.sxy)}÷${S.n}＝<b>${sg(v)}</b></div><div class="mut">この本の共分散は n で割る。n−1 で割ると ${sg(S.cov)}。平均の線（点線）も、動かした点につられて動く。</div>`;}
-function oSetup(s){const on=s.one!==undefined;sOne=on?{one:s.one,name:s.name,xlab:s.xlab,ylab:s.ylab,what:s.what,unit:s.unit,gist:s.gist}:null;
+function oSetup(s){const on=s.one!==undefined;sOne=on?{one:s.one,name:s.name,xlab:s.xlab,ylab:s.ylab,what:s.what,unit:s.unit,max:sP[s.one][1]}:null;
  ["sone","smore"].forEach(i=>$(i).hidden=!on);["sdesc","shint","sbtn","ssum","stab"].forEach(i=>$(i).hidden=on);$("smore").open=false;
  if(on){const y=sP[s.one][1];$("sv").min=s.lo;$("sv").max=y;$("sv").parentNode.querySelector(".lk-name").textContent=s.name;$("sv").dataset.unit=s.unit;LK.setRange("sv",y);sD=domain(sP.concat([[sP[s.one][0],s.lo]]));}}
 function sRender(){if(sOne){oRender();return;}scatter($("sbox"),sP,sD,{drag:sRender,label:"散布図と偏差の長方形"});const S=sVals();

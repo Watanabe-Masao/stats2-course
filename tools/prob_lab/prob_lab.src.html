@@ -136,16 +136,12 @@ LK.register("area",{name:"確率を面積で",
 const eqs=v=>Math.abs(v*1000-Math.round(v*1000))<1e-9?"＝":"≒";   // 小数第3位までで割り切れる数に ≒ を付けない
 function tVals(){let a=+$("ta").value,b=+$("tb").value;if(a>=b)a=b-1;const n=+$("tn").value,p=a/b,none=Math.pow(1-p,n);return {a,b,n,p,none,atleast:1-none,naive:n*p};}
 // seek の版（教科書 第16章 16.8）：回数だけを動かし、「10回に1回」を10回引いたときと、目標（seek ％）に届く回数を自分で見つける。
-// つまり（gist）は、10回（1÷p 回）で指を止めて見て（通り過ぎただけは数えない）、目標にも届くまで言わない。1度言ったら、回数を戻しても残す。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝ちょうど10回（1÷p 回。通り過ぎただけは数えない）、3＝目標に届く。ほかの版の動きは変えない
 let tQ=null;
-// 指がつまみに触れている間だけ true。値が変わったかでなく、指が離れたかで決める（元の値へ戻して離すと change が来ないため）。離れたら、今の値を「試した」に数え直す
-let held=false;
-function hold(on){const was=held;held=on;if(was&&!on){if(tQ)tRender();if(uQ)uRender();if(bQ)bRender();}}
-addEventListener("pointerdown",e=>hold(["tn","ur","ub","bp"].includes(e.target.id)),true);["pointerup","pointercancel","change","blur"].forEach(k=>addEventListener(k,()=>hold(false)));
-function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek/100,gist:s.gist,seen:new Set(),at:new Set(),done:false}:null;
+function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek/100,seen:new Set()}:null;
  ["tdesc","tplot","tsum"].forEach(i=>$(i).hidden=on);["tseek","tmore"].forEach(i=>$(i).hidden=!on);$("tmore").open=false;
  ["ta","tb"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("tn").max=on?50:10;$("tn").closest(".lk-step").querySelector(".lk-name").textContent=on?"引く回数":"回数 n";}
-function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!held)q.at.add(T.n);const miss=Math.round(100*T.none),ok=T.atleast>=q.goal,p1=v=>(v*100).toFixed(1)+"%";
+function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);const miss=Math.round(100*T.none),ok=T.atleast>=q.goal,p1=v=>(v*100).toFixed(1)+"%";
  const cw=16.5,ox=(W-20*cw)/2;let s=`<svg viewBox="0 0 ${W} 88" width="${W}" role="img" aria-label="100人のうち、1回も当たらない見込みは約${miss}人">`;
  for(let i=0;i<100;i++){const x=ox+(i%20+.5)*cw,y=9+Math.floor(i/20)*17,out=i>=100-miss;s+=`<circle cx="${x}" cy="${y}" r="6" fill="${out?"var(--card)":"var(--acc)"}" fill-opacity="${out?1:.75}" stroke="var(${out?"--mut":"--acc"})" stroke-width="1.4"/>`;}
  s+="</svg>";
@@ -154,9 +150,9 @@ function tSeek(T){const q=tQ,per=Math.round(1/T.p);q.seen.add(T.n);if(!held)q.at
  [1,10,20,30,40,50].forEach(k=>{g+=`<text x="${X(k)+(k===50?8:0)}" y="${H-6}" font-size="11" text-anchor="${k===50?"end":"middle"}" fill="var(--mut)">${k}${k===50?"回":""}</text>`;});
  [...q.seen].forEach(k=>{const on=k===T.n;g+=`<circle class="tdot" cx="${X(k)}" cy="${Y(1-Math.pow(1-T.p,k))}" r="${on?6:3.5}" fill="var(--acc)" fill-opacity="${on?1:.5}"/>`;});
  g+="</svg>";
- const was=q.at.has(per);if(ok&&was)q.done=true;
- const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?(`${Math.round(q.goal*100)}%に届いた。では、${per}回のときは、どれくらいだろう。`):T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。ほぼ確実と呼ぶのを${Math.round(q.goal*100)}%からと決めるなら、その線に届くのは何回だろう。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${Math.round(q.goal*100)}%の線に届く？`;
+ const gp=Math.round(q.goal*100),say=ok?`${gp}%をこえた。それでも、1回も当たらない見込みは残っている。`:T.n===per?`${per}回引いても、1回も当たらない人がこれだけ残る。`:T.n<per?"回数を増やして、中が空の丸がどれくらい減るかを見よう。":`もう少し増やすと、${gp}%の線に届く？`;
  $("tseek").innerHTML=`<div>100人が${T.n}回ずつ引くと、1回も当たらない人は<br><b class="now">約${miss}人</b></div>${s}<div class="legend mut"><span>● 少なくとも1回は当たる</span><span>○ 1回も当たらない</span><span>（見込みの人数）</span></div><div style="margin-top:8px">少なくとも1回当たる確率 <b>${p1(T.atleast)}</b></div>${g}<div class="say" id="tsay">${say}</div>`;
+ if(!LK.held){if(T.n===per)LK.handsDone(2,`外れ続き\n約${miss}人`,`${per}回引いても、1回も当たらない人は約${miss}人。`);else if(ok)LK.handsDone(3,`${T.n}回で\n${p1(T.atleast)}`);}
  $("tcalc").innerHTML=`<div class="mut">1回外れる確率は ${d3(1-T.p)}。どの回も互いに独立なら、${T.n}回とも外れる確率は ${d3(1-T.p)} を${T.n}回掛けて、約${p1(T.none)}。1から引くと、約${p1(T.atleast)}。</div>`;}
 function tRender(){const T=tVals();if(+$("ta").value!==T.a)LK.setRange("ta",T.a);if(tQ){tSeek(T);return;}
  const H=150,X=k=>34+(k-0.5)*(W-44)/T.n,Y=v=>H-22-Math.min(v,1.2)/1.2*(H-36),bw=Math.min(26,(W-44)/T.n*0.6);
@@ -179,18 +175,20 @@ function uVals(){const r=+$("ur").value,b=+$("ub").value,rep=$("urep").value==="
  return {r,b,n,rep,p1r,prr,pbr,rr,rb,br,bb,cond:prr,both:rr,second:rr+br,indep:Math.abs(prr-pbr)<1e-12?"はい":"いいえ",
   fr:{p1r:[r,n],p1b:[b,n],prr:rep?[r,n]:[r-1,n-1],prb:rep?[b,n]:[b,n-1],pbr:rep?[r,n]:[r,n-1],pbb:rep?[b,n]:[b-1,n-1]}};}
 // seek の版（教科書 第16章 16.6）：玉の数を変えて「あとの人が損になる袋」を探す。先の人・あとの人の確率を帯の長さで比べ、試した袋を残す。
-// つまり（gist）は、3つ以上の袋で、赤が少ない袋と、赤が青と同じか多い袋の両方を試すまで言わない。指で動かす途中に通り過ぎた袋は、試した袋に数えない（live＝まだ指を離していない袋）。樹形図は「計算の中身」に移す。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝赤が青より多い袋、3＝赤が青より少ない、はじめとは別の袋（どちらが先でもよい）。初めの袋でもう「同じ」と分かってしまうので、あとの人の確率は、予想するか玉の数を変えるまで「？」にする。指で動かす途中に通り過ぎた袋は、試した袋に数えない（live＝まだ指を離していない袋）。樹形図は「計算の中身」に移す。ほかの版の動きは変えない
 let uQ=null;
-function uSetup(s){const on=s.seek!==undefined;uQ=on?{gist:s.gist,log:[]}:null;["udesc","upick"].forEach(i=>$(i).hidden=on);$("upick").style.display=on?"none":"";["useek","umore"].forEach(i=>$(i).hidden=!on);
+function uSetup(s){const on=s.seek!==undefined;uQ=on?{log:[]}:null;["udesc","upick"].forEach(i=>$(i).hidden=on);$("upick").style.display=on?"none":"";["useek","umore"].forEach(i=>$(i).hidden=!on);
  $("umore").open=false;if(on)$("umore").append($("utree"));else $("umore").before($("utree"));}
 function uSeek(U){const q=uQ,x0=8,L=W-16,F=U.fr,key=U.r+"-"+U.b;q.log=q.log.filter(v=>!v.live||v.key===key);
- let cur=q.log.find(v=>v.key===key);if(!cur)q.log.push(cur={key,r:U.r,b:U.b,live:true});if(!held)cur.live=false;
- const sec=[U.r*(U.r-1)+U.b*U.r,U.n*(U.n-1)],bar=(y,segs)=>{let x=x0,o=`<rect x="${x0}" y="${y}" width="${L}" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/>`;segs.forEach(([v,op])=>{if(v>0)o+=`<rect class="useg" x="${x}" y="${y}" width="${v*L}" height="24" rx="2" fill="var(--acc2)" fill-opacity="${op}" stroke="var(--card)"/>`;x+=v*L;});return o;};
- const X=x0+U.p1r*L,s=`<svg viewBox="0 0 ${W} 112" width="${W}" role="img" aria-label="先の人が当たる確率は${frac(U.r,U.n)}、あとの人が当たる確率は${frac(...sec)}"><text x="${x0}" y="14" font-size="13" fill="var(--fg)">先の人が当たる　<tspan font-weight="700">${frac(U.r,U.n)}</tspan></text>${bar(20,[[U.p1r,.8]])}<text x="${x0}" y="70" font-size="13" fill="var(--fg)">あとの人が当たる　<tspan font-weight="700">${frac(...sec)}</tspan></text>${bar(76,[[U.rr,.8],[U.br,.45]])}<path d="M${X} 20V54M${X} 74V104" stroke="var(--fg)" stroke-dasharray="3 3"/></svg>`;
- const kept=q.log.filter(v=>!v.live),few=kept.some(v=>v.r<v.b),many=kept.some(v=>v.r>=v.b),k=kept.length,done=k>=3&&few&&many;
- const say=done?`<b>つまり</b>　${esc(q.gist)}`:k===1?"この袋では同じになった。玉の数を変えて、あとの人が損になる袋を探そう。":!many?"赤が青より多い袋なら、どうだろう。":!few?"赤が青より少ない袋なら、どうだろう。":"もう1つ、別の袋でも試そう。";
+ let cur=q.log.find(v=>v.key===key);if(!cur)q.log.push(cur={key,r:U.r,b:U.b,live:true});if(!LK.held)cur.live=false;
+ q.key0=q.key0||key;if(key!==q.key0)LK.handsSkip();const open=LK.handsOpen(),later=open?frac(U.r*(U.r-1)+U.b*U.r,U.n*(U.n-1)):"？";
+ const bar=(y,segs)=>{let x=x0,o=`<rect x="${x0}" y="${y}" width="${L}" height="24" rx="4" fill="var(--card)" stroke="var(--line)"/>`;segs.forEach(([v,op])=>{if(v>0)o+=`<rect class="useg" x="${x}" y="${y}" width="${v*L}" height="24" rx="2" fill="var(--acc2)" fill-opacity="${op}" stroke="var(--card)"/>`;x+=v*L;});return o;};
+ const X=x0+U.p1r*L,s=`<svg viewBox="0 0 ${W} 112" width="${W}" role="img" aria-label="先の人が当たる確率は${frac(U.r,U.n)}、あとの人が当たる確率は${later}"><text x="${x0}" y="14" font-size="13" fill="var(--fg)">先の人が当たる　<tspan font-weight="700">${frac(U.r,U.n)}</tspan></text>${bar(20,[[U.p1r,.8]])}<text x="${x0}" y="70" font-size="13" fill="var(--fg)">あとの人が当たる　<tspan font-weight="700">${later}</tspan></text>${bar(76,open?[[U.rr,.8],[U.br,.45]]:[])}<path d="M${X} 20V54M${X} 74V104" stroke="var(--fg)" stroke-dasharray="3 3"/></svg>`;
+ const kept=q.log.filter(v=>!v.live),many=kept.some(v=>v.r>v.b),few2=kept.some(v=>v.r<v.b&&v.key!==q.key0);
+ const say=!open?"あとの人の棒は、予想を決めると出る。":kept.length<2?"この袋では同じになった。玉の数を変えると、どうだろう。":!many||!few2?"この袋でも同じになった。":"試した袋では、どれも同じになった。";
+ const now=kept.find(v=>v.key===key),rec=`赤${U.r}・青${U.b}\n${frac(U.r,U.n)}と${later}`,ans="試した袋では、どれも、先の人とあとの人の当たりやすさは同じだった。";if(now&&U.r>U.b)LK.handsDone(2,rec,ans);else if(now&&U.r<U.b&&key!==q.key0)LK.handsDone(3,rec,ans);
  const rows=[...q.log].sort((a,b)=>(b.key===key)-(a.key===key)).slice(0,1).concat(q.log.filter(v=>v.key!==key).slice(-3).reverse());
- $("useek").innerHTML=s+`<div class="legend mut"><span>下の棒の濃い色＝先の人も当たり、あとの人も当たる</span><span>下の棒のうすい色＝先の人は外れ、あとの人は当たる</span></div><div class="say" id="usay">${say}</div><div id="ulog"><table><tr class="mut"><th>試した袋</th><th>先の人</th><th>あとの人</th></tr>${rows.map(v=>{const n=v.r+v.b;return `<tr class="${v.key===key?"on":""}"><td>赤${v.r}・青${v.b}</td><td>${frac(v.r,n)}</td><td>${frac(v.r*(v.r-1)+v.b*v.r,n*(n-1))}</td></tr>`;}).join("")}</table></div>`;}
+ $("useek").innerHTML=s+`<div class="legend mut"><span>下の棒の濃い色＝先の人も当たり、あとの人も当たる</span><span>下の棒のうすい色＝先の人は外れ、あとの人は当たる</span></div><div class="say" id="usay">${say}</div><div id="ulog"><table><tr class="mut"><th>試した袋</th><th>先の人</th><th>あとの人</th></tr>${rows.map(v=>{const n=v.r+v.b;return `<tr class="${v.key===key?"on":""}"><td>赤${v.r}・青${v.b}</td><td>${frac(v.r,n)}</td><td>${open?frac(v.r*(v.r-1)+v.b*v.r,n*(n-1)):"？"}</td></tr>`;}).join("")}</table></div>`;}
 function uRender(){const U=uVals(),F=U.fr,fs=a=>frac(a[0],a[1]),mul=(a,c)=>frac(a[0]*c[0],a[1]*c[1]);
  const a2=uQ?"あとの人も":"2回目も",two=uQ?"2人":"2回",s2=uQ?"あとの人":"2回目",s1=uQ?"先の人":"1回目";   // 教科書の版は、上の棒・表と同じ呼び方にする
  const H=176,x0=16,x1=118,x2=226;const ys={r:44,b:132},leaf={rr:18,rb:66,br:110,bb:158};
@@ -255,7 +253,7 @@ function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);con
  [0,10,20,30,40,50].forEach(k=>{g+=`<text x="${X(k)+(k===50?8:0)}" y="${H-10}" font-size="11" text-anchor="${k===50?"end":"middle"}" fill="var(--mut)">${k}${k===50?"%":""}</text>`;});
  [...q.seen].forEach(k=>{const on=k===v;g+=`<circle class="bdot" cx="${X(k)}" cy="${Y(of(k))}" r="${on?6:3.5}" fill="var(--acc2)" fill-opacity="${on?1:.5}"/>`;});
  g+="</svg>";
- if(!held){const rec=`${v}%で\n${ab}`;
+ if(!LK.held){const rec=`${v}%で\n${ab}`;
   if(ok){q.hit=true;let k=1;while(of(k)<q.goal)k++;LK.handsDone(2,rec,`${q.goal}%の線をこえるのは、もとの不良率が${k}%から。`);}
   else if(q.hit&&v<=q.from)LK.handsDone(3,rec);}
  $("bseek").innerHTML=`<div>引っかかった品のうち、不良品 <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品 ${cnt(B.tpn)}</span><span><i class="sw" style="border:1px solid var(--mut)"></i>良品 ${cnt(B.fpn)}</span><span>検品1000個あたり</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
