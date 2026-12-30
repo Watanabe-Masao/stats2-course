@@ -1455,8 +1455,8 @@
  },
  "stats2:TERM-fact": {
   "gist": {
-   "組合せ→TERM-comb": 1,
-   "順列→TERM-perm": 1
+   "組合せ→TERM-comb": 2,
+   "順列→TERM-perm": 2
   }
  },
  "stats2:TERM-frame": {
@@ -2434,7 +2434,8 @@
  },
  "stats2:TERM-outlier": {
   "gist": {
-   "四分位範囲→TERM-iqr": 1
+   "四分位範囲→TERM-iqr": 1,
+   "箱ひげ図→TERM-boxplot": 1
   },
   "short": {
    "四分位範囲→TERM-iqr": 1,
@@ -2623,8 +2624,8 @@
  },
  "stats2:TERM-point": {
   "gist": {
-   "割合→TERM-ratio": 4,
-   "増減率→TERM-growth": 2,
+   "割合→TERM-ratio": 5,
+   "増減率→TERM-growth": 3,
    "百分率→TERM-ratio": 1
   },
   "short": {
@@ -2767,7 +2768,7 @@
  "stats2:TERM-posterior": {
   "gist": {
    "事前確率→TERM-prior": 2,
-   "尤度→TERM-likelihood": 1,
+   "尤度→TERM-likelihood": 2,
    "確率→TERM-prob": 1
   },
   "short": {
