@@ -201,14 +201,14 @@ const LK=(()=>{
   box.querySelectorAll(".lk-hopt button").forEach(b=>b.onclick=()=>{if(H.rec.slice(1).some(r=>r!==null))return;H.pick=b.textContent;H.rec[0]="";handsDraw();});
   $("lk-hgo").onclick=()=>end.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"});handsDraw();}
  function handsDraw(){const left=H.rec.filter(r=>r===null).length,now=H.rec.indexOf(null),moved=H.rec.slice(1).some(r=>r!==null);
-  document.querySelectorAll("#lk-hands li").forEach((li,i)=>{const done=H.rec[i]!==null;li.className=done?"done":i===now?"lk-hnow":"";li.toggleAttribute("aria-current",i===now);
-   li.querySelector(".lk-hno").textContent=done?"✓":i+1;li.querySelector(".lk-hrec").textContent=H.rec[i]||"";});
+  document.querySelectorAll("#lk-hands li").forEach((li,i)=>{const done=H.rec[i]!==null;const skip=!i&&done&&!H.pick;li.className=skip?"skip":done?"done":i===now?"lk-hnow":"";   // 予想をとばしたら ✓ でなく −li.toggleAttribute("aria-current",i===now);
+   li.querySelector(".lk-hno").textContent=skip?"−":done?"✓":i+1;li.querySelector(".lk-hrec").textContent=H.rec[i]||"";});
   document.querySelectorAll("#lk-hands .lk-hopt button").forEach(b=>{const on=b.textContent===H.pick;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=moved&&!on;});
   const go=$("lk-hgo"),end=$("lk-end");go.disabled=!!left;go.textContent=left?`つまり　あと${left}つで、いちばん下に出る`:"つまりが出た　読む ▼";
   if(left)end.innerHTML=`<b>つまり</b>　<span class="mut">あと${left}つの手順が済むと、ここに出る。</span>`;
-  else if(!end.classList.contains("on")){end.classList.add("on");end.innerHTML=`<b>つまり</b>${H.answer?`<div class="lk-hans">${H.pick?`予想は${esc(H.pick)}。`:""}${esc(H.answer)}</div>`:""}<div>${esc(HANDS.gist)}</div>`;flash(go);haptic();}}
+  else if(!end.classList.contains("on")){end.classList.add("on");end.innerHTML=`<b>つまり</b>${H.answer?`<div class="lk-hans">${H.pick?`予想は${esc(H.pick)}。`:""}${esc(H.answer)}</div>`:""}<div>${esc(HANDS.gist)}</div>`;haptic();}}
  // i＝手順の番号（予想が1）。rec＝その手順で分かった数。answer＝予想と並べる答え。先に動かした人の予想は、とばしたことにする（あとから選ばせない）
- function handsDone(i,rec,answer){if(!H||H.rec[i-1]!==null)return;H.rec[i-1]=rec;if(answer)H.answer=answer;if(H.rec[0]===null)H.rec[0]="とばした";handsDraw();}
+ function handsDone(i,rec,answer){if(!H||H.rec[i-1]!==null)return;H.rec[i-1]=rec;if(answer)H.answer=answer;if(H.rec[0]===null)H.rec[0]="";handsDraw();}
  // 乱数（issue 144 の P6）：ラボの中に乱数を書かない。math-lab の種つき乱数（同じ種なら同じ結果）。r() は 0〜1、r.normal()・r.shuffle(a)・r.sample(a,k)・r.int(lo,hi)
  const rng=seed=>{const R=MLRandom.createRandom(seed);const f=()=>R.next();f.seed=R.seed;f.int=(lo,hi)=>R.int(lo,hi);f.normal=()=>MLRandom.normal(R);f.shuffle=a=>MLRandom.shuffle(R,a);f.sample=(a,k)=>MLRandom.sampleWithout(R,a,k);return f;};
  return {cfg,$,esc,rng,get step(){return si;},register,show,start,stepper,setRange,formula,fmtNum,fixed,approx,handsDone,embed:EMBED,focus:FOCUS,get last(){return last;},get locked(){return locked;},value:k=>modes[cur].value(k),get mode(){return cur;},

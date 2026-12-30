@@ -242,7 +242,7 @@ function bVals(){const p=+$("bp").value/100,se=+$("bs").value/100,fp=+$("bf").va
  return {p,se,fp,t,tp,fpos,total:(p*se+(1-p)*fp)*100,post:tot?tp/tot*100:NaN,postNeg:(fnn+tn)?fnn/(fnn+tn)*100:NaN,tpn:tp,fpn:fpos};}
 const n1=v=>String(+v.toFixed(2));
 // seek の版（教科書 第17章 17.4）：もとの不良率だけを動かし、引っかかった品の seek ％が不良になる所を自分で見つける。検品の成績（見つける割合・誤って引っかける割合）は動かさない。
-// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝目標に届く、3＝初めの不良率まで戻す。指を離した所だけ数える。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝目標に届く、3＝初めの不良率以下まで戻す（左へ引くと行きすぎやすいので、行きすぎも数える）。指を離した所だけ数える。ほかの版の動きは変えない
 let bQ=null;
 function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,from:+s.prior,seen:new Set(),hit:false}:null;
  ["bdesc","bwho","btimes","bplot","bsum"].forEach(i=>$(i).hidden=on);["bwho","btimes"].forEach(i=>$(i).style.display=on?"none":"");["bseek","bmore"].forEach(i=>$(i).hidden=!on);$("bmore").open=false;
@@ -257,7 +257,7 @@ function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);con
  g+="</svg>";
  if(!held){const rec=`${v}%で\n${ab}`;
   if(ok){q.hit=true;let k=1;while(of(k)<q.goal)k++;LK.handsDone(2,rec,`${q.goal}%の線をこえるのは、もとの不良率が${k}%から。`);}
-  else if(q.hit&&v===q.from)LK.handsDone(3,rec);}
+  else if(q.hit&&v<=q.from)LK.handsDone(3,rec);}
  $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
  $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
 function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
