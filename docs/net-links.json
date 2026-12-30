@@ -325,7 +325,8 @@
  },
  "stats2:TERM-boxplot": {
   "gist": {
-   "四分位数→TERM-quartile": 1
+   "四分位数→TERM-quartile": 1,
+   "外れ値→TERM-outlier": 1
   },
   "short": {
    "中央値→TERM-median": 1,
