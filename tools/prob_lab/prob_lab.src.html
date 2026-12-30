@@ -258,7 +258,7 @@ function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);con
  if(!held){const rec=`${v}%で\n${ab}`;
   if(ok){q.hit=true;let k=1;while(of(k)<q.goal)k++;LK.handsDone(2,rec,`${q.goal}%の線をこえるのは、もとの不良率が${k}%から。`);}
   else if(q.hit&&v<=q.from)LK.handsDone(3,rec);}
- $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品 ${cnt(B.tpn)}</span><span><i class="sw" style="border:1px solid var(--mut)"></i>良品 ${cnt(B.fpn)}</span><span>（1000個あたり）</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
+ $("bseek").innerHTML=`<div>引っかかった品のうち、不良品 <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品 ${cnt(B.tpn)}</span><span><i class="sw" style="border:1px solid var(--mut)"></i>良品 ${cnt(B.fpn)}</span><span>検品1000個あたり</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
  $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
 function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
  const cols=40,rows=25,cw=7.6,ch=6.4,ox=(W-cols*cw)/2;const nC=Math.round(1000*B.p),nTP=Math.round(1000*B.p*B.se),nFP=Math.round(1000*(1-B.p)*B.fp);
