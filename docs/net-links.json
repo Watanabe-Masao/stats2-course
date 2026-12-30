@@ -397,11 +397,6 @@
   }
  },
  "stats2:TERM-center": {
-  "gist": {
-   "中央値→TERM-median": 1,
-   "平均→TERM-mean": 1,
-   "最頻値→TERM-mode": 1
-  },
   "short": {
    "中央値→TERM-median": 1,
    "平均→TERM-mean": 1,
@@ -549,7 +544,7 @@
  },
  "stats2:TERM-classmark": {
   "gist": {
-   "平均→TERM-mean": 1,
+   "平均→TERM-mean": 2,
    "階級→TERM-class": 3,
    "階級の幅→TERM-class": 1
   },
@@ -3305,6 +3300,7 @@
  },
  "stats2:TERM-sample-survey": {
   "gist": {
+   "母集団→TERM-population": 1,
    "確率→TERM-prob": 1
   },
   "short": {
