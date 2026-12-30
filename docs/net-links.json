@@ -939,9 +939,6 @@
   }
  },
  "stats2:TERM-data-cov": {
-  "gist": {
-   "平均→TERM-mean": 2
-  },
   "short": {
    "偏差→TERM-dev": 1,
    "平均→TERM-mean": 1,
@@ -1679,8 +1676,7 @@
  "stats2:TERM-hist": {
   "gist": {
    "度数→TERM-freq": 1,
-   "度数分布表→TERM-freqtable": 1,
-   "階級→TERM-class": 3
+   "階級の幅→TERM-class": 2
   },
   "short": {
    "度数→TERM-freq": 1,

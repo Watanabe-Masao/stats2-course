@@ -32,11 +32,13 @@ $$
 
 この本では、第9章のデータの分散と同じく、手元のデータを表す数なのでnで割る。n−1で割る本や道具もあり、2組以上なら、値はn÷(n−1)倍になる（この{{val:len(tmp5)}}日では、{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5))}}÷{{val:len(tmp5) - 1}}＝{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / (len(tmp5) - 1)}}）。1組だけなら、n−1で割る方は求められない。どちらで割ったかを添える。
 
-{{lab:LAB-corr@ch12-cov}}
+{{hands:HANDS-cross}}
 
 使えるのは、散布図に打てる組だけである（{{sec:s-scatter}}）。片方の値がない組は、平均を求めるときも除く。そろった組が1つだけなら、平均がその値そのものなので、共分散は0になり、関係については何も分からない。1つもなければ、共分散は求められない。
 
 **符号は、点の数では決まらない。** 積の和で決まるので、大きくずれた1組が、小さくずれた多くの組を打ち消すことがある。たとえば、xが{{list:mix6_x}}、yが{{list:mix6_y}}の{{val:len(mix6_x)}}組では、平均が{{val:mean(mix6_x)}}と{{val:mean(mix6_y)}}で、偏差の積は{{list:[(x - mean(mix6_x)) * (y - mean(mix6_y)) for x, y in zip(mix6_x, mix6_y)]}}である。{{val:sum(1 for x, y in zip(mix6_x, mix6_y) if (x - mean(mix6_x)) * (y - mean(mix6_y)) > 0)}}組が同じ向きにずれているのに、和は{{val:sum((x - mean(mix6_x)) * (y - mean(mix6_y)) for x, y in zip(mix6_x, mix6_y))}}で、共分散は負になる。
+
+つまり、「共分散が正だから、暑い日ほど多めに仕入れる」と決める前に、散布図で、離れた1日だけが符号を決めていないかを見る。離れた日があれば、その日に何があったかを確かめる。
 
 ::: toggle Excel・R・Pythonで確かめる
 下の式とコードは、{{val:len(tmp5)}}日間の気温とアイスの、データの共分散（nで割る）を求める。どのソフトでも{{val:sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) / len(tmp5)}}になることを確かめよう。

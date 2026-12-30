@@ -141,7 +141,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     ids = [ch["id"] for ch in book["chapters"]]
     if len(set(ids)) != len(ids):
         err.append("教科書：章の id が重なる")
-    all_bodies: list[tuple[str, str]] = []   # 体験学習の指し先を、章をまたいで数える
+    all_bodies: list[tuple[str, str]] = []   # 体験ノートの指し先を、章をまたいで数える
     pos = {cid: i for i, cid in enumerate(ids)}
     prereq: dict[str, set[str]] = {}
     for e in learning_order:
@@ -1040,7 +1040,7 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 if play:
                     item["play"] = play
                 out.append(item)
-            elif m and m.group(1) == "hands":   # 体験学習（content/hands.yaml。kn-book 改訂11。issue 1085）
+            elif m and m.group(1) == "hands":   # 体験ノート（content/hands.yaml。kn-book 改訂11。issue 1085）
                 flush()
                 from hands import block
                 out.append(block(m.group(2)))
@@ -1053,7 +1053,7 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
 
 
 def _with_course(blocks: list[dict], course: str) -> list[dict]:
-    """体験学習の中心の概念に教材名を付ける（箱の中も）"""
+    """体験ノートの中心の概念に教材名を付ける（箱の中も）"""
     for b in blocks:
         if b["t"] == "hands":
             b["concept"] = f"{course}:{b['concept']}"
