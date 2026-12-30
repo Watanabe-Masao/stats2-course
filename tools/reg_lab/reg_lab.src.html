@@ -152,7 +152,7 @@ function pSay(Lv){const q=lPiv,at=Lv.diff<1e-9,d=Math.abs(Lv.h-Lv.ybar);
  return Lv.sseUser<q.prev-1e-9?"小さくなった。"+(back||"もっと小さくできる？"):Lv.sseUser>q.prev+1e-9?"大きくなった。"+back:back||"さっきと同じ大きさ。その間はどうだろう？";}
 function pRender(Lv){const q=lPiv;if(q.first===undefined){q.first=q.prev=Lv.sseUser;q.l0={a:Lv.c,b:Lv.m};q.best={s:Lv.sseUser,m:Lv.m};}
  const moved=Math.abs(Lv.c-q.l0.a)>1e-9||Math.abs(Lv.m-q.l0.b)>1e-9;
- plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:174,line:{a:Lv.c,b:Lv.m},squares:true,lines:(moved?[{...q.l0,col:"var(--mut)",dash:"4 3",w:1.3}]:[]).concat([{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}]),mean:[Lv.xbar,Lv.ybar],axis:[Lv.xbar,Lv.h],
+ plot($("lbox"),lP,lD,{label:"自分で引いた直線",xlab:q.xlab,ylab:q.ylab,dot:4,h:156,line:{a:Lv.c,b:Lv.m},squares:true,lines:(moved?[{...q.l0,col:"var(--mut)",dash:"4 3",w:1.3}]:[]).concat([{a:Lv.c,b:Lv.m,col:"var(--ln)",w:2.5}]),mean:[Lv.xbar,Lv.ybar],axis:[Lv.xbar,Lv.h],
   legend:`<div class="legend mut"><span>縦の線＝ずれ</span><span>正方形＝ずれの2乗</span><span>点線＝はじめの線</span><br>${q.free?"<span>○＝平均の点（重心。動かない）</span><span>●＝線が回る軸</span>":`<span>${RING}＝${Lv.n}日の平均の点（重心）。線は、ここを軸に回る</span>`}</div>`});
  if(Lv.sseUser<q.best.s-1e-9)q.best={s:Lv.sseUser,m:Lv.m};
  const t=q.moved&&Lv.sseUser===q.prev&&Lv.h===q.ph&&Lv.m===q.pm&&q.say?q.say:pSay(Lv);q.say=t;q.prev=Lv.sseUser;q.ph=Lv.h;q.pm=Lv.m;

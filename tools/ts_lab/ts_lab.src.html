@@ -142,7 +142,7 @@ let mK=3,mType="center",mOwn=null;
 function mSeries(){const v=$("mdata").value;return v==="own"?mOwn:SERIES[v];}
 function maOf(v,k,type){return v.map((_,i)=>{const lo=type==="center"?i-(k-1)/2:i-k+1,hi=type==="center"?i+(k-1)/2:i;if(lo<0||hi>=v.length)return null;let s=0;for(let j=lo;j<=hi;j++)s+=v[j];return s/k;});}
 // period の版（教科書 第14章 14.4）：平均する日数だけを動かす。最初の画面は、問い・図・つまみ・線の山と谷の差（はじめ→いま）と、試した日数の棒だけにする。
-// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝周期の幅、3＝周期の倍数でない、もっと広い幅（どちらが先でもよい）。線は、偶数の日数でも引ける後方（その日までの平均）。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝周期の幅、3＝もっと広い幅（周期の2倍の1つ手前は、波がもう小さいので数えない。どちらが先でもよい）。線は、偶数の日数でも引ける後方（その日までの平均）。ほかの版の動きは変えない
 let mW=null;
 function swing(k){const m=maOf(mOwn.v,k,"trail").filter(x=>x!==null);let g=0;for(let i=0;i+mW.period<=m.length;i++){const w=m.slice(i,i+mW.period);g=Math.max(g,Math.max(...w)-Math.min(...w));}return g;} // 続く1周期の中の、最大−最小の、いちばん大きいもの
 function wChart(v,m,m0){const H=172,L=30,R=W-8,T=16,B=H-22,X=i=>L+(i+.5)*(R-L)/v.length,Y=y=>B-(y-15)/(40-15)*(B-T),P=mW.period;
@@ -154,17 +154,17 @@ function wChart(v,m,m0){const H=172,L=30,R=W-8,T=16,B=H-22,X=i=>L+(i+.5)*(R-L)/v
  v.forEach((y,i)=>{s+=`<circle cx="${X(i)}" cy="${Y(y)}" r="2.5" fill="var(--mut)" fill-opacity=".7"/>`;});
  if(mK!==mW.first)s+=`<path d="${path(m0)}" fill="none" stroke="var(--acc)" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 3"/>`;
  s+=`<path d="${path(m)}" fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round"/>`;
- return s+`</svg><div class="legend mut"><span>線＝その日までの${mK}日の平均（後方）</span><span>点＝日ごと</span><span>灰色＝土日</span></div>`;}
+ return s+`</svg><div class="legend mut"><span>線＝その日までの平均（後方）</span><span>点＝日ごと</span><span>灰色＝土日</span></div>`;}
 function wBars(){const H=62,lo=+$("mw").min,hi=+$("mw").max,w=(W-28)/(hi-lo+1),mx=swing(mW.first);
  let s=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試した日数ごとの、山と谷の差">`;
  for(let k=lo;k<=hi;k++){const x=8+(k-lo)*w,on=k===mK;if(mW.seen.has(k)){const h=Math.max(2,swing(k)/mx*(H-20));s+=`<rect class="wb" data-k="${k}" x="${x+4}" y="${H-16-h}" width="${w-8}" height="${h}" rx="2" fill="var(${on?"--acc":"--mut"})" fill-opacity="${on?1:.55}"/>`;}
   s+=`<text x="${x+w/2}" y="${H-3}" font-size="11" text-anchor="middle" fill="var(${on?"--fg":"--mut"})" ${on?'font-weight="700"':""}>${k}</text>`;}
  s+=`<text x="${W}" y="${H-3}" font-size="11" text-anchor="end" fill="var(--mut)">日</text>`;
  return s+"</svg>";}
-function wRender(){const q=mW,v=mOwn.v,n1=x=>f(+x.toFixed(1)),d=swing(mK),off=mK>q.period&&mK%q.period!==0;LK.setRange("mw",mK);q.seen.add(mK);
+function wRender(){const q=mW,v=mOwn.v,n1=x=>f(+x.toFixed(1)),d=swing(mK),off=mK>q.period&&mK<2*q.period-1;LK.setRange("mw",mK);q.seen.add(mK);
  const m=maOf(v,mK,"trail");$("wplot").innerHTML=wChart(v,m,maOf(v,q.first,"trail"));
- const offs=[...q.seen].filter(k=>k>q.period&&k%q.period);if(q.seen.has(q.period)&&offs.length)q.back=off?mK:q.back||offs[offs.length-1];
- const say=mK>q.period&&!off&&q.back?`${mK}日で、また山がほとんど消えた。${q.period}日の平均と${mK}日の平均に、土曜は何回ずつ入るだろう。`:q.back&&off?`${mK}日では、また波を打っている。灰色（土日）の所と、山の所をくらべてみよう。`
+ const offs=[...q.seen].filter(k=>k>q.period&&k<2*q.period-1);if(q.seen.has(q.period)&&offs.length)q.back=off?mK:q.back||offs[offs.length-1];
+ const say=mK===2*q.period-1?`波が小さくなってきた。あと1日増やすと、くり返しの長さの2倍になる。`:mK>q.period&&!off&&q.back?`${mK}日で、また山がほとんど消えた。${q.period}日の平均と${mK}日の平均に、土曜は何回ずつ入るだろう。`:q.back&&off?`${mK}日では、また波を打っている。灰色（土日）の所と、山の所をくらべてみよう。`
   :mK===q.period?"山がほとんど消えて、少しずつ増えているのが見えた。もっと増やすと、もっと平らになる？":mK<q.first+1?"日数を増やして、線の山を低くしてみよう。":mK<q.period?"はじめより低い。もっと増やすと？":"とばした日数も、1日ずつ試そう。棒は、日数を増やすほど低くなっているかな。";
  $("wnow").innerHTML=`<div>線の山と谷の差　はじめ ${n1(swing(q.first))} → いま <b class="now">${n1(d)}</b> 個</div>${wBars()}<div id="wsay">${say}</div>`;
  if(!LK.held){const rec=`${mK}日で\n差${n1(d)}個`;if(mK===q.period)LK.handsDone(2,rec);else if(off)LK.handsDone(3,rec,`${q.period}日でほとんど平らになり、${mK}日ではまた波を打った。`);}

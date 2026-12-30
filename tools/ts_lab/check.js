@@ -20,9 +20,9 @@ const {chromium}=require('playwright');const path=require('path');const hands=re
   L.LK.show('ma');L.apply('ma',{data:D,k:3,type:'trail',period:7,ylab:'y'});const sw=[3,7,8,10,14].map(L.swing),vis=$('mw').closest('.lk-step').offsetHeight>0,before=go(7),after=go(8),g=$('wsay').textContent,end=go(14),low=go(5),bars=document.querySelectorAll('#wnow .wb').length;L.apply('ma',{data:D,k:3,type:'trail',period:7,ylab:'y'});const jump=go(10),jump7=go(7);
   L.apply('ma',{series:'day',k:3,type:'center'});return {sw,vis,s:[before,after,end,low,jump,jump7],g,bars,o:[$('wplot').hidden,$('wnow').hidden,$('mplot').hidden,$('mw').min].join()};});
  r.w=w;const wok=[12,9/7,2.75,4,15/14].every((v,i)=>Math.abs(w.sw[i]-v)<1e-9)&&w.vis&&w.s.join()==='false,true,false,false,false,false'&&w.g.includes('8日では')&&w.bars===5&&w.o==='true,true,false,2';
- // 教科書 14.4 のハンズオン：想定する故障＝14日（7の倍数）を「また波を打つ」に数える、広い幅を先に見た人の手順が済まない
- const hd=[await hands(p,'ts__ch14-ma',"また波を打つ",[["mw",6],["mw",7,1],["mw",8],["mw",7]]),await hands(p,'ts__ch14-ma',null,[["mw",7],["mw",14],["mw",13]])];
- const hdok=hd.join('\n')===['0,1,1,1,2,3|1|true|✓|予想は「また波を打つ」。7日でほとんど平らになり、8日ではまた波を打った。','0,1,1,2|1|true|−|7日でほとんど平らになり、13日ではまた波を打った。'].join("\n");if(!hdok)console.log(hd.join('\n'));
+ // 教科書 14.4 のハンズオン：想定する故障＝13日・14日（波が小さい）を「また波を打つ」に数える、広い幅を先に見た人の手順が済まない
+ const hd=[await hands(p,'ts__ch14-ma',"また波を打つ",[["mw",6],["mw",7,1],["mw",8],["mw",7]]),await hands(p,'ts__ch14-ma',null,[["mw",7],["mw",14],["mw",13],["mw",12]])];
+ const hdok=hd.join('\n')===['0,1,1,1,2,3|1|true|✓|予想は「また波を打つ」。7日でほとんど平らになり、8日ではまた波を打った。','0,1,1,1,2|1|true|−|7日でほとんど平らになり、12日ではまた波を打った。'].join("\n");if(!hdok)console.log(hd.join('\n'));
  console.log(JSON.stringify(r));
  const near=(a,b)=>Math.abs(a-b)<0.005;
  const ok=wok&&hdok&&r.ma[0]===null&&near(r.ma[1],12)&&near(r.ma[2],44/3)&&near(r.ma[3],46/3)&&r.ma[4]===null&&near(r.ma2[1],23)&&near(r.ma2[2],26)&&near(r.ma2[3],28)
