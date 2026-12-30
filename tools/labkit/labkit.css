@@ -166,6 +166,9 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 .lk-hat>div{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;padding:6px 10px}
 .lk-hat .lk-hno{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
 .lk-hat .lk-hgo{height:100%;text-align:center}
+.lk-off{display:none!important}
+#lk-read{white-space:pre-line}
+#lk-read .now{font-size:20px}
 .lk-hlist li.lk-hnow{background:none}
 .lk-hlist li:first-child{grid-template-columns:24px 1fr auto}
 .lk-hlist li:first-child .lk-hrec{display:block}

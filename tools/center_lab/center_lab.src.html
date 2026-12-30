@@ -205,7 +205,7 @@ LK.register("means",{name:"3つの平均",
  init(){["na","nb"].forEach(id=>LK.stepper($(id),nRender));nRender();},
  apply(s){if(s.a!==undefined)LK.setRange("na",s.a);if(s.b!==undefined)LK.setRange("nb",s.b);nRender();},
  render:nRender,
- value(key){const N=nVals();if(key==="order"){const t=nOrder(N);return {v:N.am-N.hm,text:t};}const v=N[key];return {v,text:f(+v.toFixed(3))};}});
+ value(key){const N=nVals();if(key==="spread")return {v:N.am-N.hm,text:f(+(N.am-N.hm).toFixed(2))};if(key==="order"){const t=nOrder(N);return {v:N.am-N.hm,text:t};}const v=N[key];return {v,text:f(+v.toFixed(3))};}});
 
 LK.start("mm");
 window.__LAB__={LK,mean,median,modes,quart,trim,DATA,wVals,fVals,sVals,order,nVals,nOrder};

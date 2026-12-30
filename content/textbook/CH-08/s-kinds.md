@@ -54,7 +54,7 @@ print(geometric_mean(x))
 
 {{fig:FIG-CH08-means-circle}}
 
-aとbを自分で動かすと、3つの長さの差がどう開き、どこで重なるかを確かめられる。
+aを自分で動かすと、3つの長さの差がどう開き、どこで重なるかを確かめられる。
 
 {{lab:LAB-center@ch08-means}}
 

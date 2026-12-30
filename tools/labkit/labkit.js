@@ -13,7 +13,7 @@
             段の状態＝前の段の終わり＋set、frames を順に重ねる（値は補間しない）。text の **…** を強調し、
             focus と同じ data-focus を持つ要素を囲む。前へ／再生／次へ。再生は今の段だけ動かして止まる（自動で次へ進めない）。
             「自分で動かす」で解説を止め、「解説に戻る」で値・説明・強調をその段（止めた frame）に戻す。
-     hands  ハンズオン：{ask, options:[…], steps:[手順の文, …], gist, place}。予想（1番）→ 動かす手順 → つまり、を番号で初めから画面に出す。
+     hands  ハンズオン：{ask, options:[…], steps:[手順の文か {do, when, rec}, …], gist, place, answer, read, hide, more, wait}。予想（1番）→ 動かす手順 → つまり、を番号で初めから画面に出す。
             手順が済んだかはラボが決め、LK.handsDone(番号, 分かった数) で知らせる。「つまり」の場所は初めから見え、全部済むと文が出る。
             済んでも行の高さは変えない（下のつまみが動かない。issue 1075）
    予測のある版では、set で決めた選択欄（data-key の select）を文字に置き換え、問題と関係のない選択をさせない。
@@ -196,20 +196,33 @@ const LK=(()=>{
  // 段ごとの中身を同じ所に重ねて置き、今の段だけを見せる（高さは、いちばん高い段で決まる。段が進んでも、つまみは動かない）
  const INL=!!HANDS&&HANDS.place==="inline";
  // 指がつまみに触れている間だけ true。値が変わったかでなく、指が離れたかで決める（元の値へ戻して離すと change が来ないため）。離れたら描き直し、今の値を数える
- let held=false;const hold=on=>{const was=held;held=on;if(was&&!on)modes[cur].render();};
+ let held=false;const hold=on=>{const was=held;held=on;if(was&&!on){modes[cur].render();if(H)handsLook();}};
  if(HANDS){addEventListener("pointerdown",e=>hold(!!e.target.matches&&e.target.matches(".mode input[type=range]")),true);["pointerup","pointercancel","change","blur"].forEach(k=>addEventListener(k,()=>hold(false)));}
- function handsStart(){if(!HANDS)return;const n=HANDS.steps.length+1;H={pick:null,rec:Array(n).fill(null),answer:""};
+ function handsStart(){if(!HANDS)return;const n=HANDS.steps.length+1;H={moved:false,pick:null,rec:Array(n).fill(null),answer:""};
   const row=(i,t,x)=>`<li data-i="${i}"><span class="lk-hno">${i+1}</span><div class="lk-ht">${esc(t)}${x||""}</div><span class="lk-hrec"></span></li>`;
   const box=document.createElement("div");box.id="lk-hands";box.className="lk-hands";
   const opt=`<div class="lk-hopt">${HANDS.options.map(o=>`<button type="button" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`,go='<button type="button" class="lk-hgo" id="lk-hgo" disabled></button>';
-  box.innerHTML=`<ol>${row(0,HANDS.ask,INL?"":opt)}${HANDS.steps.map((t,i)=>row(i+1,t)).join("")}</ol>${INL?"":go}`;if(INL)box.classList.add("lk-hlist");
-  $("tabs").before(box);
+  box.innerHTML=`<ol>${row(0,HANDS.ask,INL?"":opt)}${HANDS.steps.map((t,i)=>row(i+1,t.do||t)).join("")}</ol>${INL?"":go}`;if(INL)box.classList.add("lk-hlist");
+  $("tabs").before(box);if(HANDS.read)handsFit();
   const end=document.createElement("div");end.id="lk-end";end.className="card lk-end";const m=$("m-"+cur);m.insertBefore(end,m.querySelector("details.card:not([hidden])"));
   if(INL){const at=document.createElement("div"),no=i=>`<span class="lk-hno">${i+1}</span>`;at.id="lk-hat";at.className="lk-hands lk-hat";
-   at.innerHTML=`<div>${no(0)}<div class="lk-ht">${esc(HANDS.ask)}${opt}</div></div>${HANDS.steps.map((t,i)=>`<div>${no(i+1)}<div class="lk-ht">${esc(t)}</div></div>`).join("")}${go}`;
-   [...m.querySelectorAll(".lk-step")].find(e=>e.offsetHeight).before(at);end.before(box);}
-  (INL?$("lk-hat"):box).querySelectorAll(".lk-hopt button").forEach(b=>b.onclick=()=>{if(H.rec.slice(1).some(r=>r!==null))return;H.pick=b.textContent;H.rec[0]="";handsDraw();modes[cur].render();});
-  $("lk-hgo").onclick=()=>end.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"});handsDraw();modes[cur].render();}
+   at.innerHTML=`<div>${no(0)}<div class="lk-ht">${esc(HANDS.ask)}${opt}</div></div>${HANDS.steps.map((t,i)=>`<div>${no(i+1)}<div class="lk-ht">${esc(t.do||t)}</div></div>`).join("")}${go}`;
+   [...m.querySelectorAll(".lk-step,.row.ctl")].find(e=>e.offsetHeight).before(at);end.before(box);}
+  if(HANDS.more){const d=document.createElement("details");d.className="card";d.innerHTML="<summary>くわしく</summary>";HANDS.more.forEach(i=>d.append($(i)));m.append(d);}
+  (INL?$("lk-hat"):box).querySelectorAll(".lk-hopt button").forEach(b=>b.onclick=()=>{if(H.rec.slice(1).some(r=>r!==null))return;H.pick=b.textContent;H.rec[0]="";handsDraw();modes[cur].render();handsLook();});
+  $("lk-hgo").onclick=()=>end.scrollIntoView({block:"center",behavior:RM()?"auto":"smooth"});handsDraw();modes[cur].render();handsLook();["input","change","click"].forEach(k=>document.addEventListener(k,e=>{if(e.target.closest&&e.target.closest(".lk-step,.row.ctl")){H.moved=true;if(HANDS.wait)handsSkip();}handsLook();}));}
+ // ラボの側に書き足さずに使う形（read を書いた版）。すんだかは steps の when で決める：[名前, 比べ方, 値] を全部満たすとき。名前は、ラボの value(名前) か、#つまみの id。文の {名前} には、その値が入る
+ //  read＝つまみのすぐ下に出す、変わる数の文。hide＝この版で使わないつまみ・文。more＝「くわしく」に畳む物（答えを先に言う文）。wait＝予想するか動かすまで見せない物（場所はとっておく）
+ const hv=k=>{if(k[0]==="#"){const e=$(k.slice(1)),n=+e.value;return {v:Number.isNaN(n)?e.value:n,text:String(e.value).replace("-","−")};}return modes[cur].value(k);};
+ const hfill=t=>String(t).replace(/\{([^{}]+)\}/g,(_,k)=>hv(k).text);
+ const HOP={"=":(a,b)=>typeof b==="number"?Math.abs(a-b)<1e-9:a===b,"<=":(a,b)=>a<=b+1e-9,">=":(a,b)=>a>=b-1e-9,"<":(a,b)=>a<b-1e-9,">":(a,b)=>a>b+1e-9};
+ function handsFit(){const m=$("m-"+cur),row=e=>e.closest(".lk-step")||e.closest("label")||e;m.querySelector("p.mut").hidden=true;
+  (HANDS.hide||[]).forEach(i=>row($(i)).classList.add("lk-off"));
+  m.querySelectorAll(".row.ctl").forEach(r=>{if([...r.children].every(e=>e.classList.contains("lk-off")))r.classList.add("lk-off");});
+  const c=[...m.children].filter(e=>e.matches(".lk-step,.row.ctl")&&e.offsetHeight).pop(),r=document.createElement("div");r.id="lk-read";r.className="card";c.after(r);}
+ function handsLook(){if(!HANDS.read)return;const open=handsOpen();$("lk-read").innerHTML=open||!HANDS.wait?hfill(esc(HANDS.read)).replace(/\*\*(.+?)\*\*/g,'<b class="now">$1</b>'):"予想を1つ押すと、ここに数が出る。";
+  (HANDS.wait||[]).forEach(i=>$(i).style.visibility=open?"":"hidden");
+  if(!held&&H.moved)HANDS.steps.forEach((s,i)=>{if(s.when&&s.when.every(([k,o,v])=>HOP[o](hv(k).v,v)))handsDone(i+2,hfill(s.rec),HANDS.answer);});}
  // 予想をとばしたら ✓ でなく −
  function handsDraw(){const left=H.rec.filter(r=>r===null).length,now=H.rec.indexOf(null),moved=H.rec.slice(1).some(r=>r!==null);
   document.querySelectorAll("#lk-hands li").forEach((li,i)=>{const done=H.rec[i]!==null;const skip=!i&&done&&!H.pick;li.className=skip?"skip":done?"done":i===now?"lk-hnow":"";li.setAttribute("aria-current",i===now?"step":"false");

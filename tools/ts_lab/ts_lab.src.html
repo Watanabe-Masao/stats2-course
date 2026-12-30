@@ -127,7 +127,7 @@ LK.register("growth",{name:"平均成長率",
  init(){$("gm").onchange=gRender;$("gk").onchange=gRender;[1,2,3,4].forEach(i=>LK.stepper($("g"+i),gRender));gRender();},
  apply(s){if(s.m)$("gm").value=String(s.m);$("gk").value=String(s.ahead||0);if(s.rates!==undefined)String(s.rates).split(",").forEach((r,i)=>LK.setRange("g"+(i+1),+r));gRender();},
  render:gRender,
- value(key){const G=gVals(),last=G.actual.length-1;if(key==="amean")return {v:G.a,text:pct(G.a)};if(key==="final")return {v:G.actual[last],text:f(+G.actual[last].toFixed(2))};if(key==="gap")return {v:G.gap,text:f(+G.gap.toFixed(2))};
+ value(key){const G=gVals(),last=G.actual.length-1;if(key==="amean")return {v:G.a,text:pct(G.a)};if(key==="final")return {v:G.actual[last],text:f(+G.actual[last].toFixed(2))};if(key==="miss"){const d=G.ap[last]-G.actual[last];return {v:d,text:f(+d.toFixed(2))};}if(key==="aFuture"||key==="gFuture"){const d=G.k?(key==="aFuture"?G.aF:G.gF)[G.k-1]:G.actual[last];return {v:d,text:f(+d.toFixed(1))};}if(key==="gap")return {v:G.gap,text:f(+G.gap.toFixed(2))};
   return {v:G.g,text:pct(G.g)};}});
 
 // ---- 移動平均
