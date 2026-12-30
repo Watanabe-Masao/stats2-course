@@ -242,12 +242,12 @@ function bVals(){const p=+$("bp").value/100,se=+$("bs").value/100,fp=+$("bf").va
  return {p,se,fp,t,tp,fpos,total:(p*se+(1-p)*fp)*100,post:tot?tp/tot*100:NaN,postNeg:(fnn+tn)?fnn/(fnn+tn)*100:NaN,tpn:tp,fpn:fpos};}
 const n1=v=>String(+v.toFixed(2));
 // seek の版（教科書 第17章 17.4）：もとの不良率だけを動かし、引っかかった品の seek ％が不良になる所を自分で見つける。検品の成績（見つける割合・誤って引っかける割合）は動かさない。
-// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝目標に届く、3＝初めの不良率以下まで戻す（左へ引くと行きすぎやすいので、行きすぎも数える）。指を離した所だけ数える。ほかの版の動きは変えない
+// 手順と「つまり」は、ハンズオン（labkit の hands）が画面に出す：2＝目標に届く、3＝初めの不良率以下まで戻す（左へ引くと行きすぎやすいので、行きすぎも数える）。指を離した所だけ数える。棒の下に個数も出す：割合だけだと、なぜ下がるか（良品が多いので、5%でも個数では上回る）が画面で見えない。ほかの版の動きは変えない
 let bQ=null;
 function bSetup(s){const on=s.seek!==undefined;bQ=on?{goal:+s.seek,from:+s.prior,seen:new Set(),hit:false}:null;
  ["bdesc","bwho","btimes","bplot","bsum"].forEach(i=>$(i).hidden=on);["bwho","btimes"].forEach(i=>$(i).style.display=on?"none":"");["bseek","bmore"].forEach(i=>$(i).hidden=!on);$("bmore").open=false;
  ["bs","bf"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("bp").min=on?1:0;$("bp").max=on?50:100;$("bp").step=on?1:.5;const nm=on?"もとの不良率":"元の割合",st=$("bp").closest(".lk-step");st.querySelector(".lk-name").textContent=nm;st.querySelectorAll("button").forEach((b,i)=>b.setAttribute("aria-label",nm+(i?"を上げる":"を下げる")));}
-function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
+function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);const ok=post>=q.goal,all=B.tpn+B.fpn,pr=x=>String(+x.toFixed(1)),cnt=x=>(Math.abs(x-Math.round(x))<1e-9?"":"約")+Math.round(x)+"個",of=k=>{const a=k/100*B.se;return a/(a+(1-k/100)*B.fp)*100;};
  const x0=8,L=W-16,w=L*post/100,ab="約"+(!ok&&Math.round(post)>=q.goal?post.toFixed(1):Math.round(post))+"%";   // 線のすぐ下は小数1桁（33%の89.9%を90%と見せない）
  let s=`<svg viewBox="0 0 ${W} 50" width="${W}" role="img" aria-label="引っかかった品のうち、不良品は${ab}"><rect x="${x0}" y="18" width="${L}" height="26" rx="4" fill="var(--card)" stroke="var(--mut)"/><rect x="${x0}" y="18" width="${w}" height="26" rx="4" fill="var(--acc2)" fill-opacity=".8"/><line x1="${x0+L*q.goal/100}" y1="16" x2="${x0+L*q.goal/100}" y2="48" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${x0+L*q.goal/100}" y="11" font-size="11" text-anchor="middle" fill="var(--fg)">${q.goal}%</text></svg>`;
  const H=150,l=40,R=W-14,X=k=>l+k*(R-l)/50,Y=k=>H-26-k/100*(H-40);
@@ -258,7 +258,7 @@ function bSeek(B){const q=bQ,v=Math.round(B.p*100),post=B.post;q.seen.add(v);con
  if(!held){const rec=`${v}%で\n${ab}`;
   if(ok){q.hit=true;let k=1;while(of(k)<q.goal)k++;LK.handsDone(2,rec,`${q.goal}%の線をこえるのは、もとの不良率が${k}%から。`);}
   else if(q.hit&&v<=q.from)LK.handsDone(3,rec);}
- $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品</span><span><i class="sw" style="border:1px solid var(--mut)"></i>誤って引っかかった良品</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
+ $("bseek").innerHTML=`<div>引っかかった品のうち、不良品は <b class="now" style="white-space:nowrap">${ab}</b></div>${s}<div class="legend mut"><span><i class="sw" style="background:var(--acc2)"></i>不良品 ${cnt(B.tpn)}</span><span><i class="sw" style="border:1px solid var(--mut)"></i>良品 ${cnt(B.fpn)}</span><span>（1000個あたり）</span></div><div style="margin-top:8px" class="mut">横：もとの不良率　縦：引っかかった品のうちの不良品</div>${g}`;
  $("bcalc").innerHTML=`<div class="mut">検品は、不良品の${pr(B.se*100)}%と、良品の${pr(B.fp*100)}%を引っかける。1000個あたりの見込みでは、不良品${pr(1000*B.p)}個のうち${pr(B.tpn)}個、良品${pr(1000*(1-B.p))}個のうち${pr(B.fpn)}個が引っかかる。${pr(B.tpn)}÷${pr(all)}で、${ab}。</div>`;}
 function bRender(){const B=bVals();if(bQ){bSeek(B);return;}$("bn1").textContent=BN.c;$("bnE").textContent=BN.e;
  const cols=40,rows=25,cw=7.6,ch=6.4,ox=(W-cols*cw)/2;const nC=Math.round(1000*B.p),nTP=Math.round(1000*B.p*B.se),nFP=Math.round(1000*(1-B.p)*B.fp);
