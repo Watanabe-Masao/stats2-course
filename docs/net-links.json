@@ -367,7 +367,7 @@
  },
  "stats2:TERM-census": {
   "gist": {
-   "平均→TERM-mean": 1
+   "母数→TERM-parameter": 1
   },
   "short": {
    "個体→TERM-individual": 1,
@@ -1352,6 +1352,9 @@
   }
  },
  "stats2:TERM-experiment": {
+  "gist": {
+   "観察研究→TERM-obs-study": 1
+  },
   "short": {
    "個体→TERM-individual": 1
   },
@@ -1427,6 +1430,9 @@
   }
  },
  "stats2:TERM-frame": {
+  "gist": {
+   "母集団→TERM-population": 1
+  },
   "short": {
    "個体→TERM-individual": 1,
    "母集団→TERM-population": 1
@@ -2427,7 +2433,8 @@
  },
  "stats2:TERM-parameter": {
   "gist": {
-   "平均→TERM-mean": 3
+   "標本→TERM-sample": 2,
+   "母集団→TERM-population": 1
   },
   "short": {
    "割合→TERM-ratio": 1,
@@ -2685,6 +2692,9 @@
   }
  },
  "stats2:TERM-population": {
+  "gist": {
+   "平均→TERM-mean": 1
+  },
   "short": {
    "個体→TERM-individual": 1
   },
@@ -3132,6 +3142,10 @@
   }
  },
  "stats2:TERM-sample": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "母集団→TERM-population": 2
+  },
   "short": {
    "個体→TERM-individual": 2,
    "母集団→TERM-population": 2
@@ -3250,7 +3264,7 @@
  },
  "stats2:TERM-sample-survey": {
   "gist": {
-   "平均→TERM-mean": 1
+   "確率→TERM-prob": 1
   },
   "short": {
    "母集団→TERM-population": 1

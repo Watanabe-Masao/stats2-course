@@ -1165,10 +1165,10 @@
    "13.1→CH-13": 2,
    "偏差→TERM-dev": 8,
    "共分散→TERM-data-cov": 3,
-   "平均→TERM-mean": 8,
+   "平均→TERM-mean": 11,
    "散布図→TERM-scatter": 1,
    "最小二乗法→TERM-ols": 3,
-   "残差→TERM-resid": 27,
+   "残差→TERM-resid": 28,
    "第12章→CH-12": 5,
    "第8章→CH-08": 3
   },

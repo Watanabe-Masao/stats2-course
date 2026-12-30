@@ -1000,6 +1000,7 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
             flush()
             out.append({"t": "box", "kind": b.name, "title": _plain_inline(c, b.title),
                         **({"id": b.qid} if b.name == "check" and b.qid else {}),
+                        **({"concept": b.concept} if b.concept else {}), **({"hands": b.hands} if b.hands else {}),
                         "blocks": _blocks_inner(c, t, b.inner)})
         elif b.kind == "problem":
             flush()
@@ -1053,11 +1054,20 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
 
 
 def _with_course(blocks: list[dict], course: str) -> list[dict]:
-    """体験ノートの中心の概念に教材名を付ける（箱の中も）"""
-    for b in blocks:
-        if b["t"] == "hands":
+    """教科書の「つまり」の親の概念に教材名を付け、体験ノートには、その「つまり」の題（goal）と親の概念を渡す（箱の中も。issue 1085）"""
+    def flat(bs):
+        for b in bs:
+            yield b
+            yield from flat(b.get("blocks") or [])
+    of = {}
+    for b in flat(blocks):
+        if b["t"] == "box" and b.get("concept"):
             b["concept"] = f"{course}:{b['concept']}"
-        _with_course(b.get("blocks") or [], course)
+            if b.get("hands"):
+                of[b["hands"]] = b
+    for b in flat(blocks):
+        if b["t"] == "hands":
+            b["concept"], b["goal"] = of[b["id"]]["concept"], of[b["id"]]["title"]
     return blocks
 
 

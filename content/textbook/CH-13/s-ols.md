@@ -57,9 +57,19 @@ a＝{{val:mean(ice5)}}−{{val:statistics.linear_regression(tmp5, ice5).slope}}�
 
 **点を通るかどうかでは選ばない。** 12＋xは火曜の点をぴったり通るが、回帰直線は、この{{val:len(tmp5)}}日のどの点も通らない。それでよい。選ぶ基準は、通る点の数ではなく、残差の2乗の和だからである。見当をつけたいのは、まだ記録のない日なので、どれか1日にぴったり合うことより、{{val:len(tmp5)}}日全体に合うことを優先する。
 
+::: gist 当てはまりの良さ {TERM-ols HANDS-ols}
+見込みに使う線を2本から選ぶなら、「先週の火曜にぴったり当たった線だから」では選ばない。同じ{{val:len(tmp5)}}日で残差の2乗の和を比べ、小さい方を使う。1日にぴったり合わせた線は、その日だけの偶然に合わせてしまったのかもしれない。
+:::
+
+{{hands:HANDS-level}}
+
 **回帰直線の残差の和は0になる。** 上の表の右の列を足すと、ちょうど0になる。切片のある直線を最小二乗法で求めれば、どのデータでもそうなる。さらに、xと残差を組ごとに掛けて足した和も0になる。残った残差には、xにつれて直線的に増える分も減る分も残っていない、ということである。{{sec:CH-12#s-partial}}で「残り」と呼んだのも、回帰直線の残差である。
 
 **ほかの引き方では、そうなるとは限らない。** ŷ＝12＋xの残差は、和は{{val:sum(y - 12 - x for x, y in zip(tmp5, ice5))}}だが、気温と掛けて足すと{{val:sum(x * (y - 12 - x) for x, y in zip(tmp5, ice5))}}になる。原点を通すと決めた直線（切片なし）を最小二乗法で引くと、逆に、xと掛けた和は0でも、残差の和は0とは限らない。
+
+::: gist 平均の点を通る理由 {TERM-ols HANDS-level}
+ふだんと同じくらいの気温の日なら、回帰直線の見込みは、ふだんの平均とほとんど同じになる。直線を引いた値打ちが出るのは、平均から離れた気温の日である。計算した直線が平均の点を通っていなければ、どこかで計算を間違えている。
+:::
 
 ::: deep なぜこの式で最小になるか
 傾きbを、まずどれか1つの値に止めておく。残差は (yᵢ−b xᵢ)−aと書けるので、aを選ぶことは、yᵢ−b xᵢ という値の並びから、2乗の和がいちばん小さくなる1つの数を選ぶことと同じである。{{sec:CH-08#s-loss}}で見たとおり、それは平均で、a＝ȳ−b x̄ になる。
@@ -120,7 +130,11 @@ print(round(statistics.linear_regression(t, ice).slope, 2))
 
 {{fig:FIG-CH13-out}}
 
-つまり、気温から用意する数を見込むときは、回帰直線に気温を入れて読み、そのうえでずれを見込む。27℃の日なら、{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個である。これは見込みで、そのとおりに売れる約束ではない。この{{val:len(tmp5)}}日でも、回帰直線と実際の数は、いちばん離れた日で{{val:round(max(abs(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x) for x, y in zip(tmp5, ice5)), 6)}}個ずれていた。しかも、これは直線を決めるのに使った日のずれで、新しい日は、もっと大きくずれることがある。だから、用意する数は、見込みの数だけでは決めない。
+{{hands:HANDS-stock}}
+
+::: gist 見込みと実際のずれ {TERM-ols HANDS-stock}
+気温から用意する数を見込むときは、回帰直線に気温を入れて読み、そのうえでずれを見込む。27℃の日なら、{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個である。これは見込みで、そのとおりに売れる約束ではない。この{{val:len(tmp5)}}日でも、回帰直線と実際の数は、いちばん離れた日で{{val:round(max(abs(y - statistics.linear_regression(tmp5, ice5).intercept - statistics.linear_regression(tmp5, ice5).slope * x) for x, y in zip(tmp5, ice5)), 6)}}個ずれていた。しかも、これは直線を決めるのに使った日のずれで、新しい日は、もっと大きくずれることがある。だから、用意する数は、見込みの数だけでは決めない。
+:::
 
 ::: check 問（回帰直線を求める） {#q1}
 {{sec:s-line}}の問の{{val:len(vis4)}}日（来店数xと売上y）について答えよ。(1) 回帰直線を求めよ。偏差の積の和は{{val:sum((x - mean(vis4)) * (y - mean(sal4)) for x, y in zip(vis4, sal4))}}、来店数の偏差の2乗の和は{{val:sum((x - mean(vis4)) ** 2 for x in vis4)}}である。(2) 残差を順に求め、和が0になることを確かめよ。(3) 残差の2乗の和を、{{sec:s-line}}の問の直線 ŷ＝1＋xのものと比べよ。

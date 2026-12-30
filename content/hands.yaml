@@ -1,5 +1,6 @@
 # 体験ノート（動かす → つまり）。教科書で学ぶことを、短い操作で納得する所。探究は実験室。issue 1085（渡辺さん 2026-12-30）
-# 1つが、教科書の節（本文の {{hands:HANDS-…}}）と、中心の概念のページ（concept）の両方から開く。文はここだけに書く。
+# つなぎ方：親は概念。教科書の「つまり」の枠（::: gist 題 {TERM-… HANDS-…}）が、親の概念と、それを確かめる体験ノートを1つ指す。
+# 体験ノートは、同じ節の「つまり」の枠ちょうど1つから指され、親の概念はその枠から決まる（ここには書かない）。1つの概念に、いくつあってもよい。
 # 描くのは knowledge-net の部品（math-lab の hands）。scene は場面の部品の名前、set は場面に渡す値。
 #   気づき（aha）：得る気づきの1文。先に書く。書けなければ作らない（画面には出さない）
 #   set の値のうち「=」で始まる文は式（datasets.yaml のデータの名前を使う）
@@ -14,7 +15,6 @@
 HANDS-ols:
   aha: よく合う線を決めるのは、通る点の数でなく、縦のずれの2乗の和の小ささである
   title: いちばん合う線を探す
-  concept: TERM-ols
   form: 動かして気づく
   scene: line
   set: {x: "=tmp5", y: "=ice5", m: 1, min: 0.8, max: 2, step: 0.1, xlab: 気温（℃）, ylab: アイス（個）}
@@ -27,7 +27,7 @@ HANDS-ols:
       when: [[side, "=", ちょうど]]
       rec: 傾き{m}で、合計{sum}
   read: "今（傾き{m}） □の合計 **{sum}**\n試した中の最小（傾き{lowM}） **{low}**"
-  gist: 1点をちょうど通るはじめの線は、縦のずれの2乗の和（□の合計）が{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}だった。傾き{{val:statistics.linear_regression(tmp5, ice5).slope}}の線では{{val:sum((y - mean(ice5) - 1.4 * (x - mean(tmp5))) ** 2 for x, y in zip(tmp5, ice5))}}まで小さくなった。図では20℃の点に触れて見えるが、{{val:abs(ice5[0] - mean(ice5) - 1.4 * (tmp5[0] - mean(tmp5)))}}個ずれていて、どの点もちょうどは通らない。よく合うかを決めたのは、通る点の数ではなく、縦のずれの2乗の和の小ささだった。どの点も通らないのは、この{{val:len(tmp5)}}日で見えたことで、いつもそうなるとは限らない。
+  gist: 1点をちょうど通るはじめの線は、縦のずれの2乗の和（□の合計）が{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}だった。傾き{{val:statistics.linear_regression(tmp5, ice5).slope}}の線では{{val:sum((y - mean(ice5) - statistics.linear_regression(tmp5, ice5).slope * (x - mean(tmp5))) ** 2 for x, y in zip(tmp5, ice5))}}まで小さくなった。図では20℃の点に触れて見えるが、{{val:abs(ice5[0] - mean(ice5) - statistics.linear_regression(tmp5, ice5).slope * (tmp5[0] - mean(tmp5)))}}個ずれていて、どの点もちょうどは通らない。よく合うかを決めたのは、通る点の数ではなく、縦のずれの2乗の和の小ささだった。どの点も通らないのは、この{{val:len(tmp5)}}日で見えたことで、いつもそうなるとは限らない。
   check:
     ask: 別の店で、チラシを1・2・3・4百枚配った日に、20・30・50・40人が来た。線Aは2日の点をちょうど通り、縦のずれの2乗の和は200。線Bはどの点も通らず、和は185。よく合うのはどちらか。その線を、最小二乗法の線と言い切れるか。
     answer: 縦のずれの2乗の和が小さいので、よく合うのは線B。通る点の数では決めない。ただし、言い切れない。もっと小さい線があるかもしれないからである。実際、ŷ＝15＋8xなら、和は180でいちばん小さい（xは百枚の数）。
@@ -36,14 +36,58 @@ HANDS-ols:
     - sum((y - 12.5 - 9 * x) ** 2 for x, y in [(1, 20), (2, 30), (3, 50), (4, 40)]) == 185 and all(y != 12.5 + 9 * x for x, y in [(1, 20), (2, 30), (3, 50), (4, 40)])
     - statistics.linear_regression([1, 2, 3, 4], [20, 30, 50, 40]) == (8, 15) and sum((y - 15 - 8 * x) ** 2 for x, y in [(1, 20), (2, 30), (3, 50), (4, 40)]) == 180
 
+HANDS-level:
+  aha: どんな傾きの線でも、いちばん合う高さにすると、必ず平均の点を通る
+  title: 線の高さを決める
+  form: 動かして気づく
+  scene: level
+  set: {x: "=tmp5", y: "=ice5", slopes: [1, 2], h: 27, min: 26, max: 36, xlab: 気温（℃）, ylab: アイス（個）}
+  task: こんどは傾きを止め、高さだけを動かす。いちばん合う高さの線は、どこを通るだろうか。
+  steps:
+    - do: □の合計がいちばん小さくなる高さを探す
+      when: [[m, "=", 1], [best, "=", ちょうど]]
+      rec: 傾き1の線は、平均の{mx}℃で{mid}個。ずれの合計{dev}
+    - do: 傾きを2に替えて、もう一度探す
+      when: [[m, "=", 2], [best, "=", ちょうど]]
+      rec: 傾き2の線は、平均の{mx}℃で{mid}個。ずれの合計{dev}
+  read: "□の合計 **{sum}**　ずれの合計 **{dev}**\n平均の{mx}℃での線の高さ **{mid}個**"
+  gist: 傾きが1でも2でも、□の合計がいちばん小さい線は、平均の点（{{val:mean(tmp5)}}℃、{{val:mean(ice5)}}個）を通った。そのとき、上へのずれと下へのずれを足すと、ちょうど0になっていた。ずれの合計が0でなければ、線が全体に低すぎるか高すぎるので、その分だけずらすと、もっと合うようになるからである。
+  check:
+    ask: 別の店の記録では、気温の平均が25℃、かき氷の売上の平均が50個だった。最小二乗法で引いたという線は ŷ＝10＋2xである。この線は、計算が合っていると言えるか。
+    answer: 言えない。25℃での高さが10＋2×25＝60個で、平均の50個を通っていない。最小二乗法の線（切片のある直線）なら、必ず平均の点を通るので、どこかで計算を間違えている。
+  checks:
+    - 10 + 2 * 25 == 60 != 50
+    - all(sum(y - mean(ice5) - m * (x - mean(tmp5)) for x, y in zip(tmp5, ice5)) == 0 for m in (1, 2))
+
+HANDS-stock:
+  aha: いちばん合う線の見込みどおりに用意しても、売り切れる日と余る日の両方が出る。上乗せをどうするかは、線が決めてくれない
+  title: 見込みどおりに用意すると
+  form: 判断して使う
+  scene: stock
+  set: {x: "=tmp5", y: "=ice5", days: [月, 火, 水, 木, 金], add: 0, max: 3, unit: 個}
+  task: いちばん合う線の見込みの数を、毎日用意していたとする（端数は四捨五入）。実際に買いに来た数と比べる。
+  steps:
+    - do: 売り切れの日がなくなるまで、上乗せを増やす
+      when: [[short, "=", 0]]
+      rec: 上乗せ{add}個で、売り切れ{short}日、余り{left}個
+    - do: 余りを減らしたい。上乗せを戻すと、どうなるか見る
+      when: [[add, "=", 0]]
+      rec: 上乗せ{add}個で、売り切れ{short}日、余り{left}個
+  read: "売り切れた日 **{short}日**\n余った数 全部で **{left}個**"
+  gist: いちばん合う線でも、見込みどおりに用意すると、売り切れた日が2日、余った日も2日あった。線は、どの日にもぴったり当たるわけではなく、上にも下にもずれるからである。上乗せすると売り切れは減ったが、余りは増えた。線が教えるのは見込みの数までで、売り切れと余りのどちらを避けるかは、店が決めることだった。
+  check:
+    ask: 回帰直線の見込みが40個の日に、「いちばん合う線の見込みだから、40個用意すれば売り切れない」と言えるか。日もちしない弁当と、日もちするお茶では、用意する数の決め方を変えるか。
+    answer: 言えない。実際の数は、見込みより多い日も少ない日もある。余ると捨てる弁当は上乗せを少なめに、余っても翌日売れるお茶は多めに、というように、売り切れと余りの困り方で決める。そのとき、今までのずれの大きさが手掛かりになる。
+  checks:
+    - (lambda p:(sum(y > q for y, q in zip(ice5, p)), sum(y < q for y, q in zip(ice5, p)), sum(y > q + 1 for y, q in zip(ice5, p))) == (2, 2, 0))([round(mean(ice5) + statistics.linear_regression(tmp5, ice5).slope * (x - mean(tmp5))) for x in tmp5])
+
 HANDS-order:
   aha: 戻さずに引いても、先の人とあとの人の当たりやすさは同じ。あとの人の不利と有利が打ち消し合う
   title: 先に引く人は得か
-  concept: TERM-multiplication
   form: 予想して確かめる
   scene: order
   set: {red: 2, blue: 3, max: 9}
-  task: 赤い玉が当たりの袋がある。先の人が1個引き、玉を戻さずに、あとの人が1個引く。
+  task: 赤い玉が当たりの、よく混ぜた袋がある。先の人が1個引き、玉を戻さずに、あとの人が1個引く。
   ask: どちらが当たりやすい？
   options: [先の人, あとの人, 同じ]
   correct: 同じ
@@ -67,7 +111,6 @@ HANDS-order:
 HANDS-repeat:
   aha: 10分の1で当たるくじを10回引いても、およそ3人に1人は1回も当たらない
   title: 10回引けば当たるか
-  concept: TERM-indep
   form: 予想して確かめる
   scene: repeat
   set: {a: 1, b: 10, n: 1, max: 40, goal: 95}
@@ -95,7 +138,6 @@ HANDS-repeat:
 HANDS-flag:
   aha: 検品の成績が同じでも、引っかかった品がどれくらい不良かは、もとの不良率で大きく変わる
   title: 引っかかった品は不良品か
-  concept: TERM-bayes
   form: 予想して確かめる
   scene: flag
   set: {prior: 2, min: 1, max: 60, sens: 90, fpr: 5, n: 1000, goal: 90, bad: 不良品, good: 良品, knob: もとの不良率, post: 引っかかった中の不良品}
@@ -124,7 +166,6 @@ HANDS-flag:
 HANDS-bins:
   aha: データを1つも変えなくても、区切り方だけで、いちばん高い柱の場所も、離れた1日が見えるかも変わる
   title: 区切り方で形は変わるか
-  concept: TERM-hist
   form: 並べて比べる
   scene: bins
   set: {x: "=sales20", w: 10, from: 10, widths: [20, 10, 5], starts: [10, 5], end: 60, unit: 万円}
@@ -151,7 +192,6 @@ HANDS-bins:
 HANDS-cross:
   aha: ほかの4日が右上がりでも、大きくずれた1日があるだけで、共分散の符号は変わる
   title: 1日だけで符号は変わるか
-  concept: TERM-data-cov
   form: 動かして気づく
   scene: cross
   set: {x: "=tmp5", y: "=ice5", at: 4, min: 12, max: 41, knob: 金曜に売れた数, unit: 個, xlab: 気温（℃）, ylab: アイス（個）}
@@ -175,7 +215,6 @@ HANDS-cross:
 HANDS-window:
   aha: 窓は広いほどよいのではない。くり返しの長さに合うと波が消え、少しずれると、また波が出る
   title: 波が消える幅を探す
-  concept: TERM-ma
   form: 動かして気づく
   scene: window
   set: {y: "=day28", m: 3, max: 14, ylab: おにぎりの日販（個）}

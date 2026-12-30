@@ -1,6 +1,6 @@
 """体験ノート（content/hands.yaml）を読み、教科書の部品（kn-book の hands）にする。issue 1085。
 
-確かめること（errors）：必須の項目がある・中心の概念が用語にある・章の本文がちょうど1回ずつ指す・文に展開の残りがない。
+確かめること（errors）：必須の項目がある・「つまり」の枠の親の概念が用語にある・章の本文がちょうど1回ずつ指す・同じ節の「つまり」の枠がちょうど1つ、この体験ノートを受ける。
 場面の数の名前（when・rec・read）と、手順が最後まで進めるかは、画面の部品の側の試験で確かめる（場面の計算が画面にあるため）。
 """
 from __future__ import annotations
@@ -11,7 +11,7 @@ from functools import lru_cache
 from model import ROOT, load_yaml
 
 PATH = ROOT / "content" / "hands.yaml"
-NEED = ("aha", "title", "concept", "form", "scene", "set", "task", "steps", "read", "gist", "check")
+NEED = ("aha", "title", "form", "scene", "set", "task", "steps", "read", "gist", "check")
 GUESS = ("ask", "options", "correct", "answer")  # 予想（任意。4つ一緒に置く）
 FORMS = ("予想して確かめる", "動かして気づく", "並べて比べる", "作って理解する", "判断して使う")
 REF = re.compile(r"\{\{hands:([^}]+)\}\}")
@@ -37,24 +37,36 @@ def _expand(x, where: str):
 
 
 def block(hid: str) -> dict:
-    """教科書の部品（kn-book 改訂11）。概念の教材名は書き出し（book.export）が付ける。aha・correct は作る側のメモなので出さない（画面の原則 14）"""
+    """教科書の部品（kn-book 改訂11）。親の概念と「つまり」の題は、教科書の「つまり」の枠から book.export が付ける。aha・correct は作る側のメモなので出さない（画面の原則 14）"""
     h = hands().get(hid)
     if h is None:
         raise ValueError(f"体験ノート {hid} が content/hands.yaml にない")
     steps = [{**s, "when": [list(w) for w in s["when"]]} for s in h["steps"]]
-    out = _expand({k: h[k] for k in NEED + GUESS if k in h and k not in ("aha", "correct", "steps", "concept")}, hid)
+    out = _expand({k: h[k] for k in NEED + GUESS if k in h and k not in ("aha", "correct", "steps")}, hid)
     if h.get("wait"):
         out["wait"] = True
     # when の「=」は比べ方で、式の印ではないので、展開しない
     out["steps"] = [{"do": _expand(s["do"], hid), "when": s["when"], "rec": s["rec"]} for s in steps]
-    return {"t": "hands", "id": hid, "concept": h["concept"], **out}
+    return {"t": "hands", "id": hid, **out}
 
 
 def errors(terms: dict, bodies: list[tuple[str, str]]) -> list[str]:
     """bodies：（場所, 節の原稿）"""
     err = []
     at: dict[str, list[str]] = {}
+    box: dict[str, list[str]] = {}
+    from model import parse_blocks, walk
     for where, src in bodies:
+        for b in walk(parse_blocks(src)[0]):
+            if b.kind == "line" and b.text.startswith("つまり、"):
+                err.append(f"{where}：「つまり、」で始まる段落は、::: gist 題 {{TERM-…}} の枠に書く")
+            if b.name == "gist":
+                if b.concept and b.concept not in terms:
+                    err.append(f"{where}：つまり「{b.title}」の親の概念 {b.concept} が用語にない")
+                if b.hands:
+                    box.setdefault(b.hands, []).append(where)
+                    if b.hands not in hands():
+                        err.append(f"{where}：つまり「{b.title}」の {b.hands} が content/hands.yaml にない")
         for hid in REF.findall(src):
             at.setdefault(hid, []).append(where)
             if hid not in hands():
@@ -86,9 +98,9 @@ def errors(terms: dict, bodies: list[tuple[str, str]]) -> list[str]:
                 ok, c = False, f"{c}（{ex}）"
             if not ok:
                 err.append(f"体験ノート {hid}：検算が合わない → {c}")
-        if h["concept"] not in terms:
-            err.append(f"体験ノート {hid}：concept の {h['concept']} が用語にない")
         n = len(at.get(hid, []))
         if n != 1:
             err.append(f"体験ノート {hid}：教科書の節からちょうど1回指す（今は{n}回{'：' + '・'.join(at[hid]) if n else ''}）")
+        if box.get(hid, []) != at.get(hid, []):
+            err.append(f"体験ノート {hid}：同じ節に、これを受ける「つまり」の枠（::: gist 題 {{TERM-… {hid}}}）がちょうど1つ要る（今は{len(box.get(hid, []))}つ）")
     return err

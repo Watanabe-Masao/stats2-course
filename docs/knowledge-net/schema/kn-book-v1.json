@@ -66,9 +66,11 @@
           "required": ["t", "kind", "blocks"],
           "properties": {
             "t": { "const": "box" },
-            "kind": { "type": "string", "description": "task（問い）・ask（目的で選ぶ）・key（要点）・toggle（開いて読む）・summary（まとめ）など" },
+            "kind": { "type": "string", "description": "task（問い）・ask（目的で選ぶ）・key（要点）・toggle（開いて読む）・summary（まとめ）・gist（教科書の「つまり」）など" },
             "title": { "type": "string" },
             "id": { "type": "string", "pattern": "^q[0-9]+$", "description": "問い（kind が check）の印。節の中で変わらない（番号を振り直しても、題を変えても同じ）。画面は開いた答えをこれで覚える。改訂9（stats2-course の issue 868 の S2-01）" },
+            "concept": { "type": "string", "pattern": "^[a-z0-9-]+:TERM-", "description": "教科書の「つまり」（kind が gist）の親の概念（教材名:概念の id）。概念の「つまり」は1つで、教科書の「つまり」は学習目標ごとにいくつあってもよい。改訂11。stats2-course の issue 1085" },
+            "hands": { "type": "string", "pattern": "^HANDS-[a-z0-9-]+$", "description": "この「つまり」を確かめる体験ノート（同じ節にある。なくてよい）。改訂11" },
             "blocks": { "$ref": "#/$defs/blocks" }
           }
         },
@@ -104,12 +106,13 @@
           "type": "object",
           "description": "体験ノート（ハンズオン。予想する → 動かす → つまり）。画面の部品（math-lab の hands）が描く。文はここだけに持ち、教科書の節と中心の概念のページの両方から同じものを開く。改訂11。stats2-course の issue 1085",
           "additionalProperties": false,
-          "required": ["t", "id", "title", "concept", "scene", "set", "form", "task", "steps", "read", "gist", "check"],
+          "required": ["t", "id", "title", "goal", "concept", "scene", "set", "form", "task", "steps", "read", "gist", "check"],
           "properties": {
             "t": { "const": "hands" },
             "id": { "type": "string", "pattern": "^HANDS-[a-z0-9-]+$" },
             "title": { "type": "string" },
-            "concept": { "type": "string", "pattern": "^[a-z0-9-]+:TERM-", "description": "確かめる中心の概念（教材名:概念の id）" },
+            "goal": { "type": "string", "minLength": 1, "description": "確かめる教科書の「つまり」の題（同じ節の gist の枠の title の写し。build が付ける）" },
+            "concept": { "type": "string", "pattern": "^[a-z0-9-]+:TERM-", "description": "親の概念（教材名:概念の id。同じ節の gist の枠の concept の写し。build が付ける）" },
             "scene": { "type": "string", "description": "場面の部品の名前。画面が知らない名前なら、欄を出さない" },
             "set": { "type": "object", "description": "場面に渡す値（データ・はじめの値・つまみの範囲）" },
             "task": { "type": "string", "description": "場面と、知りたいこと" },
