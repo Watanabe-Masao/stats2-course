@@ -45,8 +45,8 @@ def block(hid: str) -> dict:
     out = _expand({k: h[k] for k in NEED + GUESS if k in h and k not in ("aha", "correct", "steps")}, hid)
     if h.get("wait"):
         out["wait"] = True
-    # when の「=」は比べ方で、式の印ではないので、展開しない
-    out["steps"] = [{"do": _expand(s["do"], hid), "when": s["when"], "rec": s["rec"], **({"decide": s["decide"]} if s.get("decide") else {})} for s in steps]
+    # when の「=」は比べ方で、式の印ではない。比べる相手（3つ目）だけを展開する
+    out["steps"] = [{"do": _expand(s["do"], hid), "when": [[k, op, _expand(v, hid)] for k, op, v in s["when"]], "rec": s["rec"], **({"decide": s["decide"]} if s.get("decide") else {})} for s in steps]
     return {"t": "hands", "id": hid, **out}
 
 

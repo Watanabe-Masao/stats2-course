@@ -436,7 +436,7 @@
    "7.4→CH-07": 1,
    "7.7→CH-07": 2,
    "ヒストグラム→TERM-hist": 6,
-   "度数→TERM-freq": 15,
+   "度数→TERM-freq": 16,
    "度数分布表→TERM-freqtable": 3,
    "度数密度→TERM-freqdens": 2,
    "折れ線グラフ→TERM-line": 1,
@@ -574,8 +574,8 @@
    "8.10→CH-08": 1,
    "8.2→CH-08": 1,
    "8.8→CH-08": 2,
-   "中央値→TERM-median": 19,
-   "平均→TERM-mean": 18
+   "中央値→TERM-median": 18,
+   "平均→TERM-mean": 17
   },
   "s-mode": {
    "8.1→CH-08": 1,
@@ -636,7 +636,7 @@
   },
   "s-kinds": {
    "8.2→CH-08": 2,
-   "倍率→TERM-growth": 7,
+   "倍率→TERM-growth": 9,
    "増減率→TERM-growth": 1,
    "平均→TERM-mean": 2,
    "幾何平均→TERM-geomean": 12,

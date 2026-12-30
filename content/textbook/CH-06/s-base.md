@@ -38,9 +38,9 @@
 もとにする量は売価で、これが求めるものである。比べる量（原価）は{{val:price_ex[0]}}円、割合は{{val:price_ex[1] / 100}}なので、売価＝{{val:price_ex[0]}}÷{{val:price_ex[1] / 100}}＝{{val:price_ex[0] * 100 / price_ex[1]}}円。確かめると、{{val:price_ex[0]}}÷{{val:price_ex[0] * 100 / price_ex[1]}}＝{{val:price_ex[1] / 100}}で{{val:price_ex[1]}}%になる。「原価の{{val:price_ex[1]}}%」と取り違えて{{val:price_ex[0]}}×{{val:price_ex[1] / 100}}と計算しないように、まず何がもとにする量かを決める。
 :::
 
-{{lab:LAB-ratio@ch06-base}}
+{{hands:HANDS-price}}
 
-::: gist 「何%」の前に、何の%か {TERM-ratio}
+::: gist 「何%」の前に、何の%か {TERM-ratio HANDS-price}
 「原価の30%をもうけにする」と「売価の30%をもうけにする」では、同じ30%でも、もうけの額が違う。「何%」と書かれた数を見たら、何の何%かを先に確かめる。もとを取り違えて売価を決めると、計算は合っていても、思ったもうけは出ない。
 :::
 
