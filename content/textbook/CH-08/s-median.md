@@ -12,6 +12,8 @@
 並べると{{data:five}}。5個なので、3番目の**{{val:median(five)}}**が中央値。平均は{{val:sum(five)}}÷{{val:len(five)}}＝**{{val:mean(five)|.1f}}**。
 :::
 
+{{hands:HANDS-top}}
+
 ここで、いちばん大きい{{val:max(five)}}を{{data:five_top}}に替えてみる。平均は（残りの{{list:sorted(five)[:-1]}}の和{{val:sum(five) - max(five)}}と{{data:five_top}}を足して）({{val:sum(five) - max(five)}}＋{{data:five_top}})÷{{val:len(five)}}＝{{val:mean(sorted(five)[:-1] + [five_top])}}に跳ね上がる。中央値は、並べた順番が変わらないので**{{val:median(sorted(five)[:-1] + [five_top])}}のまま**である。
 
 | いちばん大きい値 | 平均 | 中央値 |
@@ -54,8 +56,6 @@ print(np.median(buy))
 ::: caution 中央値も動くことがある
 中央値が動かないのは、動かした値が並びの真ん中の2つ（{{val:len(buy10)//2}}番目・{{val:len(buy10)//2 + 1}}番目）に入れ替わらないあいだである。購入額の例で、いちばん大きい{{val:max(buy10)}}千円を下げていっても、{{val:sorted(buy10)[len(buy10)//2]}}千円以上なら中央値は{{val:median(buy10)}}千円のまま。{{val:sorted(buy10)[len(buy10)//2]}}千円より下げると真ん中の値が入れ替わり始め、中央値は少しずつ下がって、{{val:sorted(buy10)[len(buy10)//2 - 1]}}千円まで下げると{{val:median(sorted(buy10)[:-1] + [sorted(buy10)[len(buy10)//2 - 1]])}}千円になる。値が1つ増えたり減ったりして真ん中の位置がずれるときも、中央値は大きく変わりうる。「中央値は動かない」ではなく「端の値の大きさには引っ張られにくい」と覚える。
 :::
-
-{{hands:HANDS-top}}
 
 ::: gist 平均と中央値を並べてみる {TERM-median HANDS-top}
 「うちの客は、ふつういくら買うか」を言うときは、平均と中央値を両方出してみる。2つが大きく離れていたら、少数の大きな買い物が平均を動かしていないかを探す。平均だけを見て「ふつうの客」の額を決めると、多くの客には高すぎる品ぞろえになることがある。
