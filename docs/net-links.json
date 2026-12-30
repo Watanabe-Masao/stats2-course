@@ -27,6 +27,7 @@
  },
  "stats2:TERM-addition": {
   "gist": {
+   "事象→TERM-event": 1,
    "確率→TERM-prob": 2
   },
   "short": {
@@ -146,7 +147,7 @@
  },
  "stats2:TERM-assoc": {
   "gist": {
-   "割合→TERM-ratio": 1
+   "割合→TERM-ratio": 2
   },
   "short": {
    "クロス集計表→TERM-crosstab": 1,
@@ -468,6 +469,10 @@
   }
  },
  "stats2:TERM-chisq-uniform": {
+  "gist": {
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 1
+  },
   "short": {
    "度数→TERM-freq": 1
   },
@@ -635,7 +640,9 @@
  },
  "stats2:TERM-complement": {
   "gist": {
-   "確率→TERM-prob": 1
+   "事象→TERM-event": 2,
+   "標本空間→TERM-sample-space": 1,
+   "確率→TERM-prob": 2
   },
   "short": {
    "事象→TERM-event": 3,
@@ -656,7 +663,8 @@
  },
  "stats2:TERM-cond": {
   "gist": {
-   "確率→TERM-prob": 1
+   "割合→TERM-ratio": 1,
+   "確率→TERM-prob": 3
   },
   "short": {
    "事象→TERM-event": 2,
@@ -772,6 +780,10 @@
   }
  },
  "stats2:TERM-count": {
+  "gist": {
+   "組合せ→TERM-comb": 1,
+   "順列→TERM-perm": 1
+  },
   "principle": {
    "和の法則→TERM-sum-rule": 1,
    "積の法則→TERM-product-rule": 1,
@@ -811,6 +823,11 @@
   }
  },
  "stats2:TERM-crosstab": {
+  "gist": {
+   "個体→TERM-individual": 1,
+   "割合→TERM-ratio": 1,
+   "度数→TERM-freq": 2
+  },
   "short": {
    "度数→TERM-freq": 1,
    "質的変数→TERM-qual": 1
@@ -1005,8 +1022,9 @@
  },
  "stats2:TERM-data-std": {
   "gist": {
-   "平均→TERM-mean": 2,
-   "標準偏差→TERM-sd": 2
+   "平均→TERM-mean": 1,
+   "標準偏差→TERM-sd": 2,
+   "正規分布→TERM-normal": 1
   },
   "short": {
    "データの標準偏差→TERM-data-sd": 1,
@@ -1258,6 +1276,9 @@
   }
  },
  "stats2:TERM-event": {
+  "gist": {
+   "標本空間→TERM-sample-space": 1
+  },
   "short": {
    "標本空間→TERM-sample-space": 1
   },
@@ -1270,6 +1291,7 @@
  },
  "stats2:TERM-exclusive": {
   "gist": {
+   "事象→TERM-event": 1,
    "確率→TERM-prob": 2
   },
   "short": {
@@ -1428,6 +1450,12 @@
   },
   "misconceptions.0": {
    "自由度→TERM-df": 1
+  }
+ },
+ "stats2:TERM-fact": {
+  "gist": {
+   "組合せ→TERM-comb": 1,
+   "順列→TERM-perm": 1
   }
  },
  "stats2:TERM-frame": {
@@ -1909,7 +1937,8 @@
  "stats2:TERM-kurt": {
   "gist": {
    "平均→TERM-mean": 2,
-   "標準偏差→TERM-sd": 1
+   "標準偏差→TERM-sd": 1,
+   "正規分布→TERM-normal": 2
   },
   "short": {
    "平均→TERM-mean": 2,
@@ -1942,7 +1971,8 @@
  },
  "stats2:TERM-likelihood": {
   "gist": {
-   "割合→TERM-ratio": 1
+   "条件付き確率→TERM-cond": 1,
+   "確率→TERM-prob": 1
   },
   "short": {
    "確率→TERM-prob": 1
@@ -2492,7 +2522,7 @@
  },
  "stats2:TERM-partial-corr": {
   "gist": {
-   "相関係数→TERM-corr": 1
+   "相関係数→TERM-corr": 2
   },
   "short": {
    "変数→TERM-variable": 2,
@@ -2540,6 +2570,9 @@
   }
  },
  "stats2:TERM-perm": {
+  "gist": {
+   "組合せ→TERM-comb": 1
+  },
   "counterexample": {
    "重複順列→TERM-perm-rep": 1
   },
@@ -2548,6 +2581,9 @@
   }
  },
  "stats2:TERM-perm-rep": {
+  "gist": {
+   "順列→TERM-perm": 1
+  },
   "principle": {
    "積の法則→TERM-product-rule": 1,
    "順列→TERM-perm": 1
@@ -2729,7 +2765,9 @@
  },
  "stats2:TERM-posterior": {
   "gist": {
-   "割合→TERM-ratio": 1
+   "事前確率→TERM-prior": 2,
+   "尤度→TERM-likelihood": 1,
+   "確率→TERM-prob": 1
   },
   "short": {
    "ベイズの定理→TERM-bayes": 1,
@@ -2783,6 +2821,9 @@
   }
  },
  "stats2:TERM-prior": {
+  "gist": {
+   "確率→TERM-prob": 3
+  },
   "short": {
    "確率→TERM-prob": 1
   },
@@ -2805,6 +2846,10 @@
   }
  },
  "stats2:TERM-prob": {
+  "gist": {
+   "事象→TERM-event": 2,
+   "割合→TERM-ratio": 1
+  },
   "short": {
    "事象→TERM-event": 2,
    "排反→TERM-exclusive": 1
@@ -2946,6 +2991,11 @@
   }
  },
  "stats2:TERM-r2": {
+  "gist": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "最小二乗法→TERM-ols": 1
+  },
   "short": {
    "偏差→TERM-dev": 1,
    "割合→TERM-ratio": 1,
@@ -3039,6 +3089,9 @@
   }
  },
  "stats2:TERM-regcoef": {
+  "gist": {
+   "単回帰→TERM-slr": 1
+  },
   "short": {
    "個体→TERM-individual": 1
   },
@@ -3290,6 +3343,9 @@
   }
  },
  "stats2:TERM-sample-space": {
+  "gist": {
+   "確率→TERM-prob": 2
+  },
   "principle": {
    "事象→TERM-event": 1,
    "確率→TERM-prob": 3
@@ -3380,6 +3436,10 @@
   }
  },
  "stats2:TERM-scatter": {
+  "gist": {
+   "個体→TERM-individual": 1,
+   "変数→TERM-variable": 1
+  },
   "short": {
    "量的変数→TERM-quant": 1
   },
@@ -3504,7 +3564,7 @@
  },
  "stats2:TERM-skew": {
   "gist": {
-   "平均→TERM-mean": 2
+   "平均→TERM-mean": 1
   },
   "short": {
    "平均→TERM-mean": 1,
@@ -3555,6 +3615,9 @@
   }
  },
  "stats2:TERM-spurious": {
+  "gist": {
+   "相関係数→TERM-corr": 1
+  },
   "short": {
    "変数→TERM-variable": 1
   },
@@ -3856,6 +3919,10 @@
   }
  },
  "stats2:TERM-total-prob": {
+  "gist": {
+   "平均→TERM-mean": 2,
+   "確率→TERM-prob": 3
+  },
   "short": {
    "排反→TERM-exclusive": 1,
    "条件付き確率→TERM-cond": 1,
@@ -3879,6 +3946,9 @@
   }
  },
  "stats2:TERM-tree": {
+  "gist": {
+   "場合の数→TERM-count": 1
+  },
   "principle": {
    "乗法定理→TERM-multiplication": 1,
    "場合の数→TERM-count": 1,
