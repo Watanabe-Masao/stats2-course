@@ -64,7 +64,7 @@ def errors(terms: dict, bodies: list[tuple[str, str]]) -> list[str]:
         if lack:
             err.append(f"体験学習 {hid}：{'・'.join(lack)} がない")
             continue
-        extra = sorted(set(h) - set(NEED) - set(GUESS) - {"wait"})
+        extra = sorted(set(h) - set(NEED) - set(GUESS) - {"wait", "checks"})
         if extra:
             err.append(f"体験学習 {hid}：知らない項目 {'・'.join(extra)}")
         if h["form"] not in FORMS:
@@ -76,6 +76,16 @@ def errors(terms: dict, bodies: list[tuple[str, str]]) -> list[str]:
             err.append(f"体験学習 {hid}：correct の「{h['correct']}」が options にない（正解の選び肢がない問いになる）")
         if set(h["check"]) != {"ask", "answer"}:
             err.append(f"体験学習 {hid}：check は ask と answer の2つ")
+        if re.search(r"[0-9]", str(h["check"])) and not h.get("checks"):
+            err.append(f"体験学習 {hid}：check に数があるのに checks（検算の式）がない")
+        from datasets import _calc
+        for c in h.get("checks") or []:
+            try:
+                ok = _calc(str(c), f"体験学習 {hid} の checks")
+            except Exception as ex:  # 式の書き間違いも、止めて場所を言う
+                ok, c = False, f"{c}（{ex}）"
+            if not ok:
+                err.append(f"体験学習 {hid}：検算が合わない → {c}")
         if h["concept"] not in terms:
             err.append(f"体験学習 {hid}：concept の {h['concept']} が用語にない")
         n = len(at.get(hid, []))
