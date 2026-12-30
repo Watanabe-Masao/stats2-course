@@ -208,7 +208,7 @@
  },
  "stats2:TERM-bayes": {
   "gist": {
-   "割合→TERM-ratio": 1
+   "確率→TERM-prob": 6
   },
   "short": {
    "条件付き確率→TERM-cond": 1,
@@ -1737,7 +1737,7 @@
  },
  "stats2:TERM-indep": {
   "gist": {
-   "確率→TERM-prob": 2
+   "確率→TERM-prob": 3
   },
   "principle": {
    "事象→TERM-event": 3,
@@ -2230,6 +2230,11 @@
   }
  },
  "stats2:TERM-multiplication": {
+  "gist": {
+   "条件付き確率→TERM-cond": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 4
+  },
   "short": {
    "事象→TERM-event": 1,
    "条件付き確率→TERM-cond": 1,
