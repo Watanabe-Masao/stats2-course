@@ -51,9 +51,9 @@ presets:
       ask: いちばん合う線は、点をいくつ通る？
       options: [なし, 1つ, 3つ, 5つ]
       steps:
-        - 傾きを＋で上げる。合計が減って、また増えるまで
-        - 合計がいちばん小さくなる傾きへ戻す
-      gist: "この5日にいちばん合う線は、どの日の点も通らなかった。それでよい。選ぶ基準は、通る点の数ではなく、5日全体のずれ（2乗の和）の小ささだからである。記録にない27℃の日の見当は、はじめの線なら{{val:12 + 27}}個、この線なら{{val:statistics.linear_regression(tmp5, ice5).intercept + statistics.linear_regression(tmp5, ice5).slope * 27}}個になる。"
+        - 傾きを＋で上げ、合計がいちばん小さい所を通り越す
+        - 合計がいちばん小さくなる傾きまで戻す
+      gist: "はじめ{{val:sum((y - 12 - x) ** 2 for x, y in zip(tmp5, ice5))}}だったずれの合計は、傾きを上げすぎると増え、戻すと{{val:sum((x - mean(ice5)) ** 2 for x in ice5) - sum((x - mean(tmp5)) * (y - mean(ice5)) for x, y in zip(tmp5, ice5)) ** 2 / sum((x - mean(tmp5)) ** 2 for x in tmp5)}}まで小さくなった。その線は、どの日の点も通らない。いちばん合う線を決めたのは、通る点の数ではなく、5日全体のずれの小ささだった。"
   s3-free:
     mode: fit
     modes: [fit, line, resid, dir]
