@@ -3,7 +3,7 @@ date: '2026-12-28'
 source: v35 に、第15〜18章のカードの直しと、新しい4語の行を足した
 books:
   concepts: d3b3c50ab3d2
-  conditions: 34d97459cfbb
+  conditions: 39951bcdbf74
   application: 758f04853a0f
 scope:
   TERM-random-sampling:
@@ -127,6 +127,7 @@ scope:
   - 2
   REL-unbvar-popvar:
   - 1
+  - 2
   TERM-data-cov:
   - 1
   - 2
@@ -1168,7 +1169,7 @@ missing:
   about: 対象を分ける
   inherits: []
   from: 第2〜5章の10語（基準の定義から拾った）
-  card_print: 38af8b46e009
+  card_print: 44bb0e3dca7a
 - id: TERM-frame+1
   card: TERM-frame
   text: 調べる対象を選ぶ、または頼む元に、実際に使う一覧である
@@ -3192,9 +3193,9 @@ units:
   why: 確率が選ぶ前に決まっていること
   prints:
     row: d594cade95f9
-    card: 62c4c74c527d
+    card: ffff8f0ec02f
     from:
-      TERM-frame: 7e7c397bc03f
+      TERM-frame: 344d5db29ed8
   changed: C-01 の型
 - id: TERM-random-sampling#1.ii
   card: TERM-random-sampling
@@ -3212,7 +3213,7 @@ units:
   why: どの要素も確率が正であること（確率が決まっていても0の要素があり得る）
   prints:
     row: d594cade95f9
-    card: 62c4c74c527d
+    card: ffff8f0ec02f
     from: {}
 - id: TERM-bias#1
   card: TERM-bias
@@ -3273,7 +3274,7 @@ units:
     row: fd28d980ba60
     card: 9a5a1ef383dd
     from:
-      TERM-random-sampling: cbb565d64981
+      TERM-random-sampling: 754b4009fdcb
 - id: TERM-cluster-sampling#1
   card: TERM-cluster-sampling
   row: 1
@@ -3293,7 +3294,7 @@ units:
     row: 0e4fb600169c
     card: 4efdbd6fd429
     from:
-      TERM-random-sampling: cbb565d64981
+      TERM-random-sampling: 754b4009fdcb
   changed: C-01 の型
 - id: TERM-systematic-sampling#1
   card: TERM-systematic-sampling
@@ -3314,7 +3315,7 @@ units:
     row: c5f467b7bbea
     card: 9b00bf318bc1
     from:
-      TERM-random-sampling: cbb565d64981
+      TERM-random-sampling: 754b4009fdcb
   changed: C-01 の型・E-04
 - id: TERM-multistage-sampling#1
   card: TERM-multistage-sampling
@@ -3335,7 +3336,7 @@ units:
     row: f4666ba4bb19
     card: a3819964a573
     from:
-      TERM-random-sampling: cbb565d64981
+      TERM-random-sampling: 754b4009fdcb
   changed: C-01 の型
 - id: TERM-sampling-error#1
   card: TERM-sampling-error
@@ -4816,10 +4817,10 @@ units:
   - c
   inherits: []
   action: 主張の行を正本にする
-  why: 残すつなぎ：どの要素も同じ確率で取り出すと、各 Xᵢ の期待値が母平均 μ になる。前提は CLM-20a。つなぎが外れたときの文（抽出枠のずれ・大きさに比例した選び方）は、主張の行に無いので関係に残す
+  why: 残すつなぎ：どの Xᵢ も母集団の分布に従えば、期待値が母平均 μ になる。前提は CLM-20a。どんなくじならこうなるかは、行でなく関係の説明に書く（2026-12-31）。つなぎが外れたときの文（抽出枠のずれ・無回答・大きさに比例した選び方）は、主張の行に無いので関係に残す
   changed: D2・C-09
   prints:
-    row: 986419bf68af
+    row: 47199de62cb3
     card: 11a1281b3035
     from: {}
 - id: REL-xbar-popmean#2.i
@@ -4834,10 +4835,10 @@ units:
   - c
   inherits: []
   action: 主張の行を正本にする
-  why: 残すつなぎ：上の取り出しを独立に行う（有限母集団なら戻して選ぶ）と、独立同分布になる。前提は CLM-20b。つなぎが外れたときの文（戻さずに選んでも不偏は成り立つこと）は、主張の行に無いので関係に残す
+  why: 残すつなぎ：1行目に互いに独立を足すと、独立同分布になる。前提は CLM-20b。つなぎが外れたときの文（戻さずに選んでも不偏は成り立つこと）は、主張の行に無いので関係に残す
   changed: D2・C-09
   prints:
-    row: 1dc93cce0681
+    row: 2045fa1a8786
     card: 11a1281b3035
     from: {}
 - id: REL-xbar-popmean#2.ii
@@ -4854,10 +4855,10 @@ units:
   why: CLM-20b を指し、書き写さない。平均が有限なら分散が有限でなくても成り立つ（ヒンチン）ことは、CLM-20b の外れの文に既にある
   changed: D2
   prints:
-    row: 1dc93cce0681
+    row: 2045fa1a8786
     card: 11a1281b3035
     from: {}
-- id: REL-unbvar-popvar#1.i
+- id: REL-unbvar-popvar#1
   card: REL-unbvar-popvar
   row: 1
   q: s² は σ² の不偏推定量か
@@ -4869,15 +4870,15 @@ units:
   - c
   inherits: []
   action: 主張の行を正本にする
-  why: 残すつなぎ：どの要素も同じ確率で取り出すと、各 Xᵢ の分布が母集団の分布になる。前提は CLM-11。つなぎが外れたときの文（偏った取り方）は、主張の行に無いので関係に残す
+  why: 残すつなぎ：どの Xᵢ も母集団の分布に従う。前提は CLM-11。どんなくじならこうなるかは、行でなく関係の説明に書く（2026-12-31）。つなぎが外れたときの文（抽出枠のずれ・無回答など）は、主張の行に無いので関係に残す
   changed: D2・B-08・C-09
   prints:
-    row: b6a1966010cf
+    row: 7e3580b3ec94
     card: e6587470e805
     from: {}
-- id: REL-unbvar-popvar#1.ii
+- id: REL-unbvar-popvar#2
   card: REL-unbvar-popvar
-  row: 1
+  row: 2
   q: s² は σ² の不偏推定量か
   role: 仮定
   need: 十分条件
@@ -4885,13 +4886,13 @@ units:
   inherits:
   - TERM-unbvar
   action: 主張の行を正本にする
-  why: 残すつなぎ：独立に取り出す（有限母集団なら戻して選ぶ）。「分散が有限」は CLM-11、「n≧2」は TERM-unbvar を指す。つなぎが外れたときの文（戻さずに選ぶと E(s²)＝Nσ²/(N−1) になること）は、主張の行に無いので関係に残す
+  why: 残すつなぎ：互いに独立。「分散が有限」は CLM-11、「n≧2」は TERM-unbvar を指す。つなぎが外れたときの文（戻さない単純無作為抽出で E(s²)＝Nσ²/(N−1) になること。根拠は CLM-94）は、CLM-11 の行に無いので関係に残す
   changed: D2・B-08・C-09・C-09
   prints:
-    row: b6a1966010cf
+    row: d45d934e40cf
     card: e6587470e805
     from:
-      TERM-unbvar: 758ed0f873b5
+      TERM-unbvar: f782bc3e52f8
 - id: TERM-data-cov#1
   card: TERM-data-cov
   row: 1
@@ -5413,9 +5414,9 @@ units:
   why: 外の個体の値が1つでも混ざれば、この母集団の標本ではない。「その個体の値」は、その個体について得た値と読む。測り間違い・答え違いがあっても当たる（ずれは非標本誤差で扱う）。文をそう直した
   prints:
     row: 9c27f86b1818
-    card: 4504670d87db
+    card: dd62a63e5374
     from:
-      TERM-population: c317f83b60f4
+      TERM-population: 966810faf4f5
   changed: R978F の相談5
 - id: TERM-sample#2
   card: TERM-sample
@@ -7327,9 +7328,9 @@ units:
   why: どの要素が入るかが決まらなければ、集まりが1つに決まらず、母集団かを問えない。要素を1つずつ区別できることも、外れたときの答えが同じなので分けない。〈標本〉の「行にない条件」が、この条件を引き継いでいる。カードを直した（v31）
   prints:
     row: 15db514fbb8d
-    card: 38af8b46e009
+    card: 44bb0e3dca7a
     from:
-      TERM-individual: c98ecd72e8c4
+      TERM-individual: fe9a4dfd794c
 - id: TERM-parameter#1
   card: TERM-parameter
   row: 1
@@ -7347,9 +7348,9 @@ units:
   why: どの母集団の、どの性質かが決まれば、母集団の全部の値から1つに決まる。量を問うので、外れたら「求められない」にそろえる。母集団と性質のどちらが決まらなくても、答えは同じなので分けない。その性質が1つの数に定まることも、答えが同じなので、同じ行に入れた。性質の側のカードに要件があるときは、そのカードの答え方に従う。カードを直した（v31）
   prints:
     row: '720609715507'
-    card: 209f2974a40f
+    card: a1770a87ba61
     from:
-      TERM-population: c317f83b60f4
+      TERM-population: 966810faf4f5
 - id: TERM-frame#1
   card: TERM-frame
   row: 1
