@@ -211,7 +211,7 @@
 - **依存の固定**：npm は package-lock.json と `npm ci`（playwright の版を変えるときは lock も直す）。CI は Python を uv で入れ、uv・npm をキャッシュし、ブラウザは Playwright の公式の実行環境（container。依存入り）から使う。Playwright の版を上げたら container の版も一緒に上げる（包括レビュー ST-01。2026-12-10）。段ごとの時間は各ジョブの概要に出す。
 - **マージの前（PR を「マージしてよい」と伝える前）**：PR を作ると GitHub が全部（`build/check_all.sh` を base と labs の8組に分けて並行）を走らせる（.github/workflows/check.yml。PR と main への取り込みでだけ走る）。その結果が成功であることを `gh api repos/{owner}/{repo}/actions/runs` で確かめてから伝える。手元で全部を走らせるのは、GitHub で落ちた原因を調べるときだけ。
 - **単体テストは生成の前と後の2つの段**（#976。2026-12-22）：`python3 build/run_tests.py pre`（生成物に頼らない試験）→ `build.py` → `python3 build/run_tests.py post`（生成物を材料にする試験。`@after_build` の印）。check_all.sh・check_changed.py・CI はこの順で走る。生成物や道具がなくて走らなかった試験は、通ったに数えない（飛ばしが1件でもあれば止まる）。試験の中で out/ の道や飛ばす呼び出しを直に書かず、`generated`・`need_tool`・`out_scratch` を使う。生成物そのものの決まり（公開サイトに出してはいけない物など）は、試験ではなく build の最後の止めに置く。
-- **画面のテスト**（#483 の C。2026-11-17）：CI の段 screen が、ブランチの生成物（out/site/net/stats2.json）を見本の代わりに入れて、公開中の画面（knowledge-net の main）の単体テストと、概念・関係を読む画面のテストの一部を走らせる（build/screen_tests.sh。手元でも同じ）。教材の概念・構造を変えて画面が読めない・画面のテストが落ちるものを、マージの前に見つける。落ちたら、画面の側を直す PR を knowledge-net に先に出す（画面を先に公開する）。
+- **画面のテスト**（#483 の C。2026-11-17）：CI の段 screen が、ブランチの生成物（out/site/net/stats2.json）を見本の代わりに入れて、公開中の画面（knowledge-net の main）の単体テストと、概念・関係を読む画面のテストの一部を走らせる（build/screen_tests.sh。手元でも同じ）。教材の概念・構造を変えて画面が読めない・画面のテストが落ちるものを、マージの前に見つける。落ちたら、画面の側を直す PR を knowledge-net に先に出す（画面を先に公開する）。 候補の教科書と体験ノートは、Safari に近い webkit でも走らせる（段 screen (webkit)。2026-12-31）。
 - **公開**：公開サイトの更新（deploy_site.sh）と Notion への公開は、全部が通った main から行う。
 
 | 変えたもの | ブランチの途中で確かめること |

@@ -75,8 +75,14 @@ jobs:
         env: {PART: labs, SHARD: "${{ matrix.shard }}/8"}
   # 教材の生成物で知識ネットワークの画面のテストを走らせる（#483 の C）。教材の概念・構造の変更で画面が崩れるのを、マージの前に見つける
   screen:
+    # 2つ目（webkit）は、Safari に近い側で候補の教科書だけを見る（build/screen_tests.sh の PART）
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["", webkit]
+    name: ${{ matrix.part && format('screen ({0})', matrix.part) || 'screen' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     # Playwright の公式の実行環境：ブラウザと OS の依存が入っている（apt の取り込みをしない。包括レビュー ST-01：
     # 2026-12-09 に新しい runner image で apt が置き場を取れず、ここだけ落ちた）。版は package-lock の @playwright/test と同じにし、
     # Playwright の版を上げたら一緒に上げる（knowledge-net と同じ）
@@ -95,3 +101,4 @@ jobs:
       - run: python3 build/build.py
       - run: git clone --quiet --depth 1 https://github.com/Watanabe-Masao/knowledge-net .kn && (cd .kn && npm ci)
       - run: build/screen_tests.sh
+        env: {PART: "${{ matrix.part }}"}
