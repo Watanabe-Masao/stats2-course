@@ -857,7 +857,7 @@
    "標本→TERM-sample": 1,
    "標準化→TERM-data-std": 1,
    "歪度→TERM-skew": 1,
-   "母集団→TERM-population": 2,
+   "母集団→TERM-population": 3,
    "比例尺度→TERM-scale": 3,
    "第10章→CH-10": 1,
    "第8章→CH-08": 1,
