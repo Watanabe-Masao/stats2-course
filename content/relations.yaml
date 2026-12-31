@@ -225,7 +225,7 @@ relations:
     type: 導ける
     claim: CLM-13
     description: X と Y が独立なら E(XY)＝E(X)E(Y) なので Cov(X, Y)＝0、つまり無相関。逆（無相関なら独立）は一般には成り立たない。
-    gist: 一方の値を聞いても、もう一方の値の確率が変わらない2つの量（独立）は、一緒にずれる傾向もないので、共分散は0。ただし共分散が0でも、一方を聞くと、もう一方の確率が変わることはある。   # つまり（#95）
+    gist: 一方の値をいくつと聞いても、もう一方の値の確率が変わらない2つの量（独立）は、一緒にずれる傾向もないので、共分散は0。ただし共分散が0でも、一方を聞くと、もう一方の確率が変わることはある。   # つまり（#95）
     figures: [FIG-LAB-expect-rel-indep-tour-1, FIG-LAB-expect-rel-indep-tour-2, FIG-LAB-expect-rel-indep-tour-3]
     basis: {units: [U13]}
   - id: REL-binom-geom-contrast
