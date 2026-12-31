@@ -184,7 +184,8 @@ def load_course() -> Course:
 
 # ---- 本文の構造 --------------------------------------------------------
 CONTAINERS = {"toggle", "task", "ask", "key", "summary", "pattern", "warn", "info",
-              "def", "read", "words", "deep", "compare", "caution", "example", "check"}   # 下の8つは教科書の章の表現の型（#719）
+              "def", "read", "words", "deep", "compare", "caution", "example", "check",
+              "gist"}   # 2行目からの8つは教科書の章の表現の型（#719）。gist は教科書の「つまり」（題・親の概念・体験ノート。issue 1085）
 _OPEN = re.compile(r"^:::\s*(\w+)\s*(.*)$")
 _PROBLEM = re.compile(r"\{\{problem:([^}]+)\}\}")
 
@@ -197,6 +198,8 @@ class Block:
     title: str = ""          # 枠の題名
     inner: list = field(default_factory=list)
     line: int = 0
+    concept: str = ""        # 親の概念（::: gist 題 {TERM-ols HANDS-ols}。issue 1085）
+    hands: str = ""          # この「つまり」を確かめる体験ノート（なくてよい）
     qid: str = ""            # 問いの印（::: check 題 {#q2}）。節の中で変わらない（issue 868 の S2-01）
 
 
@@ -220,6 +223,13 @@ def parse_blocks(src: str, where: str = "", offset: int = 0) -> tuple[list[Block
                 qid, title = qm.group(1), title[:qm.start()].strip()
                 if not re.fullmatch(r"q[0-9]+", qid):
                     err.append(f"{where}:{no}: 問いの印 {{#{qid}}} は q と数（例 {{#q3}}）")
+            concept = hands = ""
+            if name == "gist":
+                gm = re.search(r"\s*\{(TERM-[\w-]+)(?:\s+(HANDS-[a-z0-9-]+))?\}$", title)
+                if gm:
+                    concept, hands, title = gm.group(1), gm.group(2) or "", title[:gm.start()].strip()
+                if not gm or not title:
+                    err.append(f"{where}:{no}: つまりの枠は「::: gist 題 {{TERM-…}}」か「::: gist 題 {{TERM-… HANDS-…}}」（親の概念を必ず書く）")
             if name not in CONTAINERS:
                 err.append(f"{where}:{no}: 未知の枠 ::: {name}")
             j = i + 1
@@ -231,7 +241,7 @@ def parse_blocks(src: str, where: str = "", offset: int = 0) -> tuple[list[Block
                 err.append(f"{where}:{no}: ::: {name} が閉じていない")
             inner, e = parse_blocks("\n".join(lines[i + 1:j]), where, offset + i + 1)
             err += e
-            blocks.append(Block("container", name=name, title=title, inner=inner, line=no, qid=qid))
+            blocks.append(Block("container", name=name, title=title, inner=inner, line=no, qid=qid, concept=concept, hands=hands))
             i = j + 1
             continue
         pm = _PROBLEM.fullmatch(line.strip())
@@ -444,7 +454,7 @@ def _check_token(c: Course, where: str, kind: str, arg):
         from book import section_title
         if section_title(arg) is None:
             return [f"{where}: 教科書の節 {arg} がない（content/textbook/ の章と節の id）"]
-    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref", "book",
+    if kind not in {"unit", "term", "lab", "power", "stage", "shared", "icon", "problem", "fig", "ref", "book", "hands",
                     "stages_table", "powers_list"}:
         return [f"{where}: 未知の部品 {{{{{kind}}}}}"]
     return []

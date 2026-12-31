@@ -15,6 +15,7 @@ callouts:
   deep:    {icon: "🧭", color: gray_bg, title: 考え方を深める}
   compare: {icon: "⚖️", color: gray_bg, title: 比べて理解する}
   caution: {icon: "⚠️", color: yellow_bg, title: 適用上の注意}
+  gist: {icon: "💡", color: gray_bg, title: つまり}
   example: {icon: "📝", color: gray_bg, title: 例題}
   check:   {icon: "✅", color: green_bg, title: 理解の確認}
 

@@ -50,6 +50,10 @@ print(round(skew(x), 2))
 ExcelのSKEW関数（.Pのない方）と、表のデータでよく使うpandasのskew() は、不偏分散の平方根sで割り、さらに個数で決まる数を掛けて補正した値を返す。この購入額では約{{val:len(buy10) / ((len(buy10) - 1) * (len(buy10) - 2)) * sum(((x - mean(buy10)) / statistics.stdev(buy10)) ** 3 for x in buy10)|.2f}}で、この本の歪度と違う。どちらの値かを添える。
 :::
 
+::: gist 歪度だけを報告しない {TERM-skew}
+「歪度は正なので、右に裾が長い」とだけ報告すると、1人のまとめ買いのせいか、少し多く買う客がたくさんいるのかが伝わらない。前なら特別な1件を調べ、後なら品ぞろえを考える、と次にすることが違う。歪度を書くときは、図を並べる。
+:::
+
 ::: caution 歪度で気をつけること
 - **歪度が0でも、左右対称とは限らない。** {{val:len(ret6)}}日の返品数{{data:ret6}}（個）は、平均{{val:mean(ret6)}}、偏差{{list:[x - mean(ret6) for x in ret6]}}で、偏差の3乗の和は{{val:sum((x - mean(ret6)) ** 3 for x in ret6)}}、歪度は0になる。けれども、左には{{val:mean(ret6) - min(ret6)}}離れた値が2つ、右には{{val:max(ret6) - mean(ret6)}}離れた値が1つで、左右対称ではない。歪度0は「3乗した離れ方が釣り合っている」だけである。形は図でも見る（{{sec:CH-07#s-shape}}）。
 - **右に裾が長くても、歪度が正とは限らない。** 「多くは正」で、いつもではない。たとえば{{val:len(tail23)}}個の値（下の図）は、いちばん多い{{val:mode(tail23)}}の山から、低い柱が右へ{{val:max(tail23) - mode(tail23)}}つ、左へ{{val:mode(tail23) - min(tail23)}}つのびていて、{{sec:CH-07#s-shape}}の見方では右に裾が長い。ところが歪度は約{{val:sum(((x - mean(tail23)) / statistics.pstdev(tail23)) ** 3 for x in tail23) / len(tail23)|.3f}}で、負になる。歪度は山からではなく平均から測り、遠い値を3乗で強く数えるので、裾の長さを目で見た印象と、数が食い違うことがある。

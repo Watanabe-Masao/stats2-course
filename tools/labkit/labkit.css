@@ -142,3 +142,37 @@ input[type=range]:active::-webkit-slider-thumb{transform:scale(1.12)}
 
 /* 動く数は字の幅をそろえる（値が変わっても横にずれない。issue 761） */
 .res, .lk-formula, svg text{font-variant-numeric:tabular-nums}
+
+/* ハンズオン（hands）：番号つきの手順と「つまり」の場所を、初めから出す。済んでも行の高さは変えない */
+.lk-hands{border:1px solid var(--line);border-radius:12px;margin:6px 0;overflow:hidden;font-size:14px;line-height:1.45}
+.lk-hands ol{list-style:none;margin:0;padding:0}
+.lk-hands li{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:center;min-height:54px;padding:6px 10px;border-bottom:1px solid var(--line)}
+.lk-hands li.lk-hnow{background:var(--task)}
+.lk-hno{width:24px;height:24px;border-radius:50%;border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--mut)}
+.lk-hands .lk-hnow .lk-hno{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lk-hands .done .lk-hno{border-color:var(--ok);color:var(--ok)}
+.lk-hrec{width:5.4em;text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:pre-line}
+.lk-hands li:first-child{grid-template-columns:24px 1fr}
+.lk-hands li:first-child .lk-hrec{display:none}
+.lk-hopt{display:flex;gap:6px;margin-top:4px}
+.lk-hopt button{flex:1;min-height:44px;padding:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px;cursor:pointer}
+.lk-hopt button.on{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent);opacity:1}
+.lk-hgo{display:block;width:100%;min-height:44px;border:0;background:var(--card);color:var(--mut);font-size:14px;text-align:left;padding:6px 12px}
+.lk-hgo:disabled{opacity:1}
+.lk-hgo:not(:disabled){background:var(--accent);color:var(--accent-ink);font-weight:700;cursor:pointer}
+.lk-hat{display:grid;background:var(--task)}
+.lk-hat>*{grid-area:1/1;visibility:hidden}
+.lk-hat>.on{visibility:visible}
+.lk-hat>div{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:center;padding:6px 10px}
+.lk-hat .lk-hno{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.lk-hat .lk-hgo{height:100%;text-align:center}
+.lk-off{display:none!important}
+#lk-read{white-space:pre-line}
+#lk-read .now{font-size:20px}
+.lk-hlist li.lk-hnow{background:none}
+.lk-hlist li:first-child{grid-template-columns:24px 1fr auto}
+.lk-hlist li:first-child .lk-hrec{display:block}
+.lk-hlist li:last-child{border-bottom:0}
+.lk-end{border-style:dashed}
+.lk-end.on{border-style:solid;border-color:var(--accent)}
+.lk-hans{font-weight:700;margin:2px 0}

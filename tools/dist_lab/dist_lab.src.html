@@ -118,6 +118,7 @@ LK.register("hist",{name:"度数分布",
  apply(s){if(s.data)$("hdata").value=s.data;if(s.w)$("hw").value=String(s.w);hRender();},
  render:hRender,
  value(key){const {d,cls}=hCur();if(key==="modeClass"){const m=hMode();return {v:m,text:m};}
+  if(key==="top"){const t=Math.max(...cls.map(c=>c.n));return {v:t,text:t+"日"};}
   if(key==="nbins")return {v:cls.length,text:cls.length+"個"};
   const t=+key.split(":")[1],p=d.v.filter(x=>x<t).length/d.v.length;return {v:p,text:p.toFixed(2)};}});
 

@@ -141,6 +141,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
     ids = [ch["id"] for ch in book["chapters"]]
     if len(set(ids)) != len(ids):
         err.append("教科書：章の id が重なる")
+    all_bodies: list[tuple[str, str]] = []   # 体験ノートの指し先を、章をまたいで数える
     pos = {cid: i for i, cid in enumerate(ids)}
     prereq: dict[str, set[str]] = {}
     for e in learning_order:
@@ -173,6 +174,7 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
                 bodies.append("")
             else:
                 bodies.append(src[1])
+                all_bodies.append((f"{where} {sec.get('id')}", src[1]))
         sidx = {sid: i for i, sid in enumerate(sids)}
         before = book["chapters"][:pos[ch["id"]]]
         taught_before = {t for other in before if (_published(other) or not pub) for t in _teaches(other)}
@@ -216,6 +218,8 @@ def errors(c: Course, learning_order: list[dict]) -> list[str]:
             for p in sorted(prereq.get(t, set())):
                 if p in at and at[p] > i:
                     err.append(f"{where}：節 {sids[i]} で教える {t} の前提知識 {p} を、あとの節 {sids[at[p]]} で教えている（⑥ の 4）")
+    import hands
+    err += hands.errors(c.terms, all_bodies)
     err += _id_errors(book)
     err += section_refs.errors()
     err += text_errors(c, book)
@@ -996,6 +1000,7 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
             flush()
             out.append({"t": "box", "kind": b.name, "title": _plain_inline(c, b.title),
                         **({"id": b.qid} if b.name == "check" and b.qid else {}),
+                        **({"concept": b.concept} if b.concept else {}), **({"hands": b.hands} if b.hands else {}),
                         "blocks": _blocks_inner(c, t, b.inner)})
         elif b.kind == "problem":
             flush()
@@ -1029,19 +1034,41 @@ def _blocks(c: Course, t: dict, src: str) -> list[dict]:
                 if p.get("task"):
                     item["task"] = _plain_inline(c, p["task"])
                 # 動く図の形（知識ネットワークのラボへの参照と同じ play。kn-book 改訂6。#792）。画面は部品で描けるモードなら「触る」で開き、
-                # 描けなければ url の HTML のラボを開く。目標（seek）か「つまり」（gist）のある版は、それが HTML のラボにしかないので、
+                # 描けなければ url の HTML のラボを開く。目標（seek）・「つまり」（gist）・ハンズオン（hands）のある版は、それが HTML のラボにしかないので、
                 # play を渡さず HTML のラボを開く（第17章 17.4 が、部品の一般のラボで開いていた。issue 1036）
                 from network import play_of
-                play = play_of(lid, pre or None, p) if pre and not {"seek", "gist"} & set(p.get("set") or {}) else None
+                play = play_of(lid, pre or None, p) if pre and not {"seek", "gist"} & set(p.get("set") or {}) and not p.get("hands") else None
                 if play:
                     item["play"] = play
                 out.append(item)
+            elif m and m.group(1) == "hands":   # 体験ノート（content/hands.yaml。kn-book 改訂11。issue 1085）
+                flush()
+                from hands import block
+                out.append(block(m.group(2)))
             else:
                 buf.append(_plain_inline(c, b.text))
     if fence is not None:
         raise ValueError(f"コードの塊（```{fence[0]}）が閉じていない")
     flush()
     return out
+
+
+def _with_course(blocks: list[dict], course: str) -> list[dict]:
+    """教科書の「つまり」の親の概念に教材名を付け、体験ノートには、その「つまり」の題（goal）と親の概念を渡す（箱の中も。issue 1085）"""
+    def flat(bs):
+        for b in bs:
+            yield b
+            yield from flat(b.get("blocks") or [])
+    of = {}
+    for b in flat(blocks):
+        if b["t"] == "box" and b.get("concept"):
+            b["concept"] = f"{course}:{b['concept']}"
+            if b.get("hands"):
+                of[b["hands"]] = b
+    for b in flat(blocks):
+        if b["t"] == "hands":
+            b["concept"], b["goal"] = of[b["id"]]["concept"], of[b["id"]]["title"]
+    return blocks
 
 
 def _blocks_inner(c: Course, t: dict, inner) -> list[dict]:
@@ -1066,7 +1093,7 @@ def export(c: Course, t: dict, cid: str) -> dict | None:
             for sec in ch.get("sections") or []:
                 head, body = _source(c, ch, sec, mark=True)
                 title = sec.get("title") or re.sub(r"^\S+｜", "", _plain_inline(c, head)).strip()
-                item_s = {"id": sec["id"], "title": title, "blocks": _blocks(c, t, body)}
+                item_s = {"id": sec["id"], "title": title, "blocks": _with_course(_blocks(c, t, body), cid)}
                 if sec.get("number"):   # 原本は number（YAML の no は真偽になる）、書き出しは no
                     item_s["no"] = str(sec["number"])
                 for k in ("lead", "from"):
