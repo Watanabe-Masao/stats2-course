@@ -357,14 +357,14 @@ learning:
     from: TERM-population
     to: TERM-pop-mean
     version: 1
-    reason: 母平均の対応の文は、母集団から無作為に1つ取り出した要素の値の期待値として読む（⑥ の 5 の 4：説明が実際に使う概念。#302）。
+    reason: 母平均の対応の文は、母集団からどの要素も同じ確率で1つ取り出した要素の値の期待値として読む（⑥ の 5 の 4：説明が実際に使う概念。#302）。
     units: [U17, U18]
   - id: LRN-population-popvar
     op: add
     from: TERM-population
     to: TERM-pop-var
     version: 1
-    reason: 母分散の対応の文は、母集団から無作為に1つ取り出した要素の値の分散として読む（⑥ の 5 の 4：説明が実際に使う概念。#302）。
+    reason: 母分散の対応の文は、母集団からどの要素も同じ確率で1つ取り出した要素の値の分散として読む（⑥ の 5 の 4：説明が実際に使う概念。#302）。
     units: [U17, U18]
   - id: LRN-indeptest-indepctx
     op: add

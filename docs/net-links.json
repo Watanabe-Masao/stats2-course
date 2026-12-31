@@ -2745,7 +2745,8 @@
   "correspondence": {
    "データの分散→TERM-data-var": 1,
    "分散→TERM-var": 1,
-   "母集団→TERM-population": 2
+   "母集団→TERM-population": 3,
+   "確率→TERM-prob": 1
   }
  },
  "stats2:TERM-population": {
@@ -3032,9 +3033,14 @@
   }
  },
  "stats2:TERM-random-sampling": {
-  "short": {
+  "gist": {
    "標本→TERM-sample": 1,
-   "母集団→TERM-population": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 3
+  },
+  "short": {
+   "抽出枠→TERM-frame": 1,
+   "標本→TERM-sample": 1,
    "確率→TERM-prob": 1
   },
   "definition": {
@@ -3043,7 +3049,7 @@
    "確率→TERM-prob": 3
   },
   "principle": {
-   "標本→TERM-sample": 1,
+   "標本→TERM-sample": 2,
    "確率→TERM-prob": 5
   },
   "example": {
@@ -3054,6 +3060,10 @@
   },
   "misconceptions.0": {
    "確率→TERM-prob": 2
+  },
+  "misconceptions.1": {
+   "標本→TERM-sample": 2,
+   "確率→TERM-prob": 1
   }
  },
  "stats2:TERM-randomize": {
@@ -3224,7 +3234,8 @@
   },
   "counterexample": {
    "標本平均→TERM-sample-mean": 1,
-   "標準偏差→TERM-sd": 1
+   "標準偏差→TERM-sd": 1,
+   "確率→TERM-prob": 2
   },
   "misconceptions.0": {
    "ヒストグラム→TERM-hist": 1,
