@@ -17,6 +17,7 @@ requires:
   - {concept: TERM-indep, by: CH-16}            # 18.5〜18.7
   - {concept: TERM-population, by: CH-02}       # 18.8
 practice: U13
+link_as: {平均: null, 相関係数: null}   # この章の「平均」は確率で重み付けした平均が主で、算術平均のカード（データの値を足して個数で割る）と違う。相関係数は確率変数の相関係数（18.6 の本文で決める）で、カードはデータの相関係数（初読 2026-12-31）
 figures:
   - id: FIG-CH18-dist
     caption: 次の客がおにぎりを買う個数の確率分布。棒の高さが確率で、足すと1になる
