@@ -4,6 +4,8 @@
 # 想定する故障：画面の型が新しいデータを拒む・画面のテストが語を数や名前で指していて落ちる（#302・#475 の公開のあと、knowledge-net #271 で起きた）。
 # 見つけ方：knowledge-net の単体テスト（型・読み込み・ネットワークの計算）と、概念・関係のデータを読む画面のテストの一部を chromium で走らせる。
 #   全部の画面のテストは時間がかかる（viewer だけで約6分）ので、まず概念・関係・見出し・分類・条件・主張のテストに絞る。足りなければ広げる。
+# PART=webkit：Safari に近い webkit で、候補の教科書の試験だけを走らせる（CI で screen と並べて走る。外部の最終審査 2026-12-31：
+#   候補の教材は chromium でしか確かめておらず、読む人の iPhone に近い側の証拠がなかった。想定する故障：webkit だけで字がはみ出す・つまみが動く・図が開かない）
 # 既存との違い：knowledge-net の CI は、取り込んだ見本（公開済みの教材）で走る。ここは、まだ公開していない教材のブランチの生成物で走る。
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -17,6 +19,19 @@ echo "画面：knowledge-net@$(git -C "$KN" rev-parse --short HEAD)（公開中�
 cp out/site/net/stats2.json "$KN/public/sample/stats2.json"
 cd "$KN"
 [ -d node_modules ] || npm ci --silent
+candidate() {
+  # 教科書の生成物がない・原本の章（予定でない）が欠けているときは、飛ばさずに止める（下の「候補の教科書」）
+  python3 "$ROOT/build/book_complete.py" "$ROOT/out/site/book/stats2.json"
+  BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project="$1" tests/e2e/book-candidate.spec.ts
+}
+if [ "${PART:-}" = webkit ]; then
+  npx playwright install webkit >/dev/null
+  npm run gen --silent
+  npm run build --silent >/dev/null
+  candidate webkit
+  echo "✅ 候補の教科書（webkit）OK"
+  exit 0
+fi
 npx playwright install chromium >/dev/null
 npm run gen --silent
 npx vitest run tests/unit
@@ -30,5 +45,5 @@ npx playwright test --project=chromium $(for s in $SPECS; do printf 'tests/e2e/%
 python3 "$ROOT/build/book_complete.py" "$ROOT/out/site/book/stats2.json"
 # 体験ノート（content/hands.yaml）：場面の数の名前と、手順を最後まで進めるか（issue 1085）
 BOOK_JSON="$ROOT/out/site/book/stats2.json" npx vitest run tests/unit/hands-data.test.ts
-BOOK_JSON="$ROOT/out/site/book/stats2.json" FIG_DIR="$ROOT/out/site/fig" npx playwright test --project=chromium tests/e2e/book-candidate.spec.ts
+candidate chromium
 echo "✅ 画面のテスト OK"

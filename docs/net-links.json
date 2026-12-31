@@ -3521,7 +3521,8 @@
    "推定量→TERM-estimator": 1,
    "標本平均→TERM-sample-mean": 1,
    "標準偏差→TERM-sd": 1,
-   "母数→TERM-parameter": 1
+   "母数→TERM-parameter": 1,
+   "独立→TERM-indep": 1
   },
   "example": {
    "平均→TERM-mean": 1,
