@@ -48,6 +48,8 @@ figures:
 checks:
   # 前提チェック
   - 'comb(5,2) == 10 and math.isclose(1/10, 0.1)'
+  # 発展：戻さずに2店を取るときの s² の平均
+  - 'sum((a-b)**2/2 for a in [3,5,7,9,11] for b in [3,5,7,9,11] if a != b)/20 == 10 and 8*5/4 == 10'
   # 例題A
   - 'math.isclose(10/100, 0.1) and 100+5 == 105'
   # 実験：n＝4 の x̄
