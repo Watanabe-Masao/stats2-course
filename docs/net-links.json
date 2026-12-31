@@ -3201,7 +3201,8 @@
  },
  "stats2:TERM-rv": {
   "gist": {
-   "確率→TERM-prob": 2
+   "確率→TERM-prob": 1,
+   "確率分布→TERM-dist": 1
   },
   "definition": {
    "確率→TERM-prob": 1
@@ -4206,7 +4207,7 @@
   "gist": {
    "平均→TERM-mean": 1,
    "期待値→TERM-expect": 1,
-   "確率→TERM-prob": 2
+   "確率→TERM-prob": 3
   },
   "definition": {
    "期待値→TERM-expect": 2,
@@ -4216,7 +4217,7 @@
    "期待値→TERM-expect": 1
   },
   "counterexample": {
-   "共分散→TERM-cov": 1,
+   "共分散→TERM-cov": 2,
    "独立→TERM-indep": 1
   },
   "misconceptions.0": {
