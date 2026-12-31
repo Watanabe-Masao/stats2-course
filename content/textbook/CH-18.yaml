@@ -1,6 +1,51 @@
 id: CH-18
 title: 確率変数と期待値・分散
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 値とその確率の一覧（確率分布）から、期待値・分散・標準偏差を計算でき、aX＋bやX＋Yにしたときの変化、共分散と相関を言える。期待値が第8章の重み付き平均と同じ形で、独立な量の和の分散が分散の和になること（第9章の予告）を説明できる。母平均・母分散を、母集団から1つ取り出した値の期待値・分散として言える。くじの景品の1回あたりの見込みを出せる。
+version: 1
+# 制作票は issue 1037（章制作システム v1.0、軽くした工程の試し）。塊の親は issue 1033（BLK-C）。骨格：1037 の最初のコメント（第3版）。端の表は docs/production/edges/BLK-C-15-18/CH-18.md。
+# 扱わない：確率密度・連続型の期待値（第20章）・くり返しの平均が期待値に近づくこと（第22章）・標本平均の分散（第21章）・条件付き期待値・積率母関数・チェビシェフの不等式。判定の囲みは置かない（端の表の0節の4）。
+# 例の数は、値と確率を手で書き、計算した結果は {{val:…}} で出す。1人が買う個数（0個 0.2・1個 0.5・2個 0.3）を 18.1〜18.7・18.9 で通して使う。
+goal: 値とその確率の一覧（確率分布）から、期待値・分散・標準偏差を求め、足す・掛ける・2つの量を足すとどう変わるかを言える。合計の期待値はいつ足せるか、合計の分散はいつ足せるかを分け、100人分の見込みを「平均して110個」だけで決めず、散らばりと、客どうしが一緒に動くかを確かめて報告できる。
 question: 確率で決まる量の、平均とばらつきはどう決まるか
+requires:
+  - {concept: TERM-ratio, by: CH-06}            # 18.1：記録の割合を使う
+  - {concept: TERM-mean, by: CH-08}             # 18.2：重み付き平均（8.6）
+  - {concept: TERM-data-var, by: CH-09}         # 18.3：偏差の2乗の平均
+  - {concept: TERM-data-cov, by: CH-12}         # 18.6：偏差の積の平均
+  - {concept: TERM-corr, by: CH-12}             # 18.6：標準偏差で割って単位を消す
+  - {concept: TERM-sample-space, by: CH-16}     # 18.1：起こりうる結果の全部
+  - {concept: TERM-prob, by: CH-16}             # 18.1
+  - {concept: TERM-indep, by: CH-16}            # 18.5〜18.7
+  - {concept: TERM-population, by: CH-02}       # 18.8
+practice: U13
+figures:
+  - id: FIG-CH18-dist
+    caption: 次の客がおにぎりを買う個数の確率分布。棒の高さが確率で、足すと1になる
+    spec: {type: dist, family: table, values: [0, 1, 2], probs: [0.2, 0.5, 0.3], unit: 個, decimals: 1, mark_mean: false}
+  - id: FIG-CH18-balance
+    caption: 1人が買う個数の期待値。▲の所で、左右がつり合う
+    spec: {type: dist, family: table, values: [0, 1, 2], probs: [0.2, 0.5, 0.3], unit: 個, decimals: 1}
+  - id: FIG-CH18-two
+    caption: 期待値がどちらも1.1個の、2つの売場。▲が期待値、下の線が期待値±標準偏差
+    spec: {type: distrows, unit: 個, rows: [{label: 売場A, values: [0, 1, 2], probs: [0.2, 0.5, 0.3]}, {label: 売場B, values: [0, 2], probs: [0.45, 0.55]}]}
+  - id: FIG-CH18-linear
+    caption: 1人が買う個数Xと、全員に1個を足した個数、2倍にした個数。▲が期待値、下の線が期待値±標準偏差
+    spec: {type: distrows, unit: 個, rows: [{label: 買う個数 X, values: [0, 1, 2], probs: [0.2, 0.5, 0.3]}, {label: 1個を足す X＋1, values: [1, 2, 3], probs: [0.2, 0.5, 0.3]}, {label: 2倍にする 2X, values: [0, 2, 4], probs: [0.2, 0.5, 0.3]}]}
+  - id: FIG-CH18-joint
+    caption: 2人の買い方が独立なときの同時分布。右と下の数は、行と列で足した、1人分の確率
+    spec: {type: jointgrid, x: 1人目, y: 2人目, unit: 個, xs: [0, 1, 2], ys: [0, 1, 2], probs: [[0.04, 0.10, 0.06], [0.10, 0.25, 0.15], [0.06, 0.15, 0.09]]}
+  - id: FIG-CH18-weather
+    caption: 晴れの日はよく売れ、雨の日はあまり売れない店の、2人の個数の同時分布。1人分の確率は、独立なときと同じ
+    spec: {type: jointgrid, x: 1人目, y: 2人目, unit: 個, xs: [0, 1, 2], ys: [0, 1, 2], probs: [[0.05, 0.11, 0.04], [0.11, 0.26, 0.13], [0.04, 0.13, 0.13]]}
+  - id: FIG-CH18-sum
+    caption: 1人の個数を2倍にした量と、独立な2人の合計。期待値は同じ2.2個で、散らばりが違う
+    spec: {type: distrows, unit: 個, rows: [{label: 1人の2倍 2X, values: [0, 2, 4], probs: [0.2, 0.5, 0.3]}, {label: 独立な2人の合計 X＋Y, values: [0, 1, 2, 3, 4], probs: [0.04, 0.2, 0.37, 0.3, 0.09]}]}
+sections:
+  - {id: s-rv, number: "18.1", title: 結果に数を付ける, lead: 起こりうる値と、その確率の一覧, teaches: [TERM-rv, TERM-dist]}
+  - {id: s-expect, number: "18.2", title: 期待値, lead: 確率で重み付けした平均, teaches: [TERM-expect]}
+  - {id: s-var, number: "18.3", title: 分散と標準偏差, lead: 期待値が同じでも、散らばりは違う, teaches: [TERM-var, TERM-sd]}
+  - {id: s-linear, number: "18.4", title: 足す・掛けると、どう変わるか, lead: 足すと位置だけ、掛けると散らばりも}
+  - {id: s-sum, number: "18.5", title: 2つの量を足した期待値, lead: 独立でなくても足せる, teaches: [TERM-joint]}
+  - {id: s-cov, number: "18.6", title: 一緒に動く分, lead: 共分散と無相関、独立との違い, teaches: [TERM-cov, TERM-uncorr]}
+  - {id: s-sumvar, number: "18.7", title: 足した量の散らばり, lead: 2人の合計と、1人の2倍}
+  - {id: s-pop, number: "18.8", title: 母平均と母分散, lead: 集団から1つ取り出した値の期待値, teaches: [TERM-pop-mean, TERM-pop-var]}
+  - {id: s-review, number: "18.9", title: まとめと理解の確認, lead: 足せるもの、足せないもの}

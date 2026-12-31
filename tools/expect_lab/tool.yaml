@@ -3,7 +3,7 @@ name: 期待値ラボ
 slug: expect                     # 公開サイトでのフォルダ名（URL の一部。変えるとリンクが切れる）
 kind: simulator
 src: expect_lab.src.html         # 共通部品（tools/labkit）を差し込んで build/labs.py が out/labs/ に作る
-version: 1
+version: 2                       # 2：教科書 第18章につなぐ版（seek）を「n 人の合計」に足した
 replaces_legacy: [sim_expect.html]   # 旧版 教科書13 の「aX＋b を動かす」を lin モードに含む
 modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values＝予測と照らし合わせられる値（build が検査する）
   - key: dist
@@ -24,7 +24,7 @@ modes:   # ラボと原本の約束。set＝場面の版で渡せる値、values
   - key: total
     name: n 人の合計
     purpose: 独立な n 人分の合計。期待値・分散は n 倍、標準偏差は √n 倍（標準偏差を n 倍するのは誤り）
-    set: [n, mu, var, unit]
+    set: [n, mu, var, unit, cov, seek, gist]   # cov・seek・gist は教科書の版（どの2人の共分散も同じとして、それだけを動かす。第18章 18.7）。seek＝独立なときの標準偏差の何倍を目標にするか
     values: [etot, vtot, sdtot, naive, sdmean]
   - key: joint
     name: 同時分布
@@ -114,6 +114,10 @@ presets:
     mode: dist
     set: {xs: "0,10,100", p: [60, 30, 10], unit: 円, name: 1回の金額}
     task: 確率を動かし、期待値（棒の釣り合う所）がどう動くかを見る。
+  ch18-total:   # 教科書 第18章 18.7。本文の100人（期待値1.1・分散0.49）で、2人の共分散だけを動かす
+    mode: total
+    set: {n: 100, mu: 1.1, var: 0.49, unit: 個, cov: 0, seek: 4, gist: "2人の共分散を大きくしても、合計の期待値は110個のままだった。標準偏差は、共分散が0.08になるだけで、7個から約29個になる。だから、100人分の余分を「標準偏差は7個」で決める前に、天気や行事のように、みんなの買い方を一緒に動かすわけがないかを確かめる。"}
+    task: 100人が買う個数の合計は、期待値が110個、買い方が互いに独立なら標準偏差は7個である。1人ずつの買い方は変えずに、どの2人の共分散も同じだけ大きくする。標準偏差が7個の4倍（28個）を超えるのは、共分散がいくつのときだと思う？（0.49なら、全員がいつも同じ個数を買う）
 used_by: [U13]
 tests:
   - node tools/test_labs.js              # 全部の版：エラー・380px・ライト／ダーク・予測の前に結果が隠れる・予測の答え＝ラボの値・埋め込み

@@ -7,6 +7,8 @@
 .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
 .card{overflow-wrap:anywhere}
 .rest{font-size:13px;margin:2px 0 6px}
+.say{margin-top:8px;line-height:1.6}
+.now{font-size:20px;white-space:nowrap}
 #m-sum .lk-step .lk-name,#m-total .lk-step .lk-name{max-width:6.4em}
 </style></head><body>
 <h1>🧪 期待値ラボ</h1>
@@ -47,13 +49,16 @@
 </div>
 
 <div id="m-total" class="mode">
- <p class="mut" style="margin:0">1人あたりの量が同じ分布で、n 人分が互いに独立なとき、合計の期待値は n 倍、分散も n 倍、標準偏差は √n 倍にしかならない。</p>
+ <p class="mut" id="tdesc" style="margin:0">1人あたりの量が同じ分布で、n 人分が互いに独立なとき、合計の期待値は n 倍、分散も n 倍、標準偏差は √n 倍にしかならない。</p>
  <input type="range" id="tn" min="1" max="500" step="1" value="300" data-name="人数 n">
  <input type="range" id="tmu" min="0" max="10" step="0.1" value="1.1" data-name="1人の期待値">
  <input type="range" id="tvr" min="0" max="5" step="0.01" value="0.49" data-name="1人の分散">
+ <input type="range" id="tcv" min="0" max="0.49" step="0.01" value="0" data-name="2人の共分散">
  <div class="lk-wait card mut">予測を決めると、ここに結果が出る。</div>
  <div class="res key" id="tplot"></div>
  <div class="card res key" id="tsum"></div>
+ <div class="card" id="tseek" hidden></div>
+ <details class="card" id="tmore" hidden><summary>計算の中身</summary><div id="tcalc"></div></details>
 </div>
 
 <div id="m-joint" class="mode">
@@ -153,8 +158,28 @@ LK.register("sum",{name:"和と差",
 
 // ---- n 人の合計
 let TU="個";
+// seek の版（教科書 第18章 18.7）：どの2人の共分散も同じとして、それだけを動かし、合計の標準偏差が独立なときの seek 倍を超える所を自分で見つける。期待値の▲は動かない。
+// つまり（gist）は、共分散0で指を止めて見て、目標も超えるまで言わない（通り過ぎただけは数えない）。1度言ったら、戻しても残す。ほかの版の動きは変えない
+let tQ=null,held=false;
+const hold=on=>{const was=held;held=on;if(was&&!on&&tQ)tRender();};
+["pointerdown","touchstart"].forEach(e=>addEventListener(e,ev=>{if(ev.target.id==="tcv")hold(true);},{passive:true}));
+["pointerup","pointercancel","touchend","touchcancel","blur"].forEach(e=>addEventListener(e,()=>hold(false)));
+function tSetup(s){const on=s.seek!==undefined;tQ=on?{goal:+s.seek,gist:s.gist,seen:new Set(),at:new Set(),done:false}:null;
+ ["tdesc","tplot","tsum"].forEach(i=>$(i).hidden=on);["tseek","tmore"].forEach(i=>$(i).hidden=!on);$("tmore").open=false;
+ ["tn","tmu","tvr"].forEach(i=>$(i).closest(".lk-step").style.display=on?"none":"");$("tcv").closest(".lk-step").style.display=on?"":"none";$("tcv").max=on?s.var:0.49;}
+function tSeek(T){const q=tQ,cv=+$("tcv").value,sdOf=c=>Math.sqrt(T.n*T.vr+T.n*(T.n-1)*c),sd=sdOf(cv),goal=q.goal*T.sdtot,ok=sd>goal,k=Math.round(cv*100);q.seen.add(k);if(!held)q.at.add(k);
+ const n0=v=>String(Math.round(v)),t=(k===0?"":"約")+n0(sd)+TU,span=T.sd*T.n*1.15,x0=14,L=W-28,X=v=>x0+(v-(T.etot-span))/(2*span)*L;
+ let s=`<svg viewBox="0 0 ${W} 74" width="${W}" role="img" aria-label="合計の期待値は${n0(T.etot)}${esc(TU)}、期待値±標準偏差の幅"><line x1="${x0}" y1="40" x2="${W-x0}" y2="40" stroke="var(--line)"/><rect x="${X(T.etot-sd)}" y="26" width="${Math.max(2,X(T.etot+sd)-X(T.etot-sd))}" height="14" rx="3" fill="var(--acc2)" fill-opacity=".6"/><path d="M${X(T.etot)-7} 54 h14 l-7 -12 z" fill="var(--acc)"/><text x="${X(T.etot)}" y="69" font-size="12" text-anchor="middle" fill="var(--acc)">期待値 ${n0(T.etot)}${esc(TU)}</text><text x="${X(T.etot)}" y="18" font-size="12" text-anchor="middle" fill="var(--fg)">期待値±標準偏差：${n0(T.etot-sd)}〜${n0(T.etot+sd)}${esc(TU)}</text></svg>`;
+ const H=150,l=40,R=W-14,top=T.sd*T.n,GX=c=>l+c/T.vr*(R-l),GY=v=>H-26-v/top*(H-40);
+ let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" role="img" aria-label="試した共分散ごとの、合計の標準偏差"><line x1="${l}" y1="${GY(0)}" x2="${R}" y2="${GY(0)}" stroke="var(--line)"/><line x1="${l}" y1="${GY(goal)}" x2="${R}" y2="${GY(goal)}" stroke="var(--mut)" stroke-dasharray="4 4"/><text x="${l-4}" y="${GY(goal)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${n0(goal)}</text><text x="${l-4}" y="${GY(0)+4}" font-size="11" text-anchor="end" fill="var(--mut)">0</text><text x="${l-4}" y="${GY(top)+4}" font-size="11" text-anchor="end" fill="var(--mut)">${n0(top)}</text>`;
+ [0,.1,.2,.3,.4].forEach(c=>{g+=`<text x="${GX(c)}" y="${H-10}" font-size="11" text-anchor="middle" fill="var(--mut)">${c}</text>`;});
+ [...q.seen].forEach(j=>{const on=j===k;g+=`<circle class="tdot" cx="${GX(j/100)}" cy="${GY(sdOf(j/100))}" r="${on?6:3.5}" fill="var(--acc2)" fill-opacity="${on?1:.5}"/>`;});g+="</svg>";
+ if(ok&&!held&&q.at.has(0))q.done=true;
+ const say=q.done?`<b>つまり</b>　${esc(q.gist)}`:ok?`${n0(goal)}${esc(TU)}を超えた。共分散が0のときは、どれくらいだった？`:k===0?`どの2人も無相関なら、${n0(sd)}${esc(TU)}。共分散を少しずつ大きくすると、期待値と標準偏差の、どちらが動く？`:`もう少し大きくすると、${n0(goal)}${esc(TU)}の線を超える？`;
+ $("tseek").innerHTML=`<div>${T.n}人の合計の標準偏差 <b class="now">${t}</b></div>${s}<div style="margin-top:8px" class="mut">横：2人の共分散　縦：合計の標準偏差（${esc(TU)}）</div>${g}<div class="say" id="tsay">${say}</div>`;
+ $("tcalc").innerHTML=`<div class="mut">1人の期待値は${f(T.mu)}${esc(TU)}、分散は${f(T.vr)}。合計の期待値は${f(T.mu)}×${T.n}＝${n0(T.etot)}${esc(TU)}。2人の組は${T.n*(T.n-1)/2}組あり、1組ごとに共分散の2倍が加わる。合計の分散は${f(T.vr)}×${T.n}＋${T.n*(T.n-1)/2}×2×${f(cv)}＝${f(sd*sd)}で、標準偏差は${t}。</div>`;}
 function tVals(){const n=+$("tn").value,mu=+$("tmu").value,vr=+$("tvr").value,sd=Math.sqrt(vr);return {n,mu,vr,sd,etot:n*mu,vtot:n*vr,sdtot:Math.sqrt(n*vr),naive:n*sd,sdmean:sd/Math.sqrt(n)};}
-function tRender(){const T=tVals(),H=170,L=40,R=W-14,base=H-26,top=14,N=Math.max(T.n,2);
+function tRender(){if(tQ){tSeek(tVals());return;}const T=tVals(),H=170,L=40,R=W-14,base=H-26,top=14,N=Math.max(T.n,2);
  const X=k=>L+(k-1)/(N-1)*(R-L),ym=Math.max(T.naive,T.sdtot,0.01),Y=v=>base-v/ym*(base-top);
  let a="",b="";for(let k=1;k<=N;k+=Math.max(1,Math.floor(N/80))){a+=`${X(k)},${Y(Math.sqrt(k)*T.sd)} `;b+=`${X(k)},${Y(k*T.sd)} `;}
  a+=`${X(N)},${Y(Math.sqrt(N)*T.sd)}`;b+=`${X(N)},${Y(N*T.sd)}`;
@@ -165,9 +190,10 @@ function tRender(){const T=tVals(),H=170,L=40,R=W-14,base=H-26,top=14,N=Math.max
  s+=`<text x="${L}" y="${H-8}" font-size="11" fill="var(--mut)">1人</text><text x="${R}" y="${H-8}" font-size="11" text-anchor="end" fill="var(--mut)">${T.n}人</text></svg>`;
  $("tplot").innerHTML=s+`<div class="legend mut"><span><i class="sw" style="background:var(--acc)"></i>合計の標準偏差（√n 倍）</span><span><i class="sw" style="border:2px dashed var(--acc2)"></i>標準偏差を n 倍（誤り）</span></div>`;
  $("tsum").innerHTML=`<div>合計の期待値＝${T.n}×${f(T.mu)}＝<b>${f(T.etot)}${esc(TU)}</b></div><div>合計の分散＝${T.n}×${f(T.vr)}＝<b>${f(T.vtot)}</b>　標準偏差＝√${f(T.vtot)}＝<b>${f(T.sdtot)}${esc(TU)}</b></div><div class="mut">1人の標準偏差 ${f(T.sd)} を ${T.n} 倍した ${f(T.naive)} ではない。ばらつきは打ち消し合うので √${T.n} 倍にしかならない。1人あたりの平均のばらつきは ${f(T.sd)}÷√${T.n}＝${f(T.sdmean)}。</div>`;}
+function tApply(s){tSetup(s);if(s.unit!==undefined)TU=s.unit;if(s.cov!==undefined)LK.setRange("tcv",s.cov);if(s.n!==undefined)LK.setRange("tn",s.n);if(s.mu!==undefined)LK.setRange("tmu",s.mu);if(s.var!==undefined)LK.setRange("tvr",s.var);tRender();}
 LK.register("total",{name:"n 人の合計",
- init(){["tn","tmu","tvr"].forEach(id=>LK.stepper($(id),tRender));tRender();},
- apply(s){if(s.unit!==undefined)TU=s.unit;if(s.n!==undefined)LK.setRange("tn",s.n);if(s.mu!==undefined)LK.setRange("tmu",s.mu);if(s.var!==undefined)LK.setRange("tvr",s.var);tRender();},
+ init(){["tn","tmu","tvr","tcv"].forEach(id=>LK.stepper($(id),tRender));tSetup({});tRender();},
+ apply:tApply,
  render:tRender,
  value(key){const T=tVals(),v=T[key],u=["etot","sdtot","naive"].includes(key)?TU:"";return {v,text:f(v)+u};}});
 
@@ -194,6 +220,6 @@ LK.register("joint",{name:"同時分布",
  value(key){const J=jVals(),v=J[key];return key==="indep"?{v,text:v}:{v,text:f(v)};}});
 
 LK.start("dist");
-window.__LAB__={LK,dVals,lVals,sVals,tVals,jVals,dApply};
+window.__LAB__={LK,dVals,lVals,sVals,tVals,jVals,dApply,tApply};
 </script>
 </body></html>
