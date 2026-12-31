@@ -1537,7 +1537,7 @@ def o_ch18_sumvar(q, a):
     m, v = _table(q, r"期待値は([\d.]+)個、分散は([\d.]+)で")
     add, sub, cc = _mv(_pair(s, t), sum)[1], _mv(_pair(s, t), lambda w: w[0] - w[1])[1], _mv(_pair(s, t, c), sum)[1]
     r = lambda z: num(F(round(float(z) ** 0.5, 9)))
-    return [f"3²＋4²＝{num(add)}なので、合計の標準偏差は{r(add)}人。差の分散も{num(sub)}で、標準偏差は{r(sub)}人", f"25＋2×6＝{num(cc)}", f"1.1×400＝{num(m * n)}個", f"0.49×400＝{num(v * n)}なので、標準偏差は{r(v * n)}個", "110個でよい"]
+    return [f"3²＋4²＝{num(add)}なので、合計の標準偏差は{r(add)}人。差の分散も{num(sub)}で、標準偏差は{r(sub)}人", f"25＋2×6＝{num(cc)}", f"1.1×400＝{num(m * n)}個", f"0.49×400＝{num(v * n)}なので、標準偏差は{r(v * n)}個", "110個と言える"]
 
 
 def o_ch18_pop(q, a):
