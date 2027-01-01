@@ -2872,6 +2872,17 @@ claims:
   teaching:
     conclusion: true
     proof: 扱う
+  verification:
+    math:
+    - method: 独立な確かめ
+      by: AI（第18章の数学の役。PR 1101）
+      date: '2027-01-01'
+      version: 'a9b2c9f'
+    - method: 独立な確かめ
+      by: AI（「独立」の確かめ役。PR 1101。足した行の反例はこの役の案なので、反例の別の目は数学の役）
+      date: '2027-01-01'
+      version: 'a9b2c9f'
+    external: なし
   version: 1   # 2026-12-04 に立てた（#691。答えやすさが賛否で違うと、選ぶ数を増やしても集まった答えの割合がずれることを見る反例が指す）
 - id: CLM-82
   label: ④-82
