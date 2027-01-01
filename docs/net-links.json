@@ -514,13 +514,16 @@
    "標本平均→TERM-sample-mean": 1,
    "正規分布→TERM-normal": 1,
    "母数→TERM-parameter": 1,
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 2,
    "確率変数→TERM-rv": 1,
    "統計量→TERM-statistic": 1
   },
   "example": {
    "平均→TERM-mean": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "母集団→TERM-population": 1,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "標本→TERM-sample": 1
@@ -708,6 +711,9 @@
    "標本→TERM-sample": 1,
    "母数→TERM-parameter": 3,
    "確率→TERM-prob": 2
+  },
+  "example": {
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "標本→TERM-sample": 1,
@@ -1229,7 +1235,8 @@
   "example": {
    "中央値→TERM-median": 1,
    "標本平均→TERM-sample-mean": 2,
-   "標準誤差→TERM-se": 2
+   "標準誤差→TERM-se": 2,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "分散→TERM-var": 2,
@@ -1906,7 +1913,9 @@
    "点推定→TERM-point-est": 1
   },
   "example": {
-   "信頼区間→TERM-ci": 1
+   "信頼区間→TERM-ci": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
   }
  },
  "stats2:TERM-iqr": {
@@ -2019,7 +2028,8 @@
   "short": {
    "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "definition": {
    "平均→TERM-mean": 1,
@@ -2346,6 +2356,7 @@
    "幾何分布→TERM-geom": 1
   },
   "example": {
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
   },
   "counterexample": {
@@ -2682,7 +2693,8 @@
    "データの標準偏差→TERM-data-sd": 1,
    "平均→TERM-mean": 1,
    "標準誤差→TERM-se": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "外れ値→TERM-outlier": 1,
@@ -3361,7 +3373,9 @@
   },
   "example": {
    "分散→TERM-var": 1,
-   "標準誤差→TERM-se": 1
+   "標準誤差→TERM-se": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
   },
   "counterexample": {
    "分散→TERM-var": 1,
