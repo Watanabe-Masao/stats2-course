@@ -114,7 +114,7 @@ function dRender(){dClamp();const D=dVals(),u=DS.unit;
  $("dlast").textContent=`${f(DS.xs[DS.xs.length-1])}${u} の確率（残り）＝${D.raw[D.raw.length-1]}%`;
  $("dplot").innerHTML=distSvg(D.xs,D.p,D.mean,D.sd,u,170,`${DS.name}の分布`)+legendD;
  const terms=D.xs.map((x,i)=>`${f(x)}×${f(D.p[i])}`).join("＋");
- $("dsum").innerHTML=`<div>E(X)＝${terms}＝<b>${f(D.mean)}${esc(u)}</b></div><div>V(X)＝E(X²)−{E(X)}²＝${f(D.ex2)}−${f(D.mean)}²＝<b>${f(D.var)}</b>　標準偏差＝√${f(D.var)}＝<b>${af(D.sd)}${esc(u)}</b></div><div class="mut">100回（100人）なら合計はおよそ ${f(100*D.mean)}${esc(u)}。1回ごとには期待値から ±${f(D.sd)}${esc(u)} くらいばらつく。</div>`;
+ $("dsum").innerHTML=`<div>E(X)＝${terms}＝<b>${f(D.mean)}${esc(u)}</b></div><div>V(X)＝E(X²)−{E(X)}²＝${f(D.ex2)}−${f(D.mean)}²＝<b>${f(D.var)}</b>　標準偏差＝√${f(D.var)}＝<b>${af(D.sd)}${esc(u)}</b></div><div class="mut">100回（100人）分の合計の期待値は ${f(100*D.mean)}${esc(u)}。1回ごとには期待値から ±${f(D.sd)}${esc(u)} くらいばらつく。</div>`;
  $("dtab").innerHTML=`<table><tr><th>x</th><th>確率</th><th>x×確率</th><th>x²×確率</th></tr>${D.xs.map((x,i)=>`<tr><td>${f(x)}</td><td>${f(D.p[i])}</td><td>${f(x*D.p[i])}</td><td>${f(x*x*D.p[i])}</td></tr>`).join("")}<tr><th>合計</th><th>${f(D.p.reduce((a,b)=>a+b,0))}</th><th>${f(D.mean)}</th><th>${f(D.ex2)}</th></tr></table>`;
  if(LK.mode==="lin")lRender();}
 function dApply(s){if(s.unit!==undefined)DS.unit=s.unit;if(s.name)DS.name=s.name;if(s.xs!==undefined)dSetXs(s.xs);dBuild(s.p);dRender();}
