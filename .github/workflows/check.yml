@@ -30,7 +30,7 @@ jobs:
       # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # Python は uv の単独の版で入れる（実行環境の中では setup-python の pip が起動しなかった。apt も使わない）
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with: {python-version: "3.12", activate-environment: true, enable-cache: true, cache-dependency-glob: requirements.txt}
       - run: uv pip install -r requirements.txt
       - uses: actions/setup-node@v5
@@ -65,7 +65,7 @@ jobs:
       # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # Python は uv の単独の版で入れる（実行環境の中では setup-python の pip が起動しなかった。apt も使わない）
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with: {python-version: "3.12", activate-environment: true, enable-cache: true, cache-dependency-glob: requirements.txt}
       - run: uv pip install -r requirements.txt
       - uses: actions/setup-node@v5
@@ -92,7 +92,7 @@ jobs:
       # 実行環境の中では作業場所の持ち主が違うので、git が読めるようにする（build が git で版を読む）
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       # Python は uv の単独の版で入れる（実行環境の中では setup-python の pip が起動しなかった。apt も使わない）
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v7
         with: {python-version: "3.12", activate-environment: true, enable-cache: true, cache-dependency-glob: requirements.txt}
       - run: uv pip install -r requirements.txt
       - uses: actions/setup-node@v5
