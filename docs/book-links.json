@@ -1367,7 +1367,7 @@
   "s-choose": {
    "15.3→CH-15": 1,
    "15.4→CH-15": 3,
-   "確率→TERM-prob": 2,
+   "確率→TERM-prob": 3,
    "第16章→CH-16": 1,
    "組合せ→TERM-comb": 5,
    "重複順列→TERM-perm-rep": 1,
@@ -1420,7 +1420,7 @@
    "割合→TERM-ratio": 1,
    "排反→TERM-exclusive": 11,
    "標本空間→TERM-sample-space": 7,
-   "確率→TERM-prob": 30,
+   "確率→TERM-prob": 31,
    "第22章→CH-22": 1
   },
   "s-count": {
@@ -1430,7 +1430,7 @@
    "余事象→TERM-complement": 1,
    "割合→TERM-ratio": 6,
    "排反→TERM-exclusive": 1,
-   "確率→TERM-prob": 34,
+   "確率→TERM-prob": 36,
    "第15章→CH-15": 1,
    "第22章→CH-22": 1,
    "組合せ→TERM-comb": 1
