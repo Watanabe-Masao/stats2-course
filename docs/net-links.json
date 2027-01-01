@@ -256,7 +256,8 @@
    "二項分布→TERM-binom": 1,
    "分散→TERM-var": 1,
    "平均→TERM-mean": 1,
-   "確率→TERM-prob": 1
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
   },
   "example": {
    "確率→TERM-prob": 1
@@ -368,7 +369,8 @@
    "平均→TERM-mean": 1,
    "標準偏差→TERM-sd": 1,
    "正規分布→TERM-normal": 1,
-   "確率→TERM-prob": 1
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
   },
   "misconceptions.0": {
    "確率→TERM-prob": 1
@@ -446,8 +448,9 @@
   "definition": {
    "不偏分散→TERM-unbvar": 1,
    "分散→TERM-var": 1,
+   "標本→TERM-sample": 1,
    "標準正規分布→TERM-std-normal": 1,
-   "独立→TERM-indep": 1,
+   "独立→TERM-indep": 2,
    "確率変数→TERM-rv": 1,
    "自由度→TERM-df": 1
   },
@@ -514,13 +517,15 @@
    "標本平均→TERM-sample-mean": 1,
    "正規分布→TERM-normal": 1,
    "母数→TERM-parameter": 1,
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 2,
    "確率変数→TERM-rv": 1,
    "統計量→TERM-statistic": 1
   },
   "example": {
    "平均→TERM-mean": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "標本→TERM-sample": 1
@@ -530,7 +535,8 @@
   },
   "misconceptions.1": {
    "母平均→TERM-pop-mean": 1,
-   "母数→TERM-parameter": 1
+   "母数→TERM-parameter": 1,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-class": {
@@ -608,6 +614,7 @@
    "標準偏差→TERM-sd": 1,
    "正規分布→TERM-normal": 2,
    "歪度→TERM-skew": 1,
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
   },
   "counterexample": {
@@ -709,8 +716,12 @@
    "母数→TERM-parameter": 3,
    "確率→TERM-prob": 2
   },
+  "example": {
+   "独立→TERM-indep": 1
+  },
   "counterexample": {
-   "標本→TERM-sample": 1,
+   "標本→TERM-sample": 2,
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
@@ -747,7 +758,8 @@
   "principle": {
    "分散→TERM-var": 2,
    "平均二乗誤差→TERM-mse": 1,
-   "推定量→TERM-estimator": 1
+   "推定量→TERM-estimator": 1,
+   "独立→TERM-indep": 1
   },
   "example": {
    "分散→TERM-var": 1,
@@ -763,7 +775,8 @@
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
-   "平均→TERM-mean": 1
+   "平均→TERM-mean": 1,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-corr": {
@@ -1224,12 +1237,14 @@
    "推定量→TERM-estimator": 1,
    "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 2,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "example": {
    "中央値→TERM-median": 1,
    "標本平均→TERM-sample-mean": 2,
-   "標準誤差→TERM-se": 2
+   "標準誤差→TERM-se": 2,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "分散→TERM-var": 2,
@@ -1418,7 +1433,9 @@
    "ポアソン分布→TERM-poisson": 1
   },
   "example": {
-   "平均→TERM-mean": 2
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 2,
+   "独立→TERM-indep": 1
   },
   "misconceptions.0": {
    "平均→TERM-mean": 2,
@@ -1447,8 +1464,8 @@
   "definition": {
    "不偏分散→TERM-unbvar": 1,
    "分散→TERM-var": 2,
-   "標本→TERM-sample": 1,
-   "独立→TERM-indep": 2,
+   "標本→TERM-sample": 2,
+   "独立→TERM-indep": 3,
    "確率変数→TERM-rv": 1,
    "自由度→TERM-df": 1
   },
@@ -1793,7 +1810,7 @@
    "確率変数→TERM-rv": 1
   },
   "example": {
-   "確率→TERM-prob": 2
+   "確率→TERM-prob": 3
   },
   "counterexample": {
    "事象→TERM-event": 1,
@@ -1903,10 +1920,15 @@
    "割合→TERM-ratio": 1,
    "平均→TERM-mean": 1,
    "標準誤差→TERM-se": 3,
-   "点推定→TERM-point-est": 1
+   "点推定→TERM-point-est": 1,
+   "独立→TERM-indep": 1
   },
   "example": {
-   "信頼区間→TERM-ci": 1
+   "信頼区間→TERM-ci": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 1
   }
  },
  "stats2:TERM-iqr": {
@@ -1965,7 +1987,8 @@
    "標本→TERM-sample": 1,
    "標準偏差→TERM-sd": 1,
    "標準化→TERM-std": 2,
-   "正規分布→TERM-normal": 2
+   "正規分布→TERM-normal": 2,
+   "独立→TERM-indep": 1
   },
   "principle": {
    "平均→TERM-mean": 1,
@@ -2019,7 +2042,8 @@
   "short": {
    "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "definition": {
    "平均→TERM-mean": 1,
@@ -2205,10 +2229,14 @@
   },
   "principle": {
    "分散→TERM-var": 3,
-   "推定量→TERM-estimator": 1
+   "推定量→TERM-estimator": 1,
+   "標本→TERM-sample": 1,
+   "独立→TERM-indep": 1
   },
   "example": {
-   "分散→TERM-var": 2
+   "分散→TERM-var": 2,
+   "標本→TERM-sample": 1,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "推定量→TERM-estimator": 1,
@@ -2346,6 +2374,7 @@
    "幾何分布→TERM-geom": 1
   },
   "example": {
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
   },
   "counterexample": {
@@ -2682,7 +2711,8 @@
    "データの標準偏差→TERM-data-sd": 1,
    "平均→TERM-mean": 1,
    "標準誤差→TERM-se": 1,
-   "母平均→TERM-pop-mean": 1
+   "母平均→TERM-pop-mean": 1,
+   "独立→TERM-indep": 1
   },
   "counterexample": {
    "外れ値→TERM-outlier": 1,
@@ -2707,7 +2737,9 @@
    "期待値→TERM-expect": 1
   },
   "example": {
+   "割合→TERM-ratio": 1,
    "平均→TERM-mean": 1,
+   "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
   },
   "counterexample": {
@@ -3361,7 +3393,9 @@
   },
   "example": {
    "分散→TERM-var": 1,
-   "標準誤差→TERM-se": 1
+   "標準誤差→TERM-se": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
   },
   "counterexample": {
    "分散→TERM-var": 1,
@@ -3369,7 +3403,8 @@
    "平均→TERM-mean": 2
   },
   "misconceptions.0": {
-   "標準誤差→TERM-se": 2
+   "標準誤差→TERM-se": 2,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-sample-space": {
@@ -3523,8 +3558,9 @@
    "平均→TERM-mean": 4
   },
   "misconceptions.1": {
-   "標本平均→TERM-sample-mean": 1,
-   "標準誤差→TERM-se": 3
+   "標本平均→TERM-sample-mean": 2,
+   "標準誤差→TERM-se": 3,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-se": {
@@ -3752,7 +3788,8 @@
    "t 分布→TERM-t": 1,
    "標本→TERM-sample": 2,
    "標準偏差→TERM-sd": 2,
-   "正規分布→TERM-normal": 1
+   "正規分布→TERM-normal": 1,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-std-normal": {
@@ -3875,19 +3912,22 @@
   },
   "short": {
    "不偏分散→TERM-unbvar": 1,
-   "標本平均→TERM-sample-mean": 1,
+   "平均→TERM-mean": 1,
+   "標本→TERM-sample": 1,
    "標準化→TERM-std": 1,
    "標準正規分布→TERM-std-normal": 1,
    "母分散→TERM-pop-var": 1,
+   "独立→TERM-indep": 1,
    "自由度→TERM-df": 1
   },
   "definition": {
    "ウェルチの t 検定→TERM-welch": 1,
    "不偏分散→TERM-unbvar": 1,
+   "標本→TERM-sample": 1,
    "標本平均→TERM-sample-mean": 1,
    "標準化→TERM-std": 1,
    "標準正規分布→TERM-std-normal": 1,
-   "独立→TERM-indep": 1,
+   "独立→TERM-indep": 2,
    "自由度→TERM-df": 1
   },
   "principle": {
@@ -3904,6 +3944,7 @@
    "独立→TERM-indep": 1
   },
   "misconceptions.0": {
+   "独立→TERM-indep": 1,
    "統計量→TERM-statistic": 1
   }
  },
