@@ -535,7 +535,8 @@
   },
   "misconceptions.1": {
    "母平均→TERM-pop-mean": 1,
-   "母数→TERM-parameter": 1
+   "母数→TERM-parameter": 1,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-class": {
@@ -774,7 +775,8 @@
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
-   "平均→TERM-mean": 1
+   "平均→TERM-mean": 1,
+   "独立→TERM-indep": 1
   }
  },
  "stats2:TERM-corr": {
@@ -1808,7 +1810,7 @@
    "確率変数→TERM-rv": 1
   },
   "example": {
-   "確率→TERM-prob": 2
+   "確率→TERM-prob": 3
   },
   "counterexample": {
    "事象→TERM-event": 1,
@@ -1985,7 +1987,8 @@
    "標本→TERM-sample": 1,
    "標準偏差→TERM-sd": 1,
    "標準化→TERM-std": 2,
-   "正規分布→TERM-normal": 2
+   "正規分布→TERM-normal": 2,
+   "独立→TERM-indep": 1
   },
   "principle": {
    "平均→TERM-mean": 1,
@@ -3941,6 +3944,7 @@
    "独立→TERM-indep": 1
   },
   "misconceptions.0": {
+   "独立→TERM-indep": 1,
    "統計量→TERM-statistic": 1
   }
  },

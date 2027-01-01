@@ -26,7 +26,7 @@ presets:
   s1-se:
     mode: se
     set: {mu: 50, sd: 12, n: 16}
-    task: 商品1個の重さは平均50g・標準偏差12g。16個の平均重量の標準誤差（SE）は何gか。
+    task: 商品1個の重さは平均50g・標準偏差12gで、1個ずつ独立。16個の平均重量の標準誤差（SE）は何gか。
     predict: {type: number, key: se, label: "SE", unit: "g"}
     expect: 3
     why: 12÷√16＝12÷4＝3g。1個ずつのばらつき12gはそのまま。n を4倍の64にすると1.5g、144にすると1g。n を4倍で SE は半分。
