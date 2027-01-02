@@ -1561,7 +1561,7 @@
    "17.5→CH-17": 1,
    "事前確率→TERM-prior": 1,
    "事後確率→TERM-posterior": 1,
-   "割合→TERM-ratio": 5,
+   "割合→TERM-ratio": 4,
    "独立→TERM-indep": 5,
    "確率→TERM-prob": 11,
    "第16章→CH-16": 2
@@ -1657,7 +1657,7 @@
    "18.5→CH-18": 1,
    "18.6→CH-18": 5,
    "データの標準偏差→TERM-data-sd": 2,
-   "共分散→TERM-cov": 13,
+   "共分散→TERM-cov": 14,
    "分散→TERM-var": 28,
    "期待値→TERM-expect": 16,
    "標準偏差→TERM-sd": 24,
