@@ -1577,6 +1577,154 @@ def o_ch18_rv4(q, a):
     return [f"期待値は2×100＝{m * n}個", f"1×100＝{num(v)}なので、標準偏差は{sd}個", f"独立とみなした標準偏差{sd}個より"]
 
 
+# ---- 第19章（離散型の確率分布）：組合せの式を使わず、1回ずつ足していく表・組の書き出し・級数で計算する（本文の {{val}} の式と別の道） ----
+def _steps(ps) -> list:
+    """1回ずつ（起きれば +1）足していった、起きた回数の確率の表"""
+    d = [F(1)]
+    for p in ps:
+        d = [(d[k] if k < len(d) else 0) * (1 - p) + (d[k - 1] * p if k else 0) for k in range(len(d) + 1)]
+    return d
+
+
+def _mvd(d, f=lambda k: k) -> tuple:
+    """確率の表（0,1,2,… の確率）の期待値と分散（偏差の2乗から）"""
+    assert sum(d) == 1
+    m = sum(f(k) * q for k, q in enumerate(d))
+    return m, sum((f(k) - m) ** 2 * q for k, q in enumerate(d))
+
+
+def _draw(total: int, hit: int, n: int) -> list:
+    """total 個のうち hit 個が当たり。戻さずに1個ずつ取り、残りの数で確率を進めた、当たりの個数の表"""
+    d = {(0): F(1)}
+    for i in range(n):
+        nx: dict = {}
+        for k, q in d.items():
+            p = F(hit - k, total - i)
+            nx[k + 1], nx[k] = nx.get(k + 1, 0) + q * p, nx.get(k, 0) + q * (1 - p)
+        d = nx
+    return [d.get(k, F(0)) for k in range(n + 1)]
+
+
+def _exp_neg(x) -> float:
+    """e^(−x)。級数で足す（math.exp を使わない）"""
+    t = s = 1.0
+    for i in range(1, 60):
+        t *= x / i
+        s += t
+    return 1 / s
+
+
+def _dec(v, d=3) -> str:
+    return f"{float(v):.{d}f}"
+
+
+def o_ch19_bern(q, a):
+    p, = _table(q, r"不良品になる確率は、([\d.]+)である")
+    (m, v), (m2, v2), (_, h) = _mvd([1 - p, p]), _mvd([p, 1 - p]), _mvd([F(1, 2)] * 2)
+    assert v == v2 and h > v
+    return [f"期待値は{num(m)}、分散は0.1×0.9＝{num(v)}、標準偏差は√0.09＝{num(F(round(float(v) ** 0.5, 9)))}", f"期待値は{num(m2)}に変わる", f"0.9×0.1＝{num(v2)}で、変わらない", f"0.9なら{num(v2)}、0.5なら{num(h)}"]
+
+
+def o_ch19_binom(q, a):
+    d = _steps([F(1, 6)] * 4)
+    ways = sum(1 for w in itertools.product((0, 1), repeat=4) if sum(w) == 2)
+    c = _steps([F(1, 2)] * 3)
+    three = sum(1 for w in itertools.product((0, 1), repeat=10) if sum(w) == 3)
+    return [f"並びは₄C₂＝{ways}通り", f"{ways}×(1/6)²×(5/6)²＝約{_dec(d[2])}", f"1−(5/6)⁴＝約{_dec(1 - d[0])}", "順に、" + "・".join(num(x) for x in c), f"₁₀C₃＝{three}通り", f"{three}×0.2³×0.8⁷＝約{_dec(_steps([F(1, 5)] * 10)[3])}"]
+
+
+def o_ch19_mv(q, a):
+    m, v = _mvd(_steps([F("0.1")] * 50))
+    m9, v9 = _mvd(_steps([F("0.1")] * 450))
+    six, seven = _table(q, r"ちょうど6人の確率は([\d.]+)、7人以上の確率は([\d.]+)")
+    d = _steps([F(1, 5)] * 20)
+    assert (_dec(d[6]), _dec(sum(d[7:]))) == (str(float(six)), str(float(seven)))
+    return [f"0.1×50＝{num(m)}個、分散は0.09×50＝{num(v)}、標準偏差は√4.5＝約{_dec(float(v) ** 0.5, 2)}個", f"期待値は{num(m9 / m)}倍、標準偏差は√9＝{num(F(round(float(v9 / v) ** 0.5, 9)))}倍", f"0.109＋0.087＝{num(six + seven)}", f"7人以上なので、{num(seven)}", f"1−0.8⁵＝約{_dec(1 - _steps([F(1, 5)] * 5)[0], 2)}"]
+
+
+def o_ch19_check(q, a):
+    g = _steps([F("0.1")] * 6)
+    m = _mvd(g, lambda k: 5 * k)[0]
+    one = _steps([F("0.1")] * 30)
+    assert _mvd(one)[0] == m
+    ten = _steps([F("0.1")] * 10)[0]
+    assert _dec(ten, 2) == "0.35"
+    return [f"0.1×30＝{num(m)}人", f"0.9⁶＝約{_dec(g[0], 2)}", f"1人ずつ決める場合の約{_dec(one[0], 2)}", "互いに独立とみなせば、0.35である"]
+
+
+def o_ch19_hyper(q, a):
+    d = _draw(30, 3, 5)
+    m, v = _mvd(d)
+    good, al = (sum(1 for _ in itertools.combinations(range(n), 5)) for n in (27, 30))
+    mb, vb = _mvd(_steps([F("0.1")] * 5))
+    assert m == mb and F(good, al) == d[0] and v / vb == F(25, 29)
+    return [f"1個も入らない確率は{good}÷{al}＝約{_dec(d[0])}、期待値は5×3/30＝{num(m)}個", f"0.9⁵＝約{_dec(_steps([F('0.1')] * 5)[0])}", f"25/29＝約{_dec(v / vb, 2)}倍"]
+
+
+def o_ch19_pois(q, a):
+    l, = _ints(q, r"1時間に平均(\d+)件、3つの条件")
+    k, = _ints(q, r"件数がPo\((\d+)\)")
+    n, = _ints(q, r"(\d+)個の中に不良品")
+    terms = [_exp_neg(k)]
+    for i in range(1, 80):
+        terms.append(terms[-1] * k / i)
+    m = sum(i * t for i, t in enumerate(terms))
+    v = sum((i - m) ** 2 * t for i, t in enumerate(terms))
+    lam = F("0.001") * n
+    assert abs(float(F(999, 1000) ** n) - _exp_neg(float(lam))) < 0.0005   # 代えてよい（二項分布の値と小数第3位まで同じ）
+    return [f"e⁻²＝約{_dec(_exp_neg(l))}", f"1−{_dec(_exp_neg(l))}＝約{_dec(1 - _exp_neg(l))}", f"30分なら平均1件なのでe⁻¹＝約{_dec(_exp_neg(l / 2))}", f"期待値は{m:.0f}件、分散は{v:.0f}、標準偏差は{v ** 0.5:.0f}件", f"0.001×3000＝{num(lam)}個なので、e⁻³＝約{_dec(_exp_neg(float(lam)))}"]
+
+
+def o_ch19_geom(q, a):
+    p = F("0.1")
+    left, pr = F(1), [F(0)]
+    for _ in range(600):   # まだ当たっていない確率を1回ずつ減らしながら、ちょうどその回に当たる確率を並べる
+        pr.append(left * p)
+        left *= 1 - p
+    m = float(sum(k * float(x) for k, x in enumerate(pr)))
+    v = sum((k - m) ** 2 * float(x) for k, x in enumerate(pr))
+    two = [sum(pr[i] * pr[k - i] for i in range(1, k)) for k in range(2, 4)]
+    return [f"0.9²×0.1＝{num(pr[3])}。期待値は1÷0.1＝{m:.0f}回目、標準偏差は√0.9÷0.1＝約{v ** 0.5:.2f}回", f"互いに独立なので、{num(p)}のまま。平均して、そこから{m:.0f}回目", f"2÷0.1＝{2 * m:.0f}回目", f"2×0.1²×0.9＝{num(two[1])}", f"1−{_dec(1 - sum(pr[:11]))}＝約{_dec(sum(pr[:11]), 2)}"]
+
+
+def o_ch19_rv1(q, a):
+    d = _steps([F("0.3")] * 6)
+    m, v = _mvd(d)
+    h = _draw(12, 3, 4)
+    good, al = (sum(1 for _ in itertools.combinations(range(n), 4)) for n in (9, 12))
+    assert h[0] == F(good, al)
+    f, pr = F(1), []
+    for _ in range(3):
+        pr.append(f * F(1, 4))
+        f *= F(3, 4)
+    return [f"15×0.09×0.2401＝約{_dec(d[2])}", f"0.3×6＝{num(m)}人、分散は1.8×0.7＝{num(v)}", f"良品{12 - 3}個から4個を選ぶ₉C₄＝{good}通りを、₁₂C₄＝{al}通りで割り、約{_dec(h[0])}", f"期待値は{30 // 10}件、標準偏差は√3＝約{3 ** 0.5:.2f}件", f"e⁻³＝約{_dec(_exp_neg(3))}", f"1÷0.25＝{num(1 / F('0.25'))}回、3回目までは1−0.75³＝約{_dec(sum(pr))}"]
+
+
+def o_ch19_rv2(q, a):
+    m = _mvd(_steps([F("0.3")] * 30))[0]
+    same = _mv([(x, x, 1 - x) for x in (0, 1)], sum)[1]
+    ind = _mv(list(itertools.product((0, 1), repeat=3)), sum)[1]
+    assert same < ind
+    return [f"0.3×30＝{num(m)}日", f"分散は{num(same)}になる", f"互いに独立なら{num(ind)}なので、小さく"]
+
+
+def o_ch19_rv3(q, a):
+    one, pair = _steps([F("0.2")] * 10), _steps([F("0.2")] * 5)
+    assert _mvd(one)[0] == _mvd(pair, lambda k: 2 * k)[0] == 2
+    row = [1, 0, 0, 1, 0, 0]
+    got = [row[i] + row[i + 3] for i in range(3)]
+    m, v = _mv(got)
+    back = _mvd(_steps([F(1, 3)] * 2))[1]
+    assert v > back and m == F(2, 3) and sum(F(x * x, 3) for x in got) == F(4, 3) and f"約{_dec(back)}" in q
+    return [f"0.8¹⁰＝約{_dec(one[0])}", f"0.8⁵＝約{_dec(pair[0])}", "期待値は2/3個", f"2乗の期待値4/3から4/9を引いて、約{_dec(v)}"]
+
+
+def o_ch19_rv4(q, a):
+    d = _steps([F("0.1")] * 50)
+    assert _dec(sum(d[10:]), 2) == "0.02"
+    return [f"0.1×50＝{num(_mvd(d)[0])}人", "10人以上が買う確率は約0.02"]
+
+
 ORACLES = {
     "CH-01/s-review#問1（どの問いに答えている数か）": o_ch01_q1,
     "CH-02/s-parameter#問（母数と統計量）": o_ch02_parameter,
@@ -1671,6 +1819,17 @@ ORACLES = {
     "CH-18/s-review#問2（条件を確かめる）": o_ch18_rv2,
     "CH-18/s-review#問3（場面を作る）": o_ch18_rv3,
     "CH-18/s-review#問4（説明を直す）": o_ch18_rv4,
+    "CH-19/s-bern#問（1と0で表す）": o_ch19_bern,
+    "CH-19/s-binom#問（回数の確率）": o_ch19_binom,
+    "CH-19/s-binom-mv#問（平均と散らばり）": o_ch19_mv,
+    "CH-19/s-binom-check#問（条件を確かめる）": o_ch19_check,
+    "CH-19/s-hyper#問（戻さずに取り出す）": o_ch19_hyper,
+    "CH-19/s-poisson#問（件数の確率）": o_ch19_pois,
+    "CH-19/s-geom#問（起きるまでの回数）": o_ch19_geom,
+    "CH-19/s-review#問1（求める）": o_ch19_rv1,
+    "CH-19/s-review#問2（条件を確かめる）": o_ch19_rv2,
+    "CH-19/s-review#問3（場面を作る）": o_ch19_rv3,
+    "CH-19/s-review#問4（説明を直す）": o_ch19_rv4,
     "CH-07/s-review#問2（度数分布表を作る）": o_ch07_q2,
     "CH-07/s-review#問3（面積で表す）": o_ch07_q3,
     "CH-07/s-review#問5（反例）": o_ch07_q5,
@@ -1720,6 +1879,7 @@ ORACLES = {
     "CH-10/s-review#問6（応用）": o_ch10_r6,
 }
 EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問い：理由（数が計算の答えでない）
+    "CH-19/s-which#問（分布を選ぶ）": "トランプのハートの枚数（13枚）・電話に出る人の数（1人）・章の番号で、計算した数ではない",
     "CH-12/s-read#問（数だけの報告を読む）": "散布図の形の例の店の数（9店と1店・2つの群）と節の番号（12.5）で、計算した数ではない",
     "CH-07/s-shape#問（形を言葉にする）": "「山が2つ」の数え方で、計算した数ではない",
     "CH-03/s-confound#問（場面を分ける）": "「第34章」の章の番号（場面を分ける説明の問いで、計算はない）",
@@ -1739,6 +1899,9 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 # 答えに置いた入力の数（例の値・反例の値・換算の倍率・数え方の言葉）。計算し直しの数（ORACLES の文の数）と問いの数のほかに、答えに出てよい数は
 # ここに書いた数だけ（独立審査 2026-12-14 の S1-05。前は「計算した文字列が答えにあるか」だけを見たので、足した誤った数が通った）
 INPUTS: dict[str, tuple[set[str], str]] = {
+    "CH-19/s-bern#問（1と0で表す）": ({"6"}, "さいころの目の数と、選んだ目（計算した数ではない）"),
+    "CH-19/s-review#問2（条件を確かめる）": ({"5000"}, "1万個の半分という、取り出す個数の例"),
+    "CH-19/s-review#問3（場面を作る）": ({"10", "0.2", "5"}, "答えの例に置いた場面（10人・確率0.2・2人ずつの5組）"),
     "CH-12/s-review#問3（反例を作る）": ({"12.4", "12.5"}, "節の番号"),
     "CH-14/s-growth#問（報告を直す）": ({"7"}, "比べ方の期間（7日の合計どうし）"),
     "CH-13/s-review#問3（データを作る）": ({"400", "600", "0.02", "0.03"}, "問いが作らせた点（答えの例）"),
@@ -1756,6 +1919,7 @@ INPUTS: dict[str, tuple[set[str], str]] = {
 }
 # 計算し直さない問いの答えに出てよい数（EXEMPT の問いの数の集まりを固定する。S1-05）
 EXEMPT_NUMBERS: dict[str, set[str]] = {
+    "CH-19/s-which#問（分布を選ぶ）": {"13", "20"},
     "CH-12/s-read#問（数だけの報告を読む）": {"9"},
     "CH-03/s-confound#問（場面を分ける）": {"34"},
     "CH-02/s-census#問（全数か標本か）": {"2.4"},   # 節の番号

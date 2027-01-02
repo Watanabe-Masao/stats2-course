@@ -243,6 +243,9 @@
  },
  "stats2:TERM-bernoulli": {
   "gist": {
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "期待値→TERM-expect": 1,
    "確率→TERM-prob": 1
   },
   "short": {
@@ -296,6 +299,11 @@
   }
  },
  "stats2:TERM-binom": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "独立→TERM-indep": 2,
+   "確率→TERM-prob": 4
+  },
   "short": {
    "確率→TERM-prob": 1
   },
@@ -1602,6 +1610,10 @@
   }
  },
  "stats2:TERM-geom": {
+  "gist": {
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
+  },
   "definition": {
    "独立→TERM-indep": 1
   },
@@ -1618,7 +1630,7 @@
   },
   "misconceptions.0": {
    "独立→TERM-indep": 1,
-   "確率→TERM-prob": 1
+   "確率→TERM-prob": 2
   },
   "misconceptions.1": {
    "期待値→TERM-expect": 1
@@ -1781,6 +1793,13 @@
   }
  },
  "stats2:TERM-hyper": {
+  "gist": {
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
+  },
+  "definition": {
+   "確率→TERM-prob": 1
+  },
   "principle": {
    "割合→TERM-ratio": 1,
    "独立→TERM-indep": 1,
@@ -1794,7 +1813,9 @@
    "確率→TERM-prob": 1
   },
   "misconceptions.0": {
-   "二項分布→TERM-binom": 2
+   "二項分布→TERM-binom": 2,
+   "割合→TERM-ratio": 1,
+   "確率→TERM-prob": 1
   }
  },
  "stats2:TERM-indep": {
@@ -2365,7 +2386,8 @@
  },
  "stats2:TERM-negbinom": {
   "gist": {
-   "確率→TERM-prob": 1
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 2
   },
   "definition": {
    "独立→TERM-indep": 1
@@ -2726,10 +2748,14 @@
  },
  "stats2:TERM-poisson": {
   "gist": {
-   "平均→TERM-mean": 1
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 1,
+   "独立→TERM-indep": 1,
+   "確率→TERM-prob": 1
   },
   "definition": {
-   "平均→TERM-mean": 1
+   "平均→TERM-mean": 1,
+   "確率→TERM-prob": 1
   },
   "principle": {
    "二項分布→TERM-binom": 1,
@@ -2743,11 +2769,12 @@
    "確率→TERM-prob": 1
   },
   "counterexample": {
-   "割合→TERM-ratio": 1
+   "割合→TERM-ratio": 1,
+   "平均→TERM-mean": 2
   },
   "misconceptions.0": {
    "割合→TERM-ratio": 1,
-   "独立→TERM-indep": 1
+   "独立→TERM-indep": 2
   }
  },
  "stats2:TERM-pool": {
