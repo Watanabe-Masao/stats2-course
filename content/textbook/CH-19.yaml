@@ -1,6 +1,58 @@
 id: CH-19
 title: 離散型の確率分布
-# 予定の章（planned）。目標と中心の問いだけを先に書く（docs/production/11のZ2。目標は第35章から逆の順に書いた。2026-12-16）。
-# 節・本文はこの章のG0から。目標の文は、その塊のG0で決め直してよい
-goal: 「何を数えているか」から、ベルヌーイ・二項・ポアソン・幾何・負の二項・超幾何の分布を選び、確率と平均・分散を求められる。二項分布を使ってよい条件（同じ確率・独立・回数が決まっている）を確かめ、20人のうち何人が買うか、1時間の問い合わせ件数の確率を出せる。
+version: 1
+# 制作票は issue 1111（章制作システム v1.0、軽くした工程の試し）。塊の親は issue 1108（BLK-D）。骨格と端の表：docs/production/edges/BLK-D-19-21/（skeleton.md の D1、CH-19.md）。
+# 結論の文を書く・直すときは、同じ所の README の「結論の文を書く・直すときの手順」と、条件の表2つを使う。
+# 扱わない：二項分布の正規近似と連続修正（第22章）・離散型の一様分布・多項分布（範囲表に無い）・幾何分布の期待値の計算（結果だけ）・分散が平均より大きい件数のための分布（2級の外）。判定の囲みは置かない（16.8 を指す）。
+# 例の数は、確率・人数・平均の件数を手で書き、計算した結果は {{val:…}} で出す。客1人が買う確率 0.2（19.1〜19.4・19.7）と、1時間に平均3件の問い合わせ（19.6）を通して使う。
+goal: 何を決めて、何を数えるかから、ベルヌーイ・二項・超幾何・ポアソン・幾何・負の二項の分布を選び、確率と、平均・分散を求められる。分布を使う前に、その条件（二項分布なら、回数が決まっている・どの回も同じ確率・互いに独立）を1つずつ確かめ、20人のうち何人が買うか、1時間に何件の問い合わせが来るかを、置いたことを添えて報告できる。
 question: 数えるものの起こり方から、どの分布を使うか
+requires:
+  - {concept: TERM-perm, by: CH-15}      # 19.6：階乗
+  - {concept: TERM-comb, by: CH-15}      # 19.2・19.5：並びの数、取り出し方の数
+  - {concept: TERM-prob, by: CH-16}
+  - {concept: TERM-indep, by: CH-16}     # 19.1〜：互いに独立
+  - {concept: TERM-cond, by: CH-16} # 19.5：1個目を聞いたあとの確率
+  - {concept: TERM-rv, by: CH-18}
+  - {concept: TERM-dist, by: CH-18}
+  - {concept: TERM-expect, by: CH-18}
+  - {concept: TERM-var, by: CH-18}
+  - {concept: TERM-sd, by: CH-18}
+  - {concept: TERM-uncorr, by: CH-18}    # 19.3：分散を足すとき
+practice: U14
+link_as: {平均: null, 割合: null, 連続型: null}   # この章の「平均」は期待値の言い換えで、算術平均のカードと違う（第18章と同じ）。「割合」は、時間あたりに起きる割合（19.6）と、全体のうちの割合（19.1・19.5）の2つの意味で使う。「連続型」は確率分布の話で、量的データのカードではない
+figures:
+  - id: FIG-CH19-bern
+    caption: 買ったら1、買わなければ0とした量の確率分布。▲が期待値で、1の確率と同じ0.2になる
+    spec: {type: dist, family: table, values: [0, 1], probs: [0.8, 0.2], decimals: 1}
+  - id: FIG-CH19-five
+    caption: 客5人のうち、買う人数の確率分布。どの人も確率0.2で、互いに独立
+    spec: {type: dist, family: binom, n: 5, p: 0.2, unit: 人, decimals: 4}
+  - id: FIG-CH19-twenty
+    caption: 客20人のうち、買う人数の確率分布。どの人も確率0.2で、互いに独立。上の帯は期待値±標準偏差。13人以上は確率がごく小さいので省いた
+    spec: {type: dist, family: binom, n: 20, p: 0.2, kmax: 12, unit: 人, decimals: 3, highlight: [4], band: 1}
+  - id: FIG-CH19-weather
+    caption: 晴れか雨かで買う確率がそろって変わる店の、買う人数の確率分布（塗った棒）と、二項分布（点線の枠）。期待値はどちらも4人
+    spec: {type: dist, family: mix, n: 20, ps: [0.3, 0.1], kmax: 12, unit: 人, label: 天気で変わる店, overlay: {family: binom, n: 20, p: 0.2, label: 二項分布}}
+  - id: FIG-CH19-box
+    caption: 10個のうち不良品が2個の箱から5個を取り出したときの、不良品の個数の確率分布。▲が期待値、下の線が期待値±標準偏差
+    spec: {type: distrows, unit: 個, rows: [{label: 戻さずに取る, values: [0, 1, 2], probs: [0.222, 0.556, 0.222]}, {label: 1個ずつ戻して取る, values: [0, 1, 2, 3, 4, 5], probs: [0.3277, 0.4096, 0.2048, 0.0512, 0.0064, 0.0003]}]}
+  - id: FIG-CH19-slice6
+    caption: 1時間を6つに区切ったときの件数の確率分布（塗った棒）と、ポアソン分布Po(3)（点線の枠）
+    spec: {type: dist, family: binom, n: 6, p: 0.5, kmax: 10, unit: 件, label: 6つに区切る, overlay: {family: poisson, lam: 3, label: Po(3)}}
+  - id: FIG-CH19-slice30
+    caption: 1時間を30に区切ったときの件数の確率分布（塗った棒）と、ポアソン分布Po(3)（点線の枠）
+    spec: {type: dist, family: binom, n: 30, p: 0.1, kmax: 10, unit: 件, label: 30に区切る, overlay: {family: poisson, lam: 3, label: Po(3)}}
+  - id: FIG-CH19-first
+    caption: 初めて買う客が何人目かの確率分布。どの人も確率0.2で、互いに独立。棒は右へいくらでも続くので、16人目からは省いた
+    spec: {type: dist, family: geom, p: 0.2, kmax: 15, decimals: 3, highlight: [1, 5]}
+sections:
+  - {id: s-bern, number: "19.1", title: 起きたら1、起きなければ0, lead: 1人が買うかどうかを、数で表す, teaches: [TERM-bernoulli]}
+  - {id: s-binom, number: "19.2", title: 決まった人数のうち、何人か, lead: 並びの数と、並び1つの確率, teaches: [TERM-binom]}
+  - {id: s-binom-mv, number: "19.3", title: 平均して何人で、どれくらい散らばるか, lead: 1人分を、人数の分だけ足す}
+  - {id: s-binom-check, number: "19.4", title: 二項分布を使ってよいか, lead: 平均が合っていれば、確率も合うのか}
+  - {id: s-hyper, number: "19.5", title: 戻さずに取り出す, lead: 箱から抜き出したときの、不良品の数, teaches: [TERM-hyper]}
+  - {id: s-poisson, number: "19.6", title: 決まった時間に、何件来るか, lead: 上限のない件数を、平均の件数から, teaches: [TERM-poisson]}
+  - {id: s-geom, number: "19.7", title: 起きるまで、何人か, lead: 初めて買う客は、何人目か, teaches: [TERM-geom, TERM-negbinom]}
+  - {id: s-which, number: "19.8", title: どの分布を使うか, lead: 何を決めて、何を数えているか}
+  - {id: s-review, number: "19.9", title: まとめと理解の確認, lead: 使う分布と、使ってよいわけを言う}

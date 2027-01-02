@@ -167,5 +167,16 @@
   "s-sum": "18.5",
   "s-sumvar": "18.7",
   "s-var": "18.3"
+ },
+ "CH-19": {
+  "s-bern": "19.1",
+  "s-binom": "19.2",
+  "s-binom-check": "19.4",
+  "s-binom-mv": "19.3",
+  "s-geom": "19.7",
+  "s-hyper": "19.5",
+  "s-poisson": "19.6",
+  "s-review": "19.9",
+  "s-which": "19.8"
  }
 }

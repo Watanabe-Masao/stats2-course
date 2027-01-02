@@ -153,6 +153,43 @@ def _count(n: float, r: float, same: bool) -> float:
     return float(out)
 
 
+def _dist(at, k: float, cum: float) -> float:
+    """確率分布の関数（第19章）。at(j)＝ちょうど j になる確率。cum が TRUE なら 0〜k の和、FALSE ならちょうど k"""
+    if k != int(k) or k < 0:
+        raise ValueError(f"回数 {k:g} は0以上の整数（Excel は #NUM!）")
+    return sum(at(j) for j in range(int(k) + 1)) if cum else at(int(k))
+
+
+def _p01(p: float) -> float:
+    return p if 0 <= p <= 1 else _no("確率が 0〜1 の外（Excel は #NUM!、R は NaN）")
+
+
+def _binom(k, n, p, cum=0.0):
+    """n 回のうち k 回（第19章 19.2）。並びの数×並び1つの確率"""
+    return _dist(lambda j: _count(n, j, True) * _p01(p) ** j * (1 - p) ** (n - j), k, cum)
+
+
+def _hyper(k, hit, miss, n, cum=0.0):
+    """当たり hit 個・外れ miss 個から、戻さずに n 個取ったときの当たりが k 個（第19章 19.5）"""
+    ways = lambda a, b: _count(a, b, True) if 0 <= b <= a else 0.0   # noqa: E731
+    return _dist(lambda j: ways(hit, j) * ways(miss, n - j) / _count(hit + miss, n, True), k, cum)
+
+
+def _pois(k, lam, cum=0.0):
+    """平均 lam 件のときの k 件（第19章 19.6）。1つ前の確率×lam÷j で進める"""
+    def at(j):
+        v = math.exp(-lam)
+        for i in range(1, j + 1):
+            v *= lam / i
+        return v
+    return _dist(at, k, cum) if lam > 0 else _no("平均は0より大きい数")
+
+
+def _nbinom(f, r, p, cum=0.0):
+    """r 回目の成功までの、外れが f 回（第19章 19.7。Excel・R とも、成功した回は数えない）"""
+    return _dist(lambda j: _count(j + r - 1, j, True) * _p01(p) ** r * (1 - p) ** j, f, cum)
+
+
 def _quart(k: float, lo: int, hi: int) -> float:
     """QUARTILE の k（整数 lo〜hi だけを認める。Excel は小数を切り捨てるが、本文はその書き方をしない）"""
     if k != int(k) or not lo <= k <= hi:
@@ -228,6 +265,11 @@ EXCEL = {
     "FACT": lambda n: _count(n, n, False),   # 階乗（第15章 15.4）
     "PERMUT": lambda n, r: _count(n, r, False),
     "COMBIN": lambda n, r: _count(n, r, True),
+    # 確率分布（第19章）。引数の順は Microsoft の各関数の説明のとおり。最後の TRUE は「k 以下」、FALSE は「ちょうど k」
+    "BINOM.DIST": _binom,
+    "HYPGEOM.DIST": lambda k, n, hit, total, cum: _hyper(k, hit, total - hit, n, cum),
+    "POISSON.DIST": _pois,
+    "NEGBINOM.DIST": _nbinom,
     "ROUND": lambda x, d: _excel_round(x, int(d)),   # 丸めは式の中で明示する（照らす側で勝手に丸めない）
 }
 R = {
@@ -249,6 +291,11 @@ R = {
     "cov": lambda xs, ys: _cross(_vec(xs), _vec(ys)) / (len(_vec(xs)) - 1) if len(_vec(xs)) > 1 else _no("cov は組が1つだと NA"),   # n−1 で割る
     "choose": lambda n, r: _count(n, r, True),   # 場合の数（第15章 15.4）
     "factorial": lambda n: _count(n, n, False),
+    "dbinom": _binom,   # 確率分布（第19章）。実際の R（webR）でも照らす
+    "dhyper": _hyper,
+    "dpois": _pois,
+    "ppois": lambda k, lam: _pois(k, lam, 1.0),
+    "dgeom": lambda f, p: _nbinom(f, 1, p),
     "sqrt": lambda x: [_sqrt(v) for v in x] if isinstance(x, list) else _sqrt(x),
     "abs": lambda x: [abs(v) for v in x] if isinstance(x, list) else abs(x),
     "round": lambda x, d: round(x, int(d)),   # R の round は偶数への丸め（IEC 60559）。Python の round と同じ
@@ -339,6 +386,8 @@ SHAPES = {
               "FACT(N)", "PERMUT(N, N)", "COMBIN(N, N)", "N ** N",   # 第15章 15.4
               "ROUND(N - (N - N) ** N, N)",   # 第16章 16.8（少なくとも1回）
               "ROUND(N * N / (N * N + (N - N) * N), N)",   # 第17章 17.2（ベイズの定理）
+              "ROUND(BINOM.DIST(N, N, N, FALSE), N)", "ROUND(HYPGEOM.DIST(N, N, N, N, FALSE), N)",   # 第19章 19.2・19.5
+              "ROUND(POISSON.DIST(N, N, FALSE), N)", "ROUND(N - POISSON.DIST(N, N, TRUE), N)", "ROUND(NEGBINOM.DIST(N, N, N, FALSE), N)",   # 第19章 19.6・19.7
               "ROUND(STANDARDIZE(N, F(A), F(A)), N)"},   # z得点（第10章 10.1）   # 平均成長率＝倍率の幾何平均−1（第6章 6.5。issue 780）
     "r": {"c(N*)", "F(X)", "F(X, N)", "round(F(X), N)", "F(X) - F(X)", "F((X - F(X)) ** N)",
           "round(sqrt(F((X - F(X)) ** N)), N)", "prod(X) ** (N / F(X))",
@@ -347,6 +396,7 @@ SHAPES = {
           "choose(N, N)", "choose(N, N) * factorial(N)", "factorial(N)", "N ** N",   # 第15章 15.4
           "round(N - (N - N) ** N, N)",   # 第16章 16.8（少なくとも1回）
           "round(N * N / (N * N + (N - N) * N), N)",   # 第17章 17.2（ベイズの定理）
+          "round(dbinom(N, N, N), N)", "round(dhyper(N, N, N, N), N)", "round(dpois(N, N), N)", "round(N - ppois(N, N), N)", "round(dgeom(N, N), N)",   # 第19章
           "names(which(table(X) == F(table(X))))",
           "round(prod(X) ** (N / F(X)) - N, N)",
           "round((N - F(X)) / sqrt(F((X - F(X)) ** N)), N)",
@@ -376,7 +426,7 @@ def _shape(node, lang: str) -> str:
             return ast.Name(id="A", ctx=ast.Load())
 
         def visit_Name(self, n):
-            return n if n.id in ("N", "A", "F") else ast.Name(id="X", ctx=ast.Load())
+            return n if n.id in ("N", "A", "F") or lang == "excel" and n.id in ("TRUE", "FALSE") else ast.Name(id="X", ctx=ast.Load())
 
     tree = T().visit(ast.parse(ast.unparse(node), mode="eval"))
     return ast.unparse(tree)
@@ -406,7 +456,7 @@ def run_excel(code: str) -> list[float]:
         except SyntaxError:
             raise ValueError(f"読めない式：{line}") from None
         _check_shape(tree, "excel", line)
-        out.append(_scalar(_eval(tree, EXCEL, {}, "EXCEL"), line))
+        out.append(_scalar(_eval(tree, EXCEL, {"TRUE": 1.0, "FALSE": 0.0}, "EXCEL"), line))
     return out
 
 

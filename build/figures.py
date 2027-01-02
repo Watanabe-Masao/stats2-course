@@ -1136,6 +1136,9 @@ def _pmf(sp: dict):
         n, p = sp["n"], sp["p"]
         top = sp["kmax"] if sp.get("kmax") is not None else n   # kmax：棒を出す範囲（解説付き再生でラボと共有）。n より先は0（上限が見える）
         return [(k, math.comb(n, k) * p ** k * (1 - p) ** (n - k) if k <= n else 0.0) for k in range(sp.get("kmin", 0), top + 1)]
+    if f == "mix":   # 日によって p が ps のどれか（どれも同じ確率）に決まる n 回のうちの回数（第19章 19.4。二項分布の平均をとった分布）
+        each = [_pmf({**sp, "family": "binom", "p": p}) for p in sp["ps"]]
+        return [(rows[0][0], sum(q for _, q in rows) / len(rows)) for rows in zip(*each)]
     if f == "poisson":
         lam = sp["lam"]
         return [(k, math.exp(-lam) * lam ** k / math.factorial(k)) for k in range(sp["kmax"] + 1)]
@@ -1227,12 +1230,16 @@ def dist(sp: dict) -> str:
     if sp.get("title"):
         y = c.para(8, 22, sp["title"], 344, 13.5, INK, "bold") - 8
     top, base, left, right = y + (44 if sp.get("band") else 26), y + 190, 20, 340
-    discrete = sp["family"] in ("table", "binom", "poisson", "geom", "hyper")
+    discrete = sp["family"] in ("table", "binom", "mix", "poisson", "geom", "hyper")
     curve = None
     if discrete:
         pmf = _pmf(sp)
         if sp["family"] == "binom":      # 棒を途中で切っても、平均・標準偏差は分布の値を使う
             mean, sd = sp["n"] * sp["p"], math.sqrt(sp["n"] * sp["p"] * (1 - sp["p"]))
+        elif sp["family"] == "mix":   # 分散＝決まったあとの分散の平均＋期待値の散らばり
+            n, ps = sp["n"], sp["ps"]
+            mean = n * sum(ps) / len(ps)
+            sd = math.sqrt(sum(n * p * (1 - p) + (n * p - mean) ** 2 for p in ps) / len(ps))
         elif sp["family"] == "poisson":
             mean, sd = sp["lam"], math.sqrt(sp["lam"])
         elif sp["family"] == "geom":
@@ -1886,7 +1893,7 @@ def distrows(sp: dict) -> str:
         for v, p in zip(r["values"], r["probs"]):
             h = p / pmax * 74
             c.rect(X(v) - bw / 2, base - h, bw, h, SOFT, rx=3)
-            c.text(X(v), base - h - 5, _num(p), 11.5, INK, "middle")
+            c.text(X(v), base - h - 5, _pnum(p), 11.5, INK, "middle")
         c.line(X(m - sd), base + 30, X(m + sd), base + 30, ORANGE, 2)
         for e in (m - sd, m + sd):
             c.line(X(e), base + 26, X(e), base + 34, ORANGE, 2)
@@ -1894,6 +1901,11 @@ def distrows(sp: dict) -> str:
         c.text(W / 2, base + 50, _rv_say(m, sd, u), 12, INK, "middle")
         y = base + 62
     return c.done(y)
+
+
+def _pnum(p: float) -> str:
+    """棒の確率。小数第3位で0になっても、起こりうるなら0と書かない（第19章 19.5 の 0.0003）"""
+    return _num(p) if p == 0 or _num(p) != "0" else f"{p:.4f}".rstrip("0").rstrip(".")
 
 
 def _rv(r: dict) -> tuple[float, float]:
@@ -1909,7 +1921,7 @@ def _rv_say(m: float, sd: float, u: str) -> str:
 def distrows_alt(sp: dict) -> str:
     """並べた確率分布の読み上げの代わりの文"""
     u = sp.get("unit", "")
-    return "".join(f"{r['label']}：" + "、".join(f"{_num(v)}{u}が{_num(p)}" for v, p in zip(r["values"], r["probs"])) + f"。{_rv_say(*_rv(r), u)}。" for r in sp["rows"])
+    return "".join(f"{r['label']}：" + "、".join(f"{_num(v)}{u}が{_pnum(p)}" for v, p in zip(r["values"], r["probs"])) + f"。{_rv_say(*_rv(r), u)}。" for r in sp["rows"])
 
 
 def jointgrid(sp: dict) -> str:
