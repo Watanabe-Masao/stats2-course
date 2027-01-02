@@ -2831,6 +2831,9 @@
    "尤度→TERM-likelihood": 3,
    "独立→TERM-indep": 1
   },
+  "example": {
+   "割合→TERM-ratio": 3
+  },
   "counterexample": {
    "独立→TERM-indep": 1,
    "確率→TERM-prob": 1
@@ -2881,7 +2884,7 @@
   "principle": {
    "ベイズの定理→TERM-bayes": 1,
    "事後確率→TERM-posterior": 2,
-   "割合→TERM-ratio": 1
+   "割合→TERM-ratio": 2
   },
   "example": {
    "割合→TERM-ratio": 1
@@ -2890,7 +2893,8 @@
    "割合→TERM-ratio": 1
   },
   "misconceptions.0": {
-   "事後確率→TERM-posterior": 1
+   "事後確率→TERM-posterior": 1,
+   "割合→TERM-ratio": 2
   }
  },
  "stats2:TERM-prob": {

@@ -1313,7 +1313,21 @@ def o_ch16_trials(q, a):
     p4, n4 = re.search(r"当たる確率が([\d.]+)のくじを、互いに独立に(\d)回", q).groups()
     miss = _rep(fr(p4), int(n4), lambda v: not any(v))
     assert int(n) * fr(p) == fr("0.35") and 1 - none < int(n) * fr(p)
-    return [f"0.95⁷＝約{float(none):.3f}", f"1−0.95⁷＝約{float(1 - none):.2f}", "0.05×7＝0.35", f"0.8³＝{num(miss)}", f"1−{num(miss)}＝{num(_rep(fr(p4), int(n4), any))}"]
+    # (3) 故障した翌日にまた故障する確率 r（答えが置いた例）。どの日も、ほかの日を知らなければ p のままになるように、故障しなかった翌日の確率 g を決める
+    r = fr(re.search(r"故障した翌日にまた故障する確率が([\d.]+)なら", a).group(1))
+    P = fr(p)
+    g = (P - P * r) / (1 - P)
+    quiet = F(0)
+    for v in itertools.product((1, 0), repeat=int(n)):
+        w = P if v[0] else 1 - P
+        for prev, x in zip(v, v[1:]):
+            q1 = r if prev else g
+            w *= q1 if x else 1 - q1
+        assert w >= 0
+        quiet += 0 if any(v) else w
+    assert r > P and 1 - quiet < 1 - none   # 故障が固まるので、独立のときより小さい
+    return [f"0.95⁷＝約{float(none):.3f}", f"1−0.95⁷＝約{float(1 - none):.2f}", "0.05×7＝0.35", f"0.8³＝{num(miss)}", f"1−{num(miss)}＝{num(_rep(fr(p4), int(n4), any))}",
+            "(3) 条件2が外れるので、使えない", f"確率は約{float(1 - none):.2f}より小さい", f"故障した翌日にまた故障する確率が{num(r)}なら、約{float(1 - quiet):.2f}になる"]
 
 
 def o_ch16_rv1(q, a):
@@ -1413,7 +1427,7 @@ def o_ch17_again(q, a):
     # 照らし：2回の結果の組を先に全部並べて、2回とも引っかかった物から数える
     both = {h: (p if h else 1 - p) * (x if h else y) ** 2 for h in (1, 0)}
     assert F(i2, i2 + j2) == both[1] / sum(both.values())
-    return ["1000個あたり", f"不良品{om.count((1, 1)) + om.count((1, 0))}個のうち{i}個、良品900個のうち{j}個が引っかかる。{i}/{i + j}＝約{float(_seen(om)):.2f}", f"80×0.8＝{num(i2)}個、良品は90×0.1＝{num(j2)}個", f"{num(i2)}/{num(i2 + j2)}＝約{float(i2 / (i2 + j2)):.2f}", f"不良品80−64＝{num(i - i2)}個、良品90−9＝{num(j - j2)}個なので、{num(i - i2)}/{num(i + j - i2 - j2)}＝約{float((i - i2) / (i + j - i2 - j2)):.2f}", "(4) 使ってよいとは言えない", "使ってよいとは言えない"]
+    return ["1000個あたり", f"不良品{om.count((1, 1)) + om.count((1, 0))}個のうち{i}個、良品900個のうち{j}個が引っかかる。{i}/{i + j}＝約{float(_seen(om)):.2f}", f"80×0.8＝{num(i2)}個、良品は90×0.1＝{num(j2)}個", f"{num(i2)}/{num(i2 + j2)}＝約{float(i2 / (i2 + j2)):.2f}", f"不良品80−64＝{num(i - i2)}個、良品90−9＝{num(j - j2)}個なので、{num(i - i2)}/{num(i + j - i2 - j2)}＝約{float((i - i2) / (i + j - i2 - j2)):.2f}", "(4) どちらとも言えない", "(5) どちらとも言えない", f"3つの条件がそろうとみなせば、約{float(i2 / (i2 + j2)):.2f}。不良品が直っていれば", f"3つの条件がそろうとみなせば、約{float(i2 / (i2 + j2)):.2f}。同じ間違いをくり返すなら"]
 
 
 def o_ch17_rv1(q, a):
@@ -1437,7 +1451,7 @@ def o_ch17_rv4(q, a):
     p, x, y = _pct(q, r"商品の(\d+)%には、異物が入っている。検査は、異物の入った商品の(\d+)%と、入っていない商品の(\d+)%")
     om = _sort(p, x, y)
     assert round(1 / _seen(om)) == 5
-    return [f"{num(p)}×{num(x)}÷({num(p)}×{num(x)}＋{num(1 - p)}×{num(y)})＝{num(_pr(om, all))}÷{num(_pr(om, lambda w: w[1]))}＝約{float(_seen(om)):.2f}", "数えてよいとは言えない", f"異物入りは{round(1 / _seen(om))}個に1個くらい"]
+    return [f"{num(p)}×{num(x)}÷({num(p)}×{num(x)}＋{num(1 - p)}×{num(y)})＝{num(_pr(om, all))}÷{num(_pr(om, lambda w: w[1]))}＝約{float(_seen(om)):.2f}", "(2) どちらとも言えない", f"3つの条件がそろうとみなせば、約{float(p * x ** 2 / (p * x ** 2 + (1 - p) * y ** 2)):.2f}。", f"約{float(_seen(om)):.2f}からほとんど上がらない", f"異物入りは{round(1 / _seen(om))}個に1個くらい"]
 
 
 def _tickets(pr: dict, n=1000) -> list:
@@ -1537,7 +1551,9 @@ def o_ch18_sumvar(q, a):
     m, v = _table(q, r"期待値は([\d.]+)個、分散は([\d.]+)で")
     add, sub, cc = _mv(_pair(s, t), sum)[1], _mv(_pair(s, t), lambda w: w[0] - w[1])[1], _mv(_pair(s, t, c), sum)[1]
     r = lambda z: num(F(round(float(z) ** 0.5, 9)))
-    return [f"3²＋4²＝{num(add)}なので、合計の標準偏差は{r(add)}人。差の分散も{num(sub)}で、標準偏差は{r(sub)}人", f"25＋2×6＝{num(cc)}", f"1.1×400＝{num(m * n)}個", f"0.49×400＝{num(v * n)}なので、標準偏差は{r(v * n)}個", "110個と言える"]
+    return [f"3²＋4²＝{num(add)}なので、合計の標準偏差は{r(add)}人。差の分散も{num(sub)}で、標準偏差は{r(sub)}人", f"25＋2×6＝{num(cc)}", f"1.1×400＝{num(m * n)}個", f"0.49×400＝{num(v * n)}なので、標準偏差は{r(v * n)}個", "110個と言える",
+            # (4) 100人が同じ数を買う：合計は1人の個数の100倍なので、標準偏差も100倍（2点の分布で確かめる）
+            "7個とは言えない。無相関が外れる", f"{r(v)}×100＝{r(_mv([100 * (m - F(r(v))), 100 * (m + F(r(v)))])[1])}個"]
 
 
 def o_ch18_pop(q, a):
@@ -1574,7 +1590,7 @@ def o_ch18_rv4(q, a):
     n, = _ints(q, r"明日は(\d+)人が来る")
     v = n * _mv([m - s, m + s])[1]
     sd = num(F(float(v) ** 0.5))
-    return [f"期待値は2×100＝{m * n}個", f"1×100＝{num(v)}なので、標準偏差は{sd}個", f"独立とみなした標準偏差{sd}個より"]
+    return [f"期待値は2×100＝{m * n}個", f"1×100＝{num(v)}なので、標準偏差は{sd}個", f"互いに独立とみなせば、標準偏差は{sd}個である", f"買い方がそろって動くなら、標準偏差は{sd}個より大きい", "(2) どちらとも言えない", "(3) どちらとも言えない"]
 
 
 ORACLES = {
@@ -1741,6 +1757,7 @@ EXEMPT: dict[str, str] = {   # 答えに数があるが計算し直さない問�
 INPUTS: dict[str, tuple[set[str], str]] = {
     "CH-12/s-review#問3（反例を作る）": ({"12.4", "12.5"}, "節の番号"),
     "CH-14/s-growth#問（報告を直す）": ({"7"}, "比べ方の期間（7日の合計どうし）"),
+    "CH-17/s-review#問4（説明を直す）": ({"17.5"}, "節の番号（17.5 の3つの条件）"),
     "CH-13/s-review#問3（データを作る）": ({"400", "600", "0.02", "0.03"}, "問いが作らせた点（答えの例）"),
     "CH-05/s-review#問2（判定）": ({"3", "6", "9"}, "時刻の例（9時・3時・6時間遅い）"),
     "CH-05/s-review#問3（説明）": ({"2000"}, "0の置き方を替える例（2000年を0にする）"),
